@@ -561,7 +561,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-11-28 10:35</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-11-29 00:10</span>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -2377,7 +2377,9 @@
         } else if (e[0] === 5) {                            // メーターの弧 (track + 実測ぶん)
           const [, cdeg, half, rr, sw, metric, dirIn, colIn, trkIn] = e;
           const dir = (dirIn === -1) ? -1 : 1;
-          const stroke = (Number.isInteger(colIn) && colIn >= 0) ? colOf(colIn) : (elCol || 'currentColor');
+          // 心拍の弧を By heart rate にした時は、弧に色を指定していても帯の色 (時計の hrArcColor と同じ。2026-11-29 実機と食い違い)。
+          //   縁取り (指標なしの弧) は色分けしない = 時計と同じ。下地も帯の色から混ぜる (下地の色を選んでいればその色)。
+          const stroke = (metric === 10 && hrCol()) ? hrBandCol() : (Number.isInteger(colIn) && colIn >= 0) ? colOf(colIn) : (elCol || 'currentColor');
           // 下地は「その色を 45% の透過で重ねる」= 下にある写真が透ける (2026-09-13 ユーザー指定)。
           const p = (a) => [R + rr * Math.cos((a - 90) * Math.PI / 180), R + rr * Math.sin((a - 90) * Math.PI / 180)];
           // 下地は実機と同じく「色 45 : 背景 55」を混ぜた不透明な 1 色 (実機に透過は無い。2026-09-20 ユーザー指示で実機に合わせる)。

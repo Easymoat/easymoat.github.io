@@ -82,8 +82,12 @@
   .app-card.facecomposer .app-badge { background: #FEF3C7; color: #92400E; }
   /* カード 1 枚 = 買うもの 1 つ。一緒に使えるアプリ・Web はカードの中に「+ 名前」の札で並べる
      (MarketWatch → WebMemo・MarketWatch Max。2026-11-29、SeaWatch・PL の Web も同じ形で足す) */
+  /* 札だけ別のリンクにするため、このカードは div。名前のリンクを ::after でカード全体に広げ、札はその上に置く */
+  .card-link { color: inherit; text-decoration: none; display: block; }
+  .card-link::after { content: ""; position: absolute; inset: 0; z-index: 1; }
   .app-extras { display: flex; flex-wrap: wrap; gap: 8px; margin: -6px 0 18px; }
-  .app-extra { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border: 1px solid #E2E6EF; border-radius: 10px; font-size: 12px; color: #6B7280; line-height: 1.35; }
+  .app-extra { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px 5px 5px; border: 1px solid #E2E6EF; border-radius: 10px; font-size: 12px; color: #6B7280; line-height: 1.35; position: relative; z-index: 2; text-decoration: none; background: #FFFFFF; transition: border-color 0.2s; }
+  .app-extra:hover { border-color: #117A3A; }
   .app-extra > span { display: flex; flex-direction: column; }
   .app-extra b { font-weight: 600; color: #111827; }
   .app-extra img { width: 30px; height: 30px; border-radius: 7px; flex-shrink: 0; }
@@ -111,21 +115,21 @@
   <p data-en="Garmin apps for investors and sports fans" data-ja="投資家・スポーツファンのための Garmin アプリ">Garmin apps for investors and sports fans</p>
 </div>
 <div class="apps">
-  <a href="./marketwatch/" class="app-card market">
+  <div class="app-card market">
     <div class="app-header">
       <img class="icon" src="marketwatch_icon.png" alt="MarketWatch">
       <div class="app-title">
         <div class="app-tag" data-en="GARMIN APP + WEB" data-ja="GARMIN アプリ + WEB">GARMIN APP + WEB</div>
-        <div class="app-name">MarketWatch</div>
+        <a class="app-name card-link" href="./marketwatch/">MarketWatch</a>
       </div>
     </div>
     <div class="app-desc" data-en="Real-time stocks, crypto, FX and indices on your Garmin wrist. Up to 20 symbols, intraday charts, price alerts and more." data-ja="株式・暗号資産・FX・指数をGarminウォッチでリアルタイムに。最大20銘柄、日中チャート、価格アラートなど。">Real-time stocks, crypto, FX and indices on your Garmin wrist. Up to 20 symbols, intraday charts, price alerts and more.</div>
     <div class="app-extras">
-      <span class="app-extra"><img src="webmemo_icon.png" alt=""><span><b>+ WebMemo</b><span data-en="portfolios on the web" data-ja="Web でポートフォリオ管理">portfolios on the web</span></span></span>
-      <span class="app-extra"><img src="Marketwatch_Max_icon.png" alt=""><span><b>+ MarketWatch Max</b><span data-en="up to 7 portfolios / 140 symbols" data-ja="最大7ポートフォリオ・140銘柄">up to 7 portfolios / 140 symbols</span></span></span>
+      <a class="app-extra" href="./portfolio/"><img src="webmemo_icon.png" alt=""><span><b>+ WebMemo</b><span data-en="portfolios on the web" data-ja="Web でポートフォリオ管理">portfolios on the web</span></span></a>
+      <a class="app-extra" href="./portfolio/#compare"><img src="Marketwatch_Max_icon.png" alt=""><span><b>+ MarketWatch Max</b><span data-en="up to 7 portfolios / 140 symbols" data-ja="最大7ポートフォリオ・140銘柄">up to 7 portfolios / 140 symbols</span></span></a>
     </div>
     <span class="app-badge" data-en="Available Now — $7.99 (14-day trial) · One purchase, all three" data-ja="販売中 — $7.99（14日トライアル）· 1 回の購入で 3 つとも">Available Now — $7.99 (14-day trial) · One purchase, all three</span>
-  </a>
+  </div>
   <a href="./baseballwatch/" class="app-card baseball">
     <div class="app-header">
       <img class="icon" src="baseballwatch_icon.png" alt="BaseballWatch">

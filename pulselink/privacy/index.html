@@ -56,7 +56,7 @@
     </div>
 
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: November 26, 2026</p>
+    <p class="updated">Last updated: December 4, 2026</p>
 
     <p>PulseLink is a Garmin Connect IQ app operated by <strong>Easymoat</strong> (sole proprietor: Yoshicchi). This Privacy Policy explains what data PulseLink processes, why, and the choices you have. By using PulseLink you agree to this policy.</p>
 
@@ -76,7 +76,14 @@
       <li><strong>Payment data</strong> — handled entirely by Stripe. We never see, receive, or store your card number. We only receive a subscription status (active / expired) from Stripe.</li>
       <li><strong>Map area (map home only)</strong> — to draw the map, the watch sends its approximate position rounded to the map's grid — about 25 m at the closest range, coarser at wider ranges. We keep the map tiles we build, but not which watch asked for which area.</li>
       <li><strong>Trail map (optional)</strong> — when you plan a hike, the watch sends the positions of the peaks you pick (2 to 20 points) so we can work out the route and build its map images. We keep the routes and images we build, keyed to the route itself, not to your watch. To prevent abuse we count requests per watch for a short time, in server memory only. Map data © OpenStreetMap contributors.</li>
-      <li><strong>Accident hotspot alerts (optional, beta trial)</strong> — while you have this turned on (it is off by default), the watch sends its approximate position, rounded to about 1 km, so we can return the accident hotspots within about 3 km. We do not store these positions or write them to our logs. Hotspot data: processed from the National Police Agency of Japan traffic accident open data.</li>
+      <li><strong>Accident hotspot alerts (optional, beta trial)</strong> — while you have this turned on (it is off by default), the watch sends its approximate position, rounded to about 1 km, so we can return the accident hotspots within about 3 km. We do not store these positions or write them to our logs. Hotspot data:
+        <ul>
+          <li>Japan: processed from the National Police Agency of Japan traffic accident open data.</li>
+          <li>United Kingdom: Department for Transport, STATS19 (road safety data). Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</li>
+          <li>France: ONISR — Bases de données annuelles des accidents corporels de la circulation routière (BAAC), 2024–2025 (data last updated December 1, 2026). <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte / Open Licence 2.0</a> (Etalab).</li>
+          <li>Germany: Unfallatlas, © Statistische Ämter des Bundes und der Länder, 2024–2025. <a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0</a> (www.govdata.de/dl-de/by-2-0).</li>
+        </ul>
+        The UK, French and German data are processed by PulseLink: accidents within 20 m of each other are grouped into one spot, and only spots with 4 or more accidents are used.</li>
     </ul>
     <p>We do <strong>not</strong> collect your name, address, contacts, or any advertising identifiers, and we do <strong>not</strong> build a location history or movement track. PulseLink contains no third-party advertising or analytics SDKs. Your position is sent only within a connection at the + Location level, and only your <strong>latest</strong> position — never a stored trail of where you have been.</p>
     <p><strong>On-device profile reading (not collected).</strong> To draw certain on-watch displays — the heat-stress advisory and the body-metrics bar — PulseLink reads your weight, age and resting heart rate from your Garmin user profile. This happens only on your watch to render those displays; this profile data is <strong>never transmitted to our server, stored, or shared with anyone</strong>.</p>
@@ -170,7 +177,7 @@
     </div>
 
     <h1>プライバシーポリシー</h1>
-    <p class="updated">最終更新日: 2026年11月26日</p>
+    <p class="updated">最終更新日: 2026年12月4日</p>
 
     <p>PulseLink は <strong>Easymoat</strong>（個人事業主: Yoshicchi）が運営する Garmin Connect IQ アプリです。本ポリシーは、PulseLink が取り扱うデータの内容・目的・お客様の選択肢を説明します。PulseLink をご利用いただくことで、本ポリシーに同意したものとみなされます。</p>
 
@@ -190,7 +197,14 @@
       <li><strong>決済情報</strong> — すべて Stripe が処理します。当社はカード番号を一切閲覧・受領・保存しません。Stripe からは購入の状態のみを受け取ります。</li>
       <li><strong>地図の範囲（地図のホームを選んだ場合のみ）</strong> — 地図を描くために、ウォッチはおおよその位置を地図のマス目に丸めて送ります（いちばん狭い範囲で約 25 m、広い範囲ではより粗くなります）。作成した地図のタイルは保持しますが、どのウォッチがどの範囲を求めたかは記録しません。</li>
       <li><strong>登山マップ（Trail map、任意）</strong> — 山行を計画する時、ウォッチは選んだ山の位置（2〜20 点）を送ります。コースを求めて地図の画像を作るためです。作成したコースと画像は保持しますが、コースそのものに結び付けて保存し、ウォッチとは結び付けません。乱用を防ぐため、ウォッチごとの要求の回数を短い間だけサーバーのメモリー上で数えます。地図データ © OpenStreetMap contributors。</li>
-      <li><strong>事故の多い地点の知らせ（任意・β の試験）</strong> — オンにしている間（最初はオフ）、ウォッチは約 1 km に丸めたおおよその位置を送り、周り約 3 km の事故の多い地点を受け取ります。この位置は保存せず、ログにも書きません。地点のデータ：警察庁の交通事故統計情報のオープンデータを加工して作成。</li>
+      <li><strong>事故の多い地点の知らせ（任意・β の試験）</strong> — オンにしている間（最初はオフ）、ウォッチは約 1 km に丸めたおおよその位置を送り、周り約 3 km の事故の多い地点を受け取ります。この位置は保存せず、ログにも書きません。地点のデータ：
+        <ul>
+          <li>日本：警察庁の交通事故統計情報のオープンデータを加工して作成。</li>
+          <li>英国：Department for Transport, STATS19 (road safety data)。Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</li>
+          <li>フランス：ONISR — Bases de données annuelles des accidents corporels de la circulation routière (BAAC), 2024–2025（データの最終更新日 2026年12月1日）。<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte / Open Licence 2.0</a> (Etalab)。</li>
+          <li>ドイツ：Unfallatlas, © Statistische Ämter des Bundes und der Länder, 2024–2025。<a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0</a> (www.govdata.de/dl-de/by-2-0)。</li>
+        </ul>
+        英国・フランス・ドイツのデータは PulseLink が加工しています（20 m 以内の事故を 1 地点にまとめ、4 件以上の地点だけを使います）。</li>
     </ul>
     <p>当社は氏名・住所・連絡先・広告 ID を<strong>取得せず</strong>、位置情報の履歴や移動の軌跡も<strong>作成しません</strong>。PulseLink には第三者の広告・分析 SDK は含まれていません。位置が送られるのは + Location のレベルのつながりの中だけで、送られるのは<strong>最新の</strong>現在地のみ — 移動した経路の記録が保存されることはありません。</p>
     <p><strong>端末内でのプロフィール参照（取得はしません）。</strong> 一部のウォッチ表示（熱ストレス・アドバイザリーおよび身体指標バー）を描画するため、PulseLink は Garmin のユーザープロフィールから体重・年齢・安静時心拍を読み取ります。これらは当該表示を描画するためにウォッチ内でのみ参照され、<strong>当社サーバーへの送信・保存・第三者への共有は一切行いません</strong>。</p>

@@ -561,7 +561,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-11-29 00:10</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-05 20:05</span>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -1368,8 +1368,9 @@
   const SLOT_STD = { arr: 8, gap: 10, bold: 11, own: {} };
   const SLOT_NONE = { arr: null, gap: null, bold: null, own: {} };
   const ELEMENT_SLOTS = {};
-  [[[2, 3, 5, 10, 11, 12, 13, 14, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 6, 7, 8, 9], SLOT_STD],
+  [[[3, 5, 10, 11, 12, 13, 14, 15, 16, 17, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 6, 7, 8, 9], SLOT_STD],
    [[1, 4], { arr: 8, gap: 10, bold: 11, own: { 9: '世界時計の都市' } }],
+   [[2], { arr: 8, gap: 10, bold: 11, own: { 12: '日付の書式 (地域 id × 100 + 日付の型 × 10 + 曜日の型)' } }],
    [[45, 46], { arr: null, gap: 10, bold: 11, own: { 8: '自分で書いた文字 (tt) の番号' } }],
    [[47], { arr: 9, gap: 10, bold: 11, own: { 8: '行数' } }],
    [[48], { arr: 9, gap: 10, bold: 11, own: { 8: '誰 (Crew 1-3)' } }],
@@ -1549,6 +1550,91 @@
   const stkOwn = (t) => (isStock(t) ? ((st.stn || [])[TYPES[t].stk] || '') : '');
   // 見出し = 記号 or 名前 (f bit4)、値 = 価格 or 変化率 (f bit2)。下見が取れていれば本物を出す。
   const TEXT_ICON = { stock: '$', dow: 'Fri' };   // 絵ではなく文字をアイコン枠に置く部品
+  // ── 日付の書式: 国・地域と書き方 (2026-11-30 ユーザー指示。Garmin の言語設定には合わせない) ──
+  // 月名・曜日名は CLDR 48 (Node の Intl、ICU 78.3) から書き出した固定の表。ブラウザの Intl は版で中身が揺れるので使わない。
+  //   米国の FRI (大文字)・日本の (金) は見た目の選択肢として足したもの (CLDR には無い)。
+  // 型の印: {d} 日 / {dd} 日 2 桁 / {M} 月 / {MM} 月 2 桁 / {N} 月名 (型の 2 番目 's' 短い / 'l' 長い) / {yy} / {yyyy}。
+  // 部品の 13 番目 = 選んだ番号 = 地域 id × 100 + 日付の型 × 10 + 曜日の型。無い / -1 = 米国の 1 番目 = 昔からの "Fri" "Sep 4"。
+  //   地域 id は表の並びではなく固定の番号 (並べ替えても保存済みの面が変わらない)。
+  // 時計へは面の df = [[番号, 型, 月名 "|" 区切り, 曜日名 "|" 区切り (日曜から), 内蔵書体 1/0], ...] で送る。時計は表を持たない
+  //   (地域や書き方を足しても時計のビルドは要らない)。内蔵書体 = 漢字・ハングル (Roboto に字が無い。時計の言語がその言語の時だけ出る)。
+  const WS_ = (s) => s.split(' ');
+  const EN_WS = WS_('Sun Mon Tue Wed Thu Fri Sat'), EN_WL = WS_('Sunday Monday Tuesday Wednesday Thursday Friday Saturday');
+  const EN_ML = WS_('January February March April May June July August September October November December');
+  const DATE_REGIONS = [
+    { id: 1, nm: 'United States', ms: WS_('Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'), ml: EN_ML,
+      d: [['{N} {d}', 's'], ['{N} {d}', 'l'], ['{M}/{d}'], ['{MM}/{dd}/{yy}']], w: [EN_WS, EN_WS.map((x) => x.toUpperCase()), EN_WL] },
+    { id: 2, nm: 'United Kingdom, Australia…', ms: WS_('Jan Feb Mar Apr May Jun Jul Aug Sept Oct Nov Dec'), ml: EN_ML,
+      d: [['{d} {N}', 's'], ['{d} {N}', 'l'], ['{dd}/{MM}'], ['{dd}/{MM}/{yy}']], w: [EN_WS, EN_WS.map((x) => x.toUpperCase()), EN_WL] },
+    { id: 3, nm: 'Germany, Austria, Switzerland', ms: WS_('Jan. Feb. März Apr. Mai Juni Juli Aug. Sept. Okt. Nov. Dez.'),
+      ml: WS_('Januar Februar März April Mai Juni Juli August September Oktober November Dezember'),
+      d: [['{d}. {N}', 's'], ['{d}. {N}', 'l'], ['{d}.{M}.'], ['{dd}.{MM}.{yy}']], w: [WS_('So Mo Di Mi Do Fr Sa'), WS_('Sonntag Montag Dienstag Mittwoch Donnerstag Freitag Samstag')] },
+    { id: 4, nm: 'France', ms: WS_('janv. févr. mars avr. mai juin juil. août sept. oct. nov. déc.'),
+      ml: WS_('janvier février mars avril mai juin juillet août septembre octobre novembre décembre'),
+      d: [['{d} {N}', 's'], ['{d} {N}', 'l'], ['{dd}/{MM}']], w: [WS_('dim. lun. mar. mer. jeu. ven. sam.'), WS_('dimanche lundi mardi mercredi jeudi vendredi samedi')] },
+    { id: 5, nm: 'Spain, Latin America', ms: WS_('ene feb mar abr may jun jul ago sept oct nov dic'),
+      ml: WS_('enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'),
+      d: [['{d} {N}', 's'], ['{d} de {N}', 'l'], ['{d}/{M}']], w: [WS_('dom lun mar mié jue vie sáb'), WS_('domingo lunes martes miércoles jueves viernes sábado')] },
+    { id: 6, nm: 'Italy', ms: WS_('gen feb mar apr mag giu lug ago set ott nov dic'),
+      ml: WS_('gennaio febbraio marzo aprile maggio giugno luglio agosto settembre ottobre novembre dicembre'),
+      d: [['{d} {N}', 's'], ['{d} {N}', 'l'], ['{dd}/{MM}']], w: [WS_('dom lun mar mer gio ven sab'), WS_('domenica lunedì martedì mercoledì giovedì venerdì sabato')] },
+    { id: 7, nm: 'Brazil', ms: WS_('jan. fev. mar. abr. mai. jun. jul. ago. set. out. nov. dez.'),
+      ml: WS_('janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'),
+      d: [['{d} de {N}', 's'], ['{d} de {N}', 'l'], ['{dd}/{MM}']], w: [WS_('dom. seg. ter. qua. qui. sex. sáb.'), WS_('domingo segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado')] },
+    { id: 8, nm: 'Portugal', ms: null,
+      ml: WS_('janeiro fevereiro março abril maio junho julho agosto setembro outubro novembro dezembro'),
+      d: [['{d}/{MM}'], ['{d} de {N}', 'l'], ['{dd}/{MM}']], w: [WS_('domingo segunda terça quarta quinta sexta sábado'), WS_('domingo segunda-feira terça-feira quarta-feira quinta-feira sexta-feira sábado')] },
+    { id: 9, nm: 'Netherlands', ms: WS_('jan feb mrt apr mei jun jul aug sep okt nov dec'),
+      ml: WS_('januari februari maart april mei juni juli augustus september oktober november december'),
+      d: [['{d} {N}', 's'], ['{d} {N}', 'l'], ['{d}-{M}']], w: [WS_('zo ma di wo do vr za'), WS_('zondag maandag dinsdag woensdag donderdag vrijdag zaterdag')] },
+    { id: 10, nm: 'Sweden', ms: WS_('jan. feb. mars apr. maj juni juli aug. sep. okt. nov. dec.'),
+      ml: WS_('januari februari mars april maj juni juli augusti september oktober november december'),
+      d: [['{d} {N}', 's'], ['{d} {N}', 'l'], ['{d}/{M}']], w: [WS_('sön mån tis ons tors fre lör'), WS_('söndag måndag tisdag onsdag torsdag fredag lördag')] },
+    { id: 11, nm: 'Norway, Denmark', ms: WS_('jan. feb. mars apr. mai juni juli aug. sep. okt. nov. des.'),
+      ml: WS_('januar februar mars april mai juni juli august september oktober november desember'),
+      d: [['{d}. {N}', 's'], ['{d}. {N}', 'l'], ['{d}.{M}.']], w: [WS_('søn. man. tir. ons. tor. fre. lør.'), WS_('søndag mandag tirsdag onsdag torsdag fredag lørdag')] },
+    { id: 12, nm: 'International (ISO)', ms: null, ml: null, d: [['{yyyy}-{MM}-{dd}'], ['{MM}-{dd}']], w: [EN_WS] },
+    { id: 13, nm: 'Japan', cjk: 'Japanese', ms: null, ml: null, d: [['{M}月{d}日'], ['{M}/{d}'], ['{yyyy}/{MM}/{dd}']],
+      w: [WS_('日 月 火 水 木 金 土'), WS_('(日) (月) (火) (水) (木) (金) (土)'), WS_('日曜日 月曜日 火曜日 水曜日 木曜日 金曜日 土曜日')] },
+    { id: 14, nm: 'China (mainland)', cjk: 'Chinese', ms: null, ml: null, d: [['{M}月{d}日'], ['{M}/{d}']],
+      w: [WS_('周日 周一 周二 周三 周四 周五 周六'), WS_('星期日 星期一 星期二 星期三 星期四 星期五 星期六')] },
+    { id: 15, nm: 'Taiwan', cjk: 'Chinese', ms: null, ml: null, d: [['{M}月{d}日'], ['{M}/{d}']],
+      w: [WS_('週日 週一 週二 週三 週四 週五 週六'), WS_('星期日 星期一 星期二 星期三 星期四 星期五 星期六')] },
+    { id: 16, nm: 'Hong Kong', cjk: 'Chinese', ms: null, ml: null, d: [['{M}月{d}日'], ['{d}/{M}']],
+      w: [WS_('週日 週一 週二 週三 週四 週五 週六'), WS_('星期日 星期一 星期二 星期三 星期四 星期五 星期六')] },
+    { id: 17, nm: 'Korea', cjk: 'Korean', ms: null, ml: null, d: [['{M}월 {d}일'], ['{M}. {d}.']],
+      w: [WS_('일 월 화 수 목 금 토'), WS_('일요일 월요일 화요일 수요일 목요일 금요일 토요일')] },
+  ];
+  const DATE_DEF = 100;                                     // 米国・"Sep 4"・"Fri" (昔からの形)
+  const dateReg = (id) => DATE_REGIONS.find((r) => r.id === id);
+  const dateCodeOk = (v) => { if (!Number.isInteger(v) || v < 100) return false; const r = dateReg(Math.floor(v / 100)); return !!(r && r.d[Math.floor(v / 10) % 10] && r.w[v % 10]); };
+  const dateCode = (e) => { if (e[0] !== 2) return -1; const v = Number(e[12]); return dateCodeOk(v) ? v : -1; };
+  const dateSpec = (e) => { const v = dateCode(e) >= 0 ? dateCode(e) : DATE_DEF, r = dateReg(Math.floor(v / 100)); return { v, r, di: Math.floor(v / 10) % 10, wi: v % 10, d: r.d[Math.floor(v / 10) % 10], w: r.w[v % 10] }; };
+  const dfMons = (r, d) => (d[1] === 'l' ? r.ml : d[1] === 's' ? r.ms : null);
+  // 時計の WfLayout.dfBuild と同じ規則で型を埋める
+  const dfFormat = (pat, mons, day, mon, year) => pat.replace(/\{(dd|d|MM|M|N|yyyy|yy)\}/g, (_, k) => (k === 'd' ? String(day) : k === 'dd' ? String(day).padStart(2, '0')
+    : k === 'M' ? String(mon) : k === 'MM' ? String(mon).padStart(2, '0') : k === 'N' ? ((mons || [])[mon - 1] || '') : k === 'yy' ? String(year % 100).padStart(2, '0') : String(year)));
+  // 見本の日付 = 2026-09-04 (金)。TYPES[2].sample の "Sep 4" と同じ日
+  // 凍結の 6 機種 (DEVICES の frozen) の時計は df を読まず英語のまま (The Face 39272ff) → 見本も英語。送る df は変えない (他の機種の時計のため)
+  const dateView = (e) => ((DEVICES[st.dev] || {}).frozen ? dateSpec([2]) : dateSpec(e));
+  const dateSample = (e) => { const s = dateView(e); return dfFormat(s.d[0], dfMons(s.r, s.d), 4, 9, 2026); };
+  const dowSample = (e) => dateView(e).w[5];
+  const dateGrow = (e) => { boldGrow(e); if (e.length < 13) e.push(-1); };   // 12 番目 (太字) が無ければ -1 = 全体に従う
+  const dateSet = (e, rid, di, wi) => { const r = dateReg(rid); if (!r) return; dateGrow(e); e[12] = rid * 100 + (r.d[di] ? di : 0) * 10 + (r.w[wi] ? wi : 0); };
+  const dfOut = () => { const seen = new Map();
+    st.el.forEach((e) => { const v = dateCode(e); if (v < 0 || seen.has(v)) return; const s = dateSpec(e), m = dfMons(s.r, s.d);
+      seen.set(v, [v, s.d[0], m ? m.join('|') : '', s.w.join('|'), s.r.cjk ? 1 : 0]); });
+    return seen.size ? [...seen.values()] : undefined; };
+  function dateRows(e, all) {
+    const s = dateSpec(e), same = all.every((x) => dateSpec(x).v === s.v), r = s.r;
+    const btns = (id, list, cur) => `<span class="cb units" id="${id}" style="flex-wrap:wrap">${list.map(([v, lb]) => `<button type="button" data-v="${v}" class="${same && cur === v ? 'on' : ''}">${lb}</button>`).join('')}</span>`;
+    return `<div class="field" title="Write the date the way people do in this country or region. The watch's own language setting doesn't change it."><span>Region</span><select id="fdreg">${
+        DATE_REGIONS.map((q) => `<option value="${q.id}" ${all.every((x) => dateSpec(x).r.id === q.id) && q.id === r.id ? 'selected' : ''}>${q.nm}</option>`).join('')}</select></div>`
+      + `<div class="field" title="How the month and day are written. The buttons show Friday, September 4."><span>Date</span>${btns('fdfmt', r.d.map((d, k) => [k, dfFormat(d[0], dfMons(r, d), 4, 9, 2026)]), s.di)}</div>`
+      + `<div class="field" title="How the day of the week is written. It shows when Show includes the icon."><span>Day</span>${btns('fdwfmt', r.w.map((w, k) => [k, w[5]]), s.wi)}</div>`
+      + ((DEVICES[st.dev] || {}).frozen ? `<div class="field"><span></span><span class="muted" style="font-size:12px;max-width:300px">On ${escH((DEVICES[st.dev] || {}).name)} the date stays in English (Fri, Sep 4). Other watches use the region.</span></div>` : '')
+      + (r.cjk ? `<div class="field"><span></span><span class="muted" style="font-size:12px;max-width:300px">These characters show only when your watch's language is ${r.cjk}. The watch draws them in its built-in font, so the size can differ a little from here.</span></div>` : '');
+  }
   const isStrip = (t) => !!(TYPES[t] && TYPES[t].strip);
   // 帯のコマの数 (10 番目、3-5。無ければ 3 = 従来どおり)。2026-09-20 に Now+3 / Now+4 を追加。
   const stripCells = (e) => { const v = Number(e[9]); return (v === 4 || v === 5) ? v : 3; };
@@ -2028,6 +2114,11 @@
   const NO_COND = new Set(['venu3', 'venu3s']);
   let COND_LIVE = false;
   window.__fcCondLive = (v) => { COND_LIVE = !!v; };   // 回帰試験用
+  // DATE_FMT_LIVE = 日付の国・地域 (df) を読める The Face がストアに出たら true。それまでは設定欄を出さない
+  //   (古い時計は df を読まず "Sep 4" のまま描くので、選べるとプレビューと食い違う)。読み込んだ面の書式は保つ
+  //   ?datefmt=1 を付けた時だけ公開前でも出す (ユーザーが本番で見るため、2026-12-05)
+  let DATE_FMT_LIVE = /[?&]datefmt=1\b/.test(location.search);
+  window.__fcDateLive = (v) => { DATE_FMT_LIVE = !!v; };   // 回帰試験用
   window.__fcFontProbe = () => ({ effPx, rimNumH, sysNear });
   // ベクター書体の無い 16 機種: 次の版の時計は、頼んだ px に高さが一番近い内蔵書体で描く (WfLayout.sysFontNear、The Face c95662a)。同じ差なら小さい方。
   //   高さ = Graphics.getFontHeight (The Face が Sim で実測、SDK 9.2.0、2026-11-05)。XTINY / TINY / SMALL / MEDIUM / LARGE / NUMBER_MILD / MEDIUM / HOT / THAI_HOT
@@ -2847,7 +2938,7 @@
     const lpx = cityCode ? effPx(2, s) : 0;            // 都市名は時刻ではなく本文の大きさ
     const icon = !showIco ? ''
       : cityCode ? `<span class="ico" style="font-size:${(lpx / FONT_EM).toFixed(2)}px;line-height:${lpx}px;position:relative;top:${inkShift(lpx).toFixed(2)}px">${cityCode}</span>`
-      : (TEXT_ICON[def.icon] ? `<span class="ico"${def.icon === 'stock' && (f & 8) ? ` style="color:${colOf(c)}"` : ''}>${def.icon === 'stock' ? stkLabel(t, f) : TEXT_ICON[def.icon]}</span>` : `<span class="ico" style="width:${def.iw*ki}px;justify-content:center;transform:translateY(${iody}px) scale(${ki});">${ICONS[def.icon]()}</span>`)
+      : (TEXT_ICON[def.icon] ? `<span class="ico"${def.icon === 'stock' && (f & 8) ? ` style="color:${colOf(c)}"` : ''}>${def.icon === 'stock' ? stkLabel(t, f) : def.icon === 'dow' ? dowSample(e) : TEXT_ICON[def.icon]}</span>` : `<span class="ico" style="width:${def.iw*ki}px;justify-content:center;transform:translateY(${iody}px) scale(${ki});">${ICONS[def.icon]()}</span>`)
 ;
     if (def.strip) {
       // 帯 (29)。3 コマとも同じ幅にするので、気温 / 降水 / 風を並べても縦がそろう。
@@ -2918,7 +3009,7 @@
       div.innerHTML = rowsH.join('') + '<span class="anchor"></span>';
     } else {
       const showVal = !(f & 2);   // f の bit 1 = 値を出さない (アイコンだけ)
-      const sample = isSv(t) ? svSample(e) : isText(t) ? (ttOf(e) || def.sample) : isStock(t) ? stkValue(t, f) : isBall(t) ? ballSample(t) : isGolfSt(t) ? golfStatus(t) : isGolf(t) ? golfSample(t) : (t === 2 && !splitDate) ? 'Fri Sep 4' : cityOf(e) ? citySample(t, cityOf(e)) : def.sample;
+      const sample = isSv(t) ? svSample(e) : isText(t) ? (ttOf(e) || def.sample) : isStock(t) ? stkValue(t, f) : isBall(t) ? ballSample(t) : isGolfSt(t) ? golfStatus(t) : isGolf(t) ? golfSample(t) : (t === 2 && !splitDate) ? 'Fri Sep 4' : t === 2 ? dateSample(e) : cityOf(e) ? citySample(t, cityOf(e)) : def.sample;
       const lay = arrOf(e);       // 0 アイコン左 / 1 アイコン右 / 2 アイコン上
       // 太字で右へ伸びた分 (bo) は値の幅に含める = 実機の「文字幅 + bo」。アイコン右 (arr 1) でもアイコンが bo だけ離れる。
       // 縦積み (アイコン上) の時の間隔。実機は「アイコンの箱 → 文字の行」を**隙間なしで積む**ので、
@@ -3252,6 +3343,7 @@
     mk: (st.mk || []).some((c) => c >= 0) ? st.mk : undefined, mv: (st.mv || []).some((v) => v === 0) ? st.mv : undefined,
     // ms = 部品ごとのメーターの組 (2026-09-26)。1 組 = 指標 4 + 弧の色 4 + 下地の色 4 + 表示 4。
     ms: (st.ms || []).length ? st.ms.map(msOut) : undefined,
+    df: dfOut(),   // 日付の書式 (部品の 13 番目の番号ごとに型・月名・曜日名。2026-11-30)
     tt: (() => { const n = st.el.filter((x) => isText(x[0])).length; if (!n) return undefined;
       const out = []; for (let i = 0; i < TT_MAX; i++) out.push(ttClean((st.tt || [])[i] || ''));
       while (out.length && out[out.length - 1] === '') out.pop();     // 後ろの空きは送らない
@@ -3823,6 +3915,7 @@
         ${!none && all.every((x) => x[0] === 62) ? `<div class="field" title="Which numbers the rim shows"><span>Numbers</span><span class="cb units" id="frimnum">${
           [[0, '12 3 6 9'], [1, 'All 12'], [2, 'Roman']].map(([v, lb]) => `<button type="button" data-v="${v}" class="${all.every((x) => rimNum(x) === v) ? 'on' : ''}">${lb}</button>`).join('')
         }</span></div>` : ''}
+        ${DATE_FMT_LIVE && !none && all.every((x) => x[0] === 2) ? dateRows(e, all) : ''}
         ${allCityClock ? `<div class="field" title="Show the time in another city. Summer time is followed automatically."><span>Time zone</span><select id="ftz">${
           [`<option value="0" ${all.every((x) => cityOf(x) === 0) ? 'selected' : ''}>This watch's time</option>`].concat(
             TZ_CITIES.map((c) => [c, tzOffsetNow(c[3])]).sort((a, b) => a[1] - b[1]).map(([c, off]) =>
@@ -4099,6 +4192,10 @@
       rimBar.addEventListener('change', () => put(true));
     }
     box.querySelectorAll('#frimnum button').forEach((b) => b.addEventListener('click', () => each((x) => { rimGrow(x); x[8] = +b.dataset.v; })));
+    const fdreg = $('fdreg');   // 日付の書式: 地域を替えても日付・曜日の型の番号は残す (その地域に無ければ 1 番目)
+    if (fdreg) fdreg.addEventListener('change', (ev) => each((x) => { if (x[0] !== 2) return; const s = dateSpec(x); dateSet(x, +ev.target.value, s.di, s.wi); }));
+    box.querySelectorAll('#fdfmt button').forEach((b) => b.addEventListener('click', () => each((x) => { if (x[0] !== 2) return; const s = dateSpec(x); dateSet(x, s.r.id, +b.dataset.v, s.wi); })));
+    box.querySelectorAll('#fdwfmt button').forEach((b) => b.addEventListener('click', () => each((x) => { if (x[0] !== 2) return; const s = dateSpec(x); dateSet(x, s.r.id, s.di, +b.dataset.v); })));
     box.querySelectorAll('#frimol button').forEach((b) => b.addEventListener('click', () => each((x) => { if (!ARCSET[x[0]]) return; rimOlGrow(x); x[11] = +b.dataset.v; })));
     const olPk = $('frimolc');
     if (olPk) {
@@ -4744,6 +4841,7 @@
         const bv = Number(e[11]);   // 12 番目 = 部品ごとの太字 (0-2)。無ければ全体に従う
         if (bv === 0 || bv === 1 || bv === 2) { while (n.length < 10) n.push(0); if (n.length < 11) n.push(DEF_IG); n.push(bv); }
       }
+      if (n[0] === 2 && dateCodeOk(Number(e[12]))) { while (n.length < 10) n.push(0); if (n.length < 11) n.push(DEF_IG); if (n.length < 12) n.push(-1); n.push(Number(e[12])); }   // 13 番目 = 日付の書式
       el.push(n);
     }
     migrateDate(el);

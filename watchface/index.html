@@ -22,7 +22,8 @@
   header { display: flex; align-items: baseline; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
   header h1 { font-size: 19px; font-weight: 600; margin: 0; letter-spacing: .01em; }
   header .sub { color: var(--ink-2); font-size: 14px; }
-  #shelfcount.full { color: var(--danger); font-weight: 600; }
+  #shelfcount.full, #shelfcount2.full { color: var(--danger); font-weight: 600; }
+  .tier #shelfcount2 { font-size: 13px; }   /* 4 Collection の見出しにも数 (2026-12-06 ユーザー指示) */
   header .spacer { flex: 1; }
   /* 上のバーのサインイン (2026-11-22): 状態と入力を 1 行に細く */
   #hsign { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 13px; color: var(--ink-2); align-self: center; white-space: nowrap; }
@@ -561,7 +562,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-05 20:05</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-06 07:21</span>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -685,7 +686,7 @@
       </div>
     </div>
     <div class="shelfbox box">
-      <div class="tier"><span class="num">4</span><span class="name">Collection</span><span class="what">Save the edited dial to the collection area, then upload it to your Garmin Watch.</span></div>
+      <div class="tier"><span class="num">4</span><span class="name">Collection</span><span class="muted" id="shelfcount2"></span><span class="what">Save the edited dial to the collection area, then upload it to your Garmin Watch.</span></div>
       <div class="ctl" id="targetrow" hidden><span>Send to</span><span id="targetsel" style="display:flex;gap:8px;flex-wrap:wrap"></span></div>
       <div class="grp">
         <div class="status" id="syncstatus"></div>
@@ -5092,15 +5093,16 @@
     const wrap = $('shelf'); const id = devId();
     if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) { wrap.innerHTML = '<span class="muted">Enter the Device ID to see your collection.</span>'; return; }
     try { const r = await fetch($('api').value + '/shelf?device_id=' + encodeURIComponent(id), { headers: authHeaders() });
-      if (r.status === 401) { wrap.innerHTML = `<span class="status warn">${authMsg(await r.json().catch(() => null))}.</span>`; SHELF.items = []; $('shelfcount').textContent = ''; return; }
+      if (r.status === 401) { wrap.innerHTML = `<span class="status warn">${authMsg(await r.json().catch(() => null))}.</span>`; SHELF.items = []; $('shelfcount').textContent = $('shelfcount2').textContent = ''; return; }
       if (!r.ok) throw new Error(r.status); const j = await r.json();
       SHELF.items = j.items || []; SHELF.max = j.max || 30;
       SHELF.next = Number(j.next) || (SHELF.items.reduce((m, it) => Math.max(m, it.n), 0) + 1); } catch (e) { return; }
     shelfName(); loadAuthor(); loadLinks();
     wrap.innerHTML = '';
-    $('shelfcount').textContent = `${SHELF.items.length} of ${SHELF.max} saved`;
-    { const full = SHELF.max > 0 && SHELF.items.length >= SHELF.max, c = $('shelfcount');   // 満杯は赤で知らせる (2026-11-22 ユーザー指示)
-      c.classList.toggle('full', full); c.title = full ? `Your collection is full (${SHELF.max}). Delete an item to save a new one.` : ''; }
+    // 数は Dial の Save の隣と 4 Collection の見出しの 2 か所 (見出しは 2026-12-06 ユーザー指示)
+    { const full = SHELF.max > 0 && SHELF.items.length >= SHELF.max;   // 満杯は赤で知らせる (2026-11-22 ユーザー指示)
+      for (const c of [$('shelfcount'), $('shelfcount2')]) { c.textContent = `${SHELF.items.length} of ${SHELF.max} saved`;
+        c.classList.toggle('full', full); c.title = full ? `Your collection is full (${SHELF.max}). Delete an item to save a new one.` : ''; } }
     if (!SHELF.items.length) { wrap.innerHTML = '<span class="muted">Nothing saved yet — Save to collection keeps the dial above here.</span>'; return; }
     for (const it of SHELF.items) {
       const d = document.createElement('div'); d.className = 'item'; d.dataset.n = it.n;

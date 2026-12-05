@@ -40,6 +40,7 @@
   <span>🌐</span>
   <button class="lang-btn active" onclick="setLang('en')" id="btn-en">English</button>
   <button class="lang-btn" onclick="setLang('ja')" id="btn-ja">日本語</button>
+  <button class="lang-btn" onclick="setLang('es')" id="btn-es">Español</button>
 </div>
 <nav>
   <a href="../../seawatch/" style="display:flex; align-items:center; gap:10px; text-decoration:none; color:inherit;">
@@ -186,6 +187,76 @@
       <li>問い合わせ (共有ページの問題の連絡もこちら): <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a></li>
     </ul>
   </div>
+
+  <div class="lang-block hidden" id="content-es">
+    <h1>Política de privacidad de Seabook</h1>
+    <p class="updated">Última actualización: 3 de diciembre de 2026</p>
+    <p>Seabook es un servicio de bitácora del mar que opera Easymoat. Se usa vinculándolo con SeaWatch, nuestra app para relojes Garmin.</p>
+
+    <h2>Qué recibe Seabook</h2>
+    <ul>
+      <li><strong>Tu reloj vinculado:</strong> el Device ID de tu Garmin, que se usa una sola vez para vincular tu reloj con Seabook. No se necesita correo electrónico ni nombre.</li>
+      <li><strong>Registros:</strong> la hora y la posición en el momento en que pulsas el botón de registro en tu reloj, junto con el viento, las olas y la marea que mostraba tu reloj en ese momento.</li>
+      <li><strong>Lo que tú añades:</strong> fotos, especie, talla, notas y Mis puntos (nombre y posición).</li>
+      <li><strong>Registros de acceso:</strong> cuando abres las páginas de Seabook, tu dirección IP y la hora se guardan en los registros de nuestro servidor durante 7 días.</li>
+      <li><strong>Datos de ubicación de las fotos:</strong> los datos de ubicación y del dispositivo incrustados en las fotos (Exif) se eliminan antes de guardarlas.</li>
+    </ul>
+
+    <h2>Qué no recibe</h2>
+    <ul>
+      <li>Tu posición cuando tu reloj no está vinculado o cuando no has pulsado el botón de registro, ni tu recorrido.</li>
+      <li>Tus contactos, identificadores de publicidad ni datos de otras apps.</li>
+    </ul>
+
+    <h2>Para qué lo usamos</h2>
+    <ul>
+      <li>Para crear tu bitácora y mostrarla en tu teléfono y tu computadora.</li>
+      <li>Para mostrar Mis puntos en el mapa de tu reloj.</li>
+      <li>Salvo cuando la ley lo exija, no lo vendemos, no lo usamos para publicidad y no se lo damos a nadie más.</li>
+    </ul>
+
+    <h2>Quién puede verlo</h2>
+    <ul>
+      <li>Solo tú, la persona que vinculó el reloj, puedes ver tu bitácora.</li>
+      <li>Lo que <strong>compartas</strong> lo puede ver cualquier persona que tenga ese enlace (sin iniciar sesión). Las páginas compartidas muestran la posición exacta de sus registros.</li>
+      <li>Puedes desactivar un enlace en cualquier momento, pero no podemos borrar lo que alguien haya guardado antes de que lo desactivaras.</li>
+      <li>Las páginas compartidas no aparecen en los buscadores.</li>
+      <li>Mis puntos nunca aparecen en las páginas compartidas.</li>
+      <li>Tú eres responsable de los lugares y las personas que aparecen en las fotos que compartes.</li>
+    </ul>
+
+    <h2>Dónde se guarda y servicios externos</h2>
+    <ul>
+      <li>Los registros y los datos se guardan en servidores de Render, una empresa de Estados Unidos. Las copias de seguridad las guardan Render y GitHub, ambas de Estados Unidos. Si usas Seabook desde fuera de Estados Unidos, tu información queda confiada a estas empresas estadounidenses.</li>
+      <li>Los mapas los proporciona Apple (Apple MapKit). Cuando abres un mapa, tu navegador carga directamente desde Apple el mapa de la zona que aparece en pantalla (alrededor del registro, cuando abres uno), por lo que Apple recibe tu dirección IP y la zona que estás viendo. Lo mismo ocurre con cualquier persona que vea una página que compartas. Apple no recibe tu nombre, tu cuenta de Seabook ni tus notas y fotos. El servidor de Easymoat solo crea un permiso de corta duración para mostrar el mapa; nunca enviamos tus registros ni Mis puntos a Apple. Para saber cómo trata Apple estos datos, consulta la Política de privacidad de Apple (<a href="https://www.apple.com/legal/privacy/">https://www.apple.com/legal/privacy/</a>).</li>
+      <li>Los valores de viento, olas y marea vienen de tu reloj. Las posiciones de los registros nunca se envían a servicios meteorológicos.</li>
+    </ul>
+
+    <h2>Cuánto tiempo lo guardamos y cómo borrarlo</h2>
+    <ul>
+      <li>Los registros, las fotos y Mis puntos se guardan hasta que los borres.</li>
+      <li>Puedes borrarlos uno por uno o borrarlo todo; al borrarlo todo, también se desvincula tu reloj.</li>
+      <li>Los datos borrados se eliminan de nuestros servidores de inmediato y de las copias de seguridad en un plazo de 30 días.</li>
+      <li>Si desvinculas el reloj en sus ajustes, no se envía nada más.</li>
+    </ul>
+
+    <h2>Edad</h2>
+    <ul>
+      <li>Seabook no es para menores de 13 años, ni para menores de una edad mayor que establezca la ley del lugar donde vives.</li>
+    </ul>
+
+    <h2>Cambios en esta política</h2>
+    <ul>
+      <li>Publicaremos los cambios en esta página. Si son cambios importantes, como recibir nuevos tipos de datos, también te avisaremos en tu reloj o en Seabook antes de usar esos datos nuevos.</li>
+    </ul>
+
+    <h2>Quién opera Seabook y cómo contactarnos</h2>
+    <ul>
+      <li>Operado por: Easymoat</li>
+      <li>Contacto (también para problemas con una página compartida): <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a></li>
+    </ul>
+    <p>Esta es una traducción de la versión en inglés. Si hay alguna diferencia, prevalece la versión en inglés.</p>
+  </div>
 </main>
 
 <footer>
@@ -196,27 +267,21 @@
 
 <script>
 function setLang(lang) {
-  var en = document.getElementById('content-en');
-  var ja = document.getElementById('content-ja');
-  if (lang === 'ja') {
-    en.classList.add('hidden'); ja.classList.remove('hidden');
-    document.documentElement.lang = 'ja';
-    document.getElementById('lnk-home').textContent = '← SeaWatch';
-    document.getElementById('lnk-all').textContent = 'プライバシーポリシー一覧';
-  } else {
-    ja.classList.add('hidden'); en.classList.remove('hidden');
-    document.documentElement.lang = 'en';
-    document.getElementById('lnk-home').textContent = '← SeaWatch';
-    document.getElementById('lnk-all').textContent = 'All privacy policies';
-  }
-  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-  document.getElementById('btn-ja').classList.toggle('active', lang === 'ja');
+  if (lang !== 'ja' && lang !== 'es') { lang = 'en'; }
+  var all = { en: 'All privacy policies', ja: 'プライバシーポリシー一覧', es: 'Todas las políticas de privacidad' };
+  ['en', 'ja', 'es'].forEach(function (l) {
+    document.getElementById('content-' + l).classList.toggle('hidden', l !== lang);
+    document.getElementById('btn-' + l).classList.toggle('active', l === lang);
+  });
+  document.documentElement.lang = lang;
+  document.getElementById('lnk-home').textContent = '← SeaWatch';
+  document.getElementById('lnk-all').textContent = all[lang];
   try { localStorage.setItem('em_lang', lang); } catch (e) {}
 }
 (function () {
   var saved = 'en';
   try { saved = localStorage.getItem('em_lang') || localStorage.getItem('pl_lang') || 'en'; } catch (e) {}
-  if (saved === 'ja') { setLang('ja'); }
+  if (saved === 'ja' || saved === 'es') { setLang(saved); }
 })();
 </script>
 </body>

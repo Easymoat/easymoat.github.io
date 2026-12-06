@@ -56,7 +56,7 @@
     </div>
 
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: December 4, 2026</p>
+    <p class="updated">Last updated: December 6, 2026</p>
 
     <p>PulseLink is a Garmin Connect IQ app operated by <strong>Easymoat</strong> (sole proprietor: Yoshicchi). This Privacy Policy explains what data PulseLink processes, why, and the choices you have. By using PulseLink you agree to this policy.</p>
 
@@ -71,10 +71,10 @@
     <ul>
       <li><strong>Identity data</strong> — your watch's Device ID (an identifier the watch already carries) and a nickname you choose. This is the whole of what identifies you to us: we hold no email address, no password, and no real name. To confirm that a reinstalled app belongs to the same watch, we also keep a one-way fingerprint derived from the watch's own device identifier. The identifier itself is not stored and cannot be recovered from the fingerprint. We also keep the date (not the time) of your watch's most recent connection, only to operate the service; it is deleted together with your other data.</li>
       <li><strong>Activity &amp; health data</strong> — heart rate, step count, and distance, read from your Garmin device. These are shared in real time with the people you are connected with, within the level of each connection (see Section 4).</li>
-      <li><strong>Location data (optional)</strong> — only within a connection or group at the "+ Location" level: your current position is read from your Garmin device and shown to those people on the radar and the map. It is used for that purpose only. Your watch sends your position only while at least one such connection exists. Lowering the level or ending the connection stops it.</li>
+      <li><strong>Location data (optional)</strong> — only within a connection or group at the "+ Location" level: your current position is read from your Garmin device and shown to those people on the map. It is used for that purpose only. Your watch sends your position only while at least one such connection exists. Lowering the level or ending the connection stops it.</li>
       <li><strong>Connection data</strong> — who you are connected with, the level of each connection, the groups you create and their members, pending invitations, and the template messages you send. If you share your phone camera, we also keep whether camera sharing is on, which connected people you share it with, and whose camera you have chosen to view.</li>
       <li><strong>Payment data</strong> — handled entirely by Stripe. We never see, receive, or store your card number. We only receive a subscription status (active / expired) from Stripe.</li>
-      <li><strong>Map area (map home only)</strong> — to draw the map, the watch sends its approximate position rounded to the map's grid — about 25 m at the closest range, coarser at wider ranges. We keep the map tiles we build, but not which watch asked for which area.</li>
+      <li><strong>Map area (full version, when you open the map)</strong> — to draw the map, the watch sends its approximate position rounded to the map's grid — about 50 m at the closest range, coarser at wider ranges (when you are moving fast, also the next area ahead). We keep the map tiles we build, but not which watch asked for which area. To prevent abuse we count requests per watch for a short time, in server memory only.</li>
       <li><strong>Trail map (optional)</strong> — when you plan a hike, the watch sends the positions of the peaks you pick (2 to 20 points) so we can work out the route and build its map images. We keep the routes and images we build, keyed to the route itself, not to your watch. To prevent abuse we count requests per watch for a short time, in server memory only. Map data © OpenStreetMap contributors.</li>
       <li><strong>Accident hotspot alerts (optional, beta trial)</strong> — while you have this turned on (it is off by default), the watch sends its approximate position, rounded to about 1 km, so we can return the accident hotspots within about 3 km. We do not store these positions or write them to our logs. Hotspot data:
         <ul>
@@ -92,9 +92,9 @@
     <ul>
       <li>To tell one watch from another, so your data goes to you and not to someone else (Device ID).</li>
       <li>To show your heart rate, steps, distance and other data to the people you are connected with, within the level of each connection.</li>
-      <li>At the + Location level, to show your current position to those people on the radar and the map.</li>
+      <li>At the + Location level, to show your current position to those people on the map.</li>
       <li>To deliver template messages between the people you are connected with.</li>
-      <li>To draw the map on your watch face, if you choose that home screen (using the rounded map area above).</li>
+      <li>To draw the map when you open it (using the rounded map area above).</li>
       <li>To work out the hiking route you plan and draw the trail map on your watch, if you use Trail map.</li>
       <li>To tell you about accident hotspots near you, if you turn on accident hotspot alerts.</li>
       <li>To manage full-version purchases via Stripe.</li>
@@ -177,7 +177,7 @@
     </div>
 
     <h1>プライバシーポリシー</h1>
-    <p class="updated">最終更新日: 2026年12月4日</p>
+    <p class="updated">最終更新日: 2026年12月6日</p>
 
     <p>PulseLink は <strong>Easymoat</strong>（個人事業主: Yoshicchi）が運営する Garmin Connect IQ アプリです。本ポリシーは、PulseLink が取り扱うデータの内容・目的・お客様の選択肢を説明します。PulseLink をご利用いただくことで、本ポリシーに同意したものとみなされます。</p>
 
@@ -192,10 +192,10 @@
     <ul>
       <li><strong>本人識別情報</strong> — ウォッチが元々持っている Device ID と、お客様が設定するニックネーム。当社がお客様を識別する情報はこれで全てです。メールアドレス・パスワード・お名前は保持していません。アプリを入れ直した時に同じウォッチであることを確認するため、ウォッチ固有の識別子から作った一方向の照合値も保持します。識別子そのものは保存せず、照合値から元に戻すこともできません。また、サービスの運用のため、ウォッチが最後に接続した日付 (時刻は含みません) も保持します。この記録は他のデータと同時に削除されます。</li>
       <li><strong>アクティビティ・健康データ</strong> — Garmin デバイスから読み取る心拍数・歩数・距離。つながっている人と、つながりごとのレベルの範囲で（第 4 項参照）リアルタイムで共有されます。</li>
-      <li><strong>位置情報（任意）</strong> — 「+ Location」のレベルのつながりまたはグループの中だけで、現在地を Garmin デバイスから読み取り、その相手のレーダーと地図に表示します。用途はこれに限られます。ウォッチが位置を送るのは、そのようなつながりが 1 つ以上ある間だけです。レベルを下げるか、つながりを解消すると止まります。</li>
+      <li><strong>位置情報（任意）</strong> — 「+ Location」のレベルのつながりまたはグループの中だけで、現在地を Garmin デバイスから読み取り、その相手の地図に表示します。用途はこれに限られます。ウォッチが位置を送るのは、そのようなつながりが 1 つ以上ある間だけです。レベルを下げるか、つながりを解消すると止まります。</li>
       <li><strong>つながりのデータ</strong> — つながっている相手、つながりごとのレベル、作成したグループとそのメンバー、保留中の招待、送った定型メッセージ。スマートフォンのカメラを共有する場合は、共有の ON/OFF、共有している相手、見るカメラとして選んだ相手も保持します。</li>
       <li><strong>決済情報</strong> — すべて Stripe が処理します。当社はカード番号を一切閲覧・受領・保存しません。Stripe からは購入の状態のみを受け取ります。</li>
-      <li><strong>地図の範囲（地図のホームを選んだ場合のみ）</strong> — 地図を描くために、ウォッチはおおよその位置を地図のマス目に丸めて送ります（いちばん狭い範囲で約 25 m、広い範囲ではより粗くなります）。作成した地図のタイルは保持しますが、どのウォッチがどの範囲を求めたかは記録しません。</li>
+      <li><strong>地図の範囲（有料版で地図を開いた場合）</strong> — 地図を描くために、ウォッチはおおよその位置を地図のマス目に丸めて送ります（いちばん狭い範囲で約 50 m、広い範囲ではより粗くなります。速く動いている時は、進む先の範囲も送ります）。作成した地図のタイルは保持しますが、どのウォッチがどの範囲を求めたかは記録しません。乱用を防ぐため、ウォッチごとの要求の回数を短い間だけサーバーのメモリー上で数えます。</li>
       <li><strong>登山マップ（Trail map、任意）</strong> — 山行を計画する時、ウォッチは選んだ山の位置（2〜20 点）を送ります。コースを求めて地図の画像を作るためです。作成したコースと画像は保持しますが、コースそのものに結び付けて保存し、ウォッチとは結び付けません。乱用を防ぐため、ウォッチごとの要求の回数を短い間だけサーバーのメモリー上で数えます。地図データ © OpenStreetMap contributors。</li>
       <li><strong>事故の多い地点の知らせ（任意・β の試験）</strong> — オンにしている間（最初はオフ）、ウォッチは約 1 km に丸めたおおよその位置を送り、周り約 3 km の事故の多い地点を受け取ります。この位置は保存せず、ログにも書きません。地点のデータ：
         <ul>
@@ -213,9 +213,9 @@
     <ul>
       <li>どのウォッチかを識別し、データが他の方に混ざらないようにするため（Device ID）。</li>
       <li>つながっている人に、つながりごとのレベルの範囲で、心拍数・歩数・距離などのデータを表示すること。</li>
-      <li>+ Location のレベルで、その相手のレーダーと地図に現在地を表示すること。</li>
+      <li>+ Location のレベルで、その相手の地図に現在地を表示すること。</li>
       <li>つながっている人との定型メッセージの送受信。</li>
-      <li>地図のホームを選んだ場合に、ウォッチフェイスの地図を描くこと（上記の丸めた地図の範囲を使います）。</li>
+      <li>地図を開いた時に、その地図を描くこと（上記の丸めた地図の範囲を使います）。</li>
       <li>登山マップを使う場合に、計画した山行のコースを求め、ウォッチに登山マップを描くこと。</li>
       <li>事故の多い地点の知らせをオンにした場合に、近くの事故の多い地点を知らせること。</li>
       <li>Stripe を通じた有料版の購入の管理。</li>

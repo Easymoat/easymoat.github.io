@@ -562,7 +562,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-06 09:10</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-06 19:50</span>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -880,9 +880,9 @@
     24: { name: 'Altitude',  grp: 'wx',    sample: '45m',    icon: 'altitude',  iw: 26 },
     // 27-29 = Open-Meteo forecast fetched by the watch's background service (server /api/wf/forecast), 2026-09-06
     27: { name: 'Today hi/lo', grp: 'wx',  sample: '31°/24°', icon: 'hilo',     iw: 16 },
-    28: { name: 'Rain today', grp: 'wx',   sample: '40%',    icon: 'umbrella',  iw: 26 },
+    28: { name: 'Rain now',   grp: 'wx',   sample: '40%',    icon: 'umbrella',  iw: 26 },
     29: { name: 'Now 1h 2h', grp: 'wx',    sample: '29°',    icon: 'weather',   iw: 34, strip: 3 },
-    25: { name: 'Precip %',  grp: 'wx',    sample: '40%',    icon: 'umbrella',  iw: 26 , hidden: true },   // removed from the palette 2026-09-06 (Garmin's current-hour value; use 28 Rain today). Kept so saved faces still render.
+    25: { name: 'Precip %',  grp: 'wx',    sample: '40%',    icon: 'umbrella',  iw: 26 , hidden: true },   // removed from the palette 2026-09-06 (Garmin's current-hour value; use 28 Rain now). Kept so saved faces still render.
     26: { name: 'Moon age',  grp: 'wx',    sample: moonAgeStr(), icon: 'moon',  iw: 26 },
     // 41-43 = グラフ (2026-09-19)。s = 大きさ (0 小 / 1 大)。心拍とストレスは 6 時間、歩数は過去 7 日 (今日を含む)。
     // 心拍は時計の記録 (SensorHistory)、ストレスは記録が無い機種が多いので文字盤が 5 分ごとに自分で測って貯める。
@@ -1875,7 +1875,7 @@
 
   // ── Material Design Icons (Pictogrammers, @mdi/svg 7.4.47) — Apache License 2.0 (2026-09-19 ユーザー決定) ──
   //   2026-09-30 ユーザー決定: 心拍 = Material Symbols (Google, @material-symbols/svg-400 0.47.5 rounded fill、Apache 2.0) の ecg_heart、
-  //   Body Battery = MDI battery-heart-variant、傘 (Precip % / Rain today / 予報の帯) = Material Symbols の umbrella。'ms:' は Material Symbols
+  //   Body Battery = MDI battery-heart-variant、傘 (Precip % / Rain now / 予報の帯) = Material Symbols の umbrella。'ms:' は Material Symbols
   //   (960 単位の viewBox)。枠の取り方は同じ (インクの外接矩形の長い辺 + 余白 = 正方形)。
   // 体の組 (10-17)・通知 (40)・天気の組 (20/21/23/24/25/28/29) で使う (天気も 2026-09-19 ユーザー判断で MDI、ウォッチ b0919e)。
   // 据え置き: 3 電池 / 22 風 (向きで回る矢印) / 26 月齢 / 27 最高最低。
@@ -2250,7 +2250,7 @@
   // 弧のメーターに出せる指標。id は部品の種別と同じ。ratio はプレビュー用の見本の割合。
   // 心拍 (10) は「安静時 〜 高い時」の間で測る (2026-09-20 ユーザー決定)。両端は下の HR_DEF / st.hr。
   const METERS = [[0, 'none', 0], [3, 'Battery', 0.85], [11, 'Steps', 0.84],
-                  [15, 'Body Battery', 0.75], [16, 'Stress', 0.32], [10, 'Heart rate', 0], [21, 'Humidity', 0.55], [28, 'Rain today', 0.4]];
+                  [15, 'Body Battery', 0.75], [16, 'Stress', 0.32], [10, 'Heart rate', 0], [21, 'Humidity', 0.55], [28, 'Rain now', 0.4]];
   const HR_DEF = { lo: 0, hi: 0, col: 0 };   // 0 = 実機まかせ (安静時心拍 / 最大心拍)。col 1 = 心拍で色分け
   const HR_NOW = 72;                         // 見本の心拍 (心拍の部品の見本と同じ)
   const hrLo = () => { const v = Number((st.hr || [])[0]); return (Number.isFinite(v) && v >= 30 && v <= 200) ? Math.round(v) : 0; };

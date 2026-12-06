@@ -103,6 +103,10 @@
   .plan-price { font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800; color: var(--text); line-height: 1; margin-bottom: 4px; }
   .plan-price-unit { font-size: 18px; color: var(--muted); font-weight: 500; }
   .plan-note { font-size: 12px; color: var(--muted); margin-bottom: 24px; }
+  .plan-notice { background: var(--accent-light); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; margin: 0 auto 28px; max-width: 760px; font-size: 14px; line-height: 1.7; text-align: left; }
+  .plan-notice strong { display: block; margin-bottom: 4px; }
+  .plan-notice p { margin: 0 0 6px; }
+  .plan-notice p:last-child { margin-bottom: 0; font-size: 13px; }
   .plan-features { list-style: none; margin-bottom: 28px; }
   .plan-features li { font-size: 14px; color: var(--text2); padding: 7px 0; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
   .plan-features li.included::before { content: '✓'; color: var(--accent); font-weight: 700; flex-shrink: 0; }
@@ -443,7 +447,12 @@
     <div class="section-header">
       <div class="section-tag" data-en="Plans" data-ja="プラン">Plans</div>
       <h2 data-en="Start with 14 days of everything" data-ja="まず 14 日間、すべて使えます">Start with 14 days of everything</h2>
-      <p class="section-desc" data-en="To connect with someone, you each need the full version or an active trial. It also adds the camera and the map." data-ja="人とつながるには、2 人ともに有料版か有効なトライアルが要ります。カメラと地図も使えるようになります。">To connect with someone, you each need the full version or an active trial. It also adds the camera and the map.</p>
+      <p class="section-desc" data-en="The full version adds more connections, groups, the map and the camera. After the trial you keep one connection for free." data-ja="有料版では、つながりを増やせ、グループ、地図、カメラが使えます。トライアルの後も、1 名とのつながりは無料で残ります。">The full version adds more connections, groups, the map and the camera. After the trial you keep one connection for free.</p>
+    </div>
+    <div class="plan-notice">
+      <strong data-en="Notice (December 6, 2026): the free version changes with V3.1.0" data-ja="お知らせ (2026 年 12 月 6 日): V3.1.0 から無料の範囲が変わりました">Notice (December 6, 2026): the free version changes with V3.1.0</strong>
+      <p data-en="From V3.1.0, the map (including the former Radar), saving places and navigating to them, and accident-spot alerts are part of the full version. After the trial, the free version keeps the list with one connection, messages, the complication and glance, and one picture slot. Places you have saved stay on your watch, and you can use them again when you buy the full version. The features and price of the full version do not change." data-ja="V3.1.0 から、地図 (レーダーを含む)、地点の保存とそこへの案内、事故の多い地点の知らせは、有料版の機能になります。無料 (トライアル後) で使えるのは、つながり 1 名との一覧、メッセージ、コンプリケーションとグランス、画像スロット 1 枚です。保存した地点はウォッチに残り、有料版を買えば再び使えます。有料版の機能と価格は変わりません。">From V3.1.0, the map (including the former Radar), saving places and navigating to them, and accident-spot alerts are part of the full version. After the trial, the free version keeps the list with one connection, messages, the complication and glance, and one picture slot. Places you have saved stay on your watch, and you can use them again when you buy the full version. The features and price of the full version do not change.</p>
+      <p><a href="terms/" data-en="Terms of Use" data-ja="利用規約">Terms of Use</a> · <a href="privacy/" data-en="Privacy Policy" data-ja="プライバシーポリシー">Privacy Policy</a> <span data-en="(last updated December 6, 2026)" data-ja="(最終更新 2026 年 12 月 6 日)">(last updated December 6, 2026)</span></p>
     </div>
     <div class="pricing-grid">
 
@@ -473,13 +482,14 @@
         <div class="plan-price">$0<span class="plan-price-unit" data-en="/forever" data-ja="/ずっと無料">/forever</span></div>
         <div class="plan-note" data-en="No subscription · No credit card" data-ja="サブスク不要 · クレジットカード不要">No subscription · No credit card</div>
         <ul class="plan-features">
-          <li class="included" data-en="The list, just for you" data-ja="自分だけの一覧">The list, just for you</li>
+          <li class="included" data-en="The list with 1 person" data-ja="つながり 1 名との一覧">The list with 1 person</li>
+          <li class="included" data-en="Messages, complication and glance with that person" data-ja="その 1 名とのメッセージ、コンプリケーション、グランス">Messages, complication and glance with that person</li>
           <li class="included" data-en="The Image screen: clock and 16 live values" data-ja="Image の画面 (時計と 16 の値)">The Image screen: clock and 16 live values</li>
           <li class="included" data-en="1 picture slot" data-ja="画像スロット 1 枚">1 picture slot</li>
-          <li style="color: var(--muted2);" data-en="No connections, groups or map" data-ja="つながり、グループ、Map は使えません">No connections, groups or map</li>
+          <li style="color: var(--muted2);" data-en="No groups, map, saved places or accident spots" data-ja="グループ、Map、登録地点、事故の多い地点は使えません">No groups, map, saved places or accident spots</li>
           <li style="color: var(--muted2);" data-en="No phone camera, no Viewer" data-ja="スマホカメラと Viewer は使えません">No phone camera, no Viewer</li>
         </ul>
-        <div class="plan-sub" data-en="After the trial, PulseLink keeps working on your own watch, with no time limit." data-ja="トライアルの後も、自分のウォッチだけなら期限なく使えます。">After the trial, PulseLink keeps working on your own watch, with no time limit.</div>
+        <div class="plan-sub" data-en="After the trial, PulseLink keeps working with one person, with no time limit." data-ja="トライアルの後も、1 名とのつながりは期限なく使えます。">After the trial, PulseLink keeps working with one person, with no time limit.</div>
       </div>
 
     </div>

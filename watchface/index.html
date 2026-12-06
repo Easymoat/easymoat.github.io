@@ -562,7 +562,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-06 07:36</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-06 09:10</span>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -2113,7 +2113,8 @@
   // 2026-10-31 (The Face c95662a、ユーザー指示): 時計の書体の既定を全機種で Roboto Condensed に (FACE = [Condensed, Roboto])。
   //   Roboto のある機種も Condensed で描く。Condensed の入っていない Venu 3 / 3S だけ Roboto のまま (NO_COND)
   const NO_COND = new Set(['venu3', 'venu3s']);
-  let COND_LIVE = false;
+  //   2026-12-06 The Face V1.2.0 (e26e26b・c95662a 入り) がストアに出たので true
+  let COND_LIVE = true;
   window.__fcCondLive = (v) => { COND_LIVE = !!v; };   // 回帰試験用
   // DATE_FMT_LIVE = 日付の国・地域 (df) を読める The Face がストアに出たら true。それまでは設定欄を出さない
   //   (古い時計は df を読まず "Sep 4" のまま描くので、選べるとプレビューと食い違う)。読み込んだ面の書式は保つ

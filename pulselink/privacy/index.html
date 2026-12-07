@@ -84,6 +84,7 @@
           <li>Germany: Unfallatlas, © Statistische Ämter des Bundes und der Länder, 2024–2025. <a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0</a> (www.govdata.de/dl-de/by-2-0).</li>
         </ul>
         The UK, French and German data are processed by PulseLink: accidents within 20 m of each other are grouped into one spot, and only spots with 4 or more accidents are used.</li>
+      <li><strong>Weather (when the Image weather or weather sharing is on)</strong> — while PulseLink is open, the watch sends its position (to about 10 m) to our server every 30 minutes or after moving 5 km. Our server asks Open-Meteo for the forecast with that position; Open-Meteo receives only the position and our server's address, never your Device ID or name. We do not store these positions or write them to our logs.</li>
     </ul>
     <p>We do <strong>not</strong> collect your name, address, contacts, or any advertising identifiers, and we do <strong>not</strong> build a location history or movement track. PulseLink contains no third-party advertising or analytics SDKs. Your position is sent only within a connection at the + Location level, and only your <strong>latest</strong> position — never a stored trail of where you have been.</p>
     <p><strong>On-device profile reading (not collected).</strong> To draw certain on-watch displays — the heat-stress advisory and the body-metrics bar — PulseLink reads your weight, age and resting heart rate from your Garmin user profile. This happens only on your watch to render those displays; this profile data is <strong>never transmitted to our server, stored, or shared with anyone</strong>.</p>
@@ -109,6 +110,7 @@
       <li><strong>The Face (Face Composer), if you link it.</strong> When you link a Face Composer dial to this watch with your Web code, that dial receives your approximate position as the place for its weather and the picture from PulseLink Cam. Sign out web on the watch removes the link.</li>
       <li><strong>Pulsebook (web).</strong> People you are connected with can also see what your level allows on Pulsebook, our web page, after signing in with the Web code of their own watch. At the + Location level they can see your position on a map there, and can choose to open it in Apple Maps; your position (without your name) is then sent to Apple.</li>
       <li><strong>Apple</strong> — maps on Pulsebook (Apple MapKit JS). When a map is opened, the browser loads the map for the area on screen directly from Apple, so Apple receives the viewer's IP address and the area being viewed, which may be near a connected person's position. The markers are drawn on the page; our server never sends positions to Apple. Opening a person in Apple Maps sends that position to Apple. See <a href="https://www.apple.com/legal/privacy/">Apple's Privacy Policy</a>.</li>
+      <li><strong>Open-Meteo</strong> — weather forecasts. It receives only a position, from our server (see Section 2).</li>
       <li><strong>Stripe</strong> — our payment processor, for full-version purchases only.</li>
       <li><strong>Garmin</strong> — your data travels over the Garmin Connect IQ platform between your watch and your phone.</li>
     </ul>
@@ -207,6 +209,7 @@
           <li>ドイツ：Unfallatlas, © Statistische Ämter des Bundes und der Länder, 2024–2025。<a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0</a> (www.govdata.de/dl-de/by-2-0)。</li>
         </ul>
         英国・フランス・ドイツのデータは PulseLink が加工しています（20 m 以内の事故を 1 地点にまとめ、4 件以上の地点だけを使います）。</li>
+      <li><strong>天気（Image の天気か天気の共有が ON の場合）</strong> — PulseLink を開いている間、ウォッチは 30 分ごとか 5 km 動いた時に、位置（約 10 m の細かさ）を当社サーバーに送ります。当社サーバーがその位置で Open-Meteo に予報を問い合わせます。Open-Meteo に伝わるのは位置と当社サーバーのアドレスだけで、Device ID や名前は伝わりません。この位置は保存せず、ログにも書きません。</li>
     </ul>
     <p>当社は氏名・住所・連絡先・広告 ID を<strong>取得せず</strong>、位置情報の履歴や移動の軌跡も<strong>作成しません</strong>。PulseLink には第三者の広告・分析 SDK は含まれていません。位置が送られるのは + Location のレベルのつながりの中だけで、送られるのは<strong>最新の</strong>現在地のみ — 移動した経路の記録が保存されることはありません。</p>
     <p><strong>端末内でのプロフィール参照（取得はしません）。</strong> 一部のウォッチ表示（熱ストレス・アドバイザリーおよび身体指標バー）を描画するため、PulseLink は Garmin のユーザープロフィールから体重・年齢・安静時心拍を読み取ります。これらは当該表示を描画するためにウォッチ内でのみ参照され、<strong>当社サーバーへの送信・保存・第三者への共有は一切行いません</strong>。</p>
@@ -232,6 +235,7 @@
       <li><strong>The Face（Face Composer）に接続した場合。</strong> Web code を使って Face Composer の文字盤をこのウォッチに接続すると、その文字盤に天気の場所としてのおおよその位置と、PulseLink Cam の映像を渡します。ウォッチの Sign out web で接続を解除できます。</li>
       <li><strong>Pulsebook（Web）。</strong> つながっている人は、自分のウォッチの Web code でサインインすると、当社の Web ページ Pulsebook でも、そのレベルで見られる内容を見られます。+ Location のレベルでは、あなたの位置がそこで地図に表示され、相手はそれを Apple マップで開くこともできます。その時、あなたの位置（名前は付きません）が Apple に送られます。</li>
       <li><strong>Apple</strong> — Pulsebook の地図（Apple MapKit JS）。地図を開くと、ブラウザが表示している辺りの地図を Apple から直接読み込みます。このとき Apple には、地図を開いた人の IP アドレスと表示している辺りが伝わり、その辺りはつながっている人の位置の近くになることがあります。位置の印はページの中で描き、当社のサーバーが位置を Apple に送ることはありません。Apple マップで開いた場合は、その位置が Apple に送られます。Apple の扱いは <a href="https://www.apple.com/legal/privacy/">Apple のプライバシーポリシー</a>をご覧ください。</li>
+      <li><strong>Open-Meteo</strong> — 天気予報。当社サーバーから位置だけを受け取ります（第 2 節）。</li>
       <li><strong>Stripe</strong> — 決済代行（有料版の購入のみ）。</li>
       <li><strong>Garmin</strong> — データはウォッチとスマートフォン間で Garmin Connect IQ プラットフォームを経由します。</li>
     </ul>

@@ -91,6 +91,14 @@
 
   <div class="card" id="camCard" style="display:none;">
     <h2 data-en="2. Camera" data-ja="2. カメラ">2. Camera</h2>
+    <div id="camNameRow" style="display:none;">
+      <label for="camName" data-en="Name of this camera (shown on the watch)" data-ja="このカメラの名前 (時計に出ます)">Name of this camera (shown on the watch)</label>
+      <div style="display:flex; gap:8px; align-items:center;">
+        <input id="camName" type="text" maxlength="12" autocomplete="off" style="flex:1;">
+        <button class="btn ghost" id="camNameBtn" style="width:auto; margin:0;" data-en="Save" data-ja="保存">Save</button>
+      </div>
+      <div id="camNameMsg" class="hint"></div>
+    </div>
     <div class="vidwrap">
       <video id="video" autoplay playsinline muted></video>
       <div id="targetRing"></div>
@@ -184,14 +192,29 @@ try { camApp = (localStorage.getItem('cam_app') === 'wf') ? 'wf' : 'pl'; } catch
 const WF_API = 'https://mlbwatch-server.onrender.com/api/wf';
 function idParam() { return camApp === 'wf' ? 'wf_id' : 'device_id'; }
 
+// 複数台のカメラ (2026-12-08、ユーザー決定): この端末が受け持つカメラの番号 cid (0〜4)。端末に覚える (Device ID ごと)。
+// 新しい端末は空いている cid を自動で取る (サーバーの /cam/create、5 台まで)。設定 (見る台・仲間に見せる台) は時計で選ぶ。
+// このページで変えられるのは名前だけ。今まで使っていた端末 (サインイン済みで cid の記録が無い) は cid 0 = 今までどおり。
+let camCid = null;
+function loadCamCid() {
+  try { const o = JSON.parse(localStorage.getItem('pl_cam_cid') || 'null'); if (o && o.d === devId && Number.isInteger(o.c) && o.c >= 0 && o.c <= 4) return o.c; } catch (e) {}
+  return null;
+}
+function saveCamCid(c) { camCid = c; try { localStorage.setItem('pl_cam_cid', JSON.stringify({ d: devId, c: c })); } catch (e) {} }
+if (devId && loadCamCid() == null) { saveCamCid(0); }   // 今まで使っていた端末 = cid 0
+camCid = devId ? loadCamCid() : null;
+
 function authHeaders(extra) { return Object.assign({}, extra || {}); }
 function withDev(url) {
   if (!devId) { return url; }
-  return url + (url.indexOf('?') >= 0 ? '&' : '?') + idParam() + '=' + encodeURIComponent(devId);
+  url = url + (url.indexOf('?') >= 0 ? '&' : '?') + idParam() + '=' + encodeURIComponent(devId);
+  if (camApp === 'pl' && camCid > 0) { url += '&cid=' + camCid; }
+  return url;
 }
 function withDevBody(obj) {
   if (!devId) { return obj || {}; }
   const o = {}; o[idParam()] = devId;
+  if (camApp === 'pl' && camCid > 0) { o.cid = camCid; }
   return Object.assign(o, obj || {});
 }
 // 撮影ループを回してよい状態か。
@@ -221,12 +244,74 @@ function disconnectDevice() {
 }
 
 function enterConnected() {
+  ensureCamCid();
   document.getElementById('devForm').style.display = 'none';
   document.getElementById('loginDone').style.display = '';
   document.getElementById('loginDoneMsg').textContent =
     (ja() ? 'サインイン済み: ' : 'Signed in: ') + devId + (camApp === 'wf' ? ' (The Face)' : ' (PulseLink)');
   document.getElementById('camCard').style.display = '';
 }
+
+// この端末のカメラの番号を決める。覚えている番号がまだあればそれ。無ければ: 1 台目 (cid 0) に画像がまだ無ければ 0、
+// あれば空いている番号を作る。5 台いっぱいなら撮影を始めさせない。The Face のカメラは 1 台だけ (cid 0)。
+let camReady = null;
+function camDefaultName(c) { return (ja() ? 'カメラ' : 'Camera') + (c > 0 ? ' ' + (c + 1) : ''); }
+function ensureCamCid() {
+  camReady = (async function () {
+    const row = document.getElementById('camNameRow');
+    if (camApp !== 'pl') { camCid = 0; row.style.display = 'none'; return true; }
+    try {
+      const r = await fetch(withDevNoCid(API + '/cam/list'), { headers: authHeaders() });
+      if (!r.ok) { throw new Error('http_' + r.status); }
+      const L = await r.json();
+      const have = (L.cams || []).map(function (c) { return c.cid; });
+      let c = loadCamCid();
+      if (c == null || have.indexOf(c) < 0) {
+        const c0 = (L.cams || []).find(function (x) { return x.cid === 0; });
+        if (c == null && c0 && !c0.has_image) { c = 0; }
+        else {
+          const cr = await fetch(API + '/cam/create', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify(withDevBodyNoCid({})) });
+          if (cr.status === 409) {
+            document.getElementById('camAlert').innerHTML = '<div class="alert error">' + (ja()
+              ? 'カメラは 5 台までです。時計で使っていない台を消してから、このページを開き直してください。'
+              : 'You can have up to 5 cameras. Delete one you no longer use on the watch, then reopen this page.') + '</div>';
+            camCid = null; document.getElementById('startBtn').disabled = true; return false;
+          }
+          if (!cr.ok) { throw new Error('http_' + cr.status); }
+          c = (await cr.json()).cid;
+          L.cams = (L.cams || []).concat([{ cid: c, name: '' }]);
+        }
+      }
+      saveCamCid(c);
+      document.getElementById('startBtn').disabled = false;
+      const me = (L.cams || []).find(function (x) { return x.cid === c; }) || {};
+      const inp = document.getElementById('camName');
+      inp.value = me.name || ''; inp.placeholder = camDefaultName(c);
+      row.style.display = '';
+      return true;
+    } catch (e) {
+      // 一覧が取れない (古いサーバー・通信) 時は覚えている番号のまま (無ければ 0) で撮る。
+      if (camCid == null) { camCid = 0; }
+      return true;
+    }
+  })();
+  return camReady;
+}
+function withDevNoCid(url) { return url + (url.indexOf('?') >= 0 ? '&' : '?') + idParam() + '=' + encodeURIComponent(devId); }
+function withDevBodyNoCid(obj) { const o = {}; o[idParam()] = devId; return Object.assign(o, obj || {}); }
+document.getElementById('camNameBtn').addEventListener('click', async function () {
+  const msg = document.getElementById('camNameMsg');
+  const name = document.getElementById('camName').value.trim().slice(0, 12);
+  this.disabled = true;
+  try {
+    const r = await fetch(API + '/cam/rename', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(withDevBodyNoCid({ cid: camCid || 0, name: name })) });
+    if (!r.ok) { throw new Error('http_' + r.status); }
+    msg.textContent = ja() ? '保存しました。' : 'Saved.';
+  } catch (e) { msg.textContent = (ja() ? '保存できません: ' : 'Could not save: ') + e.message; }
+  finally { this.disabled = false; }
+});
 
 // 保存済みの Device ID があれば復元する。
 (async function restoreDevice() {
@@ -812,6 +897,7 @@ async function ensureStream() {
 
 document.getElementById('startBtn').addEventListener('click', async function () {
   const box = document.getElementById('camAlert');
+  if (camReady && !(await camReady)) { return; }   // カメラの番号が決まってから (5 台いっぱいなら始めない)
   box.innerHTML = '';
   try {
     await openStream();

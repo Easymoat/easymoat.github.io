@@ -72,6 +72,7 @@
       <li><strong>Identity data</strong> — your watch's Device ID (an identifier the watch already carries) and a nickname you choose. This is the whole of what identifies you to us: we hold no email address, no password, and no real name. To confirm that a reinstalled app belongs to the same watch, we also keep a one-way fingerprint derived from the watch's own device identifier. The identifier itself is not stored and cannot be recovered from the fingerprint. We also keep the date (not the time) of your watch's most recent connection, only to operate the service; it is deleted together with your other data.</li>
       <li><strong>Activity &amp; health data</strong> — heart rate, step count, and distance, read from your Garmin device. These are shared in real time with the people you are connected with, within the level of each connection (see Section 4).</li>
       <li><strong>Location data (optional)</strong> — only within a connection or group at the "+ Location" level: your current position is read from your Garmin device and shown to those people on the map. It is used for that purpose only. Your watch sends your position only while at least one such connection exists. Lowering the level or ending the connection stops it.</li>
+      <li><strong>Camera location (optional)</strong> — if you allow location in your browser on the PulseLink camera page, each picture it sends comes with the phone's position and its accuracy. We keep only the latest position and time for each camera, in server memory only: no history, nothing written to our logs, and it is gone when the server restarts. Only you can see it, on your own Pulsebook map; it is never shown to the people you are connected with, even those you share your camera with. If you do not allow location, the camera works as before, without it.</li>
       <li><strong>Connection data</strong> — who you are connected with, the level of each connection, the groups you create and their members, pending invitations, and the template messages you send. If you share your phone camera, we also keep whether camera sharing is on, which connected people you share it with, and whose camera you have chosen to view.</li>
       <li><strong>Payment data</strong> — handled entirely by Stripe. We never see, receive, or store your card number. We only receive a subscription status (active / expired) from Stripe.</li>
       <li><strong>Map area (full version, when you open the map)</strong> — to draw the map, the watch sends its approximate position rounded to the map's grid — about 50 m at the closest range, coarser at wider ranges (when you are moving fast, also the next area ahead). We keep the map tiles we build, but not which watch asked for which area. To prevent abuse we count requests per watch for a short time, in server memory only.</li>
@@ -94,6 +95,7 @@
       <li>To tell one watch from another, so your data goes to you and not to someone else (Device ID).</li>
       <li>To show your heart rate, steps, distance and other data to the people you are connected with, within the level of each connection.</li>
       <li>At the + Location level, to show your current position to those people on the map.</li>
+      <li>To show your camera's position on your own Pulsebook map, if you allow location on the camera page.</li>
       <li>To deliver template messages between the people you are connected with.</li>
       <li>To draw the map when you open it (using the rounded map area above).</li>
       <li>To work out the hiking route you plan and draw the trail map on your watch, if you use Trail map.</li>
@@ -135,6 +137,7 @@
     <p>PulseLink gives you these in-app controls:</p>
     <ul>
       <li><strong>Stop sharing your camera</strong> — turn camera sharing off, or deselect a person; they stop seeing your camera immediately. Ending the connection has the same effect.</li>
+      <li><strong>Stop sending the camera's location</strong> — turn off location permission for the camera page in your browser or phone settings; pictures are then sent without a position.</li>
       <li><strong>Lower a level</strong> — open the connection and lower the level at any time; it applies to both of you at once and needs no approval. To stop sharing your position with someone, lower that connection below + Location.</li>
       <li><strong>End a connection</strong> — removes you from that person's view immediately.</li>
       <li><strong>Leave a group</strong> — ends the connections made through that group.</li>
@@ -197,6 +200,7 @@
       <li><strong>本人識別情報</strong> — ウォッチが元々持っている Device ID と、お客様が設定するニックネーム。当社がお客様を識別する情報はこれで全てです。メールアドレス・パスワード・お名前は保持していません。アプリを入れ直した時に同じウォッチであることを確認するため、ウォッチ固有の識別子から作った一方向の照合値も保持します。識別子そのものは保存せず、照合値から元に戻すこともできません。また、サービスの運用のため、ウォッチが最後に接続した日付 (時刻は含みません) も保持します。この記録は他のデータと同時に削除されます。</li>
       <li><strong>アクティビティ・健康データ</strong> — Garmin デバイスから読み取る心拍数・歩数・距離。つながっている人と、つながりごとのレベルの範囲で（第 4 項参照）リアルタイムで共有されます。</li>
       <li><strong>位置情報（任意）</strong> — 「+ Location」のレベルのつながりまたはグループの中だけで、現在地を Garmin デバイスから読み取り、その相手の地図に表示します。用途はこれに限られます。ウォッチが位置を送るのは、そのようなつながりが 1 つ以上ある間だけです。レベルを下げるか、つながりを解消すると止まります。</li>
+      <li><strong>カメラの位置（任意）</strong> — PulseLink のカメラのページでブラウザの位置の許可を出した場合、送る画像ごとに、スマートフォンの位置とその精度を一緒に送ります。当社が持つのは、カメラごとに最新の位置と時刻 1 つだけで、サーバーのメモリー上にだけ置きます。履歴は持たず、ログにも書かず、サーバーの再起動で消えます。見られるのはあなただけで、自分の Pulsebook の地図に表示します。つながっている人には、カメラを共有している相手にも表示しません。許可しない場合も、カメラはこれまで通り位置なしで使えます。</li>
       <li><strong>つながりのデータ</strong> — つながっている相手、つながりごとのレベル、作成したグループとそのメンバー、保留中の招待、送った定型メッセージ。スマートフォンのカメラを共有する場合は、共有の ON/OFF、共有している相手、見るカメラとして選んだ相手も保持します。</li>
       <li><strong>決済情報</strong> — すべて Stripe が処理します。当社はカード番号を一切閲覧・受領・保存しません。Stripe からは購入の状態のみを受け取ります。</li>
       <li><strong>地図の範囲（有料版で地図を開いた場合）</strong> — 地図を描くために、ウォッチはおおよその位置を地図のマス目に丸めて送ります（いちばん狭い範囲で約 50 m、広い範囲ではより粗くなります。速く動いている時は、進む先の範囲も送ります）。作成した地図のタイルは保持しますが、どのウォッチがどの範囲を求めたかは記録しません。乱用を防ぐため、ウォッチごとの要求の回数を短い間だけサーバーのメモリー上で数えます。</li>
@@ -219,6 +223,7 @@
       <li>どのウォッチかを識別し、データが他の方に混ざらないようにするため（Device ID）。</li>
       <li>つながっている人に、つながりごとのレベルの範囲で、心拍数・歩数・距離などのデータを表示すること。</li>
       <li>+ Location のレベルで、その相手の地図に現在地を表示すること。</li>
+      <li>カメラのページで位置を許可した場合に、自分の Pulsebook の地図にカメラの位置を表示すること。</li>
       <li>つながっている人との定型メッセージの送受信。</li>
       <li>地図を開いた時に、その地図を描くこと（上記の丸めた地図の範囲を使います）。</li>
       <li>登山マップを使う場合に、計画した山行のコースを求め、ウォッチに登山マップを描くこと。</li>
@@ -260,6 +265,7 @@
     <p>PulseLink はアプリ内に以下の制御を備えています:</p>
     <ul>
       <li><strong>カメラの共有をやめる</strong> — カメラの共有を OFF にするか、相手の選択を外すと、その人はすぐにあなたのカメラを見られなくなります。つながりの解消でも同じです。</li>
+      <li><strong>カメラの位置を送るのをやめる</strong> — ブラウザかスマートフォンの設定で、カメラのページの位置の許可を外してください。以後の画像は位置なしで送ります。</li>
       <li><strong>レベルを下げる</strong> — つながりを開いていつでも下げられます。2 人に同時に効き、承認は要りません。位置を見せたくない相手とは、そのつながりを + Location より下に下げます。</li>
       <li><strong>つながりを解消する</strong> — すぐに相手からあなたが見えなくなります。</li>
       <li><strong>グループから抜ける</strong> — そのグループを通じたつながりが解消されます。</li>

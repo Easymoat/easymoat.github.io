@@ -78,6 +78,9 @@
   </div>
 
   <div class="card camview" id="viewCard" style="display:none;">
+    <!-- 複数台のカメラ (2026-12-09): 自分のカメラが 2 台以上の時だけ、名前で台を選ぶ。
+         台を作る・消す・仲間に見せる台を選ぶ は時計で行う (ここには置かない)。 -->
+    <div class="seg" id="camSeg" style="display:none; flex-wrap:wrap; margin:0 0 12px;"></div>
     <div class="badge" id="srcBadge">Camera</div>
     <div><img id="camImg" alt="camera"></div>
     <div class="meta" id="metaLine">—</div>
@@ -186,6 +189,7 @@ function setLang(lang) {
   document.getElementById('btn-ja').classList.toggle('active', lang === 'ja');
   try { localStorage.setItem('em_lang', lang); } catch (e) {}
   renderControls();
+  renderCamSeg();
   renderMeta();
 }
 try { if ((localStorage.getItem('em_lang') || localStorage.getItem('pl_lang')) === 'ja') setLang('ja'); } catch (e) {}
@@ -318,6 +322,18 @@ document.getElementById('devBtn').addEventListener('click', async function () {
 let mode = null;
 let camUid = '';
 let camVer = '0';
+// 複数台のカメラ (2026-12-09)。cams = /cam/list の台 ([{cid, name, has_image}])、camCid = 見ている台。
+// 1 台だけの人は cams が 1 つで camCid = 0 のまま = 今までと同じ URL・同じ見え方。
+let cams = [];
+let camCid = 0;
+let camsAt = 0;
+function camDefaultName(c) { return (ja() ? 'カメラ' : 'Camera') + (c > 0 ? ' ' + (c + 1) : ''); }
+function camNameFor(c) {
+  const x = cams.find(function (k) { return k.cid === c; });
+  return (x && x.name) ? x.name : camDefaultName(c);
+}
+function camFileKey() { return camCid > 0 ? camUid + '_c' + camCid : camUid; }
+function withCid(url) { return camCid > 0 ? url + (url.indexOf('?') >= 0 ? '&' : '?') + 'cid=' + camCid : url; }
 let cfg = { paused: false, zoom: 100, brightness: 0, colors: 16, px: 320, pan_x: 500, pan_y: 500, wf_at: 0,
             screen_off: false, torch: false, torch_supported: null,
             night_mode: 'auto', night_active: false, facing: 'environment', facing_supported: null,
@@ -345,9 +361,11 @@ async function initSource() {
     if (!r.ok) return;
     const j = await r.json();
     imgT = j.img_t || '';
-    if (j.image_slots && j.image_slots['6'] === true) {
+    await loadCams();
+    if ((j.image_slots && j.image_slots['6'] === true) || cams.length > 1) {
       mode = 'own';
       camUid = j.user_id;
+      pickCid(j.image_slots && j.image_slots['6'] === true);
     } else if (j.crew_camera === true) {
       mode = 'crew';
       camUid = j.crew_camera_uid;
@@ -360,12 +378,71 @@ async function initSource() {
     document.getElementById('frameBox').style.display = (mode === 'own') ? '' : 'none';
     document.getElementById('noneCard').style.display = (mode == null) ? '' : 'none';
     const badge = document.getElementById('srcBadge');
-    badge.textContent = (mode === 'crew') ? (ja() ? 'Leader のカメラ' : "Leader's camera")
-                                          : (ja() ? '自分のカメラ' : 'My camera');
+    badge.textContent = (mode === 'crew') ? (ja() ? 'Leader のカメラ' : "Leader's camera") : ownBadgeText();
+    renderCamSeg();
     if (mode === 'own') { await pollOwn(); }
     else if (mode === 'crew') { updateImg(); }
     if (pollTimer == null && mode != null) { pollTimer = setInterval(tick, 1000); }
   } catch (e) {}
+}
+
+// ─── 複数台のカメラ: 台の一覧と選択 (2026-12-09) ───
+async function loadCams() {
+  try {
+    const r = await fetch(withDev(API + '/cam/list'), { headers: authHeaders() });
+    if (!r.ok) return;
+    const j = await r.json();
+    if (Array.isArray(j.cams)) {
+      cams = j.cams.map(function (c) { return { cid: Number(c.cid) || 0, name: String(c.name || ''), has_image: !!c.has_image }; });
+      camsAt = Date.now();
+    }
+  } catch (e) {}
+}
+// 見る台を決める。前に選んだ台がまだあればそれ、無ければ cid 0 (画像がある時)、それも無ければ画像のある最初の台。
+function pickCid(cid0HasImage) {
+  let saved = NaN;
+  try { saved = parseInt(localStorage.getItem('pl_view_cid') || '', 10); } catch (e) {}
+  const has = function (c) { return cams.some(function (k) { return k.cid === c; }); };
+  if (cams.length <= 1) { camCid = 0; return; }
+  if (has(saved)) { camCid = saved; return; }
+  if (cid0HasImage) { camCid = 0; return; }
+  const withImg = cams.find(function (k) { return k.has_image; });
+  camCid = withImg ? withImg.cid : 0;
+}
+function ownBadgeText() {
+  return cams.length > 1 ? camNameFor(camCid) : (ja() ? '自分のカメラ' : 'My camera');
+}
+function renderCamSeg() {
+  const box = document.getElementById('camSeg');
+  if (!box) return;
+  if (mode !== 'own' || cams.length <= 1) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  box.style.display = 'flex';
+  box.innerHTML = '';
+  cams.forEach(function (c) {
+    const b = document.createElement('button');
+    b.textContent = camNameFor(c.cid);   // textContent = 名前に記号があってもそのまま出す
+    b.style.minWidth = '30%';
+    if (c.cid === camCid) b.classList.add('active');
+    b.addEventListener('click', function () { selectCam(c.cid); });
+    box.appendChild(b);
+  });
+}
+function selectCam(cid) {
+  if (cid === camCid) return;
+  camCid = cid;
+  try { localStorage.setItem('pl_view_cid', String(cid)); } catch (e) {}
+  resetCamView();
+  pollOwn();
+}
+// 台が変わった時: 前の台の絵・設定を残さない (同じ版の文字だと取り直さないので、絵は一度消す)。
+function resetCamView() {
+  camVer = '0';
+  document.getElementById('camImg').removeAttribute('src');
+  document.getElementById('ctrlAlert').innerHTML = '';
+  renderCamSeg();
+  renderControls();
+  renderMeta();
+  nextPollAt = 0;
 }
 
 // 画像の短期トークン (/user/me の img_t、48 時間)。切れて表示に失敗したら 1 回だけ取り直す。
@@ -385,8 +462,9 @@ document.getElementById('camImg').addEventListener('error', async function () {
 });
 function updateImg() {
   if (!camUid) return;
+  const key = (mode === 'own') ? camFileKey() : camUid;
   document.getElementById('camImg').src =
-    API + '/compass-image/' + camUid + '_s' + CAM_SLOT + '.png?v=' + camVer + plAuth.imgParam(imgT, false);
+    API + '/compass-image/' + key + '_s' + CAM_SLOT + '.png?v=' + camVer + plAuth.imgParam(imgT, false);
   renderMeta();
 }
 
@@ -396,9 +474,13 @@ function updateImg() {
 async function pollOwn() {
   try {
     // view=1 = このページが開いている (見ている) 印。サーバの自動停止タイマーを止める。
-    const r = await fetch(withDev(API + '/user/cam-config?view=1'), { headers: authHeaders() });
+    const askCid = camCid;
+    const r = await fetch(withDev(withCid(API + '/user/cam-config?view=1')), { headers: authHeaders() });
     if (r.status === 401) { onAuthLost(); return; }
+    // 見ていた台が時計で消された → 台の一覧から選び直す。
+    if (r.status === 404 && askCid > 0) { camCid = 0; await loadCams(); pickCid(false); resetCamView(); return; }
     if (!r.ok) return;
+    if (askCid !== camCid) return;   // 待つ間に台を切り替えた → 古い台の答えは捨てる
     const j = await r.json();
     if (j.config) { cfg = j.config; renderControls(); }
     if (j.cam_version && j.cam_version !== camVer) { camVer = j.cam_version; updateImg(); }
@@ -426,6 +508,13 @@ function tick() {
   if (mode === 'own') {
     const boost = cfg.boost_until && cfg.boost_until > now;
     nextPollAt = now + (boost ? 5000 : 30000);
+    // 台の名前・台数は時計とカメラのページで変わる。5 分ごとに一覧を取り直す。
+    if (now - camsAt > 300000) {
+      loadCams().then(function () {
+        if (!cams.some(function (k) { return k.cid === camCid; })) { pickCid(false); resetCamView(); }
+        else { renderCamSeg(); renderControls(); }
+      });
+    }
     pollOwn();
   } else if (mode === 'crew') {
     nextPollAt = now + 30000;
@@ -468,7 +557,7 @@ async function sendCfg(body) {
     const r = await fetch(API + '/user/cam-config', {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
-      body: JSON.stringify(withDevBody(body))
+      body: JSON.stringify(withDevBody(camCid > 0 ? Object.assign({ cid: camCid }, body) : body))
     });
     const j = await r.json();
     if (!r.ok || !j.ok) throw new Error(j.error || 'failed');
@@ -614,7 +703,7 @@ function renderControls() {
     badge.textContent = ja() ? '一時停止中' : 'Paused';
     badge.classList.add('paused');
   } else {
-    badge.textContent = ja() ? '自分のカメラ' : 'My camera';
+    badge.textContent = ownBadgeText();
     badge.classList.remove('paused');
   }
 }

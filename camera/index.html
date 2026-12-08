@@ -673,6 +673,33 @@ let lastUploadAt = null;
 let nextShotAt = null;
 let lastError = '';
 let lastStacked = 0;   // 直近の撮影で平均したフレーム数 (0/1=スタックなし)
+// カメラの位置 (2026-12-08、Pulsebook の地図に自分のカメラを出す)。位置の許可が出た時だけ、
+// 画像と一緒に緯度・経度・精度 (m) を送る。許可されない・取れない時は今まで通り画像だけ。
+// 定点カメラなので取り直しは 5 分に 1 回 (電池)。30 分より古い位置は送らない。丸めない。
+let camLoc = null;          // { lat, lon, acc, at }
+let camLocAskedAt = 0;
+let camLocDenied = false;
+function refreshCamLoc(force) {
+  if (camLocDenied || !('geolocation' in navigator)) { return; }
+  if (!force && (Date.now() - camLocAskedAt) < 5 * 60 * 1000) { return; }
+  camLocAskedAt = Date.now();
+  try {
+    navigator.geolocation.getCurrentPosition(function (p) {
+      const c = p && p.coords;
+      if (!c || !isFinite(c.latitude) || !isFinite(c.longitude)) { return; }
+      camLoc = { lat: c.latitude, lon: c.longitude, acc: isFinite(c.accuracy) ? Math.round(c.accuracy) : null, at: Date.now() };
+    }, function (e) {
+      if (e && e.code === 1) { camLocDenied = true; camLoc = null; }   // 1 = PERMISSION_DENIED
+    }, { enableHighAccuracy: true, maximumAge: 60 * 1000, timeout: 30 * 1000 });
+  } catch (e) {}
+}
+// 返す値: 位置 / null (まだ取れていない・古い = サーバーは前の位置のまま) / false (許可が無い・使えない = サーバーは前の位置を消す)
+function camLocForUpload() {
+  if (camLocDenied || !('geolocation' in navigator)) { return false; }
+  refreshCamLoc(false);
+  if (!camLoc || (Date.now() - camLoc.at) > 30 * 60 * 1000) { return null; }
+  return { lat: camLoc.lat, lon: camLoc.lon, acc: camLoc.acc };
+}
 
 async function acquireWakeLock() {
   // iOS 16.4+ Safari で利用可。失敗しても続行 (自動ロック=なし を併用してもらう)。
@@ -788,6 +815,7 @@ document.getElementById('startBtn').addEventListener('click', async function () 
   box.innerHTML = '';
   try {
     await openStream();
+    refreshCamLoc(true);   // 位置の許可はカメラを始める操作の時に 1 回だけ求める (断られても撮影は続ける)
     document.getElementById('startBtn').style.display = 'none';
     document.getElementById('stopBtn').style.display = '';
     document.getElementById('shotBtn').style.display = '';
@@ -1153,7 +1181,7 @@ async function captureAndUpload() {
       method: 'POST',
       headers: authHeaders({ 'Content-Type': 'application/json' }),
       body: JSON.stringify(withDevBody({ image: png, size: sizeMode, colors: mColors,
-        palette: palette, slot: CAM_SLOT, motion: wasMotion, full: fullPng }))
+        palette: palette, slot: CAM_SLOT, motion: wasMotion, full: fullPng, loc: camLocForUpload() }))
     });
     if (r.status === 401) { onAuthLost(); return; }
     const j = await r.json();

@@ -233,6 +233,26 @@ function onAuthLost() {
   disconnectDevice();
 }
 
+// 時計の Remove camera で消された台 (cid 1〜4) (2026-12-09、PL 担当の依頼)。サーバーは cam-config も画像の送信も
+// 404 {error:"no_camera"} を返す。記録ごと消えるので自動停止も効かない → 60 秒ごとの再試行を続けず、Stop と同じに止める。
+// 覚えている番号も消す (開き直すと ensureCamCid が新しい台を作る)。cid 0 と The Face のカメラは消されないので関係しない。
+let camRemoved = false;
+async function isCamRemoved(r) {
+  if (r.status !== 404 || camApp !== 'pl' || !(camCid > 0)) { return false; }
+  try { const j = await r.clone().json(); return !!j && j.error === 'no_camera'; } catch (e) { return false; }
+}
+function onCamRemoved() {
+  if (camRemoved) { return; }
+  camRemoved = true;
+  stopCamera();
+  try { localStorage.removeItem('pl_cam_cid'); } catch (e) {}
+  camCid = null;
+  document.getElementById('startBtn').disabled = true;
+  document.getElementById('camAlert').innerHTML = '<div class="alert error"><b>' + (ja()
+    ? 'このカメラは時計のカメラ一覧から外されたため、送信を止めました。名前・画像・撮影の設定（ズームや明るさなど）も削除されています。再開する時は、ページを開き直してください。'
+    : 'This camera was removed from the camera list on the watch, so sending has stopped. Its name, images and capture settings (zoom, brightness, etc.) have been deleted. To resume, reopen this page.') + '</b></div>';
+}
+
 function disconnectDevice() {
   devId = null;
   plAuth.clear();
@@ -667,10 +687,11 @@ let lastShootSeq = null;   // 初回ポーリングは現在値を採用 (過去
 let nextCfgPollAt = 0;
 
 async function pollCamConfig() {
-  if (!connected()) return;
+  if (!connected() || camRemoved) return;
   try {
     const r = await fetch(withDev(API + '/user/cam-config'), { headers: authHeaders() });
     if (r.status === 401) { onAuthLost(); return; }
+    if (await isCamRemoved(r)) { onCamRemoved(); return; }
     if (!r.ok) return;
     const j = await r.json();
     if (!j || !j.config) return;
@@ -897,6 +918,7 @@ async function ensureStream() {
 
 document.getElementById('startBtn').addEventListener('click', async function () {
   const box = document.getElementById('camAlert');
+  if (camRemoved) { return; }   // 時計で消された台 = ページを開き直すまで始めない
   if (camReady && !(await camReady)) { return; }   // カメラの番号が決まってから (5 台いっぱいなら始めない)
   box.innerHTML = '';
   try {
@@ -1106,7 +1128,7 @@ function tick() {
 // 撮影 → 中央正方形クロップ → 320x320 円形マスク → 減色 (最適パレット) → アップロード。
 // 減色済み PNG を送る = ファイルが小さく (300KB 上限対策)、ウォッチの見た目と一致する。
 async function captureAndUpload() {
-  if (!connected() || remotePaused) return;
+  if (!connected() || remotePaused || camRemoved) return;
   // このコマが「検知で撮ったもの」か。送信中に次の検知が来ても混ざらないよう先に確定する。
   const wasMotion = pendingMotion;
   pendingMotion = false;
@@ -1270,6 +1292,7 @@ async function captureAndUpload() {
         palette: palette, slot: CAM_SLOT, motion: wasMotion, full: fullPng, loc: camLocForUpload() }))
     });
     if (r.status === 401) { onAuthLost(); return; }
+    if (await isCamRemoved(r)) { onCamRemoved(); return; }
     const j = await r.json();
     if (!r.ok || !j.ok) throw new Error(j.error || 'upload_failed');
     shotCount++;

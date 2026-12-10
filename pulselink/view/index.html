@@ -60,14 +60,27 @@
 </div>
 <div class="wrap">
   <h1>PulseLink Viewer</h1>
-  <p class="sub" data-en="Watch your PulseLink camera from any phone or PC — and adjust it remotely." data-ja="PulseLink カメラをスマホや PC から見る・リモートで調整する。">Watch your PulseLink camera from any phone or PC — and adjust it remotely.</p>
+  <p class="sub" data-en="Watch your PulseLink or The Face camera from any phone or PC — and adjust it remotely." data-ja="PulseLink / The Face のカメラをスマホや PC から見る・リモートで調整する。">Watch your PulseLink or The Face camera from any phone or PC — and adjust it remotely.</p>
 
   <div class="card" id="loginCard">
     <h2 data-en="Connect your watch" data-ja="ウォッチをつなぐ">Connect your watch</h2>
     <div id="devForm">
-      <p class="sub" data-en="Open PulseLink on your watch, press START on the list and open Device ID. Enter the code shown there." data-ja="ウォッチで PulseLink を開き、一覧で START を押して Device ID を開きます。そこに出ている番号を入れてください。">Open PulseLink on your watch, press START on the list and open Device ID. Enter the code shown there.</p>
+      <!-- どのアプリのカメラか (カメラのページと同じ選択、2026-12-11 ユーザー)。The Face は wf_id + カメラ専用トークン -->
+      <label data-en="Which app are you using?" data-ja="使っているアプリ">Which app are you using?</label>
+      <div class="seg" id="appSeg">
+        <button data-v="pl" class="active">PulseLink</button>
+        <button data-v="wf">The Face</button>
+      </div>
+      <div id="wfHelp" style="display:none;">
+        <p class="sub" data-en="Use The Face's Device ID and Web code (on the watch: Settings → Watch Face → Customize → Web code — 6 digits that change every minute). A Face Composer Pass is required; no PulseLink needed." data-ja="The Face の Device ID と Web code を使います (ウォッチの 設定 → Watch Face → Customize → Web code、1 分ごとに変わる 6 桁)。Face Composer の Pass が必要です。PulseLink は要りません。">Use The Face's Device ID and Web code (on the watch: Settings → Watch Face → Customize → Web code — 6 digits that change every minute). A Face Composer Pass is required; no PulseLink needed.</p>
+      </div>
+      <p class="sub" id="plHelp" data-en="Open PulseLink on your watch, press START on the list and open Device ID. Enter the code shown there." data-ja="ウォッチで PulseLink を開き、一覧で START を押して Device ID を開きます。そこに出ている番号を入れてください。">Open PulseLink on your watch, press START on the list and open Device ID. Enter the code shown there.</p>
       <label data-en="Device ID" data-ja="Device ID">Device ID</label>
       <input type="text" id="devid" placeholder="XXXX-XXXX" autocapitalize="characters" autocomplete="off" spellcheck="false">
+      <div id="wfCodeRow" style="display:none;">
+        <label data-en="Web code (6 digits)" data-ja="Web code (6 桁)">Web code (6 digits)</label>
+        <input type="text" id="wfcode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="000000">
+      </div>
       <button class="btn" id="devBtn" data-en="Sign in" data-ja="サインイン">Sign in</button>
       <div id="devAlert"></div>
     </div>
@@ -197,28 +210,49 @@ function ja() { return document.documentElement.lang === 'ja'; }
 
 // ─── サインイン (Device ID のみ) ───
 // 2026-08-29 にアカウント (email + password) を全廃。認証はウォッチの Device ID だけ。
+// どのアプリのカメラを見るか: 'pl' (PulseLink) / 'wf' (The Face、2026-12-11 ユーザー「カメラビューアーにも PL 用・The Face 用の選択を」)。
+// The Face は ID + Web code → カメラ専用トークン (POST /api/wf/web-auth scope cam、カメラのページと同じ鍵) → 以後 wf_id + Bearer。
+// The Face の ID とトークンはこのページだけの場所 (view_wf_id / view_wf_tok) に置く: 同じブラウザのカメラのページ
+// (pl_devid / pl_tok_cam / cam_app) や PL の Viewer (pl_devid / pl_tok_web) の保存を上書きしない。
+const WF_API = 'https://mlbwatch-server.onrender.com/api/wf';
+let viewApp = 'pl';
+try { viewApp = (localStorage.getItem('view_app') === 'wf') ? 'wf' : 'pl'; } catch (e) { viewApp = 'pl'; }
+function isWf() { return viewApp === 'wf'; }
+function wfTok() { try { return localStorage.getItem('view_wf_tok') || ''; } catch (e) { return ''; } }
 let devId = null;
-try { devId = localStorage.getItem('pl_devid') || null; } catch (e) { devId = null; }
-function authHeaders(extra) { return Object.assign({}, extra || {}); }
+try { devId = (isWf() ? localStorage.getItem('view_wf_id') : localStorage.getItem('pl_devid')) || null; } catch (e) { devId = null; }
+// The Face の時は自分で Bearer を付ける (pl-auth.js は呼び出し側が付けた Authorization を上書きしない)
+function authHeaders(extra) {
+  const h = Object.assign({}, extra || {});
+  if (isWf() && wfTok()) { h.Authorization = 'Bearer ' + wfTok(); }
+  return h;
+}
 function withDev(url) {
   if (!devId) { return url; }
-  return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'device_id=' + encodeURIComponent(devId);
+  return url + (url.indexOf('?') >= 0 ? '&' : '?') + (isWf() ? 'wf_id=' : 'device_id=') + encodeURIComponent(devId);
 }
 function withDevBody(obj) {
-  return devId ? Object.assign({ device_id: devId }, obj || {}) : (obj || {});
+  if (!devId) { return obj || {}; }
+  return Object.assign(isWf() ? { wf_id: devId } : { device_id: devId }, obj || {});
 }
 function connected() { return !!devId; }
 function enterConnected() {
   document.getElementById('devForm').style.display = 'none';
   document.getElementById('loginDone').style.display = '';
   document.getElementById('loginDoneMsg').textContent =
-    (ja() ? 'サインイン済み: ' : 'Signed in: ') + devId;
+    (ja() ? 'サインイン済み: ' : 'Signed in: ') + String(devId).toUpperCase() + (isWf() ? ' (The Face)' : ' (PulseLink)');
   initSource();
 }
 function disconnectDevice() {
   devId = null;
-  plAuth.clear();
-  try { localStorage.removeItem('pl_devid'); } catch (e) {}
+  if (isWf()) {
+    try { localStorage.removeItem('view_wf_tok'); localStorage.removeItem('view_wf_id'); } catch (e) {}
+  } else {
+    plAuth.clear();
+    try { localStorage.removeItem('pl_devid'); } catch (e) {}
+  }
+  cams = []; camCid = 0; camUid = ''; camVer = '0';
+  document.getElementById('camImg').removeAttribute('src');
   mode = null;
   if (pollTimer) { try { clearInterval(pollTimer); } catch (e) {} pollTimer = null; }
   document.getElementById('devForm').style.display = '';
@@ -231,8 +265,15 @@ function disconnectDevice() {
 (async function restoreDevice() {
   if (!devId) { return; }
   try {
-    const r = await fetch(withDev(API + '/user/me'));
+    const r = await fetch(withDev(API + '/user/me'), { headers: authHeaders() });
     if (r.ok) { enterConnected(); }
+    else if (isWf()) {
+      // The Face: トークン切れ / 失効 (401) は ID を残して Web code を入れ直してもらう。権利切れ (403) は理由を出す。
+      const saved = devId; devId = null;
+      try { localStorage.removeItem('view_wf_tok'); } catch (e) {}
+      document.getElementById('devid').value = saved.toUpperCase();
+      if (r.status === 403) { document.getElementById('devAlert').innerHTML = wfNotEntitled(); }
+    }
     else if (await plAuth.needsCode(r)) {
       // 登録済みのウォッチでトークンが切れた / 取り消された → Device ID は残してコードだけ聞く。
       plAuth.clear();
@@ -247,6 +288,54 @@ function disconnectDevice() {
   } catch (e) {}
 })();
 document.getElementById('logoutBtn').addEventListener('click', disconnectDevice);
+
+// ─── アプリの選択 (PulseLink / The Face) ───
+// 選んだアプリは入力画面の表示だけを変える。保存 (view_app) はサインインが通った時に行う。
+function setApp(a) {
+  viewApp = (a === 'wf') ? 'wf' : 'pl';
+  document.querySelectorAll('#appSeg button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-v') === viewApp); });
+  document.getElementById('wfHelp').style.display = isWf() ? '' : 'none';
+  document.getElementById('plHelp').style.display = isWf() ? 'none' : '';
+  document.getElementById('wfCodeRow').style.display = isWf() ? '' : 'none';
+}
+document.querySelectorAll('#appSeg button').forEach(function (b) {
+  b.addEventListener('click', function () { setApp(b.getAttribute('data-v')); document.getElementById('devAlert').innerHTML = ''; });
+});
+setApp(viewApp);
+function wfNotEntitled() {
+  return '<div class="alert error">' + (ja()
+    ? '<b>カメラには Face Composer の Pass が必要です。</b><br>The Face の Pass が有効な ID だけ使えます (トライアルでは使えません)。'
+    : '<b>The camera needs a Face Composer Pass.</b><br>Only an ID with an active Pass can use it (the trial does not include the camera).') + '</div>';
+}
+// The Face: ID + Web code → カメラ専用トークン → /user/me で権利を確かめてからつなぐ。
+async function signInWf(v, box) {
+  const code = plAuth.toDigits(document.getElementById('wfcode').value || '');
+  if (code.length !== 6) { box.innerHTML = '<div class="alert error">' + (ja() ? '時計に出ている 6 桁の Web code を入れてください。' : 'Enter the 6-digit Web code shown on the watch.') + '</div>'; return; }
+  const idl = v.toLowerCase();
+  const ra = await fetch(WF_API + '/web-auth', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ device_id: idl, code: code, scope: 'cam' }) });
+  const ja_ = await ra.json().catch(function () { return {}; });
+  if (ra.status === 403 && ja_.error === 'not_entitled') { box.innerHTML = wfNotEntitled(); return; }
+  if (!ra.ok || !ja_.token) {
+    const m = ja_.error === 'code_invalid' ? (ja() ? 'コードが違います。時計に「今」出ているコードを入れてください (1 つのコードは 1 回だけ使えます)。' : 'That code was not accepted. Use the code the watch shows right now (each works once).')
+      : ja_.error === 'too_many_tries' ? (ja() ? '試行が多すぎます。数分待ってからやり直してください。' : 'Too many tries — wait a few minutes.')
+      : ja_.error === 'not_bound' ? (ja() ? 'この時計はまだ登録されていません。The Face を最新版にしてください。' : 'This watch is not registered yet. Update The Face to the latest version.')
+      : (ja() ? 'サインインできません: ' : 'Cannot sign in: ') + (ja_.error || ra.status);
+    box.innerHTML = '<div class="alert error">' + m + '</div>'; return;
+  }
+  try { localStorage.setItem('view_wf_tok', ja_.token); } catch (e) {}
+  devId = idl;
+  const rm = await fetch(withDev(API + '/user/me'), { headers: authHeaders() });
+  if (!rm.ok) {
+    devId = null;
+    try { localStorage.removeItem('view_wf_tok'); } catch (e) {}
+    if (rm.status === 403) { box.innerHTML = wfNotEntitled(); return; }
+    throw new Error('http_' + rm.status);
+  }
+  try { localStorage.setItem('view_wf_id', idl); localStorage.setItem('view_app', 'wf'); } catch (e) {}
+  document.getElementById('wfcode').value = '';
+  enterConnected();
+}
 
 // ─── Device ID でつなぐ ───
 document.getElementById('devBtn').addEventListener('click', async function () {
@@ -263,6 +352,12 @@ document.getElementById('devBtn').addEventListener('click', async function () {
     return;
   }
   btn.disabled = true;
+  if (isWf()) {
+    try { await signInWf(v, box); }
+    catch (e) { box.innerHTML = '<div class="alert error">' + (ja() ? 'サインインできません: ' : 'Cannot sign in: ') + e.message + '</div>'; }
+    finally { btn.disabled = false; }
+    return;
+  }
   try {
     let r = await fetch(API + '/user/me?device_id=' + encodeURIComponent(v));
     // 登録済みのウォッチは Device ID だけでは入れない → ウォッチの Web code を聞いてから取り直す。
@@ -294,7 +389,7 @@ document.getElementById('devBtn').addEventListener('click', async function () {
             if (!t.ok) { throw new Error('http_' + t.status); }
             box.innerHTML = '';
             devId = v;
-            try { localStorage.setItem('pl_devid', devId); } catch (e) {}
+            try { localStorage.setItem('pl_devid', devId); localStorage.setItem('view_app', 'pl'); } catch (e) {}
             enterConnected();
           } catch (e) {
             box.innerHTML = '<div class="alert error">'
@@ -309,7 +404,7 @@ document.getElementById('devBtn').addEventListener('click', async function () {
       return;
     }
     devId = v;
-    try { localStorage.setItem('pl_devid', devId); } catch (e) {}
+    try { localStorage.setItem('pl_devid', devId); localStorage.setItem('view_app', 'pl'); } catch (e) {}
     enterConnected();
   } catch (e) {
     box.innerHTML = '<div class="alert error">' + (ja() ? 'サインインできません: ' : 'Cannot sign in: ') + e.message + '</div>';
@@ -388,6 +483,7 @@ async function initSource() {
 
 // ─── 複数台のカメラ: 台の一覧と選択 (2026-12-09) ───
 async function loadCams() {
+  if (isWf()) { cams = []; camsAt = Date.now(); return; }   // The Face のカメラは 1 台 (cid 0) だけ。台の一覧は PL だけ
   try {
     const r = await fetch(withDev(API + '/cam/list'), { headers: authHeaders() });
     if (!r.ok) return;

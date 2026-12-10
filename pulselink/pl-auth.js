@@ -22,7 +22,9 @@
     var url = (typeof input === 'string') ? input : ((input && input.url) || '');
     if (url.indexOf(API) === 0 && url.indexOf('/compass-image/') < 0 && url.indexOf('/web-auth') < 0) {
       var tok = getTok();
-      if (tok) {
+      // 呼び出し側が Authorization を付けた時はそのまま (Viewer の The Face = カメラ専用トークン、2026-12-11)
+      var given = init && init.headers && (init.headers.Authorization || init.headers.authorization);
+      if (tok && !given) {
         init = Object.assign({}, init || {});
         init.headers = Object.assign({}, init.headers || {}, { Authorization: 'Bearer ' + tok });
       }

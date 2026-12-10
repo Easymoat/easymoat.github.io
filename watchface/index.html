@@ -562,7 +562,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-06 19:50</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-11 06:49</span>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -666,7 +666,7 @@
           <div class="ctl"><button class="btn" id="imgreset" title="Put the frame back to the middle at 100 % (the picture stays)">Reset frame</button><button class="btn danger" id="imgclear" title="Take the picture (or the color) out of this editor and start over. Nothing is deleted from the server or from the collection.">Reset image</button></div>
           <details class="box camdet" id="camgrp"><summary class="lbl" style="cursor:pointer">Camera</summary>
             <div class="ctl"><button class="btn toggle" id="camon">Camera: OFF</button><span class="status" id="camnote" style="flex:1 1 auto"></span></div>
-            <div class="ctl"><span class="muted" style="max-width:640px">Shows the latest picture from your camera. No PulseLink? Open <b>easymoat.com/camera</b> on a spare phone and sign in with this watch's Device ID and Web code (Pass holders). With PulseLink: the PulseLink Cam of the PulseLink you linked in 5 Setup → c · Camera (Link PulseLink), or, if it has no Cam, the camera your Crew shares with you. A camera signed in with this watch's ID comes first. Nothing to type here.</span></div>
+            <div class="ctl"><span class="muted" style="max-width:640px">Shows the latest picture from your camera. No PulseLink? Open <b>easymoat.com/camera</b> on a spare phone and sign in with this watch's Device ID and Web code (Pass holders). With PulseLink: the PulseLink Cam of the PulseLink you linked in 5 Setup → c · Camera (Link PulseLink). Dials show one camera only: if that PulseLink has several cameras, its first one. Cameras other people share with you in PulseLink do not appear on dials. A camera signed in with this watch's ID comes first. Nothing to type here.</span></div>
           </details>
         </div>
         <div class="opts">
@@ -736,7 +736,7 @@
           <span class="lbl">c · Camera on your dials, and the PulseLink link</span>
           <div class="status" id="camsrcnote" title="Which camera the dials with a camera show right now">Camera: checking…</div>
           <div class="opt"><button class="btn" id="camsrcswitch" disabled>Switch camera</button><span class="muted" id="camsrchint" style="max-width:560px"></span></div>
-          <div class="opt"><span class="muted" style="max-width:640px">A dial with a camera shows one of these, in this order: <b>(1) this watch's own camera</b> — on a spare phone open <b>easymoat.com/camera</b> and sign in with this watch's Device ID and Web code; <b>(2) the PulseLink Cam</b> of the PulseLink you link below; <b>(3) your PulseLink Crew's shared camera</b>. When two are available, the button above switches between them.</span></div>
+          <div class="opt"><span class="muted" style="max-width:640px">A dial with a camera shows one of these, in this order: <b>(1) this watch's own camera</b> — on a spare phone open <b>easymoat.com/camera</b> and sign in with this watch's Device ID and Web code; <b>(2) the PulseLink Cam</b> of the PulseLink you link below (its first camera, if it has several). Cameras other people share with you in PulseLink do not appear on dials. When both are available, the button above switches between them.</span></div>
           <div class="opt" id="pllinkrow" title="Proves you hold that PulseLink watch. The code is shown on the watch for 10 minutes and works once."><span class="lbl">Link PulseLink</span><span class="status" id="pllinkst" style="flex:1 1 auto"></span></div>
           <div class="opt"><input type="text" id="plidnew" placeholder="PulseLink ID XXXX-XXXX" style="width:170px" autocomplete="off"><input type="text" id="plcode" inputmode="numeric" placeholder="6-digit Web code" maxlength="8" style="width:140px" autocomplete="off"><button class="btn primary" id="pllink">Link</button><button class="btn" id="plunlink">Unlink</button></div>
           <div class="opt"><span class="muted" style="max-width:640px">On the PulseLink watch, open You → Device ID → Web code: it shows a 6-digit code (valid 10 minutes, one use). Type that code and PulseLink's Device ID above. Once linked, the PulseLink Cam can appear on a dial (above) and the forecast can follow that watch (b above). One link serves both. Unlink here any time; signing out of the web in PulseLink also ends it.</span></div>
@@ -5584,11 +5584,12 @@
     });
   });
   // PulseLink Cam の説明 (2026-10-04 ユーザー指示)。送り主のカメラは渡らない: 時計に出るのは受け取った人が見られるカメラ。
-  // 自分の PulseLink Cam か、Crew の Leader が共有しているカメラ。手順は PulseLink の画面名のとおり (Share → Camera は Leader にだけ出る)。
+  // 自分の PulseLink Cam (複数台なら最初の 1 台)。人に共有してもらったカメラは文字盤に出せない (2026-12-11 ユーザー: 共有されたカメラは文字盤には出せない・FC で出せるのは 1 台だけ)。
+  //   昔の Crew の共有カメラはサーバにまだ残る (camera_src 'crew') ので、その時の言葉だけ「昔の Crew」として残す。
   // PulseLink が無くても、カメラのページに The Face の ID + Web code で入れば使える (2026-10-07 ユーザー決定)
   const CAM_SETUP = 'open easymoat.com/camera on a spare phone and sign in with this watch\'s Device ID and Web code (Pass holders), or link a PulseLink that has a Cam (5 Setup → c · Camera (Link PulseLink))';
-  const CAM_HOW_SHORT = 'a camera of your own (easymoat.com/camera, signed in with this watch\'s Device ID — no PulseLink needed), a PulseLink Cam, or a Crew whose Leader turns on Share → Camera in PulseLink and invites you.';
-  const CAM_HOW_SHARE = `<b>About the camera.</b> This dial shows a camera picture, but the sender's camera is not shared with you — your watch shows a camera you can see: <b>your own camera</b> (easymoat.com/camera, signed in with your watch's Device ID — no PulseLink needed), <b>your own PulseLink Cam</b>, or <b>your Crew's camera</b>. To use a Crew's camera: (1) the Crew Leader turns on <b>Share → Camera</b> in PulseLink (it appears once their Cam has a picture) and invites your Device ID; (2) you accept the invite in PulseLink; (3) here, link that PulseLink once (5 Setup → c · Camera (Link PulseLink)); (4) add this dial to your collection and press <b>To watch</b>. If you have a Cam of your own, your own picture is shown instead.`;
+  const CAM_HOW_SHORT = 'a camera of your own (easymoat.com/camera, signed in with this watch\'s Device ID — no PulseLink needed), or the PulseLink Cam of the PulseLink you link in 5 Setup → c · Camera (Link PulseLink).';
+  const CAM_HOW_SHARE = `<b>About the camera.</b> This dial shows a camera picture, but the sender's camera is not shared with you — your watch shows your own camera: <b>a camera signed in with your watch's Device ID</b> (easymoat.com/camera — no PulseLink needed), or <b>your own PulseLink Cam</b> (link that PulseLink once in 5 Setup → c · Camera (Link PulseLink); if it has several cameras, its first one). Then add this dial to your collection and press <b>To watch</b>. Cameras other people share with you in PulseLink do not appear on dials.`;
   // ── Marketplace (2026-10-10) ── 誰でも見られる一覧。追加は有料ユーザーだけ、通報はサインイン不要
   const MARKET = { sort: 'new', page: 0, loaded: false, seq: 0 };
   function escH(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }   // 関数宣言 = 上の loadLinks からも使える
@@ -5838,12 +5839,12 @@
       if (j.camera === 'unlinked') {
         setStatus('syncstatus', `Your watch now shows "${name}", but its camera picture will not update: this watch has no camera yet. To fix it, ${CAM_SETUP}. After that the camera starts updating by itself at the watch's next check — there is no need to send this dial again.`, 'warn');
       } else if (j.camera === 'live' && j.camera_src === 'none') {
-        // linked but nothing to show yet: no Cam of your own, and no Crew camera shared with you (2026-10-04)
-        setStatus('syncstatus', `Your watch now shows "${name}", but there is no camera picture to show yet: neither this watch's camera nor the PulseLink you linked has sent a picture, and no Crew is sharing its camera with you. The picture appears by itself at the watch's next check once either exists — ${CAM_HOW_SHORT}`, 'warn');
+        // linked but nothing to show yet: no camera picture of your own (2026-10-04、2026-12-11 Crew の言葉を外した)
+        setStatus('syncstatus', `Your watch now shows "${name}", but there is no camera picture to show yet: neither this watch's camera nor the PulseLink you linked has sent a picture. The picture appears by itself at the watch's next check once either exists — ${CAM_HOW_SHORT}`, 'warn');
       } else {
         setStatus('syncstatus', j.camera === 'live'
           ? (j.camera_src === 'crew'
-            ? `Your watch now shows "${name}" with your Crew's shared camera picture (the Crew Leader's PulseLink Cam). It arrives within 5 minutes, and the picture refreshes by itself after that.`
+            ? `Your watch now shows "${name}" with a camera picture from your old PulseLink Crew (its Leader's PulseLink Cam). It arrives within 5 minutes, and the picture refreshes by itself after that.`
             : `Your watch now shows "${name}" with the latest camera picture. It arrives within 5 minutes, and the picture refreshes by itself after that.`)
           : `Your watch now shows "${name}". It arrives within 5 minutes.`, 'ok');
       }
@@ -6533,7 +6534,7 @@
   // ── 使うカメラ (2026-10-25、Setup の c · Camera) ──
   //   サーバ GET /cam-source = 今映るカメラ (active: own / pl / crew / none) と選べるもの。POST で own | pl を選ぶ。ボタン 1 つで切り替える。
   const CAMSRC = { pref: 'auto', active: 'none', own: false, pl: false, pl_frame: false, ok: false };
-  const CAMSRC_NAME = { own: "this watch's own camera", pl: 'the PulseLink Cam of the linked PulseLink', crew: "your PulseLink Crew's shared camera", none: 'no camera picture yet' };
+  const CAMSRC_NAME = { own: "this watch's own camera", pl: 'the PulseLink Cam of the linked PulseLink', crew: "a camera shared in your old PulseLink Crew", none: 'no camera picture yet' };
   function renderCamSource() {
     const note = $('camsrcnote'), btn = $('camsrcswitch'), hint = $('camsrchint'); if (!note || !btn || !hint) return;
     if (!CAMSRC.ok) { note.textContent = 'Camera: fill in the Device ID above (and sign in) to see which camera your dials use.'; note.className = 'status'; btn.disabled = true; btn.textContent = 'Switch camera'; hint.textContent = ''; return; }
@@ -6547,7 +6548,7 @@
       label = "Use this watch's own camera instead";
       if (CAMSRC.own) target = 'own'; else why = "This watch has no camera picture yet. On a spare phone open easymoat.com/camera and sign in with this watch's Device ID and Web code.";
     } else if (CAMSRC.own) { label = "Use this watch's own camera"; target = 'own'; }
-    else if (CAMSRC.pl) { label = 'Use the PulseLink camera'; why = 'The linked PulseLink has no camera picture yet (start its Cam, or have a Crew Leader share a camera).'; }
+    else if (CAMSRC.pl) { label = 'Use the PulseLink camera'; why = 'The linked PulseLink has no camera picture yet (start its Cam).'; }
     else why = "No camera yet: open easymoat.com/camera and sign in with this watch's Device ID, or link a PulseLink that has a Cam below.";
     btn.textContent = label; btn.dataset.target = target || ''; btn.disabled = !target; hint.textContent = why;
   }

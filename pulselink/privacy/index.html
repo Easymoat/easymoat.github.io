@@ -73,7 +73,8 @@
       <li><strong>Activity &amp; health data</strong> — heart rate, step count, and distance, read from your Garmin device. These are shared in real time with the people you are connected with, within the level of each connection (see Section 4).</li>
       <li><strong>Location data (optional)</strong> — only within a connection or group at the "+ Location" level: your current position is read from your Garmin device and shown to those people on the map. It is used for that purpose only. Your watch sends your position only while at least one such connection exists. Lowering the level or ending the connection stops it.</li>
       <li><strong>Camera location (optional)</strong> — if you allow location in your browser on the PulseLink camera page, each picture it sends comes with the phone's position and its accuracy. We keep only the latest position and time for each camera, in server memory only: no history, nothing written to our logs, and it is gone when the server restarts. Only you can see it, on your own Pulsebook map; it is never shown to the people you are connected with, even those you share your camera with. If you do not allow location, the camera works as before, without it.</li>
-      <li><strong>Connection data</strong> — who you are connected with, the level of each connection, the groups you create and their members, pending invitations, and the template messages you send. If you share your phone camera, we also keep whether camera sharing is on, which connected people you share it with, and whose camera you have chosen to view.</li>
+      <li><strong>Connection data</strong> — who you are connected with, the level of each connection, the groups you create and their members, pending invitations, the messages you send (fixed phrases from the watch, or up to 60 characters you type in Pulsebook), and the people you block. If you share your phone camera, we also keep whether camera sharing is on, which connected people you share it with, and whose camera you have chosen to view.</li>
+      <li><strong>Reported messages</strong> — when you report a message, its text and time, up to 5 earlier messages of that conversation (with their text and time), and the Device IDs of the sender of each message and of the reporter are sent to us.</li>
       <li><strong>Payment data</strong> — handled entirely by Stripe. We never see, receive, or store your card number. We only receive a subscription status (active / expired) from Stripe.</li>
       <li><strong>Map area (full version, when you open the map)</strong> — to draw the map, the watch sends its approximate position rounded to the map's grid — about 50 m at the closest range, coarser at wider ranges (when you are moving fast, also the next area ahead). We keep the map tiles we build, but not which watch asked for which area. To prevent abuse we count requests per watch for a short time, in server memory only.</li>
       <li><strong>Trail map (optional)</strong> — when you plan a hike, the watch sends the positions of the peaks you pick (2 to 20 points) so we can work out the route and build its map images. We keep the routes and images we build, keyed to the route itself, not to your watch. To prevent abuse we count requests per watch for a short time, in server memory only. Map data © OpenStreetMap contributors.</li>
@@ -96,7 +97,8 @@
       <li>To show your heart rate, steps, distance and other data to the people you are connected with, within the level of each connection.</li>
       <li>At the + Location level, to show your current position to those people on the map.</li>
       <li>To show your camera's position on your own Pulsebook map, if you allow location on the camera page.</li>
-      <li>To deliver template messages between the people you are connected with.</li>
+      <li>To deliver messages between the people you are connected with.</li>
+      <li>To check messages automatically for objectionable words before delivering them, and to review reports.</li>
       <li>To draw the map when you open it (using the rounded map area above).</li>
       <li>To work out the hiking route you plan and draw the trail map on your watch, if you use Trail map.</li>
       <li>To tell you about accident hotspots near you, if you turn on accident hotspot alerts.</li>
@@ -115,6 +117,7 @@
       <li><strong>Open-Meteo</strong> — weather forecasts. It receives only a position, from our server (see Section 2).</li>
       <li><strong>Stripe</strong> — our payment processor, for full-version purchases only.</li>
       <li><strong>Garmin</strong> — your data travels over the Garmin Connect IQ platform between your watch and your phone.</li>
+      <li><strong>Pushover</strong> — the service that notifies us of a new report. It receives the reported message's text and the sender's nickname.</li>
     </ul>
     <p>We never sell your data, and we never share it with advertisers or data brokers.</p>
 
@@ -123,12 +126,14 @@
     <ul>
       <li><strong>Heart rate, steps, distance</strong> — held only in server memory as the latest value, not written to permanent storage. It is overwritten by your next update (typically within seconds to minutes) and lost entirely if the server restarts.</li>
       <li><strong>Location</strong> — treated the same way: held only in server memory as your latest position, overwritten by your next update and lost if the server restarts. Lowering your last + Location connection, or ending it, clears your stored position immediately.</li>
-      <li><strong>Messages</strong> — deleted automatically after 24 hours (at most 200 per conversation).</li>
+      <li><strong>Messages</strong> — deleted automatically after 24 hours (at most 200 per conversation). A reported message is kept as described below.</li>
+      <li><strong>Reported messages</strong> — kept until the review is finished. If we take no action, they are deleted then; if we take action (delete the message or stop the sender from sending messages), they are kept for 90 days after, so we can deal with repeated abuse, and then deleted automatically.</li>
+      <li><strong>Block lists</strong> — kept until you unblock or erase your data.</li>
       <li><strong>Invitations</strong> — expire after 24 hours if not accepted.</li>
       <li><strong>Camera sharing settings</strong> — the on/off switch, the people you share with, and the camera you chose to view are kept until you change them, end the connection, or erase your data. Camera pictures themselves are stored as before (see the camera page); sharing adds no new copies.</li>
       <li><strong>Connections and groups</strong> — kept while your trial or full version is active. When the trial ends without purchase, or your subscription is cancelled or expires, one connection (the person at the top of your list) is kept; all other connections, all groups and pending invitations are excluded <strong>immediately</strong> and physically removed by an hourly cleanup; those people no longer see you. The remaining connection keeps working at its level. Your identity data remains until you erase it.</li>
       <li><strong>Identity data (Device ID, nickname, device fingerprint)</strong> — kept until you erase it on the Delete my data page. The fingerprint and any web sign-in are erased together with your data.</li>
-      <li><strong>On data deletion</strong> — your record, your uploaded images, your connections, your groups, and your messages are <strong>permanently and immediately erased</strong>.</li>
+      <li><strong>On data deletion</strong> — your record, your uploaded images, your connections, your groups, and your messages are <strong>permanently and immediately erased</strong>, together with your block list, your place on other people's block lists, and the reports you filed. Reports that name you as the sender of a message are kept for the period above, to prevent abuse.</li>
       <li><strong>Backups</strong> — we keep backups of server data for disaster recovery, encrypted in transit. Data you erase, or that is removed when a trial or paid period ends, disappears from backups <strong>within 90 days (images within 60 days)</strong>. Backups are used only to restore the service after a failure.</li>
       <li><strong>Service logs</strong> — our hosting provider keeps technical logs for 7 days. They may contain your Device ID and the time of a request. They never contain messages, positions or heart rate.</li>
     </ul>
@@ -141,6 +146,7 @@
       <li><strong>Lower a level</strong> — open the connection and lower the level at any time; it applies to both of you at once and needs no approval. To stop sharing your position with someone, lower that connection below + Location.</li>
       <li><strong>End a connection</strong> — removes you from that person's view immediately.</li>
       <li><strong>Leave a group</strong> — ends the connections made through that group.</li>
+      <li><strong>Block a person (Pulsebook)</strong> — their messages disappear from your Pulsebook and your watch, in groups too, your one-to-one connection with them is removed, and they cannot send you an invitation or a one-to-one message again until you unblock them. They are not told.</li>
       <li><strong>Manual interval</strong> — disables automatic sending; data is sent only when you choose.</li>
     </ul>
 
@@ -201,7 +207,8 @@
       <li><strong>アクティビティ・健康データ</strong> — Garmin デバイスから読み取る心拍数・歩数・距離。つながっている人と、つながりごとのレベルの範囲で（第 4 項参照）リアルタイムで共有されます。</li>
       <li><strong>位置情報（任意）</strong> — 「+ Location」のレベルのつながりまたはグループの中だけで、現在地を Garmin デバイスから読み取り、その相手の地図に表示します。用途はこれに限られます。ウォッチが位置を送るのは、そのようなつながりが 1 つ以上ある間だけです。レベルを下げるか、つながりを解消すると止まります。</li>
       <li><strong>カメラの位置（任意）</strong> — PulseLink のカメラのページでブラウザの位置の許可を出した場合、送る画像ごとに、スマートフォンの位置とその精度を一緒に送ります。当社が持つのは、カメラごとに最新の位置と時刻 1 つだけで、サーバーのメモリー上にだけ置きます。履歴は持たず、ログにも書かず、サーバーの再起動で消えます。見られるのはあなただけで、自分の Pulsebook の地図に表示します。つながっている人には、カメラを共有している相手にも表示しません。許可しない場合も、カメラはこれまで通り位置なしで使えます。</li>
-      <li><strong>つながりのデータ</strong> — つながっている相手、つながりごとのレベル、作成したグループとそのメンバー、保留中の招待、送った定型メッセージ。スマートフォンのカメラを共有する場合は、共有の ON/OFF、共有している相手、見るカメラとして選んだ相手も保持します。</li>
+      <li><strong>つながりのデータ</strong> — つながっている相手、つながりごとのレベル、作成したグループとそのメンバー、保留中の招待、送ったメッセージ（ウォッチの定型文、または Pulsebook で入力する 60 文字まで）、ブロックした相手。スマートフォンのカメラを共有する場合は、共有の ON/OFF、共有している相手、見るカメラとして選んだ相手も保持します。</li>
+      <li><strong>報告されたメッセージ</strong> — メッセージを報告すると、その文・時刻、その会話の直前のメッセージ（5 件まで、文・時刻つき）、それぞれのメッセージを送った人と報告した人の Device ID が当社に届きます。</li>
       <li><strong>決済情報</strong> — すべて Stripe が処理します。当社はカード番号を一切閲覧・受領・保存しません。Stripe からは購入の状態のみを受け取ります。</li>
       <li><strong>地図の範囲（有料版で地図を開いた場合）</strong> — 地図を描くために、ウォッチはおおよその位置を地図のマス目に丸めて送ります（いちばん狭い範囲で約 50 m、広い範囲ではより粗くなります。速く動いている時は、進む先の範囲も送ります）。作成した地図のタイルは保持しますが、どのウォッチがどの範囲を求めたかは記録しません。乱用を防ぐため、ウォッチごとの要求の回数を短い間だけサーバーのメモリー上で数えます。</li>
       <li><strong>登山マップ（Trail map、任意）</strong> — 山行を計画する時、ウォッチは選んだ山の位置（2〜20 点）を送ります。コースを求めて地図の画像を作るためです。作成したコースと画像は保持しますが、コースそのものに結び付けて保存し、ウォッチとは結び付けません。乱用を防ぐため、ウォッチごとの要求の回数を短い間だけサーバーのメモリー上で数えます。地図データ © OpenStreetMap contributors。</li>
@@ -224,7 +231,8 @@
       <li>つながっている人に、つながりごとのレベルの範囲で、心拍数・歩数・距離などのデータを表示すること。</li>
       <li>+ Location のレベルで、その相手の地図に現在地を表示すること。</li>
       <li>カメラのページで位置を許可した場合に、自分の Pulsebook の地図にカメラの位置を表示すること。</li>
-      <li>つながっている人との定型メッセージの送受信。</li>
+      <li>つながっている人とのメッセージの送受信。</li>
+      <li>メッセージを届ける前に不適切な言葉を機械的に確かめるため、及び報告を確認するため。</li>
       <li>地図を開いた時に、その地図を描くこと（上記の丸めた地図の範囲を使います）。</li>
       <li>登山マップを使う場合に、計画した山行のコースを求め、ウォッチに登山マップを描くこと。</li>
       <li>事故の多い地点の知らせをオンにした場合に、近くの事故の多い地点を知らせること。</li>
@@ -243,6 +251,7 @@
       <li><strong>Open-Meteo</strong> — 天気予報。当社サーバーから位置だけを受け取ります（第 2 節）。</li>
       <li><strong>Stripe</strong> — 決済代行（有料版の購入のみ）。</li>
       <li><strong>Garmin</strong> — データはウォッチとスマートフォン間で Garmin Connect IQ プラットフォームを経由します。</li>
+      <li><strong>Pushover</strong> — 新しい報告を当社に知らせるサービス。報告されたメッセージの文と、送った人のニックネームを受け取ります。</li>
     </ul>
     <p>当社はデータを販売せず、広告事業者やデータブローカーに共有することもありません。</p>
 
@@ -251,12 +260,14 @@
     <ul>
       <li><strong>心拍数・歩数・距離</strong> — 最新値としてサーバーのメモリ上にのみ保持し、永続ストレージには書き込みません。次回の更新（通常は数秒〜数分以内）で上書きされ、サーバー再起動時には完全に失われます。</li>
       <li><strong>位置情報</strong> — 上記と同様に、最新の現在地としてサーバーのメモリ上にのみ保持し、次回の更新で上書き、サーバー再起動時に失われます。最後の + Location のつながりのレベルを下げるか解消すると、保存済みの位置は即座に削除されます。</li>
-      <li><strong>メッセージ</strong> — 24 時間後に自動で削除されます（1 つの会話に最大 200 件）。</li>
+      <li><strong>メッセージ</strong> — 24 時間後に自動で削除されます（1 つの会話に最大 200 件）。報告されたメッセージは下のとおりです。</li>
+      <li><strong>報告されたメッセージ</strong> — 確認が終わるまで保持します。対応をとらなかった場合はその時に削除し、対応をとった場合（メッセージの削除、送った人のメッセージの送信の停止）は、繰り返しの悪用に備えてその後 90 日保持し、自動で削除します。</li>
+      <li><strong>ブロックの一覧</strong> — ブロックを外すか、データを消去するまで保持します。</li>
       <li><strong>招待</strong> — 承認されないまま 24 時間たつと失効します。</li>
       <li><strong>カメラの共有の設定</strong> — 共有の ON/OFF、共有している相手、見るカメラとして選んだ相手は、変更するか、つながりを解消するか、データを消去するまで保持します。カメラの画像そのものの保存はこれまでと同じで、共有によって新しい写しは増えません。</li>
       <li><strong>つながりとグループ</strong> — 試用または有料版が有効な間だけ保持します。購入なく試用が終わった時、またはサブスクリプションを解約・満了した時は、つながり 1 名（一覧のいちばん上の人）だけが残り、ほかのつながり・すべてのグループ・保留中の招待は<strong>すぐに</strong>対象から外れ、1 時間ごとの整理で物理的に削除されます。その人たちからあなたは見えなくなります。残った 1 名とのつながりは、そのレベルのまま続きます。本人識別情報は、消去するまで残ります。</li>
       <li><strong>本人識別情報（Device ID・ニックネーム・照合値）</strong> — データ削除ページで消されるまで保持します。照合値と Web のサインイン情報も、データと同時に削除されます。</li>
-      <li><strong>データ削除の実行時</strong> — 記録、アップロードした画像、つながり、グループ、メッセージを<strong>恒久的かつ即時に消去</strong>します。</li>
+      <li><strong>データ削除の実行時</strong> — 記録、アップロードした画像、つながり、グループ、メッセージを<strong>恒久的かつ即時に消去</strong>します。ブロックの一覧、ほかの人のブロックの一覧に載ったあなた、あなたが出した報告も一緒に消去します。あなたが送ったメッセージについての報告は、悪用を防ぐため、上の期間保持します。</li>
       <li><strong>バックアップ</strong> — 障害からの復旧のために、サーバーのデータのバックアップを保持します（転送時は暗号化）。消去したデータや、試用・有料期間の終了で削除されたデータは、<strong>最長 90 日（画像は 60 日）</strong>でバックアップからも消えます。バックアップは障害後の復旧にだけ使います。</li>
       <li><strong>サービスのログ</strong> — ホスティング事業者が技術的なログを 7 日間保持します。ログには Device ID と要求の時刻が含まれることがあります。メッセージ・位置・心拍は含まれません。</li>
     </ul>
@@ -269,6 +280,7 @@
       <li><strong>レベルを下げる</strong> — つながりを開いていつでも下げられます。2 人に同時に効き、承認は要りません。位置を見せたくない相手とは、そのつながりを + Location より下に下げます。</li>
       <li><strong>つながりを解消する</strong> — すぐに相手からあなたが見えなくなります。</li>
       <li><strong>グループから抜ける</strong> — そのグループを通じたつながりが解消されます。</li>
+      <li><strong>相手をブロックする（Pulsebook）</strong> — その人のメッセージがあなたの Pulsebook とウォッチから（グループの中でも）消え、その人との 1 対 1 のつながりが解消され、ブロックを外すまでその人から招待も 1 対 1 のメッセージも届きません。相手には知らされません。</li>
       <li><strong>手動インターバル（Manual）</strong> — 自動送信を無効化し、お客様が選んだ時のみ送信します。</li>
     </ul>
 

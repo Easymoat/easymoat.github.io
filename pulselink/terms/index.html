@@ -98,6 +98,13 @@
       <li>Attempt to access accounts, connections, groups or data that are not yours, or interfere with the service.</li>
     </ul>
     <p>You may end a connection at any time; the other person then no longer sees you. We may suspend or terminate access that violates these Terms.</p>
+    <p id="messages"><strong>Messages.</strong> You can send short text messages to your connections and groups. They are shown to the people you send them to, on Pulsebook and on their watches, and are deleted after 24 hours.</p>
+    <ul>
+      <li>Do not send content that is objectionable, abusive, hateful, sexually explicit, threatening or illegal, or that harasses anyone. There is no tolerance for such content or for abusive users.</li>
+      <li>Our server refuses messages that contain objectionable words. This cannot catch everything, and you remain responsible for what you send.</li>
+      <li><strong>Report:</strong> in Pulsebook, report a message to send it to us. You can also write to <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a>. We review reports within 24 hours, remove the offending content, and may suspend or end the access of the user who sent it.</li>
+      <li><strong>Block:</strong> in Pulsebook, block a person. Their messages disappear from your screen and your one-to-one connection with them is removed.</li>
+    </ul>
 
     <h2>7. Your content</h2>
     <p>You are responsible for the nickname and messages you submit. Do not submit content that is unlawful, infringing, or harmful. You retain ownership of your content; you grant us the limited right to store and transmit it as needed to operate the service.</p>
@@ -175,6 +182,13 @@
       <li>自身のものでない Device ID・つながり・グループ・データへのアクセス試行、またはサービスへの妨害。</li>
     </ul>
     <p>つながりはいつでも解消でき、解消すると相手からあなたは見えなくなります。当社は本規約に違反する利用を停止または終了することがあります。</p>
+    <p id="messages-ja"><strong>メッセージ。</strong> つながりとグループに、短い文のメッセージを送れます。送った相手の Pulsebook とウォッチに表示され、24 時間で消えます。</p>
+    <ul>
+      <li>不快・侮辱的・差別的・性的に露骨・脅迫的・違法な内容や、人への嫌がらせになる内容を送らないでください。こうした内容と、それを送る利用者は一切容認しません。</li>
+      <li>当社のサーバーは、不適切な言葉を含むメッセージを受け付けません。ただしすべてを防げるわけではなく、送った内容の責任はお客様にあります。</li>
+      <li><strong>報告:</strong> Pulsebook でメッセージを報告すると、当社に届きます。<a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a> へのメールでも受け付けます。報告は 24 時間以内に確認し、該当する内容を削除し、送った利用者の利用を停止または終了することがあります。</li>
+      <li><strong>ブロック:</strong> Pulsebook で相手をブロックすると、その人のメッセージがあなたの画面から消え、その人との 1 対 1 のつながりが解消されます。</li>
+    </ul>
 
     <h2>7. お客様のコンテンツ</h2>
     <p>送信するニックネームおよびメッセージについてはお客様が責任を負います。違法・権利侵害・有害なコンテンツを送信しないでください。コンテンツの所有権はお客様に帰属します。お客様は、サービス運営に必要な範囲でこれを保存・送信する限定的な権利を当社に許諾するものとします。</p>
@@ -234,7 +248,13 @@ function setLang(lang) {
 (function () {
   var saved = 'en';
   try { saved = (localStorage.getItem('em_lang') || localStorage.getItem('pl_lang')) || 'en'; } catch (e) {}
-  if (saved === 'ja') { setLang('ja'); }
+  var q = (new URLSearchParams(location.search).get('lang') || '').toLowerCase();
+  if (q === 'ja' || q === 'en') { saved = q; }
+  setLang(saved === 'ja' ? 'ja' : 'en');
+  if (location.hash === '#messages' || location.hash === '#messages-ja') {
+    var el = document.getElementById(saved === 'ja' ? 'messages-ja' : 'messages');
+    if (el) { el.scrollIntoView(); }
+  }
 })();
 </script>
 </body>

@@ -17,6 +17,7 @@
     --wm: #4F46E5; --wm-light: #EEF2FF;
     --fc: #B7791F; --fc-light: #FEF3C7;
     --gw: #2F7D32; --gw-light: #E6F2E6;
+    --ios: #111827;
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.75; }
@@ -47,6 +48,7 @@
   .card.wm:hover { border-color: var(--wm); } .card.wm .card-tag { color: var(--wm); }
   .card.fc:hover { border-color: var(--fc); } .card.fc .card-tag { color: var(--fc); }
   .card.gw:hover { border-color: var(--gw); } .card.gw .card-tag { color: var(--gw); }
+  .card.ios:hover { border-color: var(--ios); } .card.ios .card-tag { color: var(--ios); }
   .common { margin-top: 40px; background: var(--white); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; }
   .common h2 { font-family: 'Syne', sans-serif; font-size: 17px; font-weight: 800; margin-bottom: 10px; }
   .common ul { margin: 0 0 0 20px; }
@@ -105,7 +107,7 @@
       <div class="card-body">
         <div class="card-tag" data-en="Garmin app + web" data-ja="Garmin アプリ + Web">Garmin app + web</div>
         <div class="card-name">PulseLink</div>
-        <div class="card-desc" data-en="Location, heart rate and images shared within your Crew. Full policy, terms and data deletion." data-ja="Crew 内で共有する位置・心拍・画像について。ポリシー全文・利用規約・データ削除。">Location, heart rate and images shared within your Crew. Full policy, terms and data deletion.</div>
+        <div class="card-desc" data-en="Location, heart rate and images shared with the people you connect with. Full policy, terms and data deletion." data-ja="つながった相手と共有する位置・心拍・画像について。ポリシー全文・利用規約・データ削除。">Location, heart rate and images shared with the people you connect with. Full policy, terms and data deletion.</div>
       </div>
       <span class="card-arrow">→</span>
     </a>
@@ -133,6 +135,15 @@
         <div class="card-tag" data-en="Web + Garmin app" data-ja="Web + Garmin アプリ">Web + Garmin app</div>
         <div class="card-name">Seabook</div>
         <div class="card-desc" data-en="Your linked watch&#x27;s Device ID, the time and position of each record you make, and the photos and notes you add. Photo location data is removed. Data is stored in the US (Render, GitHub)." data-ja="つないだウォッチの Device ID と、記録を押した時の時刻・位置、足した写真・メモ。写真の位置情報は消します。データは米国 (Render・GitHub) に置きます。">Your linked watch&#x27;s Device ID, the time and position of each record you make, and the photos and notes you add. Photo location data is removed. Data is stored in the US (Render, GitHub).</div>
+      </div>
+      <span class="card-arrow">→</span>
+    </a>
+    <a class="card ios" href="../iphone/privacy/">
+      <img src="../easymoat_logo.png" alt="Easymoat for iPhone">
+      <div class="card-body">
+        <div class="card-tag" data-en="iPhone app" data-ja="iPhone アプリ">iPhone app</div>
+        <div class="card-name">Easymoat for iPhone</div>
+        <div class="card-desc" data-en="Shows MarketWatch, PulseLink and GolfWatch on iPhone and Apple Watch. Sign-in with Device ID and Web code; your iPhone location stays on the iPhone." data-ja="MarketWatch・PulseLink・GolfWatch を iPhone と Apple Watch に表示。Device ID と Web code でサインイン。iPhone の位置は iPhone の中だけで使用。">Shows MarketWatch, PulseLink and GolfWatch on iPhone and Apple Watch. Sign-in with Device ID and Web code; your iPhone location stays on the iPhone.</div>
       </div>
       <span class="card-arrow">→</span>
     </a>

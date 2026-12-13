@@ -330,6 +330,9 @@
   .opt > .btn { min-width: 210px; justify-content: center; }
   .opt .muted { flex: 1 1 320px; min-width: 0; }
   #locbox .lbl, #syncbox .lbl { margin-bottom: 2px; }
+  /* Setup の a / b / c の見出しに下線、c は 1 行下げる (2026-12-13 ユーザー指示) */
+  #syncbox > .lbl, #locbox > .lbl, #camsrcbox > .lbl { border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+  #camsrcbox { margin-top: 18px; }
   /* Pass の文は長く、末尾に購入リンクがある。1 行に切ると試用終了の時にリンクが見えなくなった (2026-09-30) */
   #passnote.status, #passnote2.status { white-space: normal; height: auto; line-height: 1.5; min-width: 0; }
   /* Collection の送信結果は長い案内が出る (PL Cam の未接続など)。切らずに折り返す。空の時の高さは今のまま */
@@ -562,7 +565,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-13 10:09</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-13 10:34</span>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -896,8 +899,8 @@
     44: { name: 'Analog',      grp: 'clock', analog: true },
     // Crew (2026-09-25): PulseLink の家族との距離。1 行 = 名前 + 距離 + 最後に届いてからの分。
     // 中身は実機が PulseLink から直に受け取る (サーバは通らない)。行数は el の 9 番目。
-    47: { name: 'Crew (old)',  grp: 'body',  sample: 'Ema 1.2km 3m', icon: null, iw: 0, crew: true, hidden: true },   // 2026-10-04: パレットからは 48 に置き換え。昔の面は描ける・直せる
-    48: { name: 'Crew',        grp: 'body',  sample: 'Ema 1.2km', icon: null, iw: 0, crew: true, crewOne: true },   // 1 人 × 1 つの値 (距離 / 心拍 / 歩数)。誰か・値は置いた後に選ぶ (2026-10-04)
+    47: { name: 'PL Member (old)',  grp: 'body',  sample: 'Ema 1.2km 3m', icon: null, iw: 0, crew: true, hidden: true },   // 2026-10-04: パレットからは 48 に置き換え。昔の面は描ける・直せる
+    48: { name: 'PL Member',   grp: 'body',  sample: 'Ema 1.2km', icon: null, iw: 0, crew: true, crewOne: true },   // 1 人 × 1 つの値 (距離 / 心拍 / 歩数)。誰か・値は置いた後に選ぶ (2026-10-04)
     45: { name: 'Text',        grp: 'line',  sample: 'TEXT',   icon: null,        iw: 0, text: true },   // 自分で書いた文字 (2026-09-21)
     46: { name: 'Text (picture)', grp: 'line', sample: 'TEXT',  icon: null,        iw: 0, text: true, hidden: true },   // 実機へ送る形。読み込む時に 45 へ戻す
     // 50-54 / 60-64 = whole-dial parts: they sit at the centre, cover the dial and are not moved.
@@ -3937,7 +3940,7 @@
         ${allCrew && crewPick(all.map(crewRows)).length > 1 ? `<div class="field" title="${CREW_ONE_LIVE ? 'Only the first line has data now. Choose 1 to show just that line.' : 'How many lines this part shows. Who is in each line is set in PulseLink (You &gt; Watch face &gt; Complications).'}"><span>Lines</span><span class="cb units" id="fcrewn">${
           crewPick(all.map(crewRows)).map((v) => `<button type="button" data-v="${v}" class="${all.every((x) => crewRows(x) === v) ? 'on' : ''}">${v}</button>`).join('')
         }</span></div>` : ''}
-        ${allCrewOne ? `<div class="field" title="${CREW_ONE_LIVE ? 'What this part shows next to the name. It shows the person at the top of your list in PulseLink; to change who, reorder the list there.' : 'Which crew member this part shows, and what it shows next to the name. Who is Crew 1, 2 and 3 is set in PulseLink (You &gt; Watch face &gt; Complications).'}"><span>Crew</span>${crewPick(all.map(crewMember)).length > 1 ? `<span class="cb units" id="fcrewm">${
+        ${allCrewOne ? `<div class="field" title="${CREW_ONE_LIVE ? 'What this part shows next to the name. It shows the person at the top of your list in PulseLink; to change who, reorder the list there.' : 'Which crew member this part shows, and what it shows next to the name. Who is Crew 1, 2 and 3 is set in PulseLink (You &gt; Watch face &gt; Complications).'}"><span>PL Member</span>${crewPick(all.map(crewMember)).length > 1 ? `<span class="cb units" id="fcrewm">${
           crewPick(all.map(crewMember)).map((v) => `<button type="button" data-v="${v}" class="${all.every((x) => crewMember(x) === v) ? 'on' : ''}">${v}</button>`).join('')
         }</span>` : ''}<span class="cb units" id="fcrewv">${
           CREW_METRICS.map(([v, lb]) => `<button type="button" data-v="${v}" class="${all.every((x) => crewMetric(x) === v) ? 'on' : ''}">${lb}</button>`).join('')
@@ -4345,7 +4348,7 @@
     // Quick editor で残す欄の印 (大きさ・色・銘柄・試合・選手・Crew・文字)。見出しの文字で決める
     box.querySelectorAll('.field').forEach((f) => {
       const t = ((f.querySelector('span') || {}).textContent || '').trim();
-      if (/^(Size|Color|Symbol|Name|Team|State|Crew|Shows|Text|Thickness)$|^Game \d|^Golfer \d/.test(t)) f.classList.add('qk');
+      if (/^(Size|Color|Symbol|Name|Team|State|Crew|PL Member|Shows|Text|Thickness)$|^Game \d|^Golfer \d/.test(t)) f.classList.add('qk');
     });
     // 線・四角形・丸は S/M/L ではなく Thickness (同じ値を別の名前で出している) だけ (2026-10-07 ユーザー指示)
     if (!none && all.length && all.every((x) => x && (isLine(x[0]) || isRect(x[0]) || isCircle(x[0]))))

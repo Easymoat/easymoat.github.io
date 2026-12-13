@@ -562,7 +562,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-11 06:49</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-13 10:09</span>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -735,11 +735,11 @@
       <div class="grp" id="camsrcbox">
           <span class="lbl">c · Camera on your dials, and the PulseLink link</span>
           <div class="status" id="camsrcnote" title="Which camera the dials with a camera show right now">Camera: checking…</div>
-          <div class="opt"><button class="btn" id="camsrcswitch" disabled>Switch camera</button><span class="muted" id="camsrchint" style="max-width:560px"></span></div>
-          <div class="opt"><span class="muted" style="max-width:640px">A dial with a camera shows one of these, in this order: <b>(1) this watch's own camera</b> — on a spare phone open <b>easymoat.com/camera</b> and sign in with this watch's Device ID and Web code; <b>(2) the PulseLink Cam</b> of the PulseLink you link below (its first camera, if it has several). Cameras other people share with you in PulseLink do not appear on dials. When both are available, the button above switches between them.</span></div>
+          <div class="opt"><span class="muted" style="max-width:640px">A dial shows one camera of yours: <b>this watch's camera</b> (on a spare phone, open <b>easymoat.com/camera</b> and sign in with this watch's Device ID and Web code) or <b>the PulseLink Cam</b> of the PulseLink linked below (its first camera). If you have both, this watch's camera comes first. Cameras others share with you are not shown.</span></div>
+          <div class="opt" id="camsrcrow" style="display:none"><button class="btn" id="camsrcswitch" disabled>Switch camera</button><span class="muted" id="camsrchint" style="max-width:560px"></span></div>
           <div class="opt" id="pllinkrow" title="Proves you hold that PulseLink watch. The code is shown on the watch for 10 minutes and works once."><span class="lbl">Link PulseLink</span><span class="status" id="pllinkst" style="flex:1 1 auto"></span></div>
-          <div class="opt"><input type="text" id="plidnew" placeholder="PulseLink ID XXXX-XXXX" style="width:170px" autocomplete="off"><input type="text" id="plcode" inputmode="numeric" placeholder="6-digit Web code" maxlength="8" style="width:140px" autocomplete="off"><button class="btn primary" id="pllink">Link</button><button class="btn" id="plunlink">Unlink</button></div>
-          <div class="opt"><span class="muted" style="max-width:640px">On the PulseLink watch, open You → Device ID → Web code: it shows a 6-digit code (valid 10 minutes, one use). Type that code and PulseLink's Device ID above. Once linked, the PulseLink Cam can appear on a dial (above) and the forecast can follow that watch (b above). One link serves both. Unlink here any time; signing out of the web in PulseLink also ends it.</span></div>
+          <div class="opt"><input type="text" id="plidnew" placeholder="PulseLink ID" title="The PulseLink watch's Device ID (XXXX-XXXX)" style="width:170px" autocomplete="off"><input type="text" id="plcode" inputmode="numeric" placeholder="6-digit Web code" maxlength="8" style="width:140px" autocomplete="off"><button class="btn primary" id="pllink">Link</button><button class="btn" id="plunlink">Unlink</button></div>
+          <div class="opt"><span class="muted" style="max-width:640px">Type the PulseLink watch's Device ID and its Web code (on that watch: You → Device ID → Web code; 6 digits, valid 10 minutes, one use). The link is for the PulseLink Cam above and Follow PulseLink in b. Signing out of the web in PulseLink also ends it.</span></div>
       </div>
     </div>
     <div class="drawer">
@@ -6534,23 +6534,21 @@
   // ── 使うカメラ (2026-10-25、Setup の c · Camera) ──
   //   サーバ GET /cam-source = 今映るカメラ (active: own / pl / crew / none) と選べるもの。POST で own | pl を選ぶ。ボタン 1 つで切り替える。
   const CAMSRC = { pref: 'auto', active: 'none', own: false, pl: false, pl_frame: false, ok: false };
-  const CAMSRC_NAME = { own: "this watch's own camera", pl: 'the PulseLink Cam of the linked PulseLink', crew: "a camera shared in your old PulseLink Crew", none: 'no camera picture yet' };
+  // 2026-12-13 ユーザー指示「実態に合わせて簡潔に」: 切り替えのボタンは 2 つとも使える時だけ出す。説明は上の 1 段落にまとめ、ここは今の状態だけ
+  //   ('crew' は 2026-12-11 のサーバ ee942a0 から来ない。来ても PL のカメラとして見せる)
+  const CAMSRC_NAME = { own: "this watch's camera", pl: "the linked PulseLink's camera", crew: "the linked PulseLink's camera", none: 'no camera picture yet' };
   function renderCamSource() {
-    const note = $('camsrcnote'), btn = $('camsrcswitch'), hint = $('camsrchint'); if (!note || !btn || !hint) return;
-    if (!CAMSRC.ok) { note.textContent = 'Camera: fill in the Device ID above (and sign in) to see which camera your dials use.'; note.className = 'status'; btn.disabled = true; btn.textContent = 'Switch camera'; hint.textContent = ''; return; }
-    note.textContent = `Dials with a camera show: ${CAMSRC_NAME[CAMSRC.active]}${CAMSRC.pref !== 'auto' && CAMSRC.active !== 'none' ? ' (your choice)' : ''}.`;
+    const note = $('camsrcnote'), btn = $('camsrcswitch'), hint = $('camsrchint'), row = $('camsrcrow'); if (!note || !btn || !hint || !row) return;
+    if (!CAMSRC.ok) { note.textContent = 'Camera: fill in the Device ID above (and sign in) to see which camera your dials use.'; note.className = 'status'; btn.dataset.target = ''; btn.disabled = true; row.style.display = 'none'; return; }
+    note.textContent = `Now on your dials: ${CAMSRC_NAME[CAMSRC.active] || CAMSRC_NAME.none}${CAMSRC.pref !== 'auto' && CAMSRC.active !== 'none' ? ' (your choice)' : ''}.`;
     note.className = 'status' + (CAMSRC.active === 'none' ? '' : ' ok');
-    let target = null, label = 'Switch camera', why = '';
-    if (CAMSRC.active === 'own') {
-      label = 'Use the PulseLink camera instead';
-      if (CAMSRC.pl) target = 'pl'; else why = 'Link a PulseLink below first — then you can switch to its camera.';
-    } else if (CAMSRC.active === 'pl' || CAMSRC.active === 'crew') {
-      label = "Use this watch's own camera instead";
-      if (CAMSRC.own) target = 'own'; else why = "This watch has no camera picture yet. On a spare phone open easymoat.com/camera and sign in with this watch's Device ID and Web code.";
-    } else if (CAMSRC.own) { label = "Use this watch's own camera"; target = 'own'; }
-    else if (CAMSRC.pl) { label = 'Use the PulseLink camera'; why = 'The linked PulseLink has no camera picture yet (start its Cam).'; }
-    else why = "No camera yet: open easymoat.com/camera and sign in with this watch's Device ID, or link a PulseLink that has a Cam below.";
-    btn.textContent = label; btn.dataset.target = target || ''; btn.disabled = !target; hint.textContent = why;
+    let target = null, label = '', why = '';
+    if (CAMSRC.active === 'own') { if (CAMSRC.pl && CAMSRC.pl_frame) { target = 'pl'; label = "Use the PulseLink camera"; } }
+    else if (CAMSRC.active === 'pl' || CAMSRC.active === 'crew') { if (CAMSRC.own) { target = 'own'; label = "Use this watch's camera"; } }
+    else if (CAMSRC.own) { target = 'own'; label = "Use this watch's camera"; }
+    if (CAMSRC.active === 'none' && CAMSRC.pl && !CAMSRC.pl_frame) why = 'The linked PulseLink has not sent a picture yet — start its Cam.';
+    btn.textContent = label || 'Switch camera'; btn.dataset.target = target || ''; btn.disabled = !target; btn.style.display = target ? '' : 'none';
+    hint.textContent = why; row.style.display = (target || why) ? '' : 'none';
   }
   async function loadCamSource() {
     const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) { CAMSRC.ok = false; renderCamSource(); return; }

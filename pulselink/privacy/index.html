@@ -78,12 +78,12 @@
       <li><strong>Payment data</strong> — handled entirely by Stripe. We never see, receive, or store your card number. We only receive a subscription status (active / expired) from Stripe.</li>
       <li><strong>Map area (full version, when you open the map)</strong> — to draw the map, the watch sends its approximate position rounded to the map's grid — about 50 m at the closest range, coarser at wider ranges (when you are moving fast, also the next area ahead). We keep the map tiles we build, but not which watch asked for which area. To prevent abuse we count requests per watch for a short time, in server memory only.</li>
       <li><strong>Trail map (optional)</strong> — when you plan a hike, the watch sends the positions of the peaks you pick (2 to 20 points) so we can work out the route and build its map images. We keep the routes and images we build, keyed to the route itself, not to your watch. To prevent abuse we count requests per watch for a short time, in server memory only. Map data © OpenStreetMap contributors.</li>
-      <li><strong>Accident hotspot alerts (optional, beta trial)</strong> — while you have this turned on (it is off by default), the watch sends its approximate position, rounded to about 1 km, so we can return the accident hotspots within about 3 km. We do not store these positions or write them to our logs. Hotspot data:
+      <li><strong>Accident hotspot alerts (optional, beta trial)</strong> — while you have this turned on (it is off by default), the watch sends its approximate position, rounded to about 1 km, so we can return the accident hotspots within about 3 km. We do not store these positions or write them to our logs. You can also show accident hotspots on the Pulsebook map (web and the iPhone app MoatMirror; off by default). While this is on, your browser or the app sends the center of the map you are viewing, rounded to about 1 km, when you open or move the map. It does not use your device's location, but the center of the map may be near a connected person's position. We do not store this or write it to our logs either. Hotspot data:
         <ul>
-          <li>Japan: processed from the National Police Agency of Japan traffic accident open data.</li>
+          <li>Japan: processed from the National Police Agency of Japan traffic accident open data (<a href="https://www.npa.go.jp/publications/statistics/koutsuu/opendata/index_opendata.html">npa.go.jp/publications/statistics/koutsuu/opendata</a>).</li>
           <li>United Kingdom: Department for Transport, STATS19 (road safety data). Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</li>
           <li>France: ONISR — Bases de données annuelles des accidents corporels de la circulation routière (BAAC), 2024–2025 (data last updated December 1, 2026). <a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte / Open Licence 2.0</a> (Etalab).</li>
-          <li>Germany: Unfallatlas, © Statistische Ämter des Bundes und der Länder, 2024–2025. <a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0</a> (www.govdata.de/dl-de/by-2-0).</li>
+          <li>Germany: Unfallatlas (<a href="https://unfallatlas.statistikportal.de/">https://unfallatlas.statistikportal.de/</a>), © Statistische Ämter des Bundes und der Länder, 2024–2025. <a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0</a> (www.govdata.de/dl-de/by-2-0).</li>
         </ul>
         The UK, French and German data are processed by PulseLink: accidents within 20 m of each other are grouped into one spot, and only spots with 4 or more accidents are used.</li>
       <li><strong>Weather (when the Image weather or weather sharing is on)</strong> — while PulseLink is open, the watch sends its position (to about 10 m) to our server every 30 minutes or after moving 5 km. Our server asks Open-Meteo for the forecast with that position; Open-Meteo receives only the position and our server's address, never your Device ID or name. We do not store these positions or write them to our logs.</li>
@@ -101,7 +101,7 @@
       <li>To check messages automatically for objectionable words before delivering them, and to review reports.</li>
       <li>To draw the map when you open it (using the rounded map area above).</li>
       <li>To work out the hiking route you plan and draw the trail map on your watch, if you use Trail map.</li>
-      <li>To tell you about accident hotspots near you, if you turn on accident hotspot alerts.</li>
+      <li>To tell you about accident hotspots near you, if you turn on accident hotspot alerts, and to show them on the Pulsebook map, if you turn that on.</li>
       <li>To manage full-version purchases via Stripe.</li>
     </ul>
     <p><strong>Legal bases (GDPR):</strong> your <em>explicit consent</em> for heart-rate (health) data and for sharing your position; <em>performance of a contract</em> for account and connection features; and our <em>legitimate interest</em> in keeping the service secure.</p>
@@ -212,12 +212,12 @@
       <li><strong>決済情報</strong> — すべて Stripe が処理します。当社はカード番号を一切閲覧・受領・保存しません。Stripe からは購入の状態のみを受け取ります。</li>
       <li><strong>地図の範囲（有料版で地図を開いた場合）</strong> — 地図を描くために、ウォッチはおおよその位置を地図のマス目に丸めて送ります（いちばん狭い範囲で約 50 m、広い範囲ではより粗くなります。速く動いている時は、進む先の範囲も送ります）。作成した地図のタイルは保持しますが、どのウォッチがどの範囲を求めたかは記録しません。乱用を防ぐため、ウォッチごとの要求の回数を短い間だけサーバーのメモリー上で数えます。</li>
       <li><strong>登山マップ（Trail map、任意）</strong> — 山行を計画する時、ウォッチは選んだ山の位置（2〜20 点）を送ります。コースを求めて地図の画像を作るためです。作成したコースと画像は保持しますが、コースそのものに結び付けて保存し、ウォッチとは結び付けません。乱用を防ぐため、ウォッチごとの要求の回数を短い間だけサーバーのメモリー上で数えます。地図データ © OpenStreetMap contributors。</li>
-      <li><strong>事故の多い地点の知らせ（任意・β の試験）</strong> — オンにしている間（最初はオフ）、ウォッチは約 1 km に丸めたおおよその位置を送り、周り約 3 km の事故の多い地点を受け取ります。この位置は保存せず、ログにも書きません。地点のデータ：
+      <li><strong>事故の多い地点の知らせ（任意・β の試験）</strong> — オンにしている間（最初はオフ）、ウォッチは約 1 km に丸めたおおよその位置を送り、周り約 3 km の事故の多い地点を受け取ります。この位置は保存せず、ログにも書きません。Pulsebook（Web と iPhone アプリ MoatMirror）でも、地図に事故の多い地点を表示できます（最初はオフ）。オンにしている間、地図を開いた時と動かした時に、ブラウザかアプリが、表示している地図の中心を約 1 km に丸めて送ります。お使いの端末の位置は使いませんが、地図の中心は、つながっている人の位置の近くになることがあります。これも保存せず、ログにも書きません。地点のデータ：
         <ul>
-          <li>日本：警察庁の交通事故統計情報のオープンデータを加工して作成。</li>
+          <li>日本：警察庁の交通事故統計情報のオープンデータ (<a href="https://www.npa.go.jp/publications/statistics/koutsuu/opendata/index_opendata.html">npa.go.jp/publications/statistics/koutsuu/opendata</a>) を加工して作成。</li>
           <li>英国：Department for Transport, STATS19 (road safety data)。Contains public sector information licensed under the <a href="https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/">Open Government Licence v3.0</a>.</li>
           <li>フランス：ONISR — Bases de données annuelles des accidents corporels de la circulation routière (BAAC), 2024–2025（データの最終更新日 2026年12月1日）。<a href="https://www.etalab.gouv.fr/licence-ouverte-open-licence/">Licence Ouverte / Open Licence 2.0</a> (Etalab)。</li>
-          <li>ドイツ：Unfallatlas, © Statistische Ämter des Bundes und der Länder, 2024–2025。<a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0</a> (www.govdata.de/dl-de/by-2-0)。</li>
+          <li>ドイツ：Unfallatlas (<a href="https://unfallatlas.statistikportal.de/">https://unfallatlas.statistikportal.de/</a>), © Statistische Ämter des Bundes und der Länder, 2024–2025。<a href="https://www.govdata.de/dl-de/by-2-0">Datenlizenz Deutschland – Namensnennung – Version 2.0</a> (www.govdata.de/dl-de/by-2-0)。</li>
         </ul>
         英国・フランス・ドイツのデータは PulseLink が加工しています（20 m 以内の事故を 1 地点にまとめ、4 件以上の地点だけを使います）。</li>
       <li><strong>天気（Image の天気か天気の共有が ON の場合）</strong> — PulseLink を開いている間、ウォッチは 30 分ごとか 5 km 動いた時に、位置（約 10 m の細かさ）を当社サーバーに送ります。当社サーバーがその位置で Open-Meteo に予報を問い合わせます。Open-Meteo に伝わるのは位置と当社サーバーのアドレスだけで、Device ID や名前は伝わりません。この位置は保存せず、ログにも書きません。</li>
@@ -235,7 +235,7 @@
       <li>メッセージを届ける前に不適切な言葉を機械的に確かめるため、及び報告を確認するため。</li>
       <li>地図を開いた時に、その地図を描くこと（上記の丸めた地図の範囲を使います）。</li>
       <li>登山マップを使う場合に、計画した山行のコースを求め、ウォッチに登山マップを描くこと。</li>
-      <li>事故の多い地点の知らせをオンにした場合に、近くの事故の多い地点を知らせること。</li>
+      <li>事故の多い地点の知らせをオンにした場合に、近くの事故の多い地点を知らせること、Pulsebook の地図に表示すること。</li>
       <li>Stripe を通じた有料版の購入の管理。</li>
     </ul>
     <p><strong>法的根拠（GDPR）:</strong> 心拍数（健康）データおよび位置の共有については<em>明示的な同意</em>、アカウントとつながりの機能の提供については<em>契約の履行</em>、サービスの安全維持については<em>正当な利益</em>。</p>

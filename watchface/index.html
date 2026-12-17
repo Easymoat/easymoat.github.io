@@ -25,6 +25,8 @@
   #shelfcount.full, #shelfcount2.full { color: var(--danger); font-weight: 600; }
   .tier #shelfcount2 { font-size: 13px; }   /* 4 Collection の見出しにも数 (2026-12-06 ユーザー指示) */
   header .spacer { flex: 1; }
+  #lang { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
+  :lang(ja) .muted, :lang(ja) .what, :lang(ja) #tip { line-break: strict; }
   /* 上のバーのサインイン (2026-11-22): 状態と入力を 1 行に細く */
   #hsign { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 13px; color: var(--ink-2); align-self: center; white-space: nowrap; }
   #hsign input { height: 24px; font-size: 13px; padding: 0 6px; box-sizing: border-box; }
@@ -337,6 +339,7 @@
   #passnote.status, #passnote2.status { white-space: normal; height: auto; line-height: 1.5; min-width: 0; }
   /* Collection の送信結果は長い案内が出る (PL Cam の未接続など)。切らずに折り返す。空の時の高さは今のまま */
   #syncstatus, #shelfstatus { white-space: normal; height: auto; min-height: 19px; line-height: 1.5; }
+  #sharebody .status { white-space: normal; height: auto; line-height: 1.5; }   /* リンク切れの案内が 1 行で切れていた (2026-12-17) */
   #locbox .status { white-space: normal; height: auto; line-height: 1.5; font-family: var(--sans); font-size: 14px; }
   .field input[type=number] { width: 100%; font-family: var(--mono); }
   .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 5px; overflow: hidden; }
@@ -565,7 +568,8 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-13 10:40</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-17 20:04</span>
+  <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option></select>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -769,7 +773,7 @@
       <div class="ctl" title="Unit for the Wind part. The same choice as MarketWatch and PulseLink; m/s is their default too.">Wind speed unit <span class="cb units" id="windunit"></span></div>
       <div class="ctl" title="Unit for Weather, Today hi/lo and Next 3h.">Temperature unit <span class="cb units" id="tempunit"></span></div>
       <div class="ctl" title="Unit for the Pressure part.">Pressure unit <span class="cb units" id="pressunit"></span></div>
-      <div class="ctl" title="Unit for the Altitude part (m / ft) and the Crew part (km / mi).">Altitude & distance unit <span class="cb units" id="distunit"></span></div>
+      <div class="ctl" title="Unit for the Altitude part (m / ft) and the PL Member part (km / mi).">Altitude & distance unit <span class="cb units" id="distunit"></span></div>
       <div class="ctl" title="Clock format. Device = follow the watch's own setting.">Clock format (hours) <span class="cb units" id="hourfmt"></span></div>
       <div class="ctl" title="What a long press on a weather part opens. In face = the dial redraws as a detail screen (now / hourly / daily). Garmin = the watch's own weather screen (scrolls freely, no time limit, Garmin's own look).">Long press on weather <span class="cb units" id="wxdetail"></span></div></div>
     <div class="group"><span class="lbl">Markets <span id="pcnt-mkt" class="cnt pcnt"></span></span><div class="parts" id="parts-mkt"></div></div>
@@ -786,6 +790,133 @@
 
 <script src="https://cdn.jsdelivr.net/npm/rgbquant@1.1.2/src/rgbquant.js"></script>
 <script>
+// 画面の言葉 (2026-12-17 ユーザー指示: 説明文だけ訳す。題名・ボタン名は英語のまま)。
+//   本体は英語のまま作り、画面に出る直前に web/lang/<言語>.js の訳へ置き換える。訳が無い文は英語で出る。
+//   部品を足したり英語の文を直したりしたら node tools/i18n_units.mjs ja で抜けを見る。
+const I18N = (() => {
+  const LANGS = ['en', 'ja'], KEY = 'faceComposer.lang';
+  const pick = () => {
+    let v = null; try { v = localStorage.getItem(KEY); } catch (e) {}
+    if (LANGS.includes(v)) return v;
+    const b = String((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase().split('-')[0];
+    return LANGS.includes(b) ? b : 'en';
+  };
+  let lang = pick(), exact = null, pats = [], memo = new Map(), obs = null;
+  const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
+  function build() {
+    exact = null; pats = []; memo = new Map();
+    const d = lang !== 'en' && (window.FC_LANG || {})[lang]; if (!d) return;
+    exact = new Map();
+    for (const k in d) {
+      if (!/\{\d+\}/.test(k)) { exact.set(k, d[k]); continue; }
+      const parts = k.split(/\{\d+\}/);
+      pats.push({ re: new RegExp('^' + parts.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]*?)') + '$'),
+        head: parts[0], big: parts.reduce((a, b) => (b.length > a.length ? b : a), ''), len: parts.join('').length, out: d[k] });
+    }
+    pats.sort((a, b) => b.len - a.len);   // 長い (くわしい) 型から当てる
+  }
+  function look(s, depth) {   // 訳が無ければ null
+    const hit = exact.get(s); if (hit != null) return hit;
+    if (depth > 4 || s.length > 4000) return null;
+    for (const p of pats) {
+      if (p.len < 3 && !depth) continue;   // 「"{0}"」のような短い型は差し込みの中だけ
+      if (!s.startsWith(p.head) || !s.includes(p.big)) continue;
+      const m = p.re.exec(s); if (!m) continue;
+      return p.out.replace(/\{(\d+)\}/g, (x, i) => arg(m[+i + 1], depth + 1));
+    }
+    if (/[^.]\.$/.test(s)) { const r = look(s.slice(0, -1), depth + 1); if (r != null) return r + (/[。)]$/.test(r) ? '' : '。'); }
+    return null;
+  }
+  function arg(a, depth) {
+    if (!a || !/[A-Za-z]/.test(a)) return a || '';
+    const r = look(norm(a), depth); if (r != null) return r;
+    const q = /^([\s\S]+?) (\([^()]*\))$/.exec(norm(a)); if (q) return arg(q[1], depth + 1) + ' ' + arg(q[2], depth + 1).trim();   // 後ろにかっこ書きが付く形
+    return a.includes('; ') ? a.split('; ').map((x) => arg(x, depth + 1)).join('。') : a;
+  }
+  function tr(s) {   // 訳、無ければ null
+    if (!exact || !s || !/[A-Za-z]{2}/.test(s)) return null;
+    const k = norm(s); if (memo.has(k)) return memo.get(k);
+    let r = look(k, 0);
+    if (r == null) { const m = /^((?:[·—] )?)([\s\S]*?)((?: ·)?)$/.exec(k); if (m && (m[1] || m[3])) { const q = look(m[2], 0); if (q != null) r = m[1] + q + m[3]; } }
+    if (memo.size > 4000) memo.clear(); memo.set(k, r); return r;
+  }
+  const t = (s) => { const r = tr(s); return r == null ? s : r; };
+  // 元の英語を覚えておく (言葉を切り替えた時に戻すため)。{ en, out }
+  const rec = new WeakMap(), SKIP = 'button, .btn, #stage, svg, script, style, textarea, #dev, #lang';   // ボタン名は訳さない
+  function doText(n) {
+    const v = n.nodeValue, r = rec.get(n); if (r && r.out === v) return;
+    const o = tr(v); if (o == null) { rec.delete(n); return; }
+    const out = /^\s*/.exec(v)[0].slice(0, 1) + o.trimStart() + /\s*$/.exec(v)[0].slice(0, 1);
+    rec.set(n, { en: v, out }); n.nodeValue = out;
+  }
+  function doPh(el) {
+    const v = el.getAttribute('placeholder'), r = rec.get(el); if (!v || (r && r.out === v)) return;
+    const o = tr(v); if (o != null) { rec.set(el, { en: v, out: o, ph: true }); el.setAttribute('placeholder', o); }
+  }
+  // 文の途中に太字やリンクがある所は、語順が変わるので要素ごと置き換える (id を持つ子は動くので対象外)
+  function doInline(el) {
+    const c = el.children; if (!c.length || c.length > 12) return false;
+    for (const x of el.querySelectorAll('*')) if (!/^(B|A|BR)$/.test(x.tagName) || x.id) return false;
+    const v = el.innerHTML, r = rec.get(el); if (r && r.out === v) return true;
+    const o = tr(v); if (o == null) return false;
+    el.innerHTML = o; rec.set(el, { en: v, out: el.innerHTML, html: true }); return true;
+  }
+  function walk(n) {
+    if (n.nodeType === 3) { doText(n); return; }
+    if (n.nodeType !== 1 || n.matches(SKIP)) return;
+    if (n.hasAttribute('placeholder')) doPh(n);
+    if (doInline(n)) return;
+    for (let c = n.firstChild; c;) { const nx = c.nextSibling; walk(c); c = nx; }
+  }
+  function restore(n) {
+    if (n.nodeType === 3) { const r = rec.get(n); if (r && r.out === n.nodeValue) n.nodeValue = r.en; rec.delete(n); return; }
+    if (n.nodeType !== 1 || n.matches(SKIP)) return;
+    const r = rec.get(n);
+    if (r && r.ph && n.getAttribute('placeholder') === r.out) n.setAttribute('placeholder', r.en);
+    if (r && r.html && n.innerHTML === r.out) { n.innerHTML = r.en; rec.delete(n); return; }
+    rec.delete(n);
+    for (let c = n.firstChild; c;) { const nx = c.nextSibling; restore(c); c = nx; }
+  }
+  function onMut(list) {
+    const seen = new Set();
+    for (const m of list) {
+      const el = m.target.nodeType === 1 ? m.target : m.target.parentElement;
+      if (!el || !el.isConnected || el.closest(SKIP)) continue;
+      if (m.type === 'attributes') { doPh(el); continue; }
+      if (m.type === 'characterData') { doText(m.target); continue; }
+      if (seen.has(el)) continue; seen.add(el);
+      walk(el);
+    }
+    obs.takeRecords();   // 自分の書き換えは見ない
+  }
+  function apply() {
+    if (obs) obs.disconnect();
+    build(); document.documentElement.lang = exact ? lang : 'en';
+    const s = document.getElementById('lang'); if (s) s.value = exact ? lang : 'en';
+    if (!exact) return;
+    walk(document.body);
+    obs = obs || new MutationObserver(onMut);
+    obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
+  }
+  const src = (l) => 'lang/' + l + '.js?v=0dcb6262';
+  async function set(l, keep) {
+    if (!LANGS.includes(l)) return;
+    if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
+    if (keep) { try { localStorage.setItem(KEY, l); } catch (e) {} }
+    if (obs) obs.disconnect();
+    restore(document.body); lang = l; apply();
+  }
+  // 確認の小窓も訳す
+  const c0 = window.confirm.bind(window), p0 = window.prompt.bind(window);
+  window.confirm = (m) => c0(t(m)); window.prompt = (m, d) => p0(t(m), d);
+  if (lang !== 'en') document.write('<script src="' + src(lang) + '"><\/script>');   // 英語が一瞬見えないよう、本体より先に読む
+  window.__fcLang = set; window.__fcTr = tr;   // 回帰試験用
+  return { t, set, apply, get lang() { return lang; } };
+})();
+</script>
+<script>
+I18N.apply();
+document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.target.value, true));
 (() => {
   // ── Shared definitions (must match WfLayout.mc / wf_layout.js) ──────────────
   // 0..8 are the original nine (kept in this order for saved layouts); 9..15 added 2026-09-06.
@@ -6725,7 +6856,7 @@
     let timer = null, cur = null;
     const hide = () => { clearTimeout(timer); timer = null; cur = null; tip.style.display = 'none'; };
     const show = (el) => {
-      tip.textContent = el.dataset.tip; tip.style.display = 'block';
+      tip.textContent = I18N.t(el.dataset.tip); tip.style.display = 'block';
       const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, m = 8;
       let x = Math.min(Math.max(m, r.left), innerWidth - w - m);
       let y = r.bottom + 8; if (y + h > innerHeight - m) y = Math.max(m, r.top - h - 8);

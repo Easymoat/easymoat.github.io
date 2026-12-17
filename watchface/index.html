@@ -125,6 +125,7 @@
   .ctl[hidden] { display: none; }   /* display:flex が hidden 属性に勝ってしまい、隠したはずの行が出ていた (2026-09-21) */
   .ctl label { display: flex; align-items: center; gap: 6px; }
   .stagebar select { height: 28px; }
+  .devrow, .devrow .grp, .devrow .ctl { min-width: 0; max-width: 100%; box-sizing: border-box; } #dev { max-width: 100%; }   /* 幅 1200 以下で左が切れていた (2026-12-18) */
   select, input[type=text], input[type=number] { background: var(--panel-2); border: 2px solid var(--line-2); border-radius: 5px; padding: 4px 8px; color: var(--ink); }
   select:focus, input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   /* The dial is laid out at device px (454/390/…) but shown larger: #stage is scaled with a CSS
@@ -568,7 +569,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-17 20:04</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-18 06:29</span>
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option></select>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
@@ -811,7 +812,7 @@ const I18N = (() => {
       if (!/\{\d+\}/.test(k)) { exact.set(k, d[k]); continue; }
       const parts = k.split(/\{\d+\}/);
       pats.push({ re: new RegExp('^' + parts.map((x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('([\\s\\S]*?)') + '$'),
-        head: parts[0], big: parts.reduce((a, b) => (b.length > a.length ? b : a), ''), len: parts.join('').length, out: d[k] });
+        head: parts[0], big: parts.reduce((a, b) => (b.length > a.length ? b : a), ''), len: parts.join('').length, out: d[k], inner: /^(item \{0\}|\{0\} (minutes|hours|days)|\W\{0\}\W)$/.test(k) });
     }
     pats.sort((a, b) => b.len - a.len);   // 長い (くわしい) 型から当てる
   }
@@ -819,7 +820,7 @@ const I18N = (() => {
     const hit = exact.get(s); if (hit != null) return hit;
     if (depth > 4 || s.length > 4000) return null;
     for (const p of pats) {
-      if (p.len < 3 && !depth) continue;   // 「"{0}"」のような短い型は差し込みの中だけ
+      if (p.inner && !depth) continue;   // 「item 5」「12 minutes」のような短い型は差し込みの中だけ (そのままだと文字盤の名前まで訳す)
       if (!s.startsWith(p.head) || !s.includes(p.big)) continue;
       const m = p.re.exec(s); if (!m) continue;
       return p.out.replace(/\{(\d+)\}/g, (x, i) => arg(m[+i + 1], depth + 1));
@@ -842,7 +843,7 @@ const I18N = (() => {
   }
   const t = (s) => { const r = tr(s); return r == null ? s : r; };
   // 元の英語を覚えておく (言葉を切り替えた時に戻すため)。{ en, out }
-  const rec = new WeakMap(), SKIP = 'button, .btn, #stage, svg, script, style, textarea, #dev, #lang';   // ボタン名は訳さない
+  const rec = new WeakMap(), SKIP = 'button, .btn, .cap > b, #stage, svg, script, style, textarea, #dev, #lang';   // ボタン名と、人が付けた文字盤の名前は訳さない
   function doText(n) {
     const v = n.nodeValue, r = rec.get(n); if (r && r.out === v) return;
     const o = tr(v); if (o == null) { rec.delete(n); return; }
@@ -898,7 +899,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=0dcb6262';
+  const src = (l) => 'lang/' + l + '.js?v=4405db76';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });

@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Pridi&family=Roboto+Condensed:wght@700&display=swap">
 <style>
 /* Face Composer Rich β (2026-12-20 iPhone 向けの画面)。上に文字盤、下のタブ 6 つ (地・目盛・リム・針・部品・送る) で選ぶ。
    地の模様・目盛・銘・リムはこのページが絵に焼いて送り、針は時計が描く。PC では中央に iPhone の幅で出す。 */
@@ -90,13 +90,7 @@ details .pane{padding:8px 0 0}
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">日付や電池のように時刻とともに変わるものは、時計が描きます。時計のアプリの更新といっしょに、ここで選べるようになります (準備中)。</p>
-      <ul class="soon">
-        <li>日付窓<small>3 時の金の枠の窓に日付。12 時側に曜日の窓も</small></li>
-        <li>インダイヤル<small>秒・電池・心拍の小さな文字盤</small></li>
-        <li>パワーリザーブ<small>電池の残りを扇形のメーターで</small></li>
-        <li>ムーンフェイズ<small>6 時の小窓を月が横切る</small></li>
-      </ul>
+      <p class="note">12・3・6・9 時の場所ごとに 1 つ選べます。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1221b より前だと、送っても枠だけが出ます。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -119,7 +113,7 @@ details .pane{padding:8px 0 0}
 </div>
 <script>
 const API = 'https://mlbwatch-server.onrender.com/api/wf';
-const PATTERNS = [['M1', 'マット'], ['M2', 'サンレイ'], ['M3', '放射ギョーシェ'], ['M4', 'クル・ド・パリ'], ['M5', 'ローズエンジンの波'], ['M6', 'ヘアライン']];
+const PATTERNS = [['M1', 'マット'], ['M2', 'サンレイ'], ['M3', '放射ギョーシェ'], ['M4', 'クル・ド・パリ'], ['M5', 'ローズエンジンの波'], ['M6', 'ヘアライン (横)'], ['M7', 'ヘアライン (縦)']];
 const COLORS = [['C01', 'ブラック', [30, 30, 33]], ['C02', 'アンスラサイト', [74, 78, 86]], ['C03', 'シルバー', [188, 191, 196]], ['C04', 'シャンパン', [198, 168, 112]],
   ['C05', 'サーモン', [214, 140, 112]], ['C06', 'ブラウン', [104, 62, 36]], ['C07', 'バーガンディ', [118, 24, 40]], ['C08', 'パープル', [78, 44, 112]],
   ['C09', 'ネイビー', [26, 56, 122]], ['C10', 'アイスブルー', [138, 186, 212]], ['C11', 'ターコイズ', [72, 178, 172]], ['C12', 'グリーン', [18, 88, 62]]];
@@ -140,7 +134,7 @@ const IDXS = [['I0', 'なし'], ['I1', '立体のバー'], ['I4', '細いバー'
 const TRKS = [['T0', 'なし'], ['T1', '線'], ['T2', '点']];
 const LUME = '#e6f0da', RED = '#d6362c';
 
-const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', idx: 'I1', ic: 'same', trk: 'T1', mei: '' };
+const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON' };
 try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; if (!HCOL[state.hc]) state.hc = 'steel'; } catch (e) {}
 const $ = (id) => document.getElementById(id);
 function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
@@ -157,8 +151,8 @@ function renderDial(pat, base, fume, out, T = 0) {   // T = 二段の地の境�
   const rnd = rng(7);
   let hair = null;
   if (pat === 'M2') { const z = new Float32Array(1440); for (let i = 0; i < 1440; i++) z[i] = gauss(rnd); hair = new Float32Array(1440); for (let i = 0; i < 1440; i++) hair[i] = (z[(i + 1439) % 1440] + z[i] + z[(i + 1) % 1440]) / 3; }
-  let row = null;   // ヘアライン: 行ごとの筋 (横に長いむら)
-  if (pat === 'M6') { const z = new Float32Array(n); for (let j = 0; j < n; j++) z[j] = gauss(rnd); row = new Float32Array(n); for (let j = 0; j < n; j++) row[j] = (z[Math.max(0, j - 1)] + 2 * z[j] + z[Math.min(n - 1, j + 1)]) / 4; }
+  let row = null;   // ヘアライン: 筋のむら (横は行ごと、縦は列ごとに使う)
+  if (pat === 'M6' || pat === 'M7') { const z = new Float32Array(n); for (let j = 0; j < n; j++) z[j] = gauss(rnd); row = new Float32Array(n); for (let j = 0; j < n; j++) row[j] = (z[Math.max(0, j - 1)] + 2 * z[j] + z[Math.min(n - 1, j + 1)]) / 4; }
   const frac = (v) => v - Math.floor(v), clip01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   for (let j = 0; j < n; j++) {
     const y = (j + 0.5) / n * 2 - 1;
@@ -167,6 +161,7 @@ function renderDial(pat, base, fume, out, T = 0) {   // T = 二段の地の境�
       let v;
       if (T && r > T) v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
       else if (pat === 'M6') v = 0.93 + 0.07 * row[j] + 0.012 * gauss(rnd) + 0.16 * Math.exp(-Math.pow((y + 0.18 - 0.30 * x) / 0.42, 2)) - 0.05 * (x + y) / 2;
+      else if (pat === 'M7') v = 0.93 + 0.07 * row[i] + 0.012 * gauss(rnd) + 0.16 * Math.exp(-Math.pow((x + 0.18 - 0.30 * y) / 0.42, 2)) - 0.05 * (x + y) / 2;   // 縦: 列ごとの筋
       else if (pat === 'M1') v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
       else if (pat === 'M2') { const c = Math.cos(th + Math.PI * 0.75), c2 = c * c; v = 0.74 + 0.62 * c2 * c2 + 0.10 * c2 + 0.045 * clip01(r / 0.2) * hair[Math.floor((th + Math.PI) / TAU * 1440) % 1440]; }
       else if (pat === 'M3') { const nn = 72, tri = Math.abs(2 * frac(th * nn / TAU) - 1); v = (TAU * r / nn / 2) * 0.30 * tri * clip01((r - 0.03) / 0.08); }
@@ -302,6 +297,7 @@ async function bake() {
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
   const ri = state.rim === 'R0' ? 227 : await rimInner(state.rim);       // 地の見える半径 (454px で)
+  curRi = ri;
   ctx.putImageData(renderDial(state.pat, base, state.fin === 'F', size, state.tier === 'two' ? ri * 0.70 / 227 : 0), 0, 0);
   await decor(ctx, size, ri);
   if (state.rim !== 'R0') {
@@ -430,6 +426,7 @@ function drawHands() {
   const HA = (now.getHours() % 12 + now.getMinutes() / 60) * 30, MA = (now.getMinutes() + now.getSeconds() / 60) * 6, SA = now.getSeconds() * 6;
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, n, n);
   ctx.setTransform(n / 2, 0, 0, n / 2, n / 2, n / 2);
+  partsLive(ctx, curRi / 227, now);          // 時計が描く部品 (見本)
   const [, dark, light] = HCOL[state.hc];
   drawHand(ctx, banded(SHAPES[state.hand]('h'), 0.52), HA, dark, light);
   drawHand(ctx, banded(SHAPES[state.hand]('m'), 0.78), MA, dark, light);
@@ -443,6 +440,201 @@ function drawHands() {
   dot(0, 0, 0.024, sc);
   dot(-0.007, -0.009, 0.007, mix(sc, '#ffffff', 0.55));
   dot(0, 0, 0.008, tone(dark, light, 0.12));
+}
+
+// ── 部品 (12・3・6・9 時の場所ごとに 1 つ) ───────────────────────────────────────────
+//   枠・目盛・夜空など動かない部分はページが地の絵に焼く (partsStatic)。数字・針・月は時計が描く (partsLive、ページでは見本として上に描く)。
+//   長さはどれも「地の見える半径 R」に対する割合。見本の値: 電池 82 %・心拍 72・歩数 6420 / 10000。
+const SUBS = [['sSec', 'インダイヤル: 秒'], ['sBat', 'インダイヤル: 電池'], ['sHr', 'インダイヤル: 心拍'], ['sStp', 'インダイヤル: 歩数'], ['sTz', 'インダイヤル: セカンドタイム']];
+// セカンドタイムの都市 (2026-12-21 ユーザー「都市を選ぶ」)。[鍵, 画面の名前, 文字盤の名前, IANA のタイムゾーン]。
+//   時計は時差を計算できないので、送る時点の時差 (夏時間を含む) を 15 分単位で名前に入れて運ぶ。夏時間が切り替わったら送り直し。
+const TZS = [['HNL', 'ホノルル', 'HONOLULU', 'Pacific/Honolulu'], ['LAX', 'ロサンゼルス', 'LOS ANGELES', 'America/Los_Angeles'], ['NYC', 'ニューヨーク', 'NEW YORK', 'America/New_York'],
+  ['UTC', 'UTC', 'UTC', 'UTC'], ['LON', 'ロンドン', 'LONDON', 'Europe/London'], ['PAR', 'パリ', 'PARIS', 'Europe/Paris'], ['DXB', 'ドバイ', 'DUBAI', 'Asia/Dubai'],
+  ['DEL', 'デリー', 'DELHI', 'Asia/Kolkata'], ['SIN', 'シンガポール', 'SINGAPORE', 'Asia/Singapore'], ['HKG', '香港', 'HONG KONG', 'Asia/Hong_Kong'],
+  ['TYO', '東京', 'TOKYO', 'Asia/Tokyo'], ['SYD', 'シドニー', 'SYDNEY', 'Australia/Sydney']];
+const tzOf = () => TZS.find((t) => t[0] === state.tz) || TZS[4];
+function tzOffsetMin(zone, d = new Date()) {         // その都市の今の時差 (分、夏時間を含む)
+  const p = new Intl.DateTimeFormat('en-US', { timeZone: zone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }).formatToParts(d);
+  const g = (t) => +p.find((x) => x.type === t).value, t0 = Math.floor(d.getTime() / 60000) * 60000;
+  return Math.round((Date.UTC(g('year'), g('month') - 1, g('day'), g('hour') % 24, g('minute')) - t0) / 60000);
+}
+const tzQ = () => Math.round(tzOffsetMin(tzOf()[3]) / 15);
+const SLOTS = [
+  ['s12', '12 時', 0, [['none', 'なし'], ['day', '曜日窓'], ['pr', 'パワーリザーブ']].concat(SUBS)],
+  ['s3', '3 時', 3, [['none', 'なし'], ['date', '日付窓'], ['day', '曜日窓']].concat(SUBS)],
+  ['s6', '6 時', 6, [['none', 'なし'], ['moon', 'ムーンフェイズ'], ['date', '日付窓'], ['day', '曜日窓'], ['pr', 'パワーリザーブ']].concat(SUBS)],
+  ['s9', '9 時', 9, [['none', 'なし'], ['day', '曜日窓']].concat(SUBS)],
+];
+const PRESETS = [
+  ['クロノグラフ', { s12: 'none', s3: 'sBat', s6: 'sHr', s9: 'sSec' }],
+  ['カレンダー', { s12: 'day', s3: 'date', s6: 'none', s9: 'none' }],
+  ['ムーンフェイズ', { s12: 'none', s3: 'date', s6: 'moon', s9: 'none' }],
+  ['パワーリザーブ', { s12: 'pr', s3: 'date', s6: 'none', s9: 'none' }],
+  ['全部外す', { s12: 'none', s3: 'none', s6: 'none', s9: 'none' }],
+];
+const SAMPLE = { bat: 0.82, hr: 72, steps: 6420 };
+// 時計へは面の名前で運ぶ (サーバーは名前を 40 字まで保存): 12・3・6・9 時の 4 文字 + 目盛の色 1 文字。時計の RfParts.mc と同じ表。
+const PCODE = { none: 'n', day: 'w', pr: 'p', sSec: 's', sBat: 'b', sHr: 'h', sStp: 't', sTz: 'z', date: 'd', moon: 'm' };
+const ICODE = { same: '=', steel: 's', gold: 'g', rose: 'r', blue: 'u', black: 'k', white: 'w' };
+// セカンドタイムがある時だけ、後ろに時差 (15 分単位、符号つき。例 東京 "+36"、ニューヨーク "-20")
+const partsCode = () => { const sl = [state.s12, state.s3, state.s6, state.s9], q = sl.includes('sTz') ? tzQ() : null;
+  return sl.map((v) => PCODE[v] || 'n').join('') + (ICODE[state.ic] || '=') + (q === null ? '' : (q < 0 ? '-' : '+') + Math.abs(q)); };
+// 月の窓 (時計と同じ数字): A = 窓の半径、y0 = 窓の底、mr = 月の半径、rho = 月の回る半径、sw = 縁の太さ (どれも A に対する割合)。
+//   月は窓の中心のまわりを回り、新月の前後は下のふくらみの陰に隠れる。夜空・星・縁はページが焼き、月は時計が描く。
+//   時計は月を描いた後、ふくらみ (縁を含む) の所だけ送られた絵を貼り直す。ページは同じ形で切り抜く (moonClip)。
+//   2026-12-21 ユーザー「質感が落ちてる」: 月は見本 (ref/luxury_parts_study.html) のグラデーションとクレーター、縁は金属のグラデーションに戻した。
+// 2026-12-21 ユーザー「中央に来た時ちゃんと満月に」: 月 0.34 → 0.28、回る半径 0.63 → 0.665。中央 (月齢 14.8) でふくらみに掛からず、新月の前後はふくらみに隠れきる。
+const MOON = { A: 0.30, y0: 0.62, mr: 0.28, rho: 0.665, sw: 0.05 };
+// 月そのもの (中心 x, y、半径 r)。時計の月の絵 (moon31〜38.png) もこれで作る。
+function moonDraw(ctx, x, y, r) {
+  const g = ctx.createRadialGradient(x - 0.24 * r, y - 0.32 * r, 0, x - 0.24 * r, y - 0.32 * r, 1.44 * r);
+  g.addColorStop(0, '#fff5cc'); g.addColorStop(0.55, '#e6bd62'); g.addColorStop(1, '#946a26');
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+  ctx.fillStyle = '#a77d34';
+  for (const [dx, dy, cr, op] of [[-7, -6, 4.5, 0.35], [8, 5, 3, 0.3], [2, -12, 2, 0.3]]) {
+    ctx.globalAlpha = op; ctx.beginPath(); ctx.arc(x + dx / 23 * r, y + dy / 23 * r, cr / 23 * r, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+}
+// 月を見せる所: 窓からふくらみ (縁の太さの半分まで) を除いた形
+function moonClip(ctx, R) {
+  const A = MOON.A * R, y = MOON.y0 * R, e = MOON.sw * A / 2;
+  ctx.beginPath(); ctx.moveTo(-A + e, y); ctx.arc(0, y, A - e, Math.PI, 0, false);
+  ctx.lineTo(A + e, y); ctx.arc(A / 2, y, A / 2 + e, 0, Math.PI, true);
+  ctx.lineTo(e, y); ctx.arc(-A / 2, y, A / 2 + e, 0, Math.PI, true); ctx.closePath();
+}
+// 時計に入れる月の絵 (直径 d px、まわりに 2px の余白)
+function moonSprite(d) { const c = document.createElement('canvas'); c.width = c.height = d + 4; moonDraw(c.getContext('2d'), c.width / 2, c.height / 2, d / 2); return c; }
+const DIR = { 0: [0, -1], 3: [1, 0], 6: [0, 1], 9: [-1, 0] };
+const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
+let curRi = 200;                                    // 最後に焼いた絵の「地の見える半径」(454px で)
+const slotsUsed = () => SLOTS.map(([k, , h]) => [h, state[k]]).filter(([, v]) => v && v !== 'none');
+// 銘の置き場所: 12 時側が空いていれば上、だめなら 6 時側、どちらも部品があれば入れない
+function meiY() {
+  if (state.s12 === 'none' || state.s12 === 'day') return -0.42;
+  if (state.s6 === 'none') return 0.30;
+  return null;
+}
+function moonAge(d = new Date()) { const syn = 29.530588, ref = Date.UTC(2000, 0, 6, 18, 14); return (((d.getTime() - ref) / 86400000) % syn + syn) % syn; }
+function moonPath(ctx, R) {                         // 6 時の月の窓 (下に 2 つのふくらみ)
+  const A = MOON.A * R, y = MOON.y0 * R;
+  ctx.beginPath(); ctx.moveTo(-A, y); ctx.arc(0, y, A, Math.PI, 0, false);
+  ctx.arc(A / 2, y, A / 2, 0, Math.PI, true); ctx.arc(-A / 2, y, A / 2, 0, Math.PI, true); ctx.closePath();
+}
+// 2026-12-21 ユーザー「パワーリザーブを 6 時にも、曜日窓を 4 か所全部に」。時計の RfParts.mc と同じ数字。
+function winBox(item, h, R) {                       // 日付窓・曜日窓の中心と大きさ
+  if (item === 'day') { const [dx, dy] = DIR[h]; return { x: dx * 0.55 * R, y: dy * 0.58 * R, w: 0.34 * R, h: 0.13 * R }; }
+  const [dx, dy] = DIR[h]; return { x: dx * 0.60 * R, y: dy * 0.60 * R, w: 0.22 * R, h: 0.15 * R };
+}
+// パワーリザーブの軸 (扇はどちらも上に開く): 12 時 (0, -0.16R)、6 時 (0, 0.58R)
+const prPivot = (h, R) => [0, (h === 6 ? 0.58 : -0.16) * R];
+const D2 = Math.PI / 180, pol = (cx, cy, r, deg) => [cx + Math.sin(deg * D2) * r, cy - Math.cos(deg * D2) * r];
+
+function partsStatic(ctx, R, dk, lt) {
+  const base = COLORS.find((c) => c[0] === state.col)[2], baseHex = '#' + base.map((v) => v.toString(16).padStart(2, '0')).join('');
+  const subCol = mix(baseHex, '#000000', 0.5), ink = '#e9e9ec', u = R / 200;
+  const text = (s, x, y, px, col, f = 'Cinzel, serif', w = 600) => { ctx.fillStyle = col; ctx.font = `${w} ${Math.max(6, Math.round(px))}px ${f}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); };
+  const tick = (cx, cy, deg, r1, r2, w, col) => { const [a, b] = pol(cx, cy, r1, deg), [c, d] = pol(cx, cy, r2, deg); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); };
+  const arcD = (cx, cy, r, a1, a2) => { ctx.beginPath(); ctx.arc(cx, cy, r, (a1 - 90) * D2, (a2 - 90) * D2); };
+  for (const [h, item] of slotsUsed()) {
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowOffsetX = 0.9 * u; ctx.shadowOffsetY = 1.6 * u; ctx.shadowBlur = 1.6 * u;
+    if (item === 'date' || item === 'day') {
+      const b = winBox(item, h, R), e = 0.022 * R;
+      const g = ctx.createLinearGradient(0, b.y - b.h / 2 - e, 0, b.y + b.h / 2 + e); g.addColorStop(0, mix(lt, '#ffffff', 0.3)); g.addColorStop(0.5, mix(dk, lt, 0.45)); g.addColorStop(1, dk);
+      ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(b.x - b.w / 2 - e, b.y - b.h / 2 - e, b.w + 2 * e, b.h + 2 * e, e * 0.9); ctx.fill();
+      ctx.restore(); ctx.save();
+      ctx.fillStyle = '#f6f2e9'; ctx.beginPath(); ctx.roundRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, e * 0.4); ctx.fill();
+      const sh = ctx.createLinearGradient(0, b.y - b.h / 2, 0, b.y + b.h / 2); sh.addColorStop(0, 'rgba(0,0,0,.40)'); sh.addColorStop(0.45, 'rgba(0,0,0,0)');
+      ctx.fillStyle = sh; ctx.fill();
+    } else if (item === 'pr') {
+      const [px, py] = prPivot(h, R), r = 0.34 * R;
+      ctx.restore(); ctx.save();
+      // 扇の地 (2026-12-21 ユーザーの見本どおり): 地の色を暗くした無地で地の模様を隠す。目盛より両側に 3° 広い。上がわずかに明るい
+      const fg = ctx.createLinearGradient(0, py - r, 0, py); fg.addColorStop(0, mix(baseHex, '#000000', 0.30)); fg.addColorStop(1, mix(baseHex, '#000000', 0.42));
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(px, py); ctx.arc(px, py, r, (-58 - 90) * D2, (58 - 90) * D2); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = mix(lt, dk, 0.15); ctx.lineWidth = 1.1 * u; arcD(px, py, r * 0.91, -55, 55); ctx.stroke();
+      for (let i = 0; i < 11; i++) tick(px, py, -55 + 11 * i, i % 5 ? r * 0.80 : r * 0.72, r * 0.91, (i % 5 ? 1.1 : 1.6) * u, mix(lt, dk, 0.15));
+      ctx.strokeStyle = '#c7473f'; ctx.lineWidth = 3 * u; arcD(px, py, r * 0.96, -55, -33); ctx.stroke();
+      [[-55, '0'], [0, '50'], [55, '100']].forEach(([a, t]) => { const [x, y] = pol(px, py, r * 1.08, a); text(t, x, y, 0.05 * R, mix(lt, dk, 0.15)); });
+      text('RESERVE', px, py + 0.09 * R, 0.042 * R, mix(lt, dk, 0.25));
+    } else if (item === 'moon') {
+      const A = MOON.A * R, y = MOON.y0 * R;
+      ctx.restore(); ctx.save();
+      moonPath(ctx, R); const g = ctx.createRadialGradient(0, y - 0.75 * A, 0, 0, y - 0.75 * A, A * 1.3); g.addColorStop(0, '#2450ad'); g.addColorStop(1, '#071540');
+      ctx.fillStyle = g; ctx.fill(); ctx.save(); moonPath(ctx, R); ctx.clip();
+      const rnd = rng(11); for (let i = 0; i < 38; i++) { ctx.fillStyle = `rgba(246,223,160,${(0.45 + rnd() * 0.55).toFixed(2)})`; ctx.beginPath(); ctx.arc(-A + rnd() * 2 * A, y - A + rnd() * A, (0.5 + rnd() * 1.3) * u, 0, 7); ctx.fill(); }
+      const ish = ctx.createLinearGradient(0, y - A, 0, y - 0.6 * A); ish.addColorStop(0, 'rgba(0,0,0,.35)'); ish.addColorStop(1, 'rgba(0,0,0,0)');   // 窓の上の内側の影
+      ctx.fillStyle = ish; ctx.fillRect(-A, y - A, 2 * A, 0.4 * A);
+      ctx.restore();
+      const fg = ctx.createLinearGradient(-A, y - A, A, y); fg.addColorStop(0, mix(lt, '#ffffff', 0.3)); fg.addColorStop(0.5, mix(dk, lt, 0.45)); fg.addColorStop(1, mix(lt, '#ffffff', 0.1));
+      moonPath(ctx, R); ctx.strokeStyle = fg; ctx.lineWidth = MOON.sw * A; ctx.lineJoin = 'round'; ctx.stroke();
+    } else {                                        // インダイヤル
+      const [dx, dy] = DIR[h], cx = dx * 0.45 * R, cy = dy * 0.45 * R, r = 0.20 * R;
+      ctx.fillStyle = subCol; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
+      ctx.restore(); ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 0.8 * u;
+      for (let q = r * 0.06; q < r * 0.96; q += r * 0.046) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, 7); ctx.stroke(); }
+      ctx.strokeStyle = mix(lt, dk, 0.2); ctx.lineWidth = 2.2 * u; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+      const lab = { sSec: 'SEC', sBat: 'BATT', sHr: 'BPM', sStp: 'STEPS', sTz: tzOf()[2] }[item];
+      if (item === 'sSec') {
+        for (let i = 0; i < 60; i++) tick(cx, cy, i * 6, i % 5 ? r * 0.82 : r * 0.72, r * 0.91, (i % 5 ? 0.8 : 1.3) * u, ink);
+        [[0, '60'], [120, '20'], [240, '40']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.55, a); text(t, x, y, 0.19 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });
+        text(lab, cx, cy + r * 0.34, 0.15 * r, '#aeb4c0');
+      } else if (item === 'sTz') {                 // セカンドタイム: 12 時間の目盛、12・3・9 の数字、6 時の側に都市の名前
+        for (let i = 0; i < 60; i++) tick(cx, cy, i * 6, i % 5 ? r * 0.85 : r * 0.72, r * 0.91, (i % 5 ? 0.7 : 1.5) * u, ink);
+        [[0, '12'], [90, '3'], [270, '9']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.55, a); text(t, x, y, 0.19 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });
+        ctx.font = `600 ${Math.round(0.15 * r)}px Cinzel, serif`; const fit = Math.min(1, r * 1.05 / ctx.measureText(lab).width);
+        text(lab, cx, cy + r * 0.40, 0.15 * r * fit, '#aeb4c0');
+      } else if (item === 'sBat') {
+        for (let i = 0; i < 11; i++) tick(cx, cy, -135 + 27 * i, i % 5 ? r * 0.82 : r * 0.74, r * 0.92, 1.2 * u, ink);
+        ctx.strokeStyle = '#d6474d'; ctx.lineWidth = 3 * u; arcD(cx, cy, r * 0.88, -135, -81); ctx.stroke();
+        text('0', ...pol(cx, cy, r * 0.58, -125), 0.18 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500);
+        text('100', ...pol(cx, cy, r * 0.58, 125), 0.18 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500);
+        text(lab, cx, cy + r * 0.44, 0.15 * r, '#aeb4c0');
+      } else {
+        ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 3.6 * u; ctx.lineCap = 'round'; arcD(cx, cy, r * 0.84, -135, 135); ctx.stroke();
+        text(lab, cx, cy + r * 0.40, 0.15 * r, '#aeb4c0');
+      }
+    }
+    ctx.restore();
+  }
+}
+
+// 時計が描く部分 (日付・曜日・インダイヤルの針と数字・パワーリザーブの針・月)。ページでは見本として毎秒描く。
+function partsLive(ctx, R, now) {
+  const [, dk, lt] = HCOL[state.ic === 'same' ? state.hc : state.ic] || HCOL.steel, u = R / 200;
+  const text = (s, x, y, px, col, f, w = 600) => { ctx.fillStyle = col; ctx.font = `${w} ${px}px ${f}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(s, x, y); };
+  const needle = (cx, cy, deg, len, col, w) => { const [x, y] = pol(cx, cy, len, deg), [x0, y0] = pol(cx, cy, -len * 0.2, deg); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, w * 1.8, 0, 7); ctx.fill(); };
+  const arcD = (cx, cy, r, a1, a2) => { ctx.beginPath(); ctx.arc(cx, cy, r, (a1 - 90) * D2, (a2 - 90) * D2); };
+  for (const [h, item] of slotsUsed()) {
+    if (item === 'date' || item === 'day') {
+      const b = winBox(item, h, R);
+      // 書体は時計と同じ (日付・曜日 = Pridi、数字 = Roboto Condensed)
+      if (item === 'date') text(String(now.getDate()), b.x, b.y + b.h * 0.04, b.h * 0.66, '#1b1612', 'Pridi, serif', 400);
+      else text(DAYS[now.getDay()], b.x, b.y + b.h * 0.04, b.h * 0.56, '#1b1612', 'Pridi, serif', 400);
+    } else if (item === 'pr') {
+      const [px, py] = prPivot(h, R), a = -55 + 110 * SAMPLE.bat, [tx, ty] = pol(px, py, 0.31 * R, a), [lx, ly] = pol(px, py, 0.018 * R, a - 90), [rx, ry] = pol(px, py, 0.018 * R, a + 90);
+      ctx.fillStyle = mix(lt, '#e9c77d', 0.5); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(lx, ly); ctx.lineTo(rx, ry); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.arc(px, py, 0.025 * R, 0, 7); ctx.fill();
+    } else if (item === 'moon') {
+      const A = MOON.A * R, y = MOON.y0 * R, ph = (moonAge(now) / 29.530588 - 0.5) * Math.PI;
+      const mx = Math.sin(ph) * MOON.rho * A, my = y - Math.cos(ph) * MOON.rho * A;
+      ctx.save(); moonClip(ctx, R); ctx.clip(); moonDraw(ctx, mx, my, MOON.mr * A); ctx.restore();
+    } else {
+      const [dx, dy] = DIR[h], cx = dx * 0.45 * R, cy = dy * 0.45 * R, r = 0.20 * R;
+      if (item === 'sSec') needle(cx, cy, now.getSeconds() * 6, r * 0.82, '#f6f6f6', 1.6 * u);
+      else if (item === 'sTz') {                    // 時計と同じ: 送る時点の時差で、時針 (短く太い) と分針
+        const t = new Date(now.getTime() + tzQ() * 15 * 60000), hh = t.getUTCHours() % 12, mm = t.getUTCMinutes();
+        needle(cx, cy, (hh + mm / 60) * 30, r * 0.52, '#f6f6f6', 2.6 * u); needle(cx, cy, mm * 6, r * 0.80, '#f6f6f6', 1.6 * u);
+      }
+      else if (item === 'sBat') needle(cx, cy, -135 + 270 * SAMPLE.bat, r * 0.80, '#f6f6f6', 1.6 * u);
+      else {
+        const hr = item === 'sHr', f = hr ? SAMPLE.hr / 200 : SAMPLE.steps / 10000;
+        ctx.strokeStyle = hr ? '#e0505a' : mix(lt, '#e9c77d', 0.4); ctx.lineWidth = 3.6 * u; ctx.lineCap = 'round'; arcD(cx, cy, r * 0.84, -135, -135 + 270 * f); ctx.stroke();
+        text(hr ? String(SAMPLE.hr) : String(SAMPLE.steps), cx, cy - r * 0.06, r * (hr ? 0.46 : 0.32), '#f6f6f6', '"Roboto Condensed", sans-serif', 700);
+      }
+    }
+  }
 }
 
 // ── インデックス・分目盛・銘・二段の地の境目 (地の絵に焼く。リムより下) ─────────────────────────
@@ -468,6 +660,8 @@ async function decor(ctx, size, ri) {
     ctx.restore();
   };
   const hours = (fn, skip = []) => { for (let h = 0; h < 12; h++) if (!skip.includes(h)) fn(h * 30, h); };
+  const used = slotsUsed(), busyH = used.map(([h]) => h), skipBar = used.filter(([h, v]) => v === 'date' || (v === 'day' && (h === 3 || h === 9))).map(([h]) => h);   // 日付窓と 3・9 時の曜日窓の時はその時のバーを抜く
+  if (used.length) { await font('600 20px Cinzel', 'SECBATPMRV'); await font('500 20px "Zen Kaku Gothic New"', '0123456789'); await font('400 20px Pridi', 'SUNMOTEWDHFRA0123456789'); await font('700 20px "Roboto Condensed"', '0123456789-'); }
   ctx.save(); ctx.translate(size / 2, size / 2);
   if (state.tier === 'two') { ring(R * 0.70 + 0.9 * s, 'rgba(0,0,0,.45)', 1.6 * s); ring(R * 0.70 - 0.7 * s, 'rgba(255,255,255,.22)', 1 * s); }
   if (state.trk === 'T1') {
@@ -479,8 +673,8 @@ async function decor(ctx, size, ri) {
     for (let i = 0; i < 60; i++) { const a = i * 6 * D, r = R * 0.968; ctx.beginPath(); ctx.arc(Math.sin(a) * r, -Math.cos(a) * r, (i % 5 ? 1.1 : 2.1) * s, 0, 7); ctx.fill(); }
   }
   const tw = R * 0.05, gap = tw * 0.78 / (R * 0.8) * 180 / Math.PI;
-  if (state.idx === 'I1') shadow(() => hours((a, h) => { if (h === 0) { bar(-gap, R * 0.70, R * 0.90, tw); bar(gap, R * 0.70, R * 0.90, tw); } else bar(a, R * 0.70, R * 0.90, tw); }));
-  else if (state.idx === 'I4') shadow(() => hours((a) => { ctx.save(); ctx.rotate(a * D); poly([[-R * 0.011, -R * 0.905], [R * 0.011, -R * 0.905], [R * 0.011, -R * 0.76], [-R * 0.011, -R * 0.76]], mix(dk, lt, 0.8)); ctx.restore(); }), 0.6);
+  if (state.idx === 'I1') shadow(() => hours((a, h) => { if (h === 0) { bar(-gap, R * 0.70, R * 0.90, tw); bar(gap, R * 0.70, R * 0.90, tw); } else bar(a, R * 0.70, R * 0.90, tw); }, skipBar));
+  else if (state.idx === 'I4') shadow(() => hours((a) => { ctx.save(); ctx.rotate(a * D); poly([[-R * 0.011, -R * 0.905], [R * 0.011, -R * 0.905], [R * 0.011, -R * 0.76], [-R * 0.011, -R * 0.76]], mix(dk, lt, 0.8)); ctx.restore(); }, skipBar), 0.6);
   else if (state.idx === 'I2') {
     ring(R * 0.705, mix(lt, dk, 0.3), 0.9 * s); ring(R * 0.915, mix(lt, dk, 0.3), 0.9 * s);
     shadow(() => { ctx.fillStyle = mix(lt, dk, 0.12); ctx.font = `600 ${Math.round(R * 0.11)}px Cinzel, "Times New Roman", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -489,16 +683,18 @@ async function decor(ctx, size, ri) {
     shadow(() => {
       hours((a) => bar(a, R * 0.74, R * 0.90, tw * 0.8), [0, 3, 6, 9]);
       ctx.fillStyle = mix(lt, dk, 0.1); ctx.font = `600 ${Math.round(R * 0.22)}px "Cormorant Garamond", "Times New Roman", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      [[0, '12'], [3, '3'], [6, '6'], [9, '9']].forEach(([h, t]) => { const a = h * 30 * D, r = R * 0.77; ctx.fillText(t, Math.sin(a) * r, -Math.cos(a) * r + R * 0.012); });
+      [[0, '12'], [3, '3'], [6, '6'], [9, '9']].filter(([h]) => !busyH.includes(h)).forEach(([h, t]) => { const a = h * 30 * D, r = R * 0.77; ctx.fillText(t, Math.sin(a) * r, -Math.cos(a) * r + R * 0.012); });
     });
   }
-  if (state.mei) shadow(() => {
+  partsStatic(ctx, R, dk, lt);
+  const my = meiY();
+  if (state.mei && my !== null) shadow(() => {
     ctx.fillStyle = mix(lt, dk, 0.1); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     let px = Math.round(R * 0.07); ctx.font = `600 ${px}px Cinzel, "Zen Kaku Gothic New", serif`;
     if ('letterSpacing' in ctx) ctx.letterSpacing = Math.round(R * 0.022) + 'px';
     const w = ctx.measureText(state.mei).width, max = R * 0.9;
     if (w > max) { px = Math.max(8, Math.floor(px * max / w)); ctx.font = `600 ${px}px Cinzel, "Zen Kaku Gothic New", serif`; }
-    ctx.fillText(state.mei, 0, -R * 0.42);
+    ctx.fillText(state.mei, 0, R * my);
   }, 0.6);
   ctx.restore();
 }
@@ -518,17 +714,24 @@ const PANES = {
   idx: [['idx', 'インデックス', IDXS], ['ic', '目盛と銘の色', [['same', '針と同じ']].concat(HCOLS)], ['trk', '分目盛', TRKS], 'mei'],
   rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS]],
   hand: [['hand', '針', HANDS], ['hc', '針の色', HCOLS], ['sec', '秒針', SECS]],
+  parts: ['presets'].concat(SLOTS.map(([k, l, , list]) => [k, l, list]), [['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])]]),
   more: [['size', '絵の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
 };
-const PIC_KEYS = ['pat', 'col', 'fin', 'tier', 'idx', 'ic', 'trk', 'mei', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
+const PIC_KEYS = ['pat', 'col', 'fin', 'tier', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
 const save = () => { try { localStorage.setItem('faceRich.state', JSON.stringify(state)); } catch (e) {} };
 function setKey(key, v) { state[key] = v; save(); paint(PIC_KEYS.includes(key) || (key === 'hc' && state.ic === 'same')); }
 function buildUI() {
   for (const [pane, defs] of Object.entries(PANES)) {
     const root = $('p-' + pane);
     for (const def of defs) {
+      if (def === 'presets') {
+        const row = document.createElement('div'); row.className = 'row'; row.innerHTML = '<b>組み合わせの例</b><div class="chips" id="presets"></div>'; root.appendChild(row);
+        for (const [t, v] of PRESETS) { const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = t; b.addEventListener('click', () => { Object.assign(state, v); save(); paint(true); }); $('presets').appendChild(b); }
+        continue;
+      }
       if (def === 'mei') {
         root.insertAdjacentHTML('beforeend', '<label class="field">銘 (12 時の下に入れる文字。空なら入れません)<input id="mei" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例: THE FACE"></label>');
+        root.insertAdjacentHTML('beforeend', '<p class="note" id="meiNote" hidden>銘は部品と重なるので入りません。12 時か 6 時を空けると入ります。</p>');
         const inp = $('mei'); inp.value = state.mei; let t = 0;
         inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => setKey('mei', inp.value.trim().slice(0, 20)), 500); });
         continue;
@@ -560,8 +763,11 @@ function showTab(k) {
 }
 let bakeSeq = 0;
 async function paint(pic) {
-  for (const c of document.querySelectorAll('.chips')) for (const b of c.children) b.setAttribute('aria-pressed', String(state[c.dataset.key] === b.dataset.v));
+  for (const c of document.querySelectorAll('.chips[data-key]')) for (const b of c.children) b.setAttribute('aria-pressed', String(state[c.dataset.key] === b.dataset.v));
   drawHands();
+  if ($('meiNote')) $('meiNote').hidden = !(state.mei && meiY() === null);
+  const tzRow = document.querySelector('.chips[data-key="tz"]');   // 都市の行はセカンドタイムを置いた時だけ
+  if (tzRow) { tzRow.parentElement.hidden = ![state.s12, state.s3, state.s6, state.s9].includes('sTz'); const q = tzQ(), hm = Math.abs(q) * 15; tzRow.parentElement.querySelector('b').textContent = `セカンドタイムの都市 (今は UTC${q < 0 ? '−' : '+'}${Math.floor(hm / 60)}:${String(hm % 60).padStart(2, '0')}。夏時間が切り替わったら送り直してください)`; }
   if (!pic) return;
   const seq = ++bakeSeq;
   $('info').textContent = '絵を作っています…'; $('send').disabled = true; $('dial').classList.add('busy');
@@ -621,7 +827,8 @@ $('send').addEventListener('click', async () => {
   $('send').disabled = true; setStatus('sendStatus', '送っています…');
   // 針の設定は面の名前で運ぶ (β だけの近道)。2 枚のときは 面 1 = 地の絵、面 2 = リムの絵。同じ合言葉 (pid) の対だけを時計が重ねる。
   const pid = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
-  const name = baked.two ? ['rich2', state.hand, state.hc, state.sec, state.comp, baked.rc, pid].join('|') : ['rich1', state.hand, state.hc, state.sec].join('|');
+  // 部品 (2026-12-21): rich2 は pid の前、rich1 は後ろに部品と地の見える半径。b1210d の時計は足した欄を読まない (位置で読むので壊れない)
+  const name = baked.two ? ['rich2', state.hand, state.hc, state.sec, state.comp, baked.rc, partsCode(), pid].join('|') : ['rich1', state.hand, state.hc, state.sec, partsCode(), curRi].join('|');
   const post = async (body) => {
     const r = await fetch(API + '/watch', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth.token }, body: JSON.stringify(body) });
     return { r, j: await r.json().catch(() => ({})) };

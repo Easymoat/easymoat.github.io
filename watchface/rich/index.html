@@ -612,8 +612,9 @@ function partsLive(ctx, R, now) {
     if (item === 'date' || item === 'day') {
       const b = winBox(item, h, R);
       // 書体は時計と同じ (日付・曜日 = Pridi、数字 = Roboto Condensed)
-      if (item === 'date') text(String(now.getDate()), b.x, b.y + b.h * 0.04, b.h * 0.66, '#1b1612', 'Pridi, serif', 400);
-      else text(DAYS[now.getDay()], b.x, b.y + b.h * 0.04, b.h * 0.56, '#1b1612', 'Pridi, serif', 400);
+      // 2026-12-21 ユーザー「小さすぎる」: 日付 0.66 → 0.95、曜日 0.56 → 0.85 (窓の高さに対する字の大きさ)
+      if (item === 'date') text(String(now.getDate()), b.x, b.y + b.h * 0.04, b.h * 0.95, '#1b1612', 'Pridi, serif', 400);
+      else text(DAYS[now.getDay()], b.x, b.y + b.h * 0.04, b.h * 0.85, '#1b1612', 'Pridi, serif', 400);
     } else if (item === 'pr') {
       const [px, py] = prPivot(h, R), a = -55 + 110 * SAMPLE.bat, [tx, ty] = pol(px, py, 0.31 * R, a), [lx, ly] = pol(px, py, 0.018 * R, a - 90), [rx, ry] = pol(px, py, 0.018 * R, a + 90);
       ctx.fillStyle = mix(lt, '#e9c77d', 0.5); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(lx, ly); ctx.lineTo(rx, ry); ctx.closePath(); ctx.fill();

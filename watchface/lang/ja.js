@@ -134,6 +134,8 @@ window.FC_LANG.ja = {
   "Color the meter by how high the heart rate is: blue below Rest, green between, red above High.": "心拍の高さでメーターの色を変えます。Rest より下は青、間は緑、High より上は赤です。",
   "The heart rate where the meter is empty. Garmin Connect calls it your resting average. Auto = the watch uses your resting heart rate.": "メーターが空になる心拍数です。Garmin Connect では安静時の平均として出ています。Auto = ウォッチの安静時心拍数を使います。",
   "The heart rate where the meter is full. Garmin Connect shows it as your average high. Auto = the watch uses your maximum heart rate.": "メーターがいっぱいになる心拍数です。Garmin Connect では高い時の平均として出ています。Auto = ウォッチの最大心拍数を使います。",
+  "This stock already shows its price on the dial.": "この銘柄の価格は、もう文字盤にあります。",
+  "This stock already shows its change % on the dial.": "この銘柄の騰落率は、もう文字盤にあります。",
   "This stock already shows its {0} on the dial.": "この銘柄の{0}は、もう文字盤にあります。",
   "This golfer already has {0} on the dial.": "この選手の{0}は、もう文字盤にあります。",
   "a status": "状況",

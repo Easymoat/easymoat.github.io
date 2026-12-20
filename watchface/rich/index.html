@@ -2,93 +2,124 @@
 <html lang="ja">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
 <title>Face Composer Rich β</title>
+<meta name="theme-color" content="#0e0d10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FC Rich">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
-/* Face Composer Rich β (2026-12-10)。実機で色味と模様を確かめるための最小の版。
-   左に時計へ送る絵 (減色後) と針、右に選ぶ欄。地の模様はこのページが描き、リムの絵を重ねて 1 枚にして送る。 */
+/* Face Composer Rich β (2026-12-20 iPhone 向けの画面)。上に文字盤、下のタブ 6 つ (地・目盛・リム・針・部品・送る) で選ぶ。
+   地の模様・目盛・銘・リムはこのページが絵に焼いて送り、針は時計が描く。PC では中央に iPhone の幅で出す。 */
 :root{
   --bg:#0e0d10; --panel:#17151a; --fg:#ece5d8; --fg2:#cfc7ba; --muted:#9a9187; --gold:#cdae74; --line:rgba(205,174,116,.22);
   --ok:#8fcf9a; --err:#f08a7c;
   --body:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif; --engrave:"Cinzel","Times New Roman",serif;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
   color-scheme:dark;
 }
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.7 var(--body)}
-.wrap{max-width:1180px;margin:0 auto;padding:32px 16px 72px;display:grid;gap:28px}
-header{display:grid;gap:6px}
-.eyebrow{font-family:var(--engrave);letter-spacing:.3em;font-size:12px;color:var(--gold)}
-h1{font-weight:500;font-size:clamp(22px,3.6vw,30px);margin:0;letter-spacing:.04em}
-header p{margin:0;color:var(--muted);font-size:13.5px;max-width:46rem}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.6 var(--body);overflow:hidden;overscroll-behavior:none}
 button,input{font:inherit;color:inherit}
-button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:16px;display:grid;gap:12px}
-.card h2{margin:0;font-size:15px;font-weight:700;letter-spacing:.04em}
-.signin{display:flex;gap:10px 14px;flex-wrap:wrap;align-items:end}
-.field{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
-.field input{background:#0b0a0d;border:1px solid var(--line);border-radius:3px;padding:7px 10px;font-size:16px;color:var(--fg);width:11em;letter-spacing:.06em}
-.btn{background:transparent;border:1px solid var(--gold);border-radius:3px;padding:7px 18px;color:var(--gold);cursor:pointer;font-weight:500}
-.btn.main{background:var(--gold);color:#17120a;font-weight:700;padding:10px 26px;font-size:16px}
-.btn:disabled{opacity:.45;cursor:default}
-.status{font-size:13.5px;color:var(--fg2);min-height:1.7em}
-.status.ok{color:var(--ok)} .status.err{color:var(--err)}
-.bench{display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
-@media (min-width:880px){.bench{grid-template-columns:minmax(0,454px) minmax(0,1fr);align-items:start}.stage{position:sticky;top:12px}}
-.stage{display:grid;gap:12px;justify-items:center}
-.d{position:relative;display:block;width:min(100%,454px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 14px 26px rgba(0,0,0,.6)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+#app{position:fixed;inset:0;display:flex;flex-direction:column;padding-top:var(--st)}
+.bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px}
+.brand{font-family:var(--engrave);letter-spacing:.18em;font-size:13px;color:var(--gold);white-space:nowrap}
+.conn{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:12.5px;color:var(--fg2);cursor:pointer;min-height:32px;white-space:nowrap}
+.conn i{width:8px;height:8px;border-radius:50%;background:#6b645c;display:block}
+.conn.on i{background:var(--ok)}
+.stage{flex:none;display:grid;justify-items:center;padding:2px 0 10px}
+.d{position:relative;display:block;width:min(calc(100vw - 40px),44dvh,400px);aspect-ratio:1;border-radius:50%;overflow:hidden;background:#000;box-shadow:0 10px 22px rgba(0,0,0,.6)}
 .d canvas{position:absolute;inset:0;width:100%;height:100%}
-.info{font-size:12.5px;color:var(--muted);text-align:center}
-.opts{display:grid;gap:14px;min-width:0}
-.row{display:grid;gap:6px;min-width:0}
-.row>b{font-size:12.5px;font-weight:500;color:var(--muted);letter-spacing:.06em}
+.d .busy{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);font-size:11px;color:#fff;background:rgba(0,0,0,.55);border-radius:99px;padding:2px 10px;opacity:0;transition:opacity .2s;pointer-events:none}
+.d.busy .busy{opacity:1}
+.panes{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-top:1px solid var(--line)}
+.pane{padding:14px 16px 22px;display:grid;gap:14px}
+.pane[hidden]{display:none}
+.row{display:grid;gap:6px}
+.row>b{font-size:12px;font-weight:500;color:var(--muted);letter-spacing:.06em}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
-.chip{background:transparent;border:1px solid var(--line);border-radius:3px;padding:5px 12px;font-size:13.5px;color:var(--fg2);cursor:pointer;line-height:1.5}
+.chip{flex:none;background:transparent;border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;color:var(--fg2);cursor:pointer;line-height:1.4;min-height:36px;white-space:nowrap}
 .chip[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#17120a}
-.sw{width:30px;height:30px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.sw{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid transparent;padding:0;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
 .sw[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--bg) inset}
-hr{border:0;border-top:1px solid var(--line);margin:2px 0}
-.send{display:flex;gap:12px 16px;align-items:center;flex-wrap:wrap}
+.note{font-size:12.5px;color:var(--muted);margin:0;line-height:1.6}
+.field{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.field input{background:#0b0a0d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;color:var(--fg);letter-spacing:.06em;width:100%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{background:transparent;border:1px solid var(--gold);border-radius:10px;padding:10px 18px;color:var(--gold);cursor:pointer;font-weight:500;min-height:44px}
+.btn.main{background:var(--gold);color:#17120a;font-weight:700;font-size:16px;width:100%}
+.btn:disabled{opacity:.45;cursor:default}
+.status{font-size:13px;color:var(--fg2);min-height:1.4em}
+.status.ok{color:var(--ok)} .status.err{color:var(--err)}
+.info{font-size:12px;color:var(--muted)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.card h3{margin:0;font-size:14px;font-weight:700;letter-spacing:.04em}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-size:13px;color:var(--fg2);min-height:32px;display:flex;align-items:center}
+details .pane{padding:8px 0 0}
+#p-send.signed .card{order:5}#p-send.signed details{order:6}
+.soon{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.soon li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--fg2)}
+.soon li small{display:block;color:var(--muted);font-size:12px}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:var(--panel);padding-bottom:var(--sb)}
+.tabs button{background:none;border:0;padding:7px 0 9px;color:var(--muted);font-size:11.5px;display:grid;justify-items:center;gap:1px;cursor:pointer;min-height:52px}
+.tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-selected="true"]{color:var(--gold)}
+@media (min-width:700px){body{background:#08070a}#app{left:50%;right:auto;width:430px;transform:translateX(-50%);border-left:1px solid #222;border-right:1px solid #222;background:var(--bg)}.d{width:min(390px,44dvh)}}
+@media (prefers-reduced-motion:reduce){.d .busy{transition:none}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <div class="eyebrow">FACE COMPOSER RICH · BETA</div>
-    <h1>Face Composer Rich β</h1>
-    <p>Rich Face Beta (時計の β アプリ) に文字盤を送る、確認用の最小の版です。地の模様・色・リムはこのページが絵にして送り、針は時計が描きます。</p>
-  </header>
-
-  <div class="card">
-    <h2>時計とつなぐ</h2>
-    <div class="signin" id="signin">
-      <label class="field">Device ID<input id="devid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx"></label>
-      <label class="field">Web code (6 桁)<input id="webcode" inputmode="numeric" autocomplete="off" placeholder="000000"></label>
-      <button class="btn" type="button" id="signinBtn">サインイン</button>
-      <button class="btn" type="button" id="signoutBtn" hidden>サインアウト</button>
+<div id="app">
+  <div class="bar"><div class="brand">FACE COMPOSER RICH</div><button class="conn" type="button" id="conn"><i></i><span id="connT">時計: 未接続</span></button></div>
+  <div class="stage"><span class="d" id="dial"><canvas id="pic"></canvas><canvas id="hands" width="908" height="908"></canvas><span class="busy">絵を作っています…</span></span></div>
+  <div class="panes" id="panes">
+    <div class="pane" id="p-dial" role="tabpanel"></div>
+    <div class="pane" id="p-idx" role="tabpanel" hidden></div>
+    <div class="pane" id="p-rim" role="tabpanel" hidden></div>
+    <div class="pane" id="p-hand" role="tabpanel" hidden></div>
+    <div class="pane" id="p-parts" role="tabpanel" hidden>
+      <p class="note">日付や電池のように時刻とともに変わるものは、時計が描きます。時計のアプリの更新といっしょに、ここで選べるようになります (準備中)。</p>
+      <ul class="soon">
+        <li>日付窓<small>3 時の金の枠の窓に日付。12 時側に曜日の窓も</small></li>
+        <li>インダイヤル<small>秒・電池・心拍の小さな文字盤</small></li>
+        <li>パワーリザーブ<small>電池の残りを扇形のメーターで</small></li>
+        <li>ムーンフェイズ<small>6 時の小窓を月が横切る</small></li>
+      </ul>
     </div>
-    <div class="status" id="authStatus">Rich Face Beta の設定メニューに Device ID と Web code が出ます。</div>
-  </div>
-
-  <div class="bench">
-    <div class="stage">
-      <span class="d"><canvas id="pic"></canvas><canvas id="hands" width="908" height="908"></canvas></span>
-      <div class="info" id="info"></div>
-      <div class="send">
-        <button class="btn main" type="button" id="send">時計へ送る</button>
+    <div class="pane" id="p-send" role="tabpanel" hidden>
+      <div class="card">
+        <h3>時計とつなぐ</h3>
+        <div class="two" id="signin">
+          <label class="field">Device ID<input id="devid" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="xxxx-xxxx"></label>
+          <label class="field" id="codeF">Web code (6 桁)<input id="webcode" inputmode="numeric" autocomplete="off" placeholder="000000"></label>
+        </div>
+        <button class="btn" type="button" id="signinBtn">サインイン</button>
+        <button class="btn" type="button" id="signoutBtn" hidden>サインアウト</button>
+        <div class="status" id="authStatus">Rich Face Beta の設定メニュー (文字盤のカスタマイズ) に Device ID と Web code が出ます。</div>
       </div>
+      <div class="info" id="info"></div>
+      <button class="btn main" type="button" id="send">時計へ送る</button>
       <div class="status" id="sendStatus"></div>
+      <details><summary>詳細 (絵の大きさ・色数・重ね方)</summary><div class="pane" id="p-more"></div></details>
     </div>
-    <div class="opts" id="opts"></div>
   </div>
+  <nav class="tabs" role="tablist" id="tabs"></nav>
 </div>
-
 <script>
 const API = 'https://mlbwatch-server.onrender.com/api/wf';
-const PATTERNS = [['M1', 'マット'], ['M2', 'サンレイ'], ['M3', '放射ギョーシェ'], ['M4', 'クル・ド・パリ'], ['M5', 'ローズエンジンの波']];
+const PATTERNS = [['M1', 'マット'], ['M2', 'サンレイ'], ['M3', '放射ギョーシェ'], ['M4', 'クル・ド・パリ'], ['M5', 'ローズエンジンの波'], ['M6', 'ヘアライン']];
 const COLORS = [['C01', 'ブラック', [30, 30, 33]], ['C02', 'アンスラサイト', [74, 78, 86]], ['C03', 'シルバー', [188, 191, 196]], ['C04', 'シャンパン', [198, 168, 112]],
   ['C05', 'サーモン', [214, 140, 112]], ['C06', 'ブラウン', [104, 62, 36]], ['C07', 'バーガンディ', [118, 24, 40]], ['C08', 'パープル', [78, 44, 112]],
   ['C09', 'ネイビー', [26, 56, 122]], ['C10', 'アイスブルー', [138, 186, 212]], ['C11', 'ターコイズ', [72, 178, 172]], ['C12', 'グリーン', [18, 88, 62]]];
@@ -104,17 +135,20 @@ const NCOL = [['32', '32 色'], ['16', '16 色']];
 const DITH = [['on', 'あり'], ['off', 'なし']];
 const IMGS = [['2', '2 枚 (地 32 色 + リム 32 色)'], ['1', '1 枚 (地とリムで 32 色)']];
 const COMP = [['A', '自動'], ['T', '模様塗り'], ['R', '行ごと']];
+const TIERS = [['one', '一段'], ['two', '二段 (中央の円と外の帯)']];
+const IDXS = [['I0', 'なし'], ['I1', '立体のバー'], ['I4', '細いバー'], ['I2', 'ローマ数字の帯'], ['I3', '数字 12・3・6・9']];
+const TRKS = [['T0', 'なし'], ['T1', '線'], ['T2', '点']];
 const LUME = '#e6f0da', RED = '#d6362c';
 
-const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A' };
-try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; } catch (e) {}
+const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', idx: 'I1', ic: 'same', trk: 'T1', mei: '' };
+try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; if (!HCOL[state.hc]) state.hc = 'steel'; } catch (e) {}
 const $ = (id) => document.getElementById(id);
 function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
 
 // ── 地の模様を描く (base/dials.py と同じ式)。戻り値は size×size の ImageData ──────────────
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
-function renderDial(pat, base, fume, out) {
+function renderDial(pat, base, fume, out, T = 0) {   // T = 二段の地の境目 (半径の割合、0 = 一段)
   const SS = 2, n = out * SS, PX = 1 / 160, TAU = Math.PI * 2;
   let L = [-0.55, -0.55, 0.63]; const ln = Math.hypot(...L); L = L.map((v) => v / ln);
   let H = [L[0], L[1], L[2] + 1]; const hn = Math.hypot(...H); H = H.map((v) => v / hn);
@@ -123,13 +157,17 @@ function renderDial(pat, base, fume, out) {
   const rnd = rng(7);
   let hair = null;
   if (pat === 'M2') { const z = new Float32Array(1440); for (let i = 0; i < 1440; i++) z[i] = gauss(rnd); hair = new Float32Array(1440); for (let i = 0; i < 1440; i++) hair[i] = (z[(i + 1439) % 1440] + z[i] + z[(i + 1) % 1440]) / 3; }
+  let row = null;   // ヘアライン: 行ごとの筋 (横に長いむら)
+  if (pat === 'M6') { const z = new Float32Array(n); for (let j = 0; j < n; j++) z[j] = gauss(rnd); row = new Float32Array(n); for (let j = 0; j < n; j++) row[j] = (z[Math.max(0, j - 1)] + 2 * z[j] + z[Math.min(n - 1, j + 1)]) / 4; }
   const frac = (v) => v - Math.floor(v), clip01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   for (let j = 0; j < n; j++) {
     const y = (j + 0.5) / n * 2 - 1;
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) / n * 2 - 1, r = Math.hypot(x, y), th = Math.atan2(y, x);
       let v;
-      if (pat === 'M1') v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
+      if (T && r > T) v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
+      else if (pat === 'M6') v = 0.93 + 0.07 * row[j] + 0.012 * gauss(rnd) + 0.16 * Math.exp(-Math.pow((y + 0.18 - 0.30 * x) / 0.42, 2)) - 0.05 * (x + y) / 2;
+      else if (pat === 'M1') v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
       else if (pat === 'M2') { const c = Math.cos(th + Math.PI * 0.75), c2 = c * c; v = 0.74 + 0.62 * c2 * c2 + 0.10 * c2 + 0.045 * clip01(r / 0.2) * hair[Math.floor((th + Math.PI) / TAU * 1440) % 1440]; }
       else if (pat === 'M3') { const nn = 72, tri = Math.abs(2 * frac(th * nn / TAU) - 1); v = (TAU * r / nn / 2) * 0.30 * tri * clip01((r - 0.03) / 0.08); }
       else if (pat === 'M4') { const p = 9 * PX, a = Math.abs(2 * frac((x + y) / Math.SQRT2 / p) - 1), b = Math.abs(2 * frac((x - y) / Math.SQRT2 / p) - 1); v = (p / 2) * 0.70 * (1 - Math.max(a, b)); }
@@ -148,7 +186,8 @@ function renderDial(pat, base, fume, out) {
       const x = (i + 0.5) / n * 2 - 1, r = Math.hypot(x, y);
       if (r > 1) continue;
       let m0, m1, m2;
-      if (relief) {
+      const band = T && r > T;
+      if (relief && !band) {
         const i0 = i > 0 ? i - 1 : i, i1 = i < n - 1 ? i + 1 : i;
         const gx = (f[j * n + i1] - f[j * n + i0]) / ((i1 - i0) * dx), gy = (f[j1 * n + i] - f[j0 * n + i]) / ((j1 - j0) * dx);
         const inv = 1 / Math.sqrt(gx * gx + gy * gy + 1);
@@ -157,7 +196,7 @@ function renderDial(pat, base, fume, out) {
         const k = 0.40 + 0.60 * d, sp = specK * Math.pow(s, 24), vg = 1.04 - 0.16 * r * r;
         m0 = (base[0] * k + spec[0] * sp) * vg; m1 = (base[1] * k + spec[1] * sp) * vg; m2 = (base[2] * k + spec[2] * sp) * vg;
       } else {
-        const k = f[j * n + i] * (1.03 - 0.14 * r * r);
+        const k = f[j * n + i] * (1.03 - 0.14 * r * r) * (band ? 0.9 : 1);
         m0 = base[0] * k; m1 = base[1] * k; m2 = base[2] * k;
       }
       if (fume) { const g = fumeAt(r); m0 *= g; m1 *= g; m2 *= g; }
@@ -262,7 +301,9 @@ async function bake() {
   const base = COLORS.find((c) => c[0] === state.col)[2];
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
-  ctx.putImageData(renderDial(state.pat, base, state.fin === 'F', size), 0, 0);
+  const ri = state.rim === 'R0' ? 227 : await rimInner(state.rim);       // 地の見える半径 (454px で)
+  ctx.putImageData(renderDial(state.pat, base, state.fin === 'F', size, state.tier === 'two' ? ri * 0.70 / 227 : 0), 0, 0);
+  await decor(ctx, size, ri);
   if (state.rim !== 'R0') {
     const im = await rimImage(state.rim), fw = im.width / 4, mi = METALS.findIndex((m) => m[0] === state.metal);
     ctx.imageSmoothingQuality = 'high';
@@ -404,31 +445,118 @@ function drawHands() {
   dot(0, 0, 0.008, tone(dark, light, 0.12));
 }
 
-// ── 画面 ──────────────────────────────────────────────────────────────────
-const ROWS = [
-  ['pat', '地の模様', PATTERNS], ['col', '地の色', COLORS, true], ['fin', '地の仕上げ', FINS], null,
-  ['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS], null,
-  ['hand', '針', HANDS], ['hc', '針の色', Object.entries(HCOL).map(([k, v]) => [k, v[0]])], ['sec', '秒針', SECS], null,
-  ['size', '絵の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], null,
-  ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP],
-];
-const PIC_KEYS = ['pat', 'col', 'fin', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
-function buildOpts() {
-  const root = $('opts');
-  for (const rowDef of ROWS) {
-    if (!rowDef) { root.appendChild(document.createElement('hr')); continue; }
-    const [key, label, list, swatch] = rowDef;
-    const row = document.createElement('div'); row.className = 'row'; row.innerHTML = `<b>${label}</b>`;
-    const chips = document.createElement('div'); chips.className = 'chips'; chips.dataset.key = key;
-    for (const it of list) {
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.v = it[0];
-      if (swatch) { b.className = 'sw'; b.style.background = `rgb(${it[2].join(',')})`; b.title = it[1]; b.setAttribute('aria-label', it[1]); }
-      else { b.className = 'chip'; b.textContent = it[1]; }
-      b.addEventListener('click', () => { state[key] = it[0]; try { localStorage.setItem('faceRich.state', JSON.stringify(state)); } catch (e) {} paint(PIC_KEYS.includes(key)); });
-      chips.appendChild(b);
-    }
-    row.appendChild(chips); root.appendChild(row);
+// ── インデックス・分目盛・銘・二段の地の境目 (地の絵に焼く。リムより下) ─────────────────────────
+//   ri = 地の見える半径 (454px の絵で。リムなしは 227)。どれも ri に対する割合で置く。光は左上から (針と同じ)。
+const ROMAN = ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'];
+async function decor(ctx, size, ri) {
+  const s = size / 454, R = ri * s, D = Math.PI / 180;
+  const ick = state.ic === 'same' ? state.hc : state.ic, [, dk, lt] = HCOL[ick] || HCOL.steel;
+  const font = async (f, txt) => { try { await document.fonts.load(f, txt); } catch (e) {} };
+  if (state.idx === 'I2') await font('600 40px Cinzel', 'XIV');
+  if (state.idx === 'I3') await font('600 60px "Cormorant Garamond"', '12369');
+  if (state.mei) await font('600 30px Cinzel, "Zen Kaku Gothic New"', state.mei);
+  const shadow = (fn, k = 1) => { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowOffsetX = 1.1 * s * k; ctx.shadowOffsetY = 2.0 * s * k; ctx.shadowBlur = 1.8 * s * k; fn(); ctx.restore(); };
+  const ring = (r, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); };
+  const poly = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.closePath(); ctx.fill(); };
+  // 立体のバー: 中央の稜線で左右の面を明暗に塗り分ける (面の向きで明暗が変わる)
+  const lit = (deg, side) => { const r = deg * D, d = (side < 0 ? 1 : -1) * (0.6 * Math.cos(r) + 0.8 * Math.sin(r)); return mix(dk, lt, Math.max(0, Math.min(1, 0.15 + 0.85 * (d + 1) / 2))); };
+  const bar = (deg, r1, r2, w, taper = 0.85) => {
+    const wi = w * taper;
+    ctx.save(); ctx.rotate(deg * D);
+    poly([[-w / 2, -r2], [0, -r2], [0, -r1], [-wi / 2, -r1]], lit(deg, -1));
+    poly([[0, -r2], [w / 2, -r2], [wi / 2, -r1], [0, -r1]], lit(deg, 1));
+    ctx.restore();
+  };
+  const hours = (fn, skip = []) => { for (let h = 0; h < 12; h++) if (!skip.includes(h)) fn(h * 30, h); };
+  ctx.save(); ctx.translate(size / 2, size / 2);
+  if (state.tier === 'two') { ring(R * 0.70 + 0.9 * s, 'rgba(0,0,0,.45)', 1.6 * s); ring(R * 0.70 - 0.7 * s, 'rgba(255,255,255,.22)', 1 * s); }
+  if (state.trk === 'T1') {
+    ctx.strokeStyle = mix(lt, dk, 0.25); ctx.lineCap = 'butt';
+    for (let i = 0; i < 60; i++) { const a = i * 6 * D, big = i % 5 === 0, r1 = R * (big ? 0.935 : 0.955), r2 = R * 0.985;
+      ctx.lineWidth = (big ? 1.8 : 0.9) * s; ctx.beginPath(); ctx.moveTo(Math.sin(a) * r1, -Math.cos(a) * r1); ctx.lineTo(Math.sin(a) * r2, -Math.cos(a) * r2); ctx.stroke(); }
+  } else if (state.trk === 'T2') {
+    ctx.fillStyle = mix(lt, dk, 0.25);
+    for (let i = 0; i < 60; i++) { const a = i * 6 * D, r = R * 0.968; ctx.beginPath(); ctx.arc(Math.sin(a) * r, -Math.cos(a) * r, (i % 5 ? 1.1 : 2.1) * s, 0, 7); ctx.fill(); }
   }
+  const tw = R * 0.05, gap = tw * 0.78 / (R * 0.8) * 180 / Math.PI;
+  if (state.idx === 'I1') shadow(() => hours((a, h) => { if (h === 0) { bar(-gap, R * 0.70, R * 0.90, tw); bar(gap, R * 0.70, R * 0.90, tw); } else bar(a, R * 0.70, R * 0.90, tw); }));
+  else if (state.idx === 'I4') shadow(() => hours((a) => { ctx.save(); ctx.rotate(a * D); poly([[-R * 0.011, -R * 0.905], [R * 0.011, -R * 0.905], [R * 0.011, -R * 0.76], [-R * 0.011, -R * 0.76]], mix(dk, lt, 0.8)); ctx.restore(); }), 0.6);
+  else if (state.idx === 'I2') {
+    ring(R * 0.705, mix(lt, dk, 0.3), 0.9 * s); ring(R * 0.915, mix(lt, dk, 0.3), 0.9 * s);
+    shadow(() => { ctx.fillStyle = mix(lt, dk, 0.12); ctx.font = `600 ${Math.round(R * 0.11)}px Cinzel, "Times New Roman", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      hours((a, h) => { ctx.save(); ctx.rotate(a * D); ctx.fillText(ROMAN[h], 0, -R * 0.81); ctx.restore(); }); }, 0.7);
+  } else if (state.idx === 'I3') {
+    shadow(() => {
+      hours((a) => bar(a, R * 0.74, R * 0.90, tw * 0.8), [0, 3, 6, 9]);
+      ctx.fillStyle = mix(lt, dk, 0.1); ctx.font = `600 ${Math.round(R * 0.22)}px "Cormorant Garamond", "Times New Roman", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      [[0, '12'], [3, '3'], [6, '6'], [9, '9']].forEach(([h, t]) => { const a = h * 30 * D, r = R * 0.77; ctx.fillText(t, Math.sin(a) * r, -Math.cos(a) * r + R * 0.012); });
+    });
+  }
+  if (state.mei) shadow(() => {
+    ctx.fillStyle = mix(lt, dk, 0.1); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    let px = Math.round(R * 0.07); ctx.font = `600 ${px}px Cinzel, "Zen Kaku Gothic New", serif`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = Math.round(R * 0.022) + 'px';
+    const w = ctx.measureText(state.mei).width, max = R * 0.9;
+    if (w > max) { px = Math.max(8, Math.floor(px * max / w)); ctx.font = `600 ${px}px Cinzel, "Zen Kaku Gothic New", serif`; }
+    ctx.fillText(state.mei, 0, -R * 0.42);
+  }, 0.6);
+  ctx.restore();
+}
+
+// ── 画面 (下のタブ 6 つ: 地・目盛・リム・針・部品・送る) ─────────────────────────────
+const TABS = [
+  ['dial', '地', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/>'],
+  ['idx', '目盛', '<circle cx="12" cy="12" r="8.5" opacity=".45"/><path d="M12 5v3M12 16v3M5 12h3M16 12h3"/>'],
+  ['rim', 'リム', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/>'],
+  ['hand', '針', '<circle cx="12" cy="12" r="9" opacity=".45"/><path d="M12 12V5M12 12l5 3"/>'],
+  ['parts', '部品', '<circle cx="12" cy="12" r="9" opacity=".45"/><rect x="14" y="10" width="4.5" height="4" rx=".8"/><circle cx="9" cy="12" r="2.6"/>'],
+  ['send', '送る', '<rect x="7" y="3" width="10" height="18" rx="4"/><path d="M12 8.5v6.5M9.5 12.5 12 15l2.5-2.5"/>'],
+];
+const HCOLS = Object.entries(HCOL).map(([k, v]) => [k, v[0]]);
+const PANES = {
+  dial: [['pat', '地の模様', PATTERNS], ['col', '地の色', COLORS, true], ['fin', '地の仕上げ', FINS], ['tier', '地の段', TIERS]],
+  idx: [['idx', 'インデックス', IDXS], ['ic', '目盛と銘の色', [['same', '針と同じ']].concat(HCOLS)], ['trk', '分目盛', TRKS], 'mei'],
+  rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS]],
+  hand: [['hand', '針', HANDS], ['hc', '針の色', HCOLS], ['sec', '秒針', SECS]],
+  more: [['size', '絵の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
+};
+const PIC_KEYS = ['pat', 'col', 'fin', 'tier', 'idx', 'ic', 'trk', 'mei', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
+const save = () => { try { localStorage.setItem('faceRich.state', JSON.stringify(state)); } catch (e) {} };
+function setKey(key, v) { state[key] = v; save(); paint(PIC_KEYS.includes(key) || (key === 'hc' && state.ic === 'same')); }
+function buildUI() {
+  for (const [pane, defs] of Object.entries(PANES)) {
+    const root = $('p-' + pane);
+    for (const def of defs) {
+      if (def === 'mei') {
+        root.insertAdjacentHTML('beforeend', '<label class="field">銘 (12 時の下に入れる文字。空なら入れません)<input id="mei" maxlength="20" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="例: THE FACE"></label>');
+        const inp = $('mei'); inp.value = state.mei; let t = 0;
+        inp.addEventListener('input', () => { clearTimeout(t); t = setTimeout(() => setKey('mei', inp.value.trim().slice(0, 20)), 500); });
+        continue;
+      }
+      const [key, label, list, swatch] = def;
+      const row = document.createElement('div'); row.className = 'row'; row.innerHTML = `<b>${label}</b>`;
+      const chips = document.createElement('div'); chips.className = 'chips'; chips.dataset.key = key;
+      for (const it of list) {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.v = it[0];
+        if (swatch) { b.className = 'sw'; b.style.background = `rgb(${it[2].join(',')})`; b.title = it[1]; b.setAttribute('aria-label', it[1]); }
+        else { b.className = 'chip'; b.textContent = it[1]; }
+        b.addEventListener('click', () => setKey(key, it[0]));
+        chips.appendChild(b);
+      }
+      row.appendChild(chips); root.appendChild(row);
+    }
+  }
+  $('tabs').innerHTML = TABS.map(([k, t, svg]) => `<button type="button" role="tab" data-tab="${k}" aria-controls="p-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>${t}</button>`).join('');
+  for (const b of $('tabs').children) b.addEventListener('click', () => showTab(b.dataset.tab));
+  $('conn').addEventListener('click', () => showTab('send'));
+  let t0 = 'dial'; try { t0 = localStorage.getItem('faceRich.tab') || 'dial'; } catch (e) {}
+  showTab(TABS.some((t) => t[0] === t0) ? t0 : 'dial');
+}
+function showTab(k) {
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === k));
+  for (const [t] of TABS) $('p-' + t).hidden = t !== k;
+  $('panes').scrollTop = 0;
+  try { localStorage.setItem('faceRich.tab', k); } catch (e) {}
 }
 let bakeSeq = 0;
 async function paint(pic) {
@@ -436,7 +564,7 @@ async function paint(pic) {
   drawHands();
   if (!pic) return;
   const seq = ++bakeSeq;
-  $('info').textContent = '絵を作っています…'; $('send').disabled = true;
+  $('info').textContent = '絵を作っています…'; $('send').disabled = true; $('dial').classList.add('busy');
   await new Promise((r) => setTimeout(r, 30));          // 表示を先に更新してから重い計算へ
   if (seq !== bakeSeq) return;
   try {
@@ -449,6 +577,7 @@ async function paint(pic) {
       : `時計へ送る絵: ${b.size}×${b.size}px・1 枚 (${b.pal.length} 色 ${kb(b.png.bytes)})` + (state.imgs === '2' ? '。リムなしと 320 は 1 枚で送ります' : '');
     $('send').disabled = false;
   } catch (e) { baked = null; $('info').textContent = '絵を作れませんでした: ' + e.message; }
+  if (seq === bakeSeq) $('dial').classList.remove('busy');
 }
 
 // ── サインイン (Device ID + 時計に出る Web code) ───────────────────────────────
@@ -457,7 +586,8 @@ const auth = { id: '', token: '' };
 try { auth.id = localStorage.getItem('faceRich.devid') || ''; auth.token = localStorage.getItem('faceRich.token') || ''; } catch (e) {}
 function showAuth() {
   const on = !!(auth.id && auth.token);
-  $('devid').value = auth.id; $('devid').disabled = on; $('webcode').parentElement.hidden = on; $('signinBtn').hidden = on; $('signoutBtn').hidden = !on;
+  $('devid').value = auth.id; $('devid').disabled = on; $('codeF').hidden = on;
+  $('conn').classList.toggle('on', on); $('p-send').classList.toggle('signed', on); $('connT').textContent = on ? '時計: ' + auth.id : '時計: 未接続'; $('signinBtn').hidden = on; $('signoutBtn').hidden = !on;
   if (on) setStatus('authStatus', `サインイン中: ${auth.id}`, 'ok');
 }
 $('signinBtn').addEventListener('click', async () => {
@@ -484,7 +614,7 @@ $('signoutBtn').addEventListener('click', () => {
 
 // ── 時計へ送る ────────────────────────────────────────────────────────────
 $('send').addEventListener('click', async () => {
-  if (!auth.id || !auth.token) return setStatus('sendStatus', '先に上の欄でサインインしてください。', 'err');
+  if (!auth.id || !auth.token) return setStatus('sendStatus', '先に「時計とつなぐ」でサインインしてください。', 'err');
   if (!baked) return setStatus('sendStatus', '絵がまだできていません。', 'err');
   const big = Math.max(baked.png.bytes, baked.rim ? baked.rim.png.bytes : 0);
   if (big > 300 * 1024) return setStatus('sendStatus', `絵が大きすぎます (${(big / 1024).toFixed(0)} KB、上限 300 KB)。色数を減らすか 320 にしてください。`, 'err');
@@ -507,7 +637,7 @@ $('send').addEventListener('click', async () => {
   $('send').disabled = false;
 });
 
-buildOpts(); showAuth(); paint(true);
+buildUI(); showAuth(); paint(true);
 setInterval(drawHands, 1000);
 </script>
 </body>

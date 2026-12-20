@@ -26,7 +26,7 @@
   .tier #shelfcount2 { font-size: 13px; }   /* 4 Collection の見出しにも数 (2026-12-06 ユーザー指示) */
   header .spacer { flex: 1; }
   #lang { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
-  :lang(ja) .muted, :lang(ja) .what, :lang(ja) #tip { line-break: strict; }
+  :lang(ja) .muted, :lang(ja) .what, :lang(ja) #tip, :lang(zh) .muted, :lang(zh) .what, :lang(zh) #tip { line-break: strict; }
   /* 上のバーのサインイン (2026-11-22): 状態と入力を 1 行に細く */
   #hsign { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 13px; color: var(--ink-2); align-self: center; white-space: nowrap; }
   #hsign input { height: 24px; font-size: 13px; padding: 0 6px; box-sizing: border-box; }
@@ -569,8 +569,8 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-20 14:57</span>
-  <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option></select>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-20 15:15</span>
+  <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -793,13 +793,14 @@
 <script>
 // 画面の言葉 (2026-12-17 ユーザー指示: 説明文だけ訳す。題名・ボタン名は英語のまま)。
 //   本体は英語のまま作り、画面に出る直前に web/lang/<言語>.js の訳へ置き換える。訳が無い文は英語で出る。
-//   部品を足したり英語の文を直したりしたら node tools/i18n_units.mjs ja (es も) で抜けを見る。
+//   部品を足したり英語の文を直したりしたら node tools/i18n_units.mjs ja (es・zh も) で抜けを見る。
 const I18N = (() => {
-  const LANGS = ['en', 'ja', 'es'], KEY = 'faceComposer.lang';
+  const LANGS = ['en', 'ja', 'es', 'zh'], KEY = 'faceComposer.lang';
   const pick = () => {
     let v = null; try { v = localStorage.getItem(KEY); } catch (e) {}
     if (LANGS.includes(v)) return v;
-    const b = String((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase().split('-')[0];
+    const f = String((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase(), b = f.split('-')[0];
+    if (b === 'zh' && /^zh-(tw|hk|mo|hant)/.test(f)) return 'en';   // 中国語は簡体字だけ (繁体字の地域は英語で始め、欄から選べる。ユーザー 2026-12-20)
     return LANGS.includes(b) ? b : 'en';
   };
   let lang = pick(), exact = null, pats = [], memo = new Map(), obs = null;
@@ -825,14 +826,14 @@ const I18N = (() => {
       const m = p.re.exec(s); if (!m) continue;
       return p.out.replace(/\{(\d+)\}/g, (x, i) => arg(m[+i + 1], depth + 1));
     }
-    if (/[^.]\.$/.test(s)) { const r = look(s.slice(0, -1), depth + 1); if (r != null) return r + (/[。.!?)]$/.test(r) ? '' : lang === 'ja' ? '。' : '.'); }   // 文末の点だけ違う時
+    if (/[^.]\.$/.test(s)) { const r = look(s.slice(0, -1), depth + 1); if (r != null) return r + (/[。.!?)）]$/.test(r) ? '' : /^(ja|zh)$/.test(lang) ? '。' : '.'); }   // 文末の点だけ違う時
     return null;
   }
   function arg(a, depth) {
     if (!a || !/[A-Za-z]/.test(a)) return a || '';
     const r = look(norm(a), depth); if (r != null) return r;
-    const q = /^([\s\S]+?) (\([^()]*\))$/.exec(norm(a)); if (q) return arg(q[1], depth + 1) + ' ' + arg(q[2], depth + 1).trim();   // 後ろにかっこ書きが付く形
-    return a.includes('; ') ? a.split('; ').map((x) => arg(x, depth + 1)).join(lang === 'ja' ? '。' : '; ') : a;
+    const q = /^([\s\S]+?) (\([^()]*\))$/.exec(norm(a)); if (q) { const t2 = arg(q[2], depth + 1).trim(); return arg(q[1], depth + 1) + (/^（/.test(t2) ? '' : ' ') + t2; }   // 後ろにかっこ書きが付く形
+    return a.includes('; ') ? a.split('; ').map((x) => arg(x, depth + 1)).join({ ja: '。', zh: '；' }[lang] || '; ') : a;
   }
   function tr(s) {   // 訳、無ければ null
     if (!exact || !s || !/[A-Za-z]{2}/.test(s)) return null;
@@ -899,7 +900,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=2b7af46b';
+  const src = (l) => 'lang/' + l + '.js?v=4261c973';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });

@@ -134,7 +134,7 @@ const IDXS = [['I0', 'なし'], ['I1', '立体のバー'], ['I4', '細いバー'
 const TRKS = [['T0', 'なし'], ['T1', '線'], ['T2', '点']];
 const LUME = '#e6f0da', RED = '#d6362c';
 
-const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON' };
+const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S' };
 try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; if (!HCOL[state.hc]) state.hc = 'steel'; } catch (e) {}
 const $ = (id) => document.getElementById(id);
 function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
@@ -472,6 +472,8 @@ const PRESETS = [
   ['パワーリザーブ', { s12: 'pr', s3: 'date', s6: 'none', s9: 'none' }],
   ['全部外す', { s12: 'none', s3: 'none', s6: 'none', s9: 'none' }],
 ];
+// 銘の大きさ (2026-12-21): 小 = これまでの大きさ
+const MEISZ = [['S', '小'], ['M', '中'], ['L', '大']], MEIK = { S: 1, M: 1.35, L: 1.75 };
 const SAMPLE = { bat: 0.82, hr: 72, steps: 6420 };
 // 時計へは面の名前で運ぶ (サーバーは名前を 40 字まで保存): 12・3・6・9 時の 4 文字 + 目盛の色 1 文字。時計の RfParts.mc と同じ表。
 const PCODE = { none: 'n', day: 'w', pr: 'p', sSec: 's', sBat: 'b', sHr: 'h', sStp: 't', sTz: 'z', date: 'd', moon: 'm' };
@@ -690,8 +692,9 @@ async function decor(ctx, size, ri) {
   const my = meiY();
   if (state.mei && my !== null) shadow(() => {
     ctx.fillStyle = mix(lt, dk, 0.1); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    let px = Math.round(R * 0.07); ctx.font = `600 ${px}px Cinzel, "Zen Kaku Gothic New", serif`;
-    if ('letterSpacing' in ctx) ctx.letterSpacing = Math.round(R * 0.022) + 'px';
+    const k = MEIK[state.meiSz] || 1;
+    let px = Math.round(R * 0.07 * k); ctx.font = `600 ${px}px Cinzel, "Zen Kaku Gothic New", serif`;
+    if ('letterSpacing' in ctx) ctx.letterSpacing = Math.round(R * 0.022 * k) + 'px';
     const w = ctx.measureText(state.mei).width, max = R * 0.9;
     if (w > max) { px = Math.max(8, Math.floor(px * max / w)); ctx.font = `600 ${px}px Cinzel, "Zen Kaku Gothic New", serif`; }
     ctx.fillText(state.mei, 0, R * my);
@@ -711,13 +714,13 @@ const TABS = [
 const HCOLS = Object.entries(HCOL).map(([k, v]) => [k, v[0]]);
 const PANES = {
   dial: [['pat', '地の模様', PATTERNS], ['col', '地の色', COLORS, true], ['fin', '地の仕上げ', FINS], ['tier', '地の段', TIERS]],
-  idx: [['idx', 'インデックス', IDXS], ['ic', '目盛と銘の色', [['same', '針と同じ']].concat(HCOLS)], ['trk', '分目盛', TRKS], 'mei'],
+  idx: [['idx', 'インデックス', IDXS], ['ic', '目盛と銘の色', [['same', '針と同じ']].concat(HCOLS)], ['trk', '分目盛', TRKS], 'mei', ['meiSz', '銘の大きさ', MEISZ]],
   rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS]],
   hand: [['hand', '針', HANDS], ['hc', '針の色', HCOLS], ['sec', '秒針', SECS]],
   parts: ['presets'].concat(SLOTS.map(([k, l, , list]) => [k, l, list]), [['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])]]),
   more: [['size', '絵の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
 };
-const PIC_KEYS = ['pat', 'col', 'fin', 'tier', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
+const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
 const save = () => { try { localStorage.setItem('faceRich.state', JSON.stringify(state)); } catch (e) {} };
 function setKey(key, v) { state[key] = v; save(); paint(PIC_KEYS.includes(key) || (key === 'hc' && state.ic === 'same')); }
 function buildUI() {

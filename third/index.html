@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#000000">
+<title>The Third – Station Finder</title>
+<!-- The Third (文字盤) の Web companion: 宇宙ステーション (ISS・天宮) を iPhone で探す。試作 (2026-12-20)。
+     位置は iPhone の中だけで使い、どこにも送らない。軌道の要素はサーバーから (CelesTrak はブラウザから直接読めないため)。
+     軌道の計算: satellite.js 6.0.1 (MIT, https://github.com/shashwatak/satellite-js) -->
+<script src="https://cdn.jsdelivr.net/npm/satellite.js@6.0.1/dist/satellite.min.js"></script>
+<style>
+  :root { --bg:#000; --fg:#fff; --dim:#8a8a8a; --line:#2a2a2a; --card:#111; --iss:#5ae6ff; --css:#8cf08c; --yes:#ffd75a; --ok:#7be87b; --warn:#ff8a5a; }
+  body.red { --fg:#ff5a4d; --dim:#a8392f; --line:#3a1410; --card:#140605; --iss:#ff5a4d; --css:#ff5a4d; --yes:#ff7a6a; --ok:#ff7a6a; --warn:#ff7a6a; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.45 -apple-system, "Hiragino Sans", sans-serif; -webkit-text-size-adjust:100%; }
+  body { padding:max(12px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)); }
+  header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  h1 { font-size:18px; margin:0; font-weight:600; letter-spacing:.02em; }
+  h1 small { display:block; font-size:12px; color:var(--dim); font-weight:400; }
+  button { font:inherit; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
+  button.on { border-color:var(--fg); }
+  .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .seg button { flex:1; }
+  .seg { display:flex; gap:8px; margin:12px 0; }
+  .seg button.iss.on { border-color:var(--iss); color:var(--iss); }
+  .seg button.css.on { border-color:var(--css); color:var(--css); }
+  .note { color:var(--dim); font-size:13px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin:10px 0; }
+  .now { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; }
+  .now b { display:block; font-size:22px; font-weight:600; }
+  .now span { color:var(--dim); font-size:12px; }
+  .pass { display:grid; grid-template-columns:1fr auto; gap:2px 10px; cursor:pointer; }
+  .pass .t { font-size:19px; font-weight:600; }
+  .pass .eye { font-size:12px; border:1px solid var(--line); border-radius:999px; padding:1px 8px; color:var(--dim); align-self:center; justify-self:end; }
+  .pass .eye.yes { color:var(--yes); border-color:var(--yes); }
+  .pass .d { color:var(--dim); font-size:14px; grid-column:1 / span 2; }
+  .pass.next .t::after { content:attr(data-in); font-size:13px; font-weight:400; color:var(--dim); margin-left:8px; }
+  #finder { display:none; }
+  #finder.open { display:block; }
+  #list.hide, #where.hide { display:none; }
+  canvas { width:100%; max-width:420px; aspect-ratio:1; display:block; margin:6px auto; }
+  .big { text-align:center; font-size:30px; font-weight:700; color:var(--yes); min-height:42px; }
+  .big.hit { color:var(--ok); }
+  .sub { text-align:center; color:var(--dim); font-size:14px; min-height:20px; }
+  .count { text-align:center; font-size:15px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:14px; }
+  .grid2 span { color:var(--dim); }
+  input { font:inherit; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 8px; width:100%; }
+  a { color:var(--dim); }
+</style>
+</head>
+<body>
+<header>
+  <h1>The Third<small id="sub1">宇宙ステーションを探す</small></h1>
+  <div class="row">
+    <button id="redBtn" title="夜の目にやさしい赤">●</button>
+  </div>
+</header>
+
+<div class="seg">
+  <button class="iss on" data-s="iss">ISS</button>
+  <button class="css" data-s="css" id="cssBtn">天宮</button>
+</div>
+
+<div id="where" class="card">
+  <div class="row" style="justify-content:space-between">
+    <div><span id="whereTxt">位置を使います</span><br><span class="note" id="whereNote">位置はこの iPhone の中だけで使い、どこにも送りません</span></div>
+    <button id="locBtn">現在地</button>
+  </div>
+  <details style="margin-top:8px"><summary class="note" id="manualSum">手で入れる</summary>
+    <div class="row" style="margin-top:6px"><input id="manual" placeholder="35.68, 139.77" inputmode="decimal" style="flex:1"><button id="manualBtn">使う</button></div>
+  </details>
+</div>
+
+<div id="list">
+  <div class="card now" id="nowCard"></div>
+  <div id="passes"></div>
+  <p class="note" id="foot"></p>
+</div>
+
+<div id="finder">
+  <div class="row" style="justify-content:space-between">
+    <button id="backBtn">← 一覧</button>
+    <button id="compassBtn">コンパスを使う</button>
+  </div>
+  <div class="count" id="fCount"></div>
+  <canvas id="sky" width="840" height="840"></canvas>
+  <div class="big" id="fBig"></div>
+  <div class="sub" id="fSub"></div>
+  <div class="card grid2" id="fInfo"></div>
+  <div class="row" style="justify-content:center">
+    <button id="beepBtn">昇る時に音</button>
+  </div>
+  <p class="note" id="fHelp"></p>
+</div>
+
+<script>
+'use strict';
+// ---- 設定 ----
+// 軌道の要素 (OMM の JSON {t, iss, css})
+const ELEMENTS = ['https://mlbwatch-server.onrender.com/api/earth/elements', 'elements.json'];      // 本番 (サーバー担当に依頼中、2026-12-21) → 手元の試験用
+const STEP = 10;            // 通過を探す刻み (秒)
+const HOURS = 72;           // 何時間先まで
+const MINEL = 10;           // これより低い通過は出さない (度)
+
+const JA = (navigator.language || 'ja').toLowerCase().startsWith('ja');
+const T = JA ? {
+  sub:'宇宙ステーションを探す', iss:'ISS', css:'天宮', loc:'現在地', manual:'手で入れる', use:'使う', where:'位置を使います', priv:'位置はこの iPhone の中だけで使い、どこにも送りません',
+  here:(a,b)=>`北緯 ${a.toFixed(2)}° 東経 ${b.toFixed(2)}°`, noLoc:'位置が分かりません。現在地を押すか、手で入れてください', locFail:'位置を取れませんでした',
+  az:'方位', el:'高さ', dist:'距離', now:'いま', below:'地平線の下', passes:'これからの通過', none:'72 時間のうちに高く上がる通過はありません',
+  max:'いちばん高い', rise:'昇る', set:'沈む', eye:'肉眼で見える', noeye:'機材で', inT:s=>`あと ${s}`, day:'昼', shadow:'地球の影',
+  dirs:['北','北東','東','南東','南','南西','西','北西'], right:d=>`右へ ${d}°`, left:d=>`左へ ${d}°`, up:d=>`上へ ${d}°`, down:d=>`下へ ${d}°`, there:'そこです！',
+  back:'← 一覧', compass:'コンパスを使う', compassOn:'コンパス 使用中', beep:'昇る時に音', beepOn:'音 あり',
+  wait:'ここで待つ (高さ 10° に上がる所)', during:'通過中', over:'この通過は終わりました', tilt:'まず iPhone を水平にして方角を合わせます',
+  help:'iPhone の背中を空へ向けると、向いている所と宇宙ステーションのずれを出します。地図は向いている方角が上です。双眼鏡はこの向きに合わせてから覗いてください。磁石の近くや車の中では方角がずれます。',
+  helpNo:'コンパスを使うと、向いている方角が地図の上になり、ずれを「右へ・上へ」で出します。使わない時は北が上です。',
+  foot:'時刻と方角はこの iPhone の位置からの計算です (軌道の要素: CelesTrak、計算: satellite.js)。「肉眼で見える」は、空が暗く (太陽が地平線の 6° より下)、ステーションに日が当たり、高さ 10° 以上を 1 分以上通る時です。',
+  elems:t=>`軌道の要素 ${t}`, noElems:'軌道の要素を読めませんでした', vis:(a,b)=>`見える ${a}〜${b}`, eyeShort:'肉眼',
+} : {
+  sub:'Find the space stations', iss:'ISS', css:'Tiangong', loc:'Locate', manual:'Enter by hand', use:'Use', where:'Uses your location', priv:'Your location stays on this iPhone',
+  here:(a,b)=>`${a.toFixed(2)}°, ${b.toFixed(2)}°`, noLoc:'No location yet. Tap Locate or enter it by hand', locFail:'Could not get the location',
+  az:'Azimuth', el:'Height', dist:'Range', now:'Now', below:'Below the horizon', passes:'Next passes', none:'No high pass in the next 72 hours',
+  max:'Highest', rise:'Rises', set:'Sets', eye:'Naked eye', noeye:'With optics', inT:s=>`in ${s}`, day:'day', shadow:"Earth's shadow",
+  dirs:['N','NE','E','SE','S','SW','W','NW'], right:d=>`Right ${d}°`, left:d=>`Left ${d}°`, up:d=>`Up ${d}°`, down:d=>`Down ${d}°`, there:'Right there!',
+  back:'← List', compass:'Use compass', compassOn:'Compass on', beep:'Beep at rise', beepOn:'Beep on',
+  wait:'Wait here (where it reaches 10°)', during:'Passing now', over:'This pass is over', tilt:'Hold the iPhone flat first to set the direction',
+  help:'Point the back of the iPhone at the sky: it shows how far you are from the station. The map turns so that where you face is up. Line up the binoculars with the iPhone, then look. Magnets and cars upset the compass.',
+  helpNo:'With the compass on, the map turns to where you face and tells you which way to move. Without it, north is up.',
+  foot:'Times and directions are computed for this iPhone\'s position (elements: CelesTrak, maths: satellite.js). "Naked eye" means a dark sky (sun 6° below the horizon), the station in sunlight and above 10° for at least a minute.',
+  elems:t=>`Elements ${t}`, noElems:'Could not read the orbit elements', vis:(a,b)=>`visible ${a}–${b}`, eyeShort:'eye',
+};
+
+// ---- 状態 ----
+const st = { sat:'iss', me:null, el:null, rec:{}, passes:{}, pass:null, heading:null, aim:null, compass:false, beep:false, beeped:null, offset:null, abs:false };
+const $ = id => document.getElementById(id);
+const D = Math.PI / 180, RE = 6371;
+const norm = a => ((a % 360) + 360) % 360;
+const sdiff = a => ((a + 540) % 360) - 180;            // -180..180
+const dir8 = a => T.dirs[Math.floor(norm(a + 22.5) / 45)];
+const hm = t => new Date(t * 1000).toLocaleTimeString(JA ? 'ja-JP' : 'en-GB', { hour:'2-digit', minute:'2-digit' });
+const hms = t => new Date(t * 1000).toLocaleTimeString(JA ? 'ja-JP' : 'en-GB', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+const md = t => { const d = new Date(t * 1000); return `${d.getMonth() + 1}/${d.getDate()}`; };
+const left = s => { s = Math.max(0, Math.round(s)); const h = Math.floor(s / 3600), m = Math.floor(s % 3600 / 60), x = s % 60; return h ? `${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}` : `${m}:${String(x).padStart(2,'0')}`; };
+const color = () => getComputedStyle(document.body).getPropertyValue(st.sat === 'iss' ? '--iss' : '--css').trim();
+
+// ---- 太陽 (低精度の式。1 分角ほどの誤差) ----
+function sun(t) {
+  const n = t / 86400 + 2440587.5 - 2451545.0;
+  const L = 280.460 + 0.9856474 * n, g = (357.528 + 0.9856003 * n) * D;
+  const lam = (L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * D, eps = (23.439 - 0.0000004 * n) * D;
+  const ra = Math.atan2(Math.cos(eps) * Math.sin(lam), Math.cos(lam)), dec = Math.asin(Math.sin(eps) * Math.sin(lam));
+  return { ra, dec, v:[Math.cos(dec) * Math.cos(ra), Math.cos(dec) * Math.sin(ra), Math.sin(dec)] };
+}
+function sunAlt(t, gmst) {
+  const s = sun(t), lat = st.me[0] * D, H = gmst + st.me[1] * D - s.ra;
+  return Math.asin(Math.sin(lat) * Math.sin(s.dec) + Math.cos(lat) * Math.cos(s.dec) * Math.cos(H)) / D;
+}
+// ステーションの見え方 [方位, 高さ, 距離 km, 日が当たっているか, 太陽の高さ]。地平線の下でも値を返す
+function look(rec, t) {
+  const d = new Date(t * 1000), pv = satellite.propagate(rec, d); if (!pv || !pv.position) return null;
+  const g = satellite.gstime(d), ecf = satellite.eciToEcf(pv.position, g);
+  const la = satellite.ecfToLookAngles({ latitude:st.me[0] * D, longitude:st.me[1] * D, height:0 }, ecf);
+  const p = pv.position, s = sun(t).v, along = p.x * s[0] + p.y * s[1] + p.z * s[2];
+  const lit = along > 0 || Math.sqrt(Math.max(p.x * p.x + p.y * p.y + p.z * p.z - along * along, 0)) > RE;
+  return [norm(la.azimuth / D), la.elevation / D, la.rangeSat, lit, sunAlt(t, g)];
+}
+// 通過: 昇る・いちばん高い・沈む と、肉眼で見える時間
+function findPasses(rec, t0) {
+  const out = []; let cur = null;
+  for (let t = Math.floor(t0 / STEP) * STEP - 900; t < t0 + HOURS * 3600; t += STEP) {
+    const L = look(rec, t); if (!L) continue;
+    if (L[1] > 0) {
+      if (!cur) cur = { rise:t, raz:L[0], max:t, mel:L[1], maz:L[0], vis:0, v0:null, v1:null, path:[] };
+      if (L[1] > cur.mel) { cur.max = t; cur.mel = L[1]; cur.maz = L[0]; }
+      cur.set = t; cur.saz = L[0]; cur.path.push([t, L[0], L[1], L[3] && L[4] < -6]);
+      if (L[1] > MINEL && L[4] < -6 && L[3]) { cur.vis += STEP; if (cur.v0 === null) cur.v0 = t; cur.v1 = t; }
+    } else if (cur) { if (cur.mel >= MINEL && cur.set > t0) out.push(cur); cur = null; }
+  }
+  return out;
+}
+
+// ---- 一覧 ----
+function renderList() {
+  const now = Date.now() / 1000, rec = st.rec[st.sat];
+  if (!st.me) { $('nowCard').innerHTML = `<div style="grid-column:1/4" class="note">${T.noLoc}</div>`; $('passes').innerHTML = ''; return; }
+  if (!rec) { $('nowCard').innerHTML = `<div style="grid-column:1/4" class="note">${T.noElems}</div>`; return; }
+  const L = look(rec, now);
+  $('nowCard').innerHTML = L ? `<div><span>${T.now} ${T.az}</span><b>${Math.round(L[0])}°</b><span>${dir8(L[0])}</span></div>`
+    + `<div><span>${T.el}</span><b>${Math.round(L[1])}°</b><span>${L[1] < 0 ? T.below : (L[3] ? '' : T.shadow)}</span></div>`
+    + `<div><span>${T.dist}</span><b>${Math.round(L[2]).toLocaleString()}</b><span>km</span></div>` : '';
+  const ps = st.passes[st.sat] || []; let h = `<p class="note" style="margin:14px 2px 0">${T.passes}</p>`;
+  if (!ps.length) h += `<div class="card note">${T.none}</div>`;
+  ps.slice(0, 12).forEach((p, i) => {
+    const eye = p.vis >= 60, next = p.set > now && (i === 0 || ps[i - 1].set < now);
+    h += `<div class="card pass${next ? ' next' : ''}" data-i="${i}" data-in="${p.rise > now ? T.inT(left(p.rise - now)) : T.during}">`
+      + `<div class="t">${md(p.max)} ${hms(p.max)}</div><div class="eye${eye ? ' yes' : ''}">${eye ? T.eye : T.noeye}</div>`
+      + `<div class="d">${T.max} ${Math.round(p.mel)}° ${dir8(p.maz)} (${Math.round(p.maz)}°) ・ ${T.rise} ${hm(p.rise)} ${dir8(p.raz)} → ${T.set} ${hm(p.set)} ${dir8(p.saz)}`
+      + `${eye ? ' ・ ' + T.vis(hm(p.v0), hm(p.v1)) : ''}</div></div>`;
+  });
+  $('passes').innerHTML = h;
+  $('passes').querySelectorAll('.pass').forEach(e => e.onclick = () => openFinder(ps[+e.dataset.i]));
+}
+function compute() {
+  if (!st.me) return renderList();
+  const now = Date.now() / 1000;
+  for (const k of ['iss', 'css']) if (st.rec[k]) st.passes[k] = findPasses(st.rec[k], now);
+  renderList();
+}
+
+// ---- 探す画面 ----
+function openFinder(p) {
+  st.pass = p; st.beeped = null; $('list').classList.add('hide'); $('where').classList.add('hide'); $('finder').classList.add('open');
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => st.lock = w).catch(() => {}); } catch (e) {}
+  tick();
+}
+function closeFinder() { st.pass = null; $('finder').classList.remove('open'); $('list').classList.remove('hide'); $('where').classList.remove('hide'); try { st.lock && st.lock.release(); } catch (e) {} renderList(); }
+
+// 向いている所 (iPhone の背中の向き)。W3C の向き: R = Rz(α) Rx(β) Ry(γ)、地面は x 東・y 北・z 上
+function orient(e) {
+  const a = (e.alpha || 0) * D, b = (e.beta || 0) * D, g = (e.gamma || 0) * D;
+  const ca = Math.cos(a), sa = Math.sin(a), cb = Math.cos(b), sb = Math.sin(b), cg = Math.cos(g), sg = Math.sin(g);
+  const R = [[ca * cg - sa * sb * sg, -sa * cb, ca * sg + sa * sb * cg], [sa * cg + ca * sb * sg, ca * cb, sa * sg - ca * sb * cg], [-cb * sg, sb, cb * cg]];
+  const back = [-R[0][2], -R[1][2], -R[2][2]], top = [R[0][1], R[1][1], R[2][1]];
+  const azOf = v => norm(Math.atan2(v[0], v[1]) / D);
+  // iPhone: alpha は起動時の向きが基準なので、コンパス (水平の時の上端の向き) とのずれを覚えておく。Android の absolute はそのまま
+  if (typeof e.webkitCompassHeading === 'number' && e.webkitCompassHeading >= 0) {
+    if (Math.abs(e.beta) < 50 && Math.abs(e.gamma) < 50) st.offset = sdiff(e.webkitCompassHeading - azOf(top));
+  } else if (e.absolute || st.abs) st.offset = 0;
+  if (st.offset === null) { st.aim = null; return; }
+  st.aim = [norm(azOf(back) + st.offset), Math.asin(Math.max(-1, Math.min(1, back[2]))) / D];
+  st.heading = Math.abs(back[2]) < 0.97 ? st.aim[0] : norm(azOf(top) + st.offset);
+}
+async function useCompass() {
+  try {
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+      const r = await DeviceOrientationEvent.requestPermission(); if (r !== 'granted') return;
+    }
+  } catch (e) { return; }
+  st.compass = true; $('compassBtn').textContent = T.compassOn; $('compassBtn').classList.add('on');
+  if ('ondeviceorientationabsolute' in window) { st.abs = true; window.addEventListener('deviceorientationabsolute', orient); }
+  else window.addEventListener('deviceorientation', orient);
+}
+let audio = null;
+function beep() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    [0, .25, .5].forEach(d => { const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(audio.destination); o.start(audio.currentTime + d); o.stop(audio.currentTime + d + .15); });
+  } catch (e) {}
+}
+function drawSky(p, now, L) {
+  const c = $('sky'), x = c.getContext('2d'), W = c.width, cx = W / 2, cy = W / 2, r = W * 0.42;
+  const fg = getComputedStyle(document.body).getPropertyValue('--fg').trim(), dim = getComputedStyle(document.body).getPropertyValue('--dim').trim(), line = getComputedStyle(document.body).getPropertyValue('--line').trim(), col = color();
+  const rot = st.compass && st.heading !== null ? st.heading : 0;
+  const xy = (az, el) => { const q = r * (90 - Math.max(el, -5)) / 90, a = (az - rot) * D; return [cx + q * Math.sin(a), cy - q * Math.cos(a)]; };
+  x.clearRect(0, 0, W, W); x.lineWidth = 2;
+  [0, 30, 60].forEach(e => { x.strokeStyle = e ? line : dim; x.beginPath(); x.arc(cx, cy, r * (90 - e) / 90, 0, 7); x.stroke(); });
+  x.font = `${W * 0.045}px -apple-system, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle';
+  T.dirs.forEach((n, i) => { if (i % 2) return; const [a, b] = xy(i * 45, -9); x.fillStyle = i === 0 ? '#ff5a4d' : dim; x.fillText(n, a, b); });
+  // 通る道 (見える所は太く)、1 分ごとの点と時刻
+  x.strokeStyle = col; x.fillStyle = col;
+  for (let i = 1; i < p.path.length; i++) { const [a0, b0] = xy(p.path[i - 1][1], p.path[i - 1][2]), [a1, b1] = xy(p.path[i][1], p.path[i][2]); x.lineWidth = p.path[i][3] ? 7 : 3; x.globalAlpha = p.path[i][0] < now ? .35 : 1; x.beginPath(); x.moveTo(a0, b0); x.lineTo(a1, b1); x.stroke(); }
+  x.globalAlpha = 1; x.font = `${W * 0.032}px -apple-system, sans-serif`;
+  p.path.forEach(q => { if (q[0] % 60) return; const [a, b] = xy(q[1], q[2]); x.beginPath(); x.arc(a, b, 5, 0, 7); x.fill(); if (q[0] % 120 === 0) { x.fillStyle = fg; x.fillText(hm(q[0]), a + W * 0.07, b); x.fillStyle = col; } });
+  // いま: ステーション (空にいる時) / 昇る場所 (前)
+  const tg = target(p, now, L);
+  if (tg) { const [a, b] = xy(tg[0], tg[1]); x.lineWidth = 5; x.strokeStyle = fg; x.fillStyle = tg[2] ? col : 'transparent'; x.beginPath(); x.arc(a, b, W * 0.025, 0, 7); x.fill(); x.stroke(); }
+  // 向いている所 (照準)
+  if (st.compass && st.aim) { const [a, b] = xy(st.aim[0], st.aim[1]); x.strokeStyle = fg; x.lineWidth = 3; x.beginPath(); x.arc(a, b, W * 0.05, 0, 7); x.moveTo(a - W * 0.08, b); x.lineTo(a + W * 0.08, b); x.moveTo(a, b - W * 0.08); x.lineTo(a, b + W * 0.08); x.stroke(); }
+  if (st.compass) { x.fillStyle = fg; x.beginPath(); x.moveTo(cx, cy - r - W * 0.075); x.lineTo(cx - W * 0.022, cy - r - W * 0.035); x.lineTo(cx + W * 0.022, cy - r - W * 0.035); x.fill(); }
+}
+// 狙う所 [方位, 高さ, 空にいるか]: 昇る前は高さ 10° に上がる所、通過中はいまの位置
+function target(p, now, L) {
+  if (now < p.rise) { const q = p.path.find(q => q[2] >= MINEL) || p.path[0]; return [q[1], q[2], false]; }      // 見え始める高さ 10° の所で待つ
+  if (now <= p.set && L) return [L[0], L[1], true];
+  return null;
+}
+function tick() {
+  if (!st.pass) return;
+  const p = st.pass, now = Date.now() / 1000, L = look(st.rec[st.sat], now);
+  drawSky(p, now, L);
+  const tg = target(p, now, L), name = st.sat === 'iss' ? T.iss : T.css;
+  $('fCount').innerHTML = now < p.rise ? `${name} ${T.rise} ${T.inT(left(p.rise - now))} ・ ${T.max} ${hms(p.max)}` : now <= p.set ? `${name} ${T.during} ・ ${T.set} ${T.inT(left(p.set - now))}` : T.over;
+  if (st.beep && now >= p.rise - 1 && st.beeped !== p.rise) { st.beeped = p.rise; beep(); }
+  let big = '', sub = '', hit = false;
+  if (!tg) big = '';
+  else if (st.compass && st.offset === null) sub = T.tilt;
+  else if (st.compass && st.aim) {
+    const da = Math.round(sdiff(tg[0] - st.aim[0])), de = Math.round(tg[1] - st.aim[1]);
+    hit = Math.abs(da) <= 4 && Math.abs(de) <= 4;
+    big = hit ? T.there : [da > 4 ? T.right(da) : da < -4 ? T.left(-da) : '', de > 4 ? T.up(de) : de < -4 ? T.down(-de) : ''].filter(Boolean).join('  ');
+    sub = now < p.rise ? T.wait : '';
+  } else { big = `${dir8(tg[0])} ${Math.round(tg[0])}° ・ ${T.el} ${Math.round(tg[1])}°`; sub = now < p.rise ? T.wait : ''; }
+  if (hit && navigator.vibrate) navigator.vibrate(30);
+  $('fBig').textContent = big; $('fBig').classList.toggle('hit', hit); $('fSub').textContent = sub;
+  $('fInfo').innerHTML = `<span>${T.rise}</span><div>${hms(p.rise)} ${dir8(p.raz)} ${Math.round(p.raz)}°</div>`
+    + `<span>${T.max}</span><div>${hms(p.max)} ${dir8(p.maz)} ${Math.round(p.maz)}° ・ ${Math.round(p.mel)}°</div>`
+    + `<span>${T.set}</span><div>${hms(p.set)} ${dir8(p.saz)} ${Math.round(p.saz)}°</div>`
+    + `<span>${p.vis >= 60 ? T.eye : T.noeye}</span><div>${p.vis >= 60 ? T.vis(hms(p.v0), hms(p.v1)) : (p.path.some(q => q[2] > 0 && sunAlt(q[0], satellite.gstime(new Date(q[0] * 1000))) >= -6) ? T.day : T.shadow)}</div>`
+    + (L ? `<span>${T.now}</span><div>${Math.round(L[0])}° ・ ${Math.round(L[1])}° ・ ${Math.round(L[2]).toLocaleString()} km</div>` : '');
+  $('fHelp').textContent = st.compass ? T.help : T.helpNo;
+}
+
+// ---- 位置と要素 ----
+function setMe(a, b) { st.me = [a, b]; try { localStorage.setItem('me', JSON.stringify(st.me)); } catch (e) {} $('whereTxt').textContent = T.here(a, b); compute(); }
+function locate() {
+  if (!navigator.geolocation) return;
+  $('whereTxt').textContent = '…';
+  navigator.geolocation.getCurrentPosition(p => setMe(p.coords.latitude, p.coords.longitude), () => { $('whereTxt').textContent = T.locFail; }, { enableHighAccuracy:false, timeout:15000, maximumAge:600000 });
+}
+async function loadElements() {
+  for (const u of ELEMENTS) {
+    try {
+      const r = await fetch(u, { cache:'no-cache' }); if (!r.ok) continue; const j = await r.json();
+      for (const k of ['iss', 'css']) if (j[k]) st.rec[k] = satellite.json2satrec(j[k]);
+      st.el = j; $('foot').textContent = T.foot + ' ' + T.elems(new Date((j.t || 0) * 1000).toLocaleString(JA ? 'ja-JP' : 'en-GB'));
+      return;
+    } catch (e) {}
+  }
+  $('foot').textContent = T.noElems;
+}
+
+// ---- つなぐ ----
+$('sub1').textContent = T.sub; $('locBtn').textContent = T.loc; $('manualSum').textContent = T.manual; $('manualBtn').textContent = T.use; $('whereTxt').textContent = T.where; $('whereNote').textContent = T.priv;
+$('cssBtn').textContent = T.css; $('backBtn').textContent = T.back; $('compassBtn').textContent = T.compass; $('beepBtn').textContent = T.beep;
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { st.sat = b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); if (st.pass) closeFinder(); else renderList(); });
+$('locBtn').onclick = locate;
+$('manualBtn').onclick = () => { const m = $('manual').value.replace(/[０-９．，－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/); if (m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) setMe(+m[1], +m[2]); };
+$('backBtn').onclick = closeFinder; $('compassBtn').onclick = useCompass;
+$('beepBtn').onclick = () => { st.beep = !st.beep; $('beepBtn').textContent = st.beep ? T.beepOn : T.beep; $('beepBtn').classList.toggle('on', st.beep); if (st.beep) beep(); };
+$('redBtn').onclick = () => { document.body.classList.toggle('red'); try { localStorage.setItem('red', document.body.classList.contains('red') ? 1 : 0); } catch (e) {} renderList(); };
+try { if (localStorage.getItem('red') === '1') document.body.classList.add('red'); const m = JSON.parse(localStorage.getItem('me') || 'null'); if (m) { st.me = m; $('whereTxt').textContent = T.here(m[0], m[1]); } } catch (e) {}
+loadElements().then(compute);
+setInterval(() => { if (st.pass) tick(); }, 250);
+setInterval(() => { if (!st.pass) renderList(); }, 1000);
+setInterval(compute, 30 * 60 * 1000);
+</script>
+</body>
+</html>

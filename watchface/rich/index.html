@@ -94,7 +94,7 @@ details .pane{padding:8px 0 0}
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">見本の 12・3・6・9 時の丸をタップして場所を選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1221f より前だと、送っても枠だけが出たり、リムなしの部品の位置がずれたりします。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
+      <p class="note">見本の 12・3・6・9 時の丸をタップして場所を選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1222a より前だと、曜日・日付窓は枠だけが出たり別の部品が描かれたりします。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -476,9 +476,9 @@ function tzOffsetMin(zone, d = new Date()) {         // その都市の今の時
 const tzQ = () => Math.round(tzOffsetMin(tzOf()[3]) / 15);
 const SLOTS = [
   ['s12', '12 時', 0, [['none', 'なし'], ['day', '曜日窓'], ['pr', 'パワーリザーブ']].concat(SUBS)],
-  ['s3', '3 時', 3, [['none', 'なし'], ['date', '日付窓'], ['day', '曜日窓']].concat(SUBS)],
+  ['s3', '3 時', 3, [['none', 'なし'], ['date', '日付窓'], ['day', '曜日窓'], ['dd', '曜日・日付窓']].concat(SUBS)],
   ['s6', '6 時', 6, [['none', 'なし'], ['moon', 'ムーンフェイズ'], ['date', '日付窓'], ['day', '曜日窓'], ['pr', 'パワーリザーブ']].concat(SUBS)],
-  ['s9', '9 時', 9, [['none', 'なし'], ['day', '曜日窓']].concat(SUBS)],
+  ['s9', '9 時', 9, [['none', 'なし'], ['day', '曜日窓'], ['dd', '曜日・日付窓']].concat(SUBS)],
 ];
 const PRESETS = [
   ['クロノグラフ', { s12: 'none', s3: 'sBat', s6: 'sHr', s9: 'sSec' }],
@@ -499,7 +499,7 @@ const SAMPLE = { bat: 0.82, hr: 72, steps: 6420 };
 // 曜日・日付の字の大きさ: 時計の書体の絵は 曜日 20〜26px・日付 26〜33px だけなので、四捨五入して範囲に収める (時計の pfText と同じ)
 const pfSize = (px, day) => Math.min(day ? 26 : 33, Math.max(day ? 20 : 26, Math.round(px)));
 // 時計へは面の名前で運ぶ (サーバーは名前を 40 字まで保存): 12・3・6・9 時の 4 文字 + 目盛の色 1 文字。時計の RfParts.mc と同じ表。
-const PCODE = { none: 'n', day: 'w', pr: 'p', sSec: 's', sBat: 'b', sHr: 'h', sStp: 't', sTz: 'z', date: 'd', moon: 'm' };
+const PCODE = { none: 'n', day: 'w', pr: 'p', sSec: 's', sBat: 'b', sHr: 'h', sStp: 't', sTz: 'z', date: 'd', moon: 'm', dd: 'c' };   // c = 曜日・日付窓 (2026-12-21、時計 b1222a から)
 const ICODE = { same: '=', steel: 's', gold: 'g', rose: 'r', blue: 'u', black: 'k', white: 'w' };
 // セカンドタイムがある時だけ、後ろに時差 (15 分単位、符号つき。例 東京 "+36"、ニューヨーク "-20")
 const partsCode = () => { const sl = [state.s12, state.s3, state.s6, state.s9], q = sl.includes('sTz') ? tzQ() : null;
@@ -548,6 +548,8 @@ function moonPath(ctx, R) {                         // 6 時の月の窓 (下に
 }
 // 2026-12-21 ユーザー「パワーリザーブを 6 時にも、曜日窓を 4 か所全部に」。時計の RfParts.mc と同じ数字。
 function winBox(item, h, R) {                       // 日付窓・曜日窓の中心と大きさ
+  // 曜日・日付窓 (2026-12-21 ユーザーの写真「曜日と日にちをくっつけた」): 3・9 時だけ。0.50R × 0.15R、中心は横 0.47R。左 dw = 0.30R が曜日、右が日付
+  if (item === 'dd') return { x: DIR[h][0] * 0.47 * R, y: 0, w: 0.50 * R, h: 0.15 * R, dw: 0.30 * R };
   if (item === 'day') { const [dx, dy] = DIR[h]; return { x: dx * 0.55 * R, y: dy * 0.58 * R, w: 0.34 * R, h: 0.13 * R }; }
   const [dx, dy] = DIR[h]; return { x: dx * 0.60 * R, y: dy * 0.60 * R, w: 0.22 * R, h: 0.15 * R };
 }
@@ -563,7 +565,7 @@ function partsStatic(ctx, R, dk, lt) {
   const arcD = (cx, cy, r, a1, a2) => { ctx.beginPath(); ctx.arc(cx, cy, r, (a1 - 90) * D2, (a2 - 90) * D2); };
   for (const [h, item] of slotsUsed()) {
     ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowOffsetX = 0.9 * u; ctx.shadowOffsetY = 1.6 * u; ctx.shadowBlur = 1.6 * u;
-    if (item === 'date' || item === 'day') {
+    if (item === 'date' || item === 'day' || item === 'dd') {
       const b = winBox(item, h, R), e = 0.022 * R;
       const g = ctx.createLinearGradient(0, b.y - b.h / 2 - e, 0, b.y + b.h / 2 + e); g.addColorStop(0, mix(lt, '#ffffff', 0.3)); g.addColorStop(0.5, mix(dk, lt, 0.45)); g.addColorStop(1, dk);
       ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(b.x - b.w / 2 - e, b.y - b.h / 2 - e, b.w + 2 * e, b.h + 2 * e, e * 0.9); ctx.fill();
@@ -571,6 +573,7 @@ function partsStatic(ctx, R, dk, lt) {
       ctx.fillStyle = '#f6f2e9'; ctx.beginPath(); ctx.roundRect(b.x - b.w / 2, b.y - b.h / 2, b.w, b.h, e * 0.4); ctx.fill();
       const sh = ctx.createLinearGradient(0, b.y - b.h / 2, 0, b.y + b.h / 2); sh.addColorStop(0, 'rgba(0,0,0,.40)'); sh.addColorStop(0.45, 'rgba(0,0,0,0)');
       ctx.fillStyle = sh; ctx.fill();
+      if (b.dw) { ctx.fillStyle = g; ctx.fillRect(b.x - b.w / 2 + b.dw - 0.008 * R, b.y - b.h / 2, 0.016 * R, b.h); }   // 曜日と日付の仕切り (枠と同じ金属)
     } else if (item === 'pr') {
       const [px, py] = prPivot(h, R), r = 0.34 * R;
       ctx.restore(); ctx.save();
@@ -626,6 +629,15 @@ function partsStatic(ctx, R, dk, lt) {
   }
 }
 
+// Playfair の字を時計の画素 (半径 1 = 227px) の大きさで描く。y は字の基準 (英字 H・数字 0) の高さの真ん中。hh = 窓の高さ × 割合 (半径 1 の座標)
+function pfPut(ctx, s, x, y, hh, day) {
+  const P = 227, px = pfSize(hh * P, day);
+  ctx.save(); ctx.scale(1 / P, 1 / P);
+  ctx.font = `600 ${px}px "Playfair Display", serif`; ctx.fontKerning = 'none';
+  const ref = Math.round(ctx.measureText(day ? 'H' : '0').actualBoundingBoxAscent);
+  ctx.fillStyle = '#1b1612'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, x * P, y * P + ref / 2);
+  ctx.restore();
+}
 // 時計が描く部分 (日付・曜日・インダイヤルの針と数字・パワーリザーブの針・月)。ページでは見本として毎秒描く。
 function partsLive(ctx, R, now) {
   const [, dk, lt] = HCOL[state.ic === 'same' ? state.hc : state.ic] || HCOL.steel, u = R / 200;
@@ -633,7 +645,11 @@ function partsLive(ctx, R, now) {
   const needle = (cx, cy, deg, len, col, w) => { const [x, y] = pol(cx, cy, len, deg), [x0, y0] = pol(cx, cy, -len * 0.2, deg); ctx.strokeStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(cx, cy, w * 1.8, 0, 7); ctx.fill(); };
   const arcD = (cx, cy, r, a1, a2) => { ctx.beginPath(); ctx.arc(cx, cy, r, (a1 - 90) * D2, (a2 - 90) * D2); };
   for (const [h, item] of slotsUsed()) {
-    if (item === 'date' || item === 'day') {
+    if (item === 'dd') {                           // 曜日・日付窓: 左に曜日、右に日付 (字の大きさは曜日窓・日付窓と同じ決め方、窓の高さ 0.15R に対して)
+      const b = winBox(item, h, R), x0 = b.x - b.w / 2;
+      pfPut(ctx, DAYS[now.getDay()], x0 + b.dw / 2, b.y + b.h * 0.04, b.h * 0.85, true);
+      pfPut(ctx, String(now.getDate()), x0 + b.dw + (b.w - b.dw) / 2, b.y + b.h * 0.04, b.h * 0.95, false);
+    } else if (item === 'date' || item === 'day') {
       const b = winBox(item, h, R);
       // 2026-12-21 ユーザー「小さすぎる」: 日付 0.66 → 0.95、曜日 0.56 → 0.85 (窓の高さに対する字の大きさ)
       // 2026-12-21 ユーザー「高級感がない」→ Playfair Display 600 (C)。時計はこの書体を焼いた字の絵 (pfd/pfn) で描く。
@@ -693,7 +709,7 @@ async function decor(ctx, size, ri) {
     ctx.restore();
   };
   const hours = (fn, skip = []) => { for (let h = 0; h < 12; h++) if (!skip.includes(h)) fn(h * 30, h); };
-  const used = slotsUsed(), busyH = used.map(([h]) => h), skipBar = used.filter(([h, v]) => v === 'date' || (v === 'day' && (h === 3 || h === 9))).map(([h]) => h);   // 日付窓と 3・9 時の曜日窓の時はその時のバーを抜く
+  const used = slotsUsed(), busyH = used.map(([h]) => h), skipBar = used.filter(([h, v]) => v === 'date' || v === 'dd' || (v === 'day' && (h === 3 || h === 9))).map(([h]) => h);   // 日付窓・曜日・日付窓と 3・9 時の曜日窓の時はその時のバーを抜く
   if (used.length) { await font('600 20px Cinzel', 'SECBATPMRV'); await font('500 20px "Zen Kaku Gothic New"', '0123456789'); await font('600 20px "Playfair Display"', 'SUNMOTEWDHFRIA0123456789'); await font('700 20px "Roboto Condensed"', '0123456789-'); }
   ctx.save(); ctx.translate(size / 2, size / 2);
   if (state.tier === 'two') { ring(R * 0.70 + 0.9 * s, 'rgba(0,0,0,.45)', 1.6 * s); ring(R * 0.70 - 0.7 * s, 'rgba(255,255,255,.22)', 1 * s); }

@@ -627,11 +627,13 @@ function partsLive(ctx, R, now) {
       // 2026-12-21 ユーザー「小さすぎる」: 日付 0.66 → 0.95、曜日 0.56 → 0.85 (窓の高さに対する字の大きさ)
       // 2026-12-21 ユーザー「高級感がない」→ Playfair Display 600 (C)。時計はこの書体を焼いた字の絵 (pfd/pfn) で描く。
       //   大きさは時計と同じく四捨五入して範囲に収め、基準の字 (英字 H・数字 0) の高さの真ん中を窓の中心に置く
-      const day = item === 'day', px = pfSize(b.h * (day ? 0.85 : 0.95), day), s = day ? DAYS[now.getDay()] : String(now.getDate());
+      // 2026-12-21 直し: 字の大きさは時計の画素 (半径 1 = 227px) で決める。半径 1 の座標のまま 20〜33 を使うと字が画面より大きくなり、暗い扇形に見えた
+      const P = 227, day = item === 'day', px = pfSize(b.h * P * (day ? 0.85 : 0.95), day), s = day ? DAYS[now.getDay()] : String(now.getDate());
+      ctx.save(); ctx.scale(1 / P, 1 / P);
       ctx.font = `600 ${px}px "Playfair Display", serif`; ctx.fontKerning = 'none';
       const ref = Math.round(ctx.measureText(day ? 'H' : '0').actualBoundingBoxAscent);
-      ctx.fillStyle = '#1b1612'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, b.x, b.y + b.h * 0.04 + ref / 2);
-      ctx.fontKerning = 'auto';
+      ctx.fillStyle = '#1b1612'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, b.x * P, (b.y + b.h * 0.04) * P + ref / 2);
+      ctx.restore();
     } else if (item === 'pr') {
       const [px, py] = prPivot(h, R), a = -55 + 110 * SAMPLE.bat, [tx, ty] = pol(px, py, 0.31 * R, a), [lx, ly] = pol(px, py, 0.018 * R, a - 90), [rx, ry] = pol(px, py, 0.018 * R, a + 90);
       ctx.fillStyle = mix(lt, '#e9c77d', 0.5); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(lx, ly); ctx.lineTo(rx, ry); ctx.closePath(); ctx.fill();

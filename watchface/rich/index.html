@@ -117,7 +117,7 @@ details .pane{padding:8px 0 0}
 </div>
 <script>
 const API = 'https://mlbwatch-server.onrender.com/api/wf';
-const PATTERNS = [['M1', 'マット'], ['M2', 'サンレイ'], ['M3', '放射ギョーシェ'], ['M4', 'クル・ド・パリ'], ['M5', 'ローズエンジンの波'], ['M6', 'ヘアライン (横)'], ['M7', 'ヘアライン (縦)']];
+const PATTERNS = [['M1', 'マット'], ['M2', 'サンレイ'], ['M3', '放射ギョーシェ'], ['M4', 'クル・ド・パリ'], ['M5', 'ローズエンジンの波'], ['M6', 'ヘアライン (横)'], ['M7', 'ヘアライン (縦)'], ['M8', 'ギョーシェの波線']];
 const COLORS = [['C01', 'ブラック', [30, 30, 33]], ['C02', 'アンスラサイト', [74, 78, 86]], ['C03', 'シルバー', [188, 191, 196]], ['C04', 'シャンパン', [198, 168, 112]],
   ['C05', 'サーモン', [214, 140, 112]], ['C06', 'ブラウン', [104, 62, 36]], ['C07', 'バーガンディ', [118, 24, 40]], ['C08', 'パープル', [78, 44, 112]],
   ['C09', 'ネイビー', [26, 56, 122]], ['C10', 'アイスブルー', [138, 186, 212]], ['C11', 'ターコイズ', [72, 178, 172]], ['C12', 'グリーン', [18, 88, 62]]];
@@ -155,6 +155,7 @@ function renderDial(pat, base, fume, out, T = 0) {   // T = 二段の地の境�
   const rnd = rng(7);
   let hair = null;
   if (pat === 'M2') { const z = new Float32Array(1440); for (let i = 0; i < 1440; i++) z[i] = gauss(rnd); hair = new Float32Array(1440); for (let i = 0; i < 1440; i++) hair[i] = (z[(i + 1439) % 1440] + z[i] + z[(i + 1) % 1440]) / 3; }
+  const wl = pat === 'M8' ? new Float32Array(n * n) : null;   // M8: 波線の覆い (0〜1)
   let row = null;   // ヘアライン: 筋のむら (横は行ごと、縦は列ごとに使う)
   if (pat === 'M6' || pat === 'M7') { const z = new Float32Array(n); for (let j = 0; j < n; j++) z[j] = gauss(rnd); row = new Float32Array(n); for (let j = 0; j < n; j++) row[j] = (z[Math.max(0, j - 1)] + 2 * z[j] + z[Math.min(n - 1, j + 1)]) / 4; }
   const frac = (v) => v - Math.floor(v), clip01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
@@ -166,6 +167,14 @@ function renderDial(pat, base, fume, out, T = 0) {   // T = 二段の地の境�
       if (T && r > T) v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
       else if (pat === 'M6') v = 0.964 + 0.07 * row[j] + 0.012 * gauss(rnd) + 0.08 * Math.exp(-Math.pow((y + 0.18 - 0.30 * x) / 0.42, 2)) - 0.05 * (x + y) / 2;
       else if (pat === 'M7') v = 0.964 + 0.07 * row[i] + 0.012 * gauss(rnd) + 0.08 * Math.exp(-Math.pow((x + 0.18 - 0.30 * y) / 0.42, 2)) - 0.05 * (x + y) / 2;   // 縦: 列ごとの筋
+      else if (pat === 'M8') {                     // 2026-12-21 ユーザー「この模様の地を」: 見本集 (ref/luxury_parts_study.html) のギョーシェ。
+        // 同心の波線 (間隔 3.1px・振幅 1.7px・1 周 16 山、輪ごとに山の位置が 0.21 rad/px ずれる、線の太さ 0.9px。どれも 454px の絵で)。地は中央の少し上が明るい
+        v = 1.10 - 0.26 * Math.min(1, Math.hypot(x, y + 0.10)) + 0.04 * (-(x + y) / 2);   // むらの雑音は入れない (絵が大きくなるため)
+        const P = 227, rp = r * P, st = 3.1, j0 = Math.round((rp - 6) / st), hw = 0.45, ps = P * 2 / n;
+        let d = 1e9;
+        for (let q = j0 - 1; q <= j0 + 1; q++) { if (q < 0) continue; const Rj = 6 + q * st; d = Math.min(d, Math.abs(rp - (Rj + 1.7 * Math.sin(16 * th + Rj * 0.21)))); }
+        wl[j * n + i] = rp < 4 ? 0 : clip01((hw + ps / 2 - d) / ps);
+      }
       else if (pat === 'M1') v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
       else if (pat === 'M2') { const c = Math.cos(th + Math.PI * 0.75), c2 = c * c; v = 0.88125 + 0.31 * c2 * c2 + 0.05 * c2 + 0.045 * clip01(r / 0.2) * hair[Math.floor((th + Math.PI) / TAU * 1440) % 1440]; }   // 2026-12-21 ユーザー: リムと同じく左上・右下の光を半分に (平均の明るさは同じ)
       else if (pat === 'M3') { const nn = 72, tri = Math.abs(2 * frac(th * nn / TAU) - 1); v = (TAU * r / nn / 2) * 0.30 * tri * clip01((r - 0.03) / 0.08); }
@@ -197,6 +206,8 @@ function renderDial(pat, base, fume, out, T = 0) {   // T = 二段の地の境�
       } else {
         const k = f[j * n + i] * (1.03 - 0.14 * r * r) * (band ? 0.9 : 1);
         m0 = base[0] * k; m1 = base[1] * k; m2 = base[2] * k;
+        if (wl && !band) { const a = wl[j * n + i] * (lum > 0.55 ? -0.16 : 0.17), t = a > 0 ? 255 * (1.03 - 0.14 * r * r) : 0, aa = Math.abs(a);   // 暗い地は白い線、明るい地は暗い線
+          m0 += (t - m0) * aa; m1 += (t - m1) * aa; m2 += (t - m2) * aa; }
       }
       if (fume) { const g = fumeAt(r); m0 *= g; m1 *= g; m2 *= g; }
       const knee = (c) => (c > 205 ? 205 + 50 * (1 - Math.exp(-(c - 205) / 50)) : c);

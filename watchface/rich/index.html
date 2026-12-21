@@ -90,7 +90,7 @@ details .pane{padding:8px 0 0}
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">12・3・6・9 時の場所ごとに 1 つ選べます。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1221d より前だと、送っても枠だけが出たり、リムなしの部品の位置がずれたりします。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
+      <p class="note">12・3・6・9 時の場所ごとに 1 つ選べます。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1221e より前だと、送っても枠だけが出たり、リムなしの部品の位置がずれたりします。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -472,6 +472,8 @@ const PRESETS = [
   ['パワーリザーブ', { s12: 'pr', s3: 'date', s6: 'none', s9: 'none' }],
   ['全部外す', { s12: 'none', s3: 'none', s6: 'none', s9: 'none' }],
 ];
+// インダイヤルの [中心の距離, 半径] (R に対して)。セカンドタイムは大きく (2026-12-21 ユーザー「もっと大きく」: 0.20 → 0.27、中心 0.45 → 0.42)。時計の RfParts と同じ数字
+const SUBG = (item) => item === 'sTz' ? [0.42, 0.27] : [0.45, 0.20];
 // 2 枚の形 (2026-12-21): リムなしの地を分ける半径 (454px で)。1 枚の形の上限 (実機で約 41 KB は通った・それより大きい 1 枚が I0 で届かなかった)
 const SPLIT_R0 = 150, ONE_MAX = 40 * 1024;
 // 銘の大きさ (2026-12-21): 小 = これまでの大きさ
@@ -573,7 +575,7 @@ function partsStatic(ctx, R, dk, lt) {
       const fg = ctx.createLinearGradient(-A, y - A, A, y); fg.addColorStop(0, mix(lt, '#ffffff', 0.3)); fg.addColorStop(0.5, mix(dk, lt, 0.45)); fg.addColorStop(1, mix(lt, '#ffffff', 0.1));
       moonPath(ctx, R); ctx.strokeStyle = fg; ctx.lineWidth = MOON.sw * A; ctx.lineJoin = 'round'; ctx.stroke();
     } else {                                        // インダイヤル
-      const [dx, dy] = DIR[h], cx = dx * 0.45 * R, cy = dy * 0.45 * R, r = 0.20 * R;
+      const [dx, dy] = DIR[h], sc = SUBG(item), cx = dx * sc[0] * R, cy = dy * sc[0] * R, r = sc[1] * R;
       ctx.fillStyle = subCol; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.fill();
       ctx.restore(); ctx.save();
       ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 0.8 * u;
@@ -626,7 +628,7 @@ function partsLive(ctx, R, now) {
       const mx = Math.sin(ph) * MOON.rho * A, my = y - Math.cos(ph) * MOON.rho * A;
       ctx.save(); moonClip(ctx, R); ctx.clip(); moonDraw(ctx, mx, my, MOON.mr * A); ctx.restore();
     } else {
-      const [dx, dy] = DIR[h], cx = dx * 0.45 * R, cy = dy * 0.45 * R, r = 0.20 * R;
+      const [dx, dy] = DIR[h], sc = SUBG(item), cx = dx * sc[0] * R, cy = dy * sc[0] * R, r = sc[1] * R;
       if (item === 'sSec') needle(cx, cy, now.getSeconds() * 6, r * 0.82, '#f6f6f6', 1.6 * u);
       else if (item === 'sTz') {                    // 時計と同じ: 送る時点の時差で、時針 (短く太い) と分針
         const t = new Date(now.getTime() + tzQ() * 15 * 60000), hh = t.getUTCHours() % 12, mm = t.getUTCMinutes();

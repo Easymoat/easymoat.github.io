@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Pridi&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Playfair+Display:wght@600&family=Roboto+Condensed:wght@700&display=swap">
 <style>
 /* Face Composer Rich β (2026-12-20 iPhone 向けの画面)。上に文字盤、下のタブ 6 つ (地・目盛・リム・針・部品・送る) で選ぶ。
    地の模様・目盛・銘・リムはこのページが絵に焼いて送り、針は時計が描く。PC では中央に iPhone の幅で出す。 */
@@ -90,7 +90,7 @@ details .pane{padding:8px 0 0}
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">12・3・6・9 時の場所ごとに 1 つ選べます。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1221e より前だと、送っても枠だけが出たり、リムなしの部品の位置がずれたりします。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
+      <p class="note">12・3・6・9 時の場所ごとに 1 つ選べます。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1221f より前だと、送っても枠だけが出たり、リムなしの部品の位置がずれたりします。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -473,12 +473,16 @@ const PRESETS = [
   ['全部外す', { s12: 'none', s3: 'none', s6: 'none', s9: 'none' }],
 ];
 // インダイヤルの [中心の距離, 半径] (R に対して)。セカンドタイムは大きく (2026-12-21 ユーザー「もっと大きく」: 0.20 → 0.27、中心 0.45 → 0.42)。時計の RfParts と同じ数字
-const SUBG = (item) => item === 'sTz' ? [0.42, 0.27] : [0.45, 0.20];
+// 2026-12-21 ユーザー「セカンドタイムだけ大きいのはバランスが悪い、統一して今より少し大きく」: どのインダイヤルも中心 0.43R・半径 0.23R
+//   (これまで 0.45/0.20、セカンドタイムは 0.40/0.26。外の縁 0.66 はバーの内端 0.70 から離れ、隣どうしも 0.15R あく)
+const SUBG = () => [0.43, 0.23];
 // 2 枚の形 (2026-12-21): リムなしの地を分ける半径 (454px で)。1 枚の形の上限 (実機で約 41 KB は通った・それより大きい 1 枚が I0 で届かなかった)
 const SPLIT_R0 = 150, ONE_MAX = 40 * 1024;
 // 銘の大きさ (2026-12-21): 小 = これまでの大きさ
 const MEISZ = [['S', '小'], ['M', '中'], ['L', '大']], MEIK = { S: 1, M: 1.35, L: 1.75 };
 const SAMPLE = { bat: 0.82, hr: 72, steps: 6420 };
+// 曜日・日付の字の大きさ: 時計の書体の絵は 曜日 20〜26px・日付 26〜33px だけなので、四捨五入して範囲に収める (時計の pfText と同じ)
+const pfSize = (px, day) => Math.min(day ? 26 : 33, Math.max(day ? 20 : 26, Math.round(px)));
 // 時計へは面の名前で運ぶ (サーバーは名前を 40 字まで保存): 12・3・6・9 時の 4 文字 + 目盛の色 1 文字。時計の RfParts.mc と同じ表。
 const PCODE = { none: 'n', day: 'w', pr: 'p', sSec: 's', sBat: 'b', sHr: 'h', sStp: 't', sTz: 'z', date: 'd', moon: 'm' };
 const ICODE = { same: '=', steel: 's', gold: 'g', rose: 'r', blue: 'u', black: 'k', white: 'w' };
@@ -587,10 +591,11 @@ function partsStatic(ctx, R, dk, lt) {
         [[0, '60'], [120, '20'], [240, '40']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.55, a); text(t, x, y, 0.19 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });
         text(lab, cx, cy + r * 0.34, 0.15 * r, '#aeb4c0');
       } else if (item === 'sTz') {                 // セカンドタイム: 12 時間の目盛、12・3・9 の数字、6 時の側に都市の名前
-        for (let i = 0; i < 60; i++) tick(cx, cy, i * 6, i % 5 ? r * 0.85 : r * 0.72, r * 0.91, (i % 5 ? 0.7 : 1.5) * u, ink);
+        // 2026-12-21 ユーザー「目盛がフルに入って見苦しい・都市名が小さすぎ」: 分の目盛をやめ 1 時間ごとの 12 本、都市名 0.15r → 0.24r
+        for (let i = 0; i < 12; i++) tick(cx, cy, i * 30, r * 0.76, r * 0.91, 1.6 * u, ink);
         [[0, '12'], [90, '3'], [270, '9']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.55, a); text(t, x, y, 0.19 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });
-        ctx.font = `600 ${Math.round(0.15 * r)}px Cinzel, serif`; const fit = Math.min(1, r * 1.05 / ctx.measureText(lab).width);
-        text(lab, cx, cy + r * 0.40, 0.15 * r * fit, '#aeb4c0');
+        ctx.font = `600 ${Math.round(0.24 * r)}px Cinzel, serif`; const fit = Math.min(1, r * 1.30 / ctx.measureText(lab).width);
+        text(lab, cx, cy + r * 0.42, 0.24 * r * fit, '#c4c9d3');
       } else if (item === 'sBat') {
         for (let i = 0; i < 11; i++) tick(cx, cy, -135 + 27 * i, i % 5 ? r * 0.82 : r * 0.74, r * 0.92, 1.2 * u, ink);
         ctx.strokeStyle = '#d6474d'; ctx.lineWidth = 3 * u; arcD(cx, cy, r * 0.88, -135, -81); ctx.stroke();
@@ -615,10 +620,14 @@ function partsLive(ctx, R, now) {
   for (const [h, item] of slotsUsed()) {
     if (item === 'date' || item === 'day') {
       const b = winBox(item, h, R);
-      // 書体は時計と同じ (日付・曜日 = Pridi、数字 = Roboto Condensed)
       // 2026-12-21 ユーザー「小さすぎる」: 日付 0.66 → 0.95、曜日 0.56 → 0.85 (窓の高さに対する字の大きさ)
-      if (item === 'date') text(String(now.getDate()), b.x, b.y + b.h * 0.04, b.h * 0.95, '#1b1612', 'Pridi, serif', 400);
-      else text(DAYS[now.getDay()], b.x, b.y + b.h * 0.04, b.h * 0.85, '#1b1612', 'Pridi, serif', 400);
+      // 2026-12-21 ユーザー「高級感がない」→ Playfair Display 600 (C)。時計はこの書体を焼いた字の絵 (pfd/pfn) で描く。
+      //   大きさは時計と同じく四捨五入して範囲に収め、基準の字 (英字 H・数字 0) の高さの真ん中を窓の中心に置く
+      const day = item === 'day', px = pfSize(b.h * (day ? 0.85 : 0.95), day), s = day ? DAYS[now.getDay()] : String(now.getDate());
+      ctx.font = `600 ${px}px "Playfair Display", serif`; ctx.fontKerning = 'none';
+      const ref = Math.round(ctx.measureText(day ? 'H' : '0').actualBoundingBoxAscent);
+      ctx.fillStyle = '#1b1612'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, b.x, b.y + b.h * 0.04 + ref / 2);
+      ctx.fontKerning = 'auto';
     } else if (item === 'pr') {
       const [px, py] = prPivot(h, R), a = -55 + 110 * SAMPLE.bat, [tx, ty] = pol(px, py, 0.31 * R, a), [lx, ly] = pol(px, py, 0.018 * R, a - 90), [rx, ry] = pol(px, py, 0.018 * R, a + 90);
       ctx.fillStyle = mix(lt, '#e9c77d', 0.5); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(lx, ly); ctx.lineTo(rx, ry); ctx.closePath(); ctx.fill();
@@ -668,7 +677,7 @@ async function decor(ctx, size, ri) {
   };
   const hours = (fn, skip = []) => { for (let h = 0; h < 12; h++) if (!skip.includes(h)) fn(h * 30, h); };
   const used = slotsUsed(), busyH = used.map(([h]) => h), skipBar = used.filter(([h, v]) => v === 'date' || (v === 'day' && (h === 3 || h === 9))).map(([h]) => h);   // 日付窓と 3・9 時の曜日窓の時はその時のバーを抜く
-  if (used.length) { await font('600 20px Cinzel', 'SECBATPMRV'); await font('500 20px "Zen Kaku Gothic New"', '0123456789'); await font('400 20px Pridi', 'SUNMOTEWDHFRA0123456789'); await font('700 20px "Roboto Condensed"', '0123456789-'); }
+  if (used.length) { await font('600 20px Cinzel', 'SECBATPMRV'); await font('500 20px "Zen Kaku Gothic New"', '0123456789'); await font('600 20px "Playfair Display"', 'SUNMOTEWDHFRIA0123456789'); await font('700 20px "Roboto Condensed"', '0123456789-'); }
   ctx.save(); ctx.translate(size / 2, size / 2);
   if (state.tier === 'two') { ring(R * 0.70 + 0.9 * s, 'rgba(0,0,0,.45)', 1.6 * s); ring(R * 0.70 - 0.7 * s, 'rgba(255,255,255,.22)', 1 * s); }
   if (state.trk === 'T1') {

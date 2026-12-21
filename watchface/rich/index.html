@@ -160,10 +160,10 @@ function renderDial(pat, base, fume, out, T = 0) {   // T = 二段の地の境�
       const x = (i + 0.5) / n * 2 - 1, r = Math.hypot(x, y), th = Math.atan2(y, x);
       let v;
       if (T && r > T) v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
-      else if (pat === 'M6') v = 0.93 + 0.07 * row[j] + 0.012 * gauss(rnd) + 0.16 * Math.exp(-Math.pow((y + 0.18 - 0.30 * x) / 0.42, 2)) - 0.05 * (x + y) / 2;
-      else if (pat === 'M7') v = 0.93 + 0.07 * row[i] + 0.012 * gauss(rnd) + 0.16 * Math.exp(-Math.pow((x + 0.18 - 0.30 * y) / 0.42, 2)) - 0.05 * (x + y) / 2;   // 縦: 列ごとの筋
+      else if (pat === 'M6') v = 0.964 + 0.07 * row[j] + 0.012 * gauss(rnd) + 0.08 * Math.exp(-Math.pow((y + 0.18 - 0.30 * x) / 0.42, 2)) - 0.05 * (x + y) / 2;
+      else if (pat === 'M7') v = 0.964 + 0.07 * row[i] + 0.012 * gauss(rnd) + 0.08 * Math.exp(-Math.pow((x + 0.18 - 0.30 * y) / 0.42, 2)) - 0.05 * (x + y) / 2;   // 縦: 列ごとの筋
       else if (pat === 'M1') v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
-      else if (pat === 'M2') { const c = Math.cos(th + Math.PI * 0.75), c2 = c * c; v = 0.74 + 0.62 * c2 * c2 + 0.10 * c2 + 0.045 * clip01(r / 0.2) * hair[Math.floor((th + Math.PI) / TAU * 1440) % 1440]; }
+      else if (pat === 'M2') { const c = Math.cos(th + Math.PI * 0.75), c2 = c * c; v = 0.88125 + 0.31 * c2 * c2 + 0.05 * c2 + 0.045 * clip01(r / 0.2) * hair[Math.floor((th + Math.PI) / TAU * 1440) % 1440]; }   // 2026-12-21 ユーザー: リムと同じく左上・右下の光を半分に (平均の明るさは同じ)
       else if (pat === 'M3') { const nn = 72, tri = Math.abs(2 * frac(th * nn / TAU) - 1); v = (TAU * r / nn / 2) * 0.30 * tri * clip01((r - 0.03) / 0.08); }
       else if (pat === 'M4') { const p = 9 * PX, a = Math.abs(2 * frac((x + y) / Math.SQRT2 / p) - 1), b = Math.abs(2 * frac((x - y) / Math.SQRT2 / p) - 1); v = (p / 2) * 0.70 * (1 - Math.max(a, b)); }
       else { const p2 = 4.5 * PX, amp = 0.013 * clip01(r / 0.35); v = (p2 / TAU) * 0.42 * Math.cos(TAU * (r + amp * Math.sin(12 * th)) / p2) * clip01((r - 0.03) / 0.10); }

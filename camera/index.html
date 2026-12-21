@@ -91,6 +91,7 @@
 
   <div class="card" id="camCard" style="display:none;">
     <h2 data-en="2. Camera" data-ja="2. カメラ">2. Camera</h2>
+    <div id="camPick" style="display:none; margin-bottom:14px;"></div>
     <div id="camNameRow" style="display:none;">
       <label for="camName" data-en="Name of this camera (shown on the watch)" data-ja="このカメラの名前 (時計に出ます)">Name of this camera (shown on the watch)</label>
       <div style="display:flex; gap:8px; align-items:center;">
@@ -98,6 +99,7 @@
         <button class="btn ghost" id="camNameBtn" style="width:auto; margin:0;" data-en="Save" data-ja="保存">Save</button>
       </div>
       <div id="camNameMsg" class="hint"></div>
+      <button class="btn ghost" id="camPickBtn" data-en="This phone is a different camera" data-ja="この端末は別のカメラ（選び直す）">This phone is a different camera</button>
     </div>
     <div class="vidwrap">
       <video id="video" autoplay playsinline muted></video>
@@ -272,23 +274,59 @@ function enterConnected() {
   document.getElementById('camCard').style.display = '';
 }
 
-// この端末のカメラの番号を決める。覚えている番号がまだあればそれ。無ければ: 1 台目 (cid 0) に画像がまだ無ければ 0、
-// あれば空いている番号を作る。5 台いっぱいなら撮影を始めさせない。The Face のカメラは 1 台だけ (cid 0)。
+// この端末のカメラの番号を決める。覚えている番号がまだあればそれ。無ければ: どの台にも画像がまだ無ければ 0、
+// あれば「どのカメラか」を選んでもらう (2026-12-21 ユーザー「ページで選ぶ形で進めて」)。前は空いている番号を自動で作っていて、
+// ブラウザの記憶が消えた端末がサインインし直すと別の台になり、The Face (cid 0 だけを映す) が古い画像のままになった。
+// 「新しいカメラとして足す」を選んだ時だけ台を作る。5 台いっぱいなら足せない。The Face のカメラは 1 台だけ (cid 0)。
+// pick = true は「選び直す」ボタン (覚えている番号があっても選ぶ)。
 let camReady = null;
 function camDefaultName(c) { return (ja() ? 'カメラ' : 'Camera') + (c > 0 ? ' ' + (c + 1) : ''); }
-function ensureCamCid() {
+function camPickAsk(L, cur) {
+  return new Promise(function (resolve) {
+    const box = document.getElementById('camPick');
+    const cams = (L.cams || []).slice().sort(function (a, b) { return a.cid - b.cid; });
+    const max = Number(L.max) || 5;
+    box.innerHTML = '';
+    const p = document.createElement('div'); p.className = 'alert success';
+    p.textContent = ja()
+      ? 'この端末はどのカメラですか？ 前にこの端末で使っていたカメラを選ぶと、その続きとして送ります。別の端末が今も送っているカメラは選ばないでください（画像が混ざります）。'
+      : 'Which camera is this phone? Choose the camera this phone was before and it carries on as that camera. Do not choose a camera that another phone is still sending to (the images would mix).';
+    box.appendChild(p);
+    function add(label, val) {
+      const b = document.createElement('button'); b.className = 'btn ghost'; b.textContent = label;
+      b.addEventListener('click', function () { box.style.display = 'none'; box.innerHTML = ''; resolve(val); });
+      box.appendChild(b);
+    }
+    cams.forEach(function (c) {
+      add((c.name || camDefaultName(c.cid))
+        + (c.has_image ? '' : (ja() ? '（画像なし）' : ' (no image yet)'))
+        + (c.cid === cur ? (ja() ? '（今の設定）' : ' (current)') : ''), c.cid);
+    });
+    if (cams.length < max) { add(ja() ? '＋ 新しいカメラとして足す' : '+ Add as a new camera', 'new'); }
+    box.style.display = '';
+  });
+}
+function ensureCamCid(pick) {
   camReady = (async function () {
     const row = document.getElementById('camNameRow');
     if (camApp !== 'pl') { camCid = 0; row.style.display = 'none'; return true; }
+    let asked = false;
     try {
       const r = await fetch(withDevNoCid(API + '/cam/list'), { headers: authHeaders() });
       if (!r.ok) { throw new Error('http_' + r.status); }
       const L = await r.json();
       const have = (L.cams || []).map(function (c) { return c.cid; });
       let c = loadCamCid();
-      if (c == null || have.indexOf(c) < 0) {
-        const c0 = (L.cams || []).find(function (x) { return x.cid === 0; });
-        if (c == null && c0 && !c0.has_image) { c = 0; }
+      if (pick || c == null || have.indexOf(c) < 0) {
+        const anyImg = (L.cams || []).some(function (x) { return x.has_image; });
+        let want = 0;
+        if (pick || anyImg) {
+          asked = true;
+          row.style.display = 'none';
+          document.getElementById('startBtn').disabled = true;
+          want = await camPickAsk(L, pick ? c : null);
+        }
+        if (want !== 'new') { c = want; }
         else {
           const cr = await fetch(API + '/cam/create', { method: 'POST', headers: authHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify(withDevBodyNoCid({})) });
@@ -312,6 +350,14 @@ function ensureCamCid() {
       return true;
     } catch (e) {
       // 一覧が取れない (古いサーバー・通信) 時は覚えている番号のまま (無ければ 0) で撮る。
+      // 選んでもらった後で失敗した (新しい台を作れない) 時は、黙って 1 台目へ送らない。選び直す前の番号があればそのまま。
+      if (asked) {
+        document.getElementById('camAlert').innerHTML = '<div class="alert error">' + (ja()
+          ? 'カメラを設定できませんでした (' + e.message + ')。ページを開き直してください。'
+          : 'Could not set up the camera (' + e.message + '). Please reopen this page.') + '</div>';
+        if (camCid != null) { document.getElementById('startBtn').disabled = false; row.style.display = ''; return true; }
+        return false;
+      }
       if (camCid == null) { camCid = 0; }
       return true;
     }
@@ -331,6 +377,14 @@ document.getElementById('camNameBtn').addEventListener('click', async function (
     msg.textContent = ja() ? '保存しました。' : 'Saved.';
   } catch (e) { msg.textContent = (ja() ? '保存できません: ' : 'Could not save: ') + e.message; }
   finally { this.disabled = false; }
+});
+
+// この端末のカメラを選び直す。撮影中なら止めてから (途中で送り先が変わらないように)。
+document.getElementById('camPickBtn').addEventListener('click', function () {
+  if (camRemoved || !devId) { return; }
+  stopCamera();
+  document.getElementById('camNameMsg').textContent = '';
+  ensureCamCid(true);
 });
 
 // 保存済みの Device ID があれば復元する。

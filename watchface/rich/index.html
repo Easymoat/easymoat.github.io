@@ -43,6 +43,10 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .d canvas{position:absolute;inset:0;width:100%;height:100%}
 .d .busy{position:absolute;left:50%;bottom:14%;transform:translateX(-50%);font-size:11px;color:#fff;background:rgba(0,0,0,.55);border-radius:99px;padding:2px 10px;opacity:0;transition:opacity .2s;pointer-events:none}
 .d.busy .busy{opacity:1}
+.spots{position:absolute;inset:0;display:none}
+.d.spotsOn .spots{display:block}
+.spot{position:absolute;left:calc(50% + var(--dx) * 21.5% * var(--k));top:calc(50% + var(--dy) * 21.5% * var(--k));width:calc(25% * var(--k));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px dashed rgba(255,255,255,.85);background:rgba(0,0,0,.06);box-shadow:0 0 0 1px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.4);padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.spot[aria-pressed="true"]{border:2.5px solid var(--gold);background:rgba(205,174,116,.14);box-shadow:0 0 0 1.5px rgba(0,0,0,.45),0 0 10px rgba(205,174,116,.55)}
 .panes{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-top:1px solid var(--line)}
 .pane{padding:14px 16px 22px;display:grid;gap:14px}
 .pane[hidden]{display:none}
@@ -83,14 +87,14 @@ details .pane{padding:8px 0 0}
 <body>
 <div id="app">
   <div class="bar"><div class="brand">FACE COMPOSER RICH</div><button class="conn" type="button" id="conn"><i></i><span id="connT">時計: 未接続</span></button></div>
-  <div class="stage"><span class="d" id="dial"><canvas id="pic"></canvas><canvas id="hands" width="908" height="908"></canvas><span class="busy">絵を作っています…</span></span></div>
+  <div class="stage"><span class="d" id="dial"><canvas id="pic"></canvas><canvas id="hands" width="908" height="908"></canvas><span class="spots" id="spots"></span><span class="busy">絵を作っています…</span></span></div>
   <div class="panes" id="panes">
     <div class="pane" id="p-dial" role="tabpanel"></div>
     <div class="pane" id="p-idx" role="tabpanel" hidden></div>
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">12・3・6・9 時の場所ごとに 1 つ選べます。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1221f より前だと、送っても枠だけが出たり、リムなしの部品の位置がずれたりします。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
+      <p class="note">見本の 12・3・6・9 時の丸をタップして場所を選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1221f より前だと、送っても枠だけが出たり、リムなしの部品の位置がずれたりします。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -134,7 +138,7 @@ const IDXS = [['I0', 'なし'], ['I1', '立体のバー'], ['I4', '細いバー'
 const TRKS = [['T0', 'なし'], ['T1', '線'], ['T2', '点']];
 const LUME = '#e6f0da', RED = '#d6362c';
 
-const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S' };
+const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S', slot: 's12' };
 try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; if (!HCOL[state.hc]) state.hc = 'steel'; } catch (e) {}
 const $ = (id) => document.getElementById(id);
 function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
@@ -731,7 +735,7 @@ const PANES = {
   idx: [['idx', 'インデックス', IDXS], ['ic', '目盛と銘の色', [['same', '針と同じ']].concat(HCOLS)], ['trk', '分目盛', TRKS], 'mei', ['meiSz', '銘の大きさ', MEISZ]],
   rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS]],
   hand: [['hand', '針', HANDS], ['hc', '針の色', HCOLS], ['sec', '秒針', SECS]],
-  parts: ['presets'].concat(SLOTS.map(([k, l, , list]) => [k, l, list]), [['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])]]),
+  parts: SLOTS.map(([k, l, , list]) => [k, l + 'の部品', list]).concat([['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])], 'presets']),   // 選んだ場所の選択肢を見本のすぐ下に
   more: [['size', '絵の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
 };
 const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
@@ -766,6 +770,13 @@ function buildUI() {
       row.appendChild(chips); root.appendChild(row);
     }
   }
+  if (!SLOTS.some(([k]) => k === state.slot)) state.slot = 's12';
+  for (const [k, l, h] of SLOTS) {               // 見本の上の場所の丸 (部品タブの時だけ出す)
+    const [dx, dy] = DIR[h], b = document.createElement('button'); b.type = 'button'; b.className = 'spot'; b.dataset.slot = k; b.setAttribute('aria-label', l + 'の部品を選ぶ');
+    b.style.setProperty('--dx', dx); b.style.setProperty('--dy', dy);
+    b.addEventListener('click', () => { state.slot = k; save(); paint(false); }); $('spots').appendChild(b);
+  }
+  const pn = document.querySelector('#p-parts > .note'); if (pn) $('p-parts').appendChild(pn);   // 説明は部品タブの最後に
   $('tabs').innerHTML = TABS.map(([k, t, svg]) => `<button type="button" role="tab" data-tab="${k}" aria-controls="p-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>${t}</button>`).join('');
   for (const b of $('tabs').children) b.addEventListener('click', () => showTab(b.dataset.tab));
   $('conn').addEventListener('click', () => showTab('send'));
@@ -775,6 +786,7 @@ function buildUI() {
 function showTab(k) {
   for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === k));
   for (const [t] of TABS) $('p-' + t).hidden = t !== k;
+  $('dial').classList.toggle('spotsOn', k === 'parts');
   $('panes').scrollTop = 0;
   try { localStorage.setItem('faceRich.tab', k); } catch (e) {}
 }
@@ -782,6 +794,9 @@ let bakeSeq = 0;
 async function paint(pic) {
   for (const c of document.querySelectorAll('.chips[data-key]')) for (const b of c.children) b.setAttribute('aria-pressed', String(state[c.dataset.key] === b.dataset.v));
   drawHands();
+  for (const b of $('spots').children) b.setAttribute('aria-pressed', String(b.dataset.slot === state.slot));
+  for (const [k] of SLOTS) { const c = document.querySelector(`.chips[data-key="${k}"]`); if (c) c.parentElement.hidden = k !== state.slot; }   // 選んだ場所の選択肢だけ
+  $('dial').style.setProperty('--k', (curRi / 227).toFixed(3));
   if ($('meiNote')) $('meiNote').hidden = !(state.mei && meiY() === null);
   const tzRow = document.querySelector('.chips[data-key="tz"]');   // 都市の行はセカンドタイムを置いた時だけ
   if (tzRow) { tzRow.parentElement.hidden = ![state.s12, state.s3, state.s6, state.s9].includes('sTz'); const q = tzQ(), hm = Math.abs(q) * 15; tzRow.parentElement.querySelector('b').textContent = `セカンドタイムの都市 (今は UTC${q < 0 ? '−' : '+'}${Math.floor(hm / 60)}:${String(hm % 60).padStart(2, '0')}。夏時間が切り替わったら送り直してください)`; }
@@ -793,6 +808,7 @@ async function paint(pic) {
   try {
     const b = await bake();
     if (seq !== bakeSeq) return;
+    $('dial').style.setProperty('--k', (curRi / 227).toFixed(3));
     baked = b;
     const cv = $('pic'); cv.width = cv.height = b.size; cv.getContext('2d').putImageData(new ImageData(b.rgba, b.size, b.size), 0, 0);
     const kb = (x) => (x / 1024).toFixed(1) + ' KB';

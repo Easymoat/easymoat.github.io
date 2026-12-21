@@ -90,7 +90,7 @@ details .pane{padding:8px 0 0}
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">12・3・6・9 時の場所ごとに 1 つ選べます。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1221b より前だと、送っても枠だけが出ます。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
+      <p class="note">12・3・6・9 時の場所ごとに 1 つ選べます。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1221d より前だと、送っても枠だけが出たり、リムなしの部品の位置がずれたりします。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -306,10 +306,10 @@ async function bake() {
     ctx.drawImage(im, mi * fw, 0, fw, im.height, 0, 0, size, size);
   }
   const src = ctx.getImageData(0, 0, size, size).data;
-  const two = state.imgs === '2' && state.rim !== 'R0' && size === 454;      // リムなし・320 は 1 枚で送る
+  const two = state.imgs === '2' && size === 454;      // 320 は 1 枚。リムなしも 2 枚 (内と外に分ける。1 枚は大きく実機が受け取れなかった 2026-12-21)
   if (!two) { const a = await quantOne(src, size, ncol, null); return { size, ncol, two: false, rc: 0, pal: a.pal, png: a.png, rim: null, rgba: a.rgba }; }
   // 時計は「リムの絵を敷き、半径 rc-1 の円を地の絵で塗る」。円のふちが 1〜2 点ずれても破れないよう、境目の帯は両方の絵に入れる。
-  const rc = await rimInner(state.rim), o = size / 2 - 0.5, n = size * size;
+  const rc = state.rim === 'R0' ? SPLIT_R0 : await rimInner(state.rim), o = size / 2 - 0.5, n = size * size;
   const inD = new Uint8Array(n), inR = new Uint8Array(n), dial = new Uint8Array(n);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const r = Math.hypot(x - o, y - o), p = y * size + x; inD[p] = r < rc + 2 ? 1 : 0; inR[p] = r >= rc - 3 ? 1 : 0; dial[p] = r < rc - 0.5 ? 1 : 0; }
   const d = await quantOne(src, size, ncol, inD), r = await quantOne(src, size, ncol, inR);
@@ -472,6 +472,8 @@ const PRESETS = [
   ['パワーリザーブ', { s12: 'pr', s3: 'date', s6: 'none', s9: 'none' }],
   ['全部外す', { s12: 'none', s3: 'none', s6: 'none', s9: 'none' }],
 ];
+// 2 枚の形 (2026-12-21): リムなしの地を分ける半径 (454px で)。1 枚の形の上限 (実機で約 41 KB は通った・それより大きい 1 枚が I0 で届かなかった)
+const SPLIT_R0 = 150, ONE_MAX = 40 * 1024;
 // 銘の大きさ (2026-12-21): 小 = これまでの大きさ
 const MEISZ = [['S', '小'], ['M', '中'], ['L', '大']], MEIK = { S: 1, M: 1.35, L: 1.75 };
 const SAMPLE = { bat: 0.82, hr: 72, steps: 6420 };
@@ -784,7 +786,7 @@ async function paint(pic) {
     const cv = $('pic'); cv.width = cv.height = b.size; cv.getContext('2d').putImageData(new ImageData(b.rgba, b.size, b.size), 0, 0);
     const kb = (x) => (x / 1024).toFixed(1) + ' KB';
     $('info').textContent = b.two ? `時計へ送る絵: ${b.size}×${b.size}px・2 枚 (地 ${b.pal.length} 色 ${kb(b.png.bytes)} + リム ${b.rim.pal.length} 色 ${kb(b.rim.png.bytes)})`
-      : `時計へ送る絵: ${b.size}×${b.size}px・1 枚 (${b.pal.length} 色 ${kb(b.png.bytes)})` + (state.imgs === '2' ? '。リムなしと 320 は 1 枚で送ります' : '');
+      : `時計へ送る絵: ${b.size}×${b.size}px・1 枚 (${b.pal.length} 色 ${kb(b.png.bytes)})` + (state.imgs === '2' ? '。320 は 1 枚で送ります' : '');
     $('send').disabled = false;
   } catch (e) { baked = null; $('info').textContent = '絵を作れませんでした: ' + e.message; }
   if (seq === bakeSeq) $('dial').classList.remove('busy');
@@ -828,11 +830,12 @@ $('send').addEventListener('click', async () => {
   if (!baked) return setStatus('sendStatus', '絵がまだできていません。', 'err');
   const big = Math.max(baked.png.bytes, baked.rim ? baked.rim.png.bytes : 0);
   if (big > 300 * 1024) return setStatus('sendStatus', `絵が大きすぎます (${(big / 1024).toFixed(0)} KB、上限 300 KB)。色数を減らすか 320 にしてください。`, 'err');
+  if (!baked.two && baked.size === 454 && baked.png.bytes > ONE_MAX) return setStatus('sendStatus', `1 枚の絵が ${(baked.png.bytes / 1024).toFixed(0)} KB あり、時計が受け取れない大きさです。「絵の分け方」を 2 枚にしてください。`, 'err');
   $('send').disabled = true; setStatus('sendStatus', '送っています…');
   // 針の設定は面の名前で運ぶ (β だけの近道)。2 枚のときは 面 1 = 地の絵、面 2 = リムの絵。同じ合言葉 (pid) の対だけを時計が重ねる。
   const pid = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
   // 部品 (2026-12-21): rich2 は pid の前、rich1 は後ろに部品と地の見える半径。b1210d の時計は足した欄を読まない (位置で読むので壊れない)
-  const name = baked.two ? ['rich2', state.hand, state.hc, state.sec, state.comp, baked.rc, partsCode(), pid].join('|') : ['rich1', state.hand, state.hc, state.sec, partsCode(), curRi].join('|');
+  const name = baked.two ? ['rich2', state.hand, state.hc, state.sec, state.rim === 'R0' ? 'N' : state.comp, baked.rc, partsCode(), pid].join('|') : ['rich1', state.hand, state.hc, state.sec, partsCode(), curRi].join('|');
   const post = async (body) => {
     const r = await fetch(API + '/watch', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth.token }, body: JSON.stringify(body) });
     return { r, j: await r.json().catch(() => ({})) };

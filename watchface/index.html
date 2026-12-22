@@ -56,7 +56,9 @@
   .tier .num { font: 600 14px var(--mono); color: var(--accent); }
   .tier .name { font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
   .tier .what { font-size: 13px; color: var(--ink-3); }
-  main { display: grid; grid-template-columns: 200px minmax(0, 1fr) 256px; gap: 0; min-height: calc(100vh - 52px); }
+  main { display: grid; grid-template-columns: 244px minmax(0, 1fr) 256px;   /* 左は 200 → 244 (2026-12-22): Markets と Sports が左へ来た。札 Next economic event (部品名は 1 行の決まり) と見出しの 0/2 stocks が収まる幅 */ gap: 0; min-height: calc(100vh - 52px); }
+  /* 幅 1100 未満: 左 244 だと文字盤 (520 + 余白) が右の列に重なる (1024 で 12px)。左を 216 にして、収まらない札の名前だけ 2 行にする */
+  @media (max-width: 1099px) { main { grid-template-columns: 216px minmax(0, 1fr) 256px; } aside.left .parts { grid-template-columns: minmax(0, 1fr); } aside.left .part .nm { white-space: normal; } }
   aside { background: var(--panel); border-right: 1px solid var(--line); padding: 20px 18px; display: flex; flex-direction: column; gap: 18px; }
   aside.right { border-right: 0; border-left: 1px solid var(--line); }
   aside.right .pxs { display: flex; flex-direction: column; gap: 8px; width: 100%; }   /* S / M / L stacked, each filling the row */
@@ -585,7 +587,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 22:42</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 22:53</span>
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
@@ -639,6 +641,8 @@
     <div class="group"><span class="lbl">Weather</span><div class="parts" id="parts-wx"></div></div>
     <div class="group"><span class="lbl">Astro</span><div class="parts" id="parts-astro"></div></div>
     <div class="group"><span class="lbl">Marine</span><div class="parts" id="parts-marine"></div></div>
+    <div class="group"><span class="lbl">Markets <span id="pcnt-mkt" class="cnt pcnt"></span></span><div class="parts" id="parts-mkt"></div></div>
+    <div class="group"><span class="lbl">Sports <span id="pcnt-bb" class="cnt pcnt"></span></span><div class="parts" id="parts-bb"></div></div>
     <div class="group"><span class="lbl">Lines &amp; Text</span><div class="parts" id="parts-line"></div></div>
     <div class="group" id="partshow"><span class="muted">Drag onto the dial, or click to drop at center.</span></div>
   </aside>
@@ -789,6 +793,7 @@
   </section>
 
   <aside class="right">
+    <div class="tier"><span class="name">Settings</span></div>
     <div class="group" id="stylegrp" title="Faux bold: the watch has no bold Roboto, so the text is drawn again with a small offset. Bold 2 is heavier."><span class="lbl">Style</span><div class="ctl">Font weight <span class="cb units" id="bold"></span></div>
       <div class="ctl" title="Which color means a rising price. Green up is the US habit, red up the Japanese one.">Price up color <span class="cb units" id="upcol"></span></div>
       <div class="ctl" title="Unit for the Wind part. The same choice as MarketWatch and PulseLink; m/s is their default too.">Wind speed unit <span class="cb units" id="windunit"></span></div>
@@ -797,8 +802,6 @@
       <div class="ctl" title="Unit for the Altitude part (m / ft) and the PL Member part (km / mi).">Altitude & distance unit <span class="cb units" id="distunit"></span></div>
       <div class="ctl" title="Clock format. Device = follow the watch's own setting.">Clock format (hours) <span class="cb units" id="hourfmt"></span></div>
       <div class="ctl" title="What a long press on a weather part opens. In face = the dial redraws as a detail screen (now / hourly / daily). Garmin = the watch's own weather screen (scrolls freely, no time limit, Garmin's own look).">Long press on weather <span class="cb units" id="wxdetail"></span></div></div>
-    <div class="group"><span class="lbl">Markets <span id="pcnt-mkt" class="cnt pcnt"></span></span><div class="parts" id="parts-mkt"></div></div>
-    <div class="group"><span class="lbl">Sports <span id="pcnt-bb" class="cnt pcnt"></span></span><div class="parts" id="parts-bb"></div></div>
     <div class="group" title="Text height in px on a 454 dial: S / M / L. Sent to the watch with the layout."><span class="lbl">Text size (px)</span><div class="ctl"><span class="pxs" id="tx"></span></div></div>
     <div class="group" title="Icon height in px on a 454 dial: S / M / L. Independent of the text size — use it to balance the look on devices whose text is fixed to S/M/L."><span class="lbl">Icon size (px)</span><div class="ctl"><span class="pxs" id="ic"></span><span class="stp" title="Move every icon up or down against the numbers (px on a 454 dial, + is down)."><span class="sml" title="Move every icon up or down against the numbers">Up&#8597;</span><button class="step" type="button" id="iodn">&minus;</button><input type="number" id="io" min="-20" max="20"><button class="step" type="button" id="ioup">+</button></span></div></div>
     <div class="group" title="Clock height in px on a 454 dial: S / M / L."><span class="lbl">Time size (px)</span><div class="ctl"><span class="pxs" id="tm"></span></div></div>

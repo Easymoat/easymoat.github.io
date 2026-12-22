@@ -15,7 +15,7 @@
 <link rel="icon" type="image/png" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Playfair+Display:wght@600&family=Roboto+Condensed:wght@700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Infant:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Playfair+Display:wght@600&family=Roboto+Condensed:wght@700&display=swap">
 <style>
 /* Face Composer Rich β (2026-12-20 iPhone 向けの画面)。上に文字盤、下のタブ 6 つ (地・目盛・リム・針・部品・送る) で選ぶ。
    地の模様・目盛・銘・リムはこのページが絵に焼いて送り、針は時計が描く。PC では中央に iPhone の幅で出す。 */
@@ -741,7 +741,7 @@ async function decor(ctx, size, ri) {
   const ick = state.ic === 'same' ? state.hc : state.ic, [, dk, lt] = HCOL[ick] || HCOL.steel;
   const font = async (f, txt) => { try { await document.fonts.load(f, txt); } catch (e) {} };
   if (state.idx === 'I2') await font('600 40px Cinzel', 'XIV');
-  if (state.idx === 'I3') await font('600 60px "Cormorant Garamond"', '12369');
+  if (state.idx === 'I3') await font('600 60px "Cormorant Infant"', '12369');
   if (state.mei) await font('600 30px Cinzel, "Zen Kaku Gothic New"', state.mei);
   const shadow = (fn, k = 1) => { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowOffsetX = 1.1 * s * k; ctx.shadowOffsetY = 2.0 * s * k; ctx.shadowBlur = 1.8 * s * k; fn(); ctx.restore(); };
   const ring = (r, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); };
@@ -778,8 +778,8 @@ async function decor(ctx, size, ri) {
   } else if (state.idx === 'I3') {
     shadow(() => {
       hours((a) => bar(a, R * 0.74, R * 0.90, tw * 0.8), [0, 3, 6, 9]);
-      ctx.fillStyle = mix(lt, dk, 0.1); ctx.font = `600 ${Math.round(R * 0.22)}px "Cormorant Garamond", "Times New Roman", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      [[0, '12'], [3, '3'], [6, '6'], [9, '9']].filter(([h]) => !skipBar.includes(h)).forEach(([h, t]) => { const a = h * 30 * D, r = R * (h % 6 === 0 && busyH.includes(h) ? 0.79 : 0.77);   /* 部品がある 12・6 は縁から離す */ ctx.fillText(t, Math.sin(a) * r, -Math.cos(a) * r + R * 0.012); });
+      ctx.fillStyle = mix(lt, dk, 0.1); ctx.font = `600 ${Math.round(R * 0.22)}px "Cormorant Infant", "Times New Roman", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; const nh = ctx.measureText('2').actualBoundingBoxAscent / 2;
+      [[0, '12'], [3, '3'], [6, '6'], [9, '9']].forEach(([h, t]) => { const a = h * 30 * D, r = R * (skipBar.length ? 0.838 : h % 6 === 0 && busyH.includes(h) ? 0.79 : 0.77);   /* 窓がある時は 4 つとも窓の外側 (0.742R) と分目盛 (0.935R) の間へ、部品がある 12・6 は縁から離す */ ctx.fillText(t, Math.sin(a) * r, -Math.cos(a) * r + nh); });
     });
   }
   partsStatic(ctx, R, dk, lt);

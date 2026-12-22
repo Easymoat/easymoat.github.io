@@ -585,7 +585,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 22:17</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 22:42</span>
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
@@ -640,7 +640,6 @@
     <div class="group"><span class="lbl">Astro</span><div class="parts" id="parts-astro"></div></div>
     <div class="group"><span class="lbl">Marine</span><div class="parts" id="parts-marine"></div></div>
     <div class="group"><span class="lbl">Lines &amp; Text</span><div class="parts" id="parts-line"></div></div>
-    <div class="group"><span class="lbl">Graphs</span><div class="parts" id="parts-graph"></div></div>
     <div class="group" id="partshow"><span class="muted">Drag onto the dial, or click to drop at center.</span></div>
   </aside>
 
@@ -1042,10 +1041,10 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     26: { name: 'Moon age',  grp: 'astro',    sample: moonAgeStr(), icon: 'moon',  iw: 26 },
     // 41-43 = グラフ (2026-09-19)。s = 大きさ (0 小 / 1 大)。心拍とストレスは 6 時間、歩数は過去 7 日 (今日を含む)。
     // 心拍は時計の記録 (SensorHistory)、ストレスは記録が無い機種が多いので文字盤が 5 分ごとに自分で測って貯める。
-    41: { name: 'HR graph',     grp: 'graph', graph: 'hr' },
-    42: { name: 'Stress graph', grp: 'graph', graph: 'stress' },
-    43: { name: 'Steps graph',  grp: 'graph', graph: 'steps' },
-    49: { name: 'Tide graph',   grp: 'graph', graph: 'tide' },   // 潮のグラフ (2026-10-25): 面の sv (種類 13 = 観測点) を 11 番目の番号で指す。線はサーバの g (今日 0〜24 時の 25 点)
+    41: { name: 'HR graph',     grp: 'graph', pal: 'body', graph: 'hr' },   // pal = 札を置く項目 (2026-12-22 ユーザー指示: グラフは元の指標の札のすぐ下、Graphs の項目は無くす)。grp は種類のまま (入れ替えの相手)
+    42: { name: 'Stress graph', grp: 'graph', pal: 'body', graph: 'stress' },
+    43: { name: 'Steps graph',  grp: 'graph', pal: 'body', graph: 'steps' },
+    49: { name: 'Tide graph',   grp: 'graph', pal: 'marine', graph: 'tide' },   // 潮のグラフ (2026-10-25): 面の sv (種類 13 = 観測点) を 11 番目の番号で指す。線はサーバの g (今日 0〜24 時の 25 点)
     40: { name: 'Notifications', grp: 'clock', sample: '3',  icon: 'bell',      iw: 26 },
     // アナログ時計 (2026-09-20 Phase A)。部品として好きな位置・大きさで置ける。
     // 行: [44, x, y, a, s, c, f, -1, 直径‰, mode, 針の形, 目盛り, 都市]  (送る時は「針の形」を as の番号に置き換える)
@@ -2703,9 +2702,10 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const PV_KEY = 'faceComposer.preview';
   const PV_OFF = new Set();
   try { (JSON.parse(localStorage.getItem(PV_KEY) || '[]') || []).forEach((g) => PV_OFF.add(g)); } catch (e) {}
+  PV_OFF.delete('graph');   // Graphs の項目も無くなった (同じ理由)
   PV_OFF.delete('sv');   // 右の Sun, Tides & Dates は無くなった。前の版で隠していた人の印が残ると、戻すボタンが無いまま隠れ続ける
   const savePv = () => { try { localStorage.setItem(PV_KEY, JSON.stringify([...PV_OFF])); } catch (e) {} };
-  const hiddenInPreview = (t, e) => { const d = TYPES[t]; return !!(d && PV_OFF.has((e && isSv(t)) ? (svKind(e).pal || 'astro') : d.grp)); };   // 部品 80 は札を置いた項目の目に従う (Air quality は Weather、Countdown は Clock…)
+  const hiddenInPreview = (t, e) => { const d = TYPES[t]; return !!(d && PV_OFF.has((e && isSv(t)) ? (svKind(e).pal || 'astro') : (d.pal || d.grp))); };   // 部品 80 は札を置いた項目の目に従う (Air quality は Weather、Countdown は Clock…)
   function setupFolds() {
     try { localStorage.removeItem(FOLD_KEY); } catch (e) { console.warn('[folds]', e); }   // 開閉はもう覚えない (前の版が残した控えを消す)。swallow はまだ作られていない位置なので直に書く
     document.querySelectorAll('aside.left .group, aside.right .group').forEach((gp) => {
@@ -2871,7 +2871,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (!p.dataset.tip && PART_TIPS[t]) p.dataset.tip = PART_TIPS[t];
     if (PAL_NAME[t]) { const nm = p.querySelector('.nm'); if (nm) nm.textContent = PAL_NAME[t]; }
     if (!d.dial) p.addEventListener('pointerdown', (ev) => startPaletteDrag(ev, +t));
-    $('parts-' + d.grp).appendChild(p);
+    $('parts-' + (d.pal || d.grp)).appendChild(p);
   }
   // USA Sports と Soccer は 1 つの Sports にまとめた (2026-10-04 ユーザー指示)。札は Game score / Game status の 2 枚、リーグは置いた後に選ぶ。
   //   PAL_SOC (92-99) は古い下書きの読み替え用に残すが、札は作らない。
@@ -2899,6 +2899,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const tile = (grp, t) => $('parts-' + grp).querySelector(`.part[data-t="${t}"]`);
     const alt = tile('wx', 24), aq = tile('wx', 807), uv = tile('wx', 808); if (alt && aq && uv) { alt.after(aq); aq.after(uv); }
     const len = tile('astro', 804), moon = tile('astro', 26); if (len && moon) len.after(moon);
+    // グラフは元の指標の札のすぐ下: Heart rate → HR graph、Steps → Steps graph、Stress → Stress graph、Today's tides → Tide graph
+    [['body', 10, 41], ['body', 11, 43], ['body', 16, 42], ['marine', 806, 49]].forEach(([g, a, b]) => { const x = tile(g, a), y = tile(g, b); if (x && y) x.after(y); });
   }
   // Markets の並びを Stock / Stock % にする。
   // 価格は TYPES のループ、変化率はその後のループで作るので、作ったあとに並べ替える。
@@ -3617,7 +3619,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     }
     if (!['clock', 'body', 'wx', 'graph', 'hands', 'rim'].includes(d.grp)) return out;   // 文字・丸は取り替える相手が無い
     // 並びは左の列の札と同じ
-    document.querySelectorAll(`#parts-${d.grp} .part`).forEach((p) => {
+    document.querySelectorAll(d.grp === 'graph' ? '.parts > .part' : `#parts-${d.grp} .part`).forEach((p) => {   // グラフの札は Body と Marine に分かれている
       const k = +p.dataset.t, o = TYPES[k];
       if (k === t || !o || o.grp !== d.grp || o.hidden || o.noPal) return;
       out.push({ lb: o.name.replace(/^(Hands|Rim): /, ''), t: k, how: d.dial ? 'same' : 'new' });

@@ -138,7 +138,7 @@ const IDXS = [['I0', 'なし'], ['I1', '立体のバー'], ['I4', '細いバー'
 const TRKS = [['T0', 'なし'], ['T1', '線'], ['T2', '点']];
 const LUME = '#e6f0da', RED = '#d6362c';
 
-const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S', slot: 's12' };
+const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S', slot: 's12', subRing: 'line' };
 try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; if (!HCOL[state.hc]) state.hc = 'steel'; } catch (e) {}
 const $ = (id) => document.getElementById(id);
 function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
@@ -495,6 +495,8 @@ const SUBG = () => [0.43, 0.23];
 const SPLIT_R0 = 150, ONE_MAX = 40 * 1024;
 // 銘の大きさ (2026-12-21): 小 = これまでの大きさ
 const MEISZ = [['S', '小'], ['M', '中'], ['L', '大']], MEIK = { S: 1, M: 1.35, L: 1.75 };
+// インダイヤルの縁 (2026-12-22 ユーザー「選ぶ時の画面の点々が装飾として良い」): 線 = これまで、点々 = 線の外 0.252R に点線の輪を足す (48 本、12・3・6・9 時に対称)
+const SUBRINGS = [['line', '線'], ['dash', '線と点々']], DASH = { r: 0.252, w: 1.9, n: 48, on: 0.56 };
 const SAMPLE = { bat: 0.82, hr: 72, steps: 6420 };
 // 曜日・日付の字の大きさ: 時計の書体の絵は 曜日 20〜26px・日付 26〜33px だけなので、四捨五入して範囲に収める (時計の pfText と同じ)
 const pfSize = (px, day) => Math.min(day ? 26 : 33, Math.max(day ? 20 : 26, Math.round(px)));
@@ -583,7 +585,9 @@ function partsStatic(ctx, R, dk, lt) {
       ctx.strokeStyle = mix(lt, dk, 0.15); ctx.lineWidth = 1.1 * u; arcD(px, py, r * 0.91, -55, 55); ctx.stroke();
       for (let i = 0; i < 11; i++) tick(px, py, -55 + 11 * i, i % 5 ? r * 0.80 : r * 0.72, r * 0.91, (i % 5 ? 1.1 : 1.6) * u, mix(lt, dk, 0.15));
       ctx.strokeStyle = '#c7473f'; ctx.lineWidth = 3 * u; arcD(px, py, r * 0.96, -55, -33); ctx.stroke();
-      [[-55, '0'], [0, '50'], [55, '100']].forEach(([a, t]) => { const [x, y] = pol(px, py, r * 1.08, a); text(t, x, y, 0.05 * R, mix(lt, dk, 0.15)); });
+      // 数字 0.05R → 0.075R (2026-12-22 ユーザー「もう少し大きく」)。字の幅と高さの分だけ外へ逃がして扇に掛からないようにする
+      [[-55, '0'], [0, '50'], [55, '100']].forEach(([a, t]) => { const q = 0.075 * R; ctx.font = `600 ${Math.round(q)}px Cinzel, serif`;
+        const hw = ctx.measureText(t).width / 2, [x, y] = pol(px, py, r * 1.03 + hw * Math.abs(Math.sin(a * D2)) + q * 0.36 * Math.cos(a * D2), a); text(t, x, y, q, mix(lt, dk, 0.15)); });
       text('RESERVE', px, py + 0.09 * R, 0.042 * R, mix(lt, dk, 0.25));
     } else if (item === 'moon') {
       const A = MOON.A * R, y = MOON.y0 * R;
@@ -603,26 +607,31 @@ function partsStatic(ctx, R, dk, lt) {
       ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 0.8 * u;
       for (let q = r * 0.06; q < r * 0.96; q += r * 0.046) { ctx.beginPath(); ctx.arc(cx, cy, q, 0, 7); ctx.stroke(); }
       ctx.strokeStyle = mix(lt, dk, 0.2); ctx.lineWidth = 2.2 * u; ctx.beginPath(); ctx.arc(cx, cy, r, 0, 7); ctx.stroke();
+      if (state.subRing === 'dash') {              // 明るい地では暗い金属、暗い地では明るい金属
+        const lum = (0.299 * base[0] + 0.587 * base[1] + 0.114 * base[2]) / 255, st = 360 / DASH.n;
+        ctx.strokeStyle = lum > 0.45 ? mix(dk, '#000000', 0.45) : mix(lt, dk, 0.1); ctx.lineWidth = DASH.w * u; ctx.lineCap = 'butt';
+        for (let i = 0; i < DASH.n; i++) { arcD(cx, cy, DASH.r * R, (i - DASH.on / 2) * st, (i + DASH.on / 2) * st); ctx.stroke(); }
+      }
       const lab = { sSec: 'SEC', sBat: 'BATT', sHr: 'BPM', sStp: 'STEPS', sTz: tzOf()[2] }[item];
       if (item === 'sSec') {
         for (let i = 0; i < 60; i++) tick(cx, cy, i * 6, i % 5 ? r * 0.82 : r * 0.72, r * 0.91, (i % 5 ? 0.8 : 1.3) * u, ink);
-        [[0, '60'], [120, '20'], [240, '40']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.55, a); text(t, x, y, 0.19 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });
-        text(lab, cx, cy + r * 0.34, 0.15 * r, '#aeb4c0');
+        [[0, '60'], [120, '20'], [240, '40']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.50, a); text(t, x, y, 0.29 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });   // 数字 0.19r → 0.29r (2026-12-22)
+        text(lab, cx, cy + r * 0.40, 0.15 * r, '#aeb4c0');
       } else if (item === 'sTz') {                 // セカンドタイム: 12 時間の目盛、12・3・9 の数字、6 時の側に都市の名前
         // 2026-12-21 ユーザー「目盛がフルに入って見苦しい・都市名が小さすぎ」: 分の目盛をやめ 1 時間ごとの 12 本、都市名 0.15r → 0.24r
         for (let i = 0; i < 12; i++) tick(cx, cy, i * 30, r * 0.76, r * 0.91, 1.6 * u, ink);
-        [[0, '12'], [90, '3'], [270, '9']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.55, a); text(t, x, y, 0.19 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });
+        [[0, '12'], [90, '3'], [270, '9']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.54, a); text(t, x, y, 0.29 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });
         ctx.font = `600 ${Math.round(0.24 * r)}px Cinzel, serif`; const fit = Math.min(1, r * 1.30 / ctx.measureText(lab).width);
         text(lab, cx, cy + r * 0.42, 0.24 * r * fit, '#c4c9d3');
       } else if (item === 'sBat') {
         for (let i = 0; i < 11; i++) tick(cx, cy, -135 + 27 * i, i % 5 ? r * 0.82 : r * 0.74, r * 0.92, 1.2 * u, ink);
         ctx.strokeStyle = '#d6474d'; ctx.lineWidth = 3 * u; arcD(cx, cy, r * 0.88, -135, -81); ctx.stroke();
-        text('0', ...pol(cx, cy, r * 0.58, -125), 0.18 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500);
-        text('100', ...pol(cx, cy, r * 0.58, 125), 0.18 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500);
-        text(lab, cx, cy + r * 0.44, 0.15 * r, '#aeb4c0');
+        text('0', cx - r * 0.44, cy + r * 0.30, 0.27 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500);
+        text('100', cx + r * 0.39, cy + r * 0.30, 0.27 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500);
+        text(lab, cx, cy + r * 0.58, 0.15 * r, '#aeb4c0');
       } else {
         ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 3.6 * u; ctx.lineCap = 'round'; arcD(cx, cy, r * 0.84, -135, 135); ctx.stroke();
-        text(lab, cx, cy + r * 0.40, 0.15 * r, '#aeb4c0');
+        text(lab, cx, cy + r * 0.46, 0.15 * r, '#aeb4c0');
       }
     }
     ctx.restore();
@@ -680,7 +689,7 @@ function partsLive(ctx, R, now) {
       else {
         const hr = item === 'sHr', f = hr ? SAMPLE.hr / 200 : SAMPLE.steps / 10000;
         ctx.strokeStyle = hr ? '#e0505a' : mix(lt, '#e9c77d', 0.4); ctx.lineWidth = 3.6 * u; ctx.lineCap = 'round'; arcD(cx, cy, r * 0.84, -135, -135 + 270 * f); ctx.stroke();
-        text(hr ? String(SAMPLE.hr) : String(SAMPLE.steps), cx, cy - r * 0.06, r * (hr ? 0.46 : 0.32), '#f6f6f6', '"Roboto Condensed", sans-serif', 700);
+        text(hr ? String(SAMPLE.hr) : String(SAMPLE.steps), cx, cy - r * 0.06, r * (hr ? 0.64 : 0.44), '#f6f6f6', '"Roboto Condensed", sans-serif', 700);
       }
     }
   }
@@ -764,10 +773,10 @@ const PANES = {
   idx: [['idx', 'インデックス', IDXS], ['ic', '目盛と銘の色', [['same', '針と同じ']].concat(HCOLS)], ['trk', '分目盛', TRKS], 'mei', ['meiSz', '銘の大きさ', MEISZ]],
   rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS]],
   hand: [['hand', '針', HANDS], ['hc', '針の色', HCOLS], ['sec', '秒針', SECS]],
-  parts: SLOTS.map(([k, l, , list]) => [k, l + 'の部品', list]).concat([['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])], 'presets']),   // 選んだ場所の選択肢を見本のすぐ下に
+  parts: SLOTS.map(([k, l, , list]) => [k, l + 'の部品', list]).concat([['subRing', 'インダイヤルの縁 (全部に共通)', SUBRINGS], ['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])], 'presets']),   // 選んだ場所の選択肢を見本のすぐ下に
   more: [['size', '絵の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
 };
-const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
+const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'subRing', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
 const save = () => { try { localStorage.setItem('faceRich.state', JSON.stringify(state)); } catch (e) {} };
 function setKey(key, v) { state[key] = v; save(); paint(PIC_KEYS.includes(key) || (key === 'hc' && state.ic === 'same')); }
 function buildUI() {
@@ -829,6 +838,8 @@ async function paint(pic) {
   if ($('meiNote')) $('meiNote').hidden = !(state.mei && meiY() === null);
   const tzRow = document.querySelector('.chips[data-key="tz"]');   // 都市の行はセカンドタイムを置いた時だけ
   if (tzRow) { tzRow.parentElement.hidden = ![state.s12, state.s3, state.s6, state.s9].includes('sTz'); const q = tzQ(), hm = Math.abs(q) * 15; tzRow.parentElement.querySelector('b').textContent = `セカンドタイムの都市 (今は UTC${q < 0 ? '−' : '+'}${Math.floor(hm / 60)}:${String(hm % 60).padStart(2, '0')}。夏時間が切り替わったら送り直してください)`; }
+  const srRow = document.querySelector('.chips[data-key="subRing"]');   // 縁の行はインダイヤルを置いた時だけ
+  if (srRow) srRow.parentElement.hidden = !slotsUsed().some(([, v]) => SUBS.some(([k]) => k === v));
   if (!pic) return;
   const seq = ++bakeSeq;
   $('info').textContent = '絵を作っています…'; $('send').disabled = true; $('dial').classList.add('busy');

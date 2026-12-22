@@ -591,7 +591,7 @@ function partsStatic(ctx, R, dk, lt) {
       // 数字 0.05R → 0.075R (2026-12-22 ユーザー「もう少し大きく」)。字の幅と高さの分だけ外へ逃がして扇に掛からないようにする
       [[-55, '0'], [0, '50'], [55, '100']].forEach(([a, t]) => { const q = 0.075 * R; ctx.font = `600 ${Math.round(q)}px Cinzel, serif`;
         const hw = ctx.measureText(t).width / 2, [x, y] = pol(px, py, r * 1.03 + hw * Math.abs(Math.sin(a * D2)) + q * 0.36 * Math.cos(a * D2), a); text(t, x, y, q, mix(lt, dk, 0.15)); });
-      text(PRK[item][0], px, h === 6 ? py + 0.09 * R : -0.615 * R, 0.042 * R, mix(lt, dk, 0.25));   // 12 時は針の軸に隠れて読めないので「50」の上へ (2026-12-22)
+      text(PRK[item][0], px, py - 0.135 * R, 0.05 * R, mix(lt, dk, 0.15));   // 名前は扇の中 (2026-12-22 ユーザー)。針は時計がこの上に描く
     } else if (item === 'moon') {
       const A = MOON.A * R, y = MOON.y0 * R;
       ctx.restore(); ctx.save();

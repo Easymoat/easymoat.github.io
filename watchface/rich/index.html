@@ -793,7 +793,7 @@ const PANES = {
   idx: [['idx', 'インデックス', IDXS], ['ic', '目盛と銘の色', [['same', '針と同じ']].concat(HCOLS)], ['trk', '分目盛', TRKS], 'mei', ['meiSz', '銘の大きさ', MEISZ]],
   rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS]],
   hand: [['hand', '針', HANDS], ['hc', '針の色', HCOLS], ['sec', '秒針', SECS]],
-  parts: SLOTS.map(([k, l, , list]) => [k, l + 'の部品', list]).concat([['subRing', 'インダイヤルの縁 (全部に共通)', SUBRINGS], ['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])], 'presets']),   // 選んだ場所の選択肢を見本のすぐ下に
+  parts: [['subRing', 'インダイヤルの縁 (全部に共通)', SUBRINGS]].concat(SLOTS.map(([k, l, , list]) => [k, l + 'の部品', list]), [['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])], 'presets']),   // 選んだ場所の選択肢を見本のすぐ下に
   more: [['size', '絵の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
 };
 const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'subRing', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];

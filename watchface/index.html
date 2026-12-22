@@ -12,6 +12,8 @@
     --ground: #0E1116; --panel: #161A21; --panel-2: #1D222B; --line: #2A3140; --line-2: #3A4356;
     --ink: #E7EAF0; --ink-2: #C0C7D2; --ink-3: #A7AFBD;   /* 2026-09-30 読みやすさ: #A3ACBC / #8A93A3 から明るく */
     --accent: #F2B441; --accent-ink: #1A1200; --danger: #E5484D; --ok: #4CC38A;
+    /* 選択中の値は明るい無彩色の塗り 1 つ (2026-12-23 ユーザー決定、画面見直し 1-3 案 B)。琥珀 = 主ボタン・フォーカス・注意、緑 = 入っている・成功 */
+    --sel: #DDE1E8; --sel-ink: #0E1116;
     --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --watch: "Roboto", "Helvetica Neue", Arial, sans-serif;
@@ -216,7 +218,7 @@
   #syncbox .status { margin-top: 0; }   /* Upload to face and Delete face stay on one line */
   .photos { display: flex; gap: 10px; flex-wrap: wrap; }
   .photo { width: 64px; height: 64px; border-radius: 8px; border: 2px solid var(--line-2); background: #000 center/cover no-repeat; cursor: pointer; padding: 0; }
-  .photo.on { border-color: var(--accent); box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--accent); }
+  .photo.on { border-color: var(--sel); box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--sel); }
   .shelfbox { width: 100%; max-width: 1040px; gap: 14px; }
   .shelf { display: flex; flex-wrap: wrap; gap: 18px 22px; }
   .cap.onw { color: var(--accent); }
@@ -274,7 +276,7 @@
   .cb.units button { background: var(--panel-2); border: 2px solid var(--line-2); border-radius: 5px; padding: 3px 9px;
                      cursor: pointer; color: var(--ink); font: 13px var(--mono); white-space: nowrap; }
   .cb.units button:hover { border-color: var(--ink-2); }
-  .cb.units button.on { background: var(--ok); border-color: var(--ok); color: #05170c; }
+  .cb.units button.on { background: var(--sel); border-color: var(--sel); color: var(--sel-ink); }
   .cb.units.dpad { display: inline-grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(2, auto); gap: 3px; }
   .cb.units.dpad button { min-width: 30px; padding: 3px 0; text-align: center; }
   .cb.units.dpad button[data-d="up"],    .cb.units.dpad button[data-f="up"]    { grid-area: 1 / 2; }
@@ -289,7 +291,7 @@
   .mts .mt.off select, .mts .mt.off .pick { opacity: .35; }
   .mts .mvb { min-width: 34px; height: 22px; padding: 0 5px; border: 1px solid var(--line); border-radius: 5px;
               background: var(--bg-2); color: var(--ink-3); font: 12px var(--mono); cursor: pointer; }
-  .mts .mvb.on { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+  .mts .mvb.on { background: var(--sel); border-color: var(--sel); color: var(--sel-ink); }
   .mts .mdb { width: 24px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 5px;
               background: var(--panel-2); color: var(--ink-2); font-size: 14px; line-height: 1; cursor: pointer; }
   .mts .mt.off .mdb { opacity: .35; }
@@ -307,7 +309,7 @@
   .imgbox .cb { display: inline-flex; gap: 8px; flex-wrap: wrap; }
   .imgbox .cb button { background: var(--panel-2); border: 2px solid var(--ink-3); border-radius: 5px; padding: 3px 9px; cursor: pointer; color: var(--ink); font: 13px var(--mono); }
   .imgbox .cb button:hover { background: var(--line); border-color: var(--ink-2); }
-  .imgbox .cb button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+  .imgbox .cb button.on { background: var(--sel); color: var(--sel-ink); border-color: var(--sel); }
   .imgbox .cb button:disabled { opacity: .4; cursor: default; }
   .imgbox input[type=range] { width: 140px; vertical-align: middle; }
   .imgbox .verdict { font: 13px var(--mono); padding: 6px 8px; border-radius: 5px; background: var(--panel-2); }
@@ -370,7 +372,7 @@
   .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 5px; overflow: hidden; }
   .seg button { background: transparent; border: 0; padding: 5px 10px; cursor: pointer; color: var(--ink-2); border-right: 1px solid var(--line-2); }
   .seg button:last-child { border-right: 0; }
-  .seg button.on { background: var(--accent); color: var(--accent-ink); font-weight: 600; }
+  .seg button.on { background: var(--sel); color: var(--sel-ink); font-weight: 600; }
   .swatches { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .swatches.off { opacity: .35; pointer-events: none; }   /* 全周でない円は塗れない */
   #bgpick, #imgfill, .swatches .pick { width: 34px; height: 26px; padding: 0 2px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--panel-2); cursor: pointer; }
@@ -476,7 +478,7 @@
   .qfold .arr { display: inline-block; width: 1em; font-size: 16px; transition: transform .15s; }
   .qfold[aria-expanded="false"] .arr { transform: rotate(-90deg); }
   #qparts label { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
-  #qparts label.sel { border-color: var(--accent); }
+  #qparts label.sel { border-color: var(--sel); background: var(--panel-2); }
   #qparts input { width: 22px; height: 22px; flex: 0 0 auto; }
   #qparts .nm { flex: 1 1 auto; }
   #qparts .qswap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 6px 34px; }
@@ -595,7 +597,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-23 00:09</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-23 06:42</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>

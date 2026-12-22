@@ -52,6 +52,7 @@
   /* Tiers 2 and 3 are not boxes: just a dividing line above each, then the heading */
   .imgbox.box, .shelfbox.box { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 22px 0 0; }
   .box > .tier { margin: 0 0 2px; }
+  aside > .tier { margin: 0; }   /* 左の Parts の題は中央の Layout / Dial と同じ字 (番号なし、2026-12-22 ユーザー指示) */
   .tier .num { font: 600 14px var(--mono); color: var(--accent); }
   .tier .name { font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
   .tier .what { font-size: 13px; color: var(--ink-3); }
@@ -584,7 +585,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 21:28</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 21:52</span>
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
@@ -630,7 +631,7 @@
     </div>
   </div>
   <aside class="left">
-    <div class="group"><span class="lbl">Parts</span></div>
+    <div class="tier"><span class="name">Parts</span></div>
     <div class="group"><span class="lbl">Clock</span><div class="parts" id="parts-clock"></div></div>
     <div class="group"><span class="lbl">Hands</span><div class="parts" id="parts-hands"></div></div>
     <div class="group"><span class="lbl">Rim</span><div class="parts" id="parts-rim"></div></div>
@@ -797,7 +798,7 @@
       <div class="ctl" title="What a long press on a weather part opens. In face = the dial redraws as a detail screen (now / hourly / daily). Garmin = the watch's own weather screen (scrolls freely, no time limit, Garmin's own look).">Long press on weather <span class="cb units" id="wxdetail"></span></div></div>
     <div class="group"><span class="lbl">Markets <span id="pcnt-mkt" class="cnt pcnt"></span></span><div class="parts" id="parts-mkt"></div></div>
     <div class="group"><span class="lbl">Sports <span id="pcnt-bb" class="cnt pcnt"></span></span><div class="parts" id="parts-bb"></div></div>
-    <div class="group" title="Sun, tides, air, calendar: the server works these out and the watch just shows them."><span class="lbl">Sun, Tides &amp; Dates</span><div class="parts" id="parts-sv"></div></div>
+    <div class="group" title="Sun, tides, calendar: the server works these out and the watch just shows them."><span class="lbl">Sun, Tides &amp; Dates</span><div class="parts" id="parts-sv"></div></div>
     <div class="group" title="Text height in px on a 454 dial: S / M / L. Sent to the watch with the layout."><span class="lbl">Text size (px)</span><div class="ctl"><span class="pxs" id="tx"></span></div></div>
     <div class="group" title="Icon height in px on a 454 dial: S / M / L. Independent of the text size — use it to balance the look on devices whose text is fixed to S/M/L."><span class="lbl">Icon size (px)</span><div class="ctl"><span class="pxs" id="ic"></span><span class="stp" title="Move every icon up or down against the numbers (px on a 454 dial, + is down)."><span class="sml" title="Move every icon up or down against the numbers">Up&#8597;</span><button class="step" type="button" id="iodn">&minus;</button><input type="number" id="io" min="-20" max="20"><button class="step" type="button" id="ioup">+</button></span></div></div>
     <div class="group" title="Clock height in px on a 454 dial: S / M / L."><span class="lbl">Time size (px)</span><div class="ctl"><span class="pxs" id="tm"></span></div></div>
@@ -918,7 +919,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=e41689f1';
+  const src = (l) => 'lang/' + l + '.js?v=ea5db1c3';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -1549,8 +1550,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     4: { nm: 'Day length', sm: '11h18m', ic: 'daylen', tip: 'Hours of daylight today.' },
     5: { nm: 'Next tide', sm: 'H 14:05 1.6m', ic: 'wave', st: true, tip: 'The next high (H) or low (L) tide at the station you pick. Japan and USA stations.' },
     6: { nm: "Today's tides", sm: 'H14:05 L20:12', ic: 'wave', st: true, tip: 'The high and low tides from 2 hours ago to 22 hours ahead at the station you pick, in time order — at night it already shows tomorrow\'s.' },
-    7: { nm: 'Air quality', sm: 'AQI 42 Good', ic: 'leaf', tip: 'Air quality index (US AQI) at the place your watch last reported. Yellow above 50, red above 150.' },
-    8: { nm: 'UV index', sm: 'UV 6 High', ic: 'uv', tip: 'UV index now. Yellow from 3, red from 8.' },
+    7: { nm: 'Air quality', sm: 'AQI 42 Good', ic: 'leaf', wx: true, tip: 'Air quality index (US AQI) at the place your watch last reported. Yellow above 50, red above 150.' },
+    8: { nm: 'UV index', sm: 'UV 6 High', ic: 'uv', wx: true, tip: 'UV index now. Yellow from 3, red from 8.' },
     9: { nm: 'Next economic event', sm: 'FOMC 14:00', ic: 'calendar', cc: true, tip: 'The next high-impact economic event (rate decisions, jobs, CPI) within 3 days, in your local time. Pick a country or any.' },
     10: { nm: 'Countdown', sm: 'Race 12d', ic: 'flag', cd: true, tip: 'Days until a date you set, with a short label.' },
     11: { nm: 'Week number', sm: 'W42', ic: 'week', tip: 'ISO week number of the year.' },
@@ -1563,7 +1564,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const svSlot = (t) => (t === 49 ? 10 : 12);            // 番号の枠 (台帳): 80 は 13 番目 (9 番目は Arrange)、49 は 11 番目 (9・10 番目は幅と高さ)
   const svIdx = (e) => { const v = Number(e[svSlot(e[0])]); return (Number.isInteger(v) && v >= 0 && v < SV_MAX) ? v : 0; };
   const svOf = (e) => (st.sv || [])[svIdx(e)] || null;
-  const svKind = (e) => SV_KINDS[(svOf(e) || {}).k] || { nm: 'Server part', sm: '--', ic: null, tip: 'This part has lost its setting. Delete it and pick the part again from Sun, Tides & Dates.' };   // 設定が無い = 勝手に別の種類にしない (QC)
+  const svKind = (e) => SV_KINDS[(svOf(e) || {}).k] || { nm: 'Server part', sm: '--', ic: null, tip: 'This part has lost its setting. Delete it and pick the part again.' };   // 設定が無い = 勝手に別の種類にしない (QC)
   const svClean = (v) => (v && SV_KINDS[Number(v.k)]) ? { k: Number(v.k), p: Object.assign({}, (v.p && typeof v.p === 'object') ? v.p : {}) } : null;
   const svUsed = () => new Set(st.el.filter((x) => isSvUser(x[0])).map(svIdx));
   // 共有・Marketplace の面は潮の駅を落として届く (publicSv)。取り込んだ人に知らせる (2026-10-25 ユーザー決定)
@@ -2702,7 +2703,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const PV_OFF = new Set();
   try { (JSON.parse(localStorage.getItem(PV_KEY) || '[]') || []).forEach((g) => PV_OFF.add(g)); } catch (e) {}
   const savePv = () => { try { localStorage.setItem(PV_KEY, JSON.stringify([...PV_OFF])); } catch (e) {} };
-  const hiddenInPreview = (t) => { const d = TYPES[t]; return !!(d && PV_OFF.has(d.grp)); };
+  const hiddenInPreview = (t, e) => { const d = TYPES[t]; return !!(d && PV_OFF.has((e && isSv(t) && svKind(e).wx) ? 'wx' : d.grp)); };   // Air quality / UV index (部品 80) は Weather の目に従う
   function setupFolds() {
     try { localStorage.removeItem(FOLD_KEY); } catch (e) { console.warn('[folds]', e); }   // 開閉はもう覚えない (前の版が残した控えを消す)。swallow はまだ作られていない位置なので直に書く
     document.querySelectorAll('aside.left .group, aside.right .group').forEach((gp) => {
@@ -2887,7 +2888,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     p.innerHTML = `<span class="ico">${ICONS[k.ic] ? ICONS[k.ic]('#1D222B') : ''}</span><span class="nm">${k.nm}</span><span class="hint">80</span>`;
     p.dataset.tip = k.tip;
     p.addEventListener('pointerdown', (ev) => startPaletteDrag(ev, +key));
-    $('parts-sv').appendChild(p);
+    // Air quality と UV index は天気の仲間なので左の Weather に並べる (2026-12-22 ユーザー指示)。面の中身は今までどおり部品 80 + 種類。Moon age の前に入れる
+    if (k.wx) { const wx = $('parts-wx'), moon = wx.querySelector('.part[data-t="26"]'); if (moon) wx.insertBefore(p, moon); else wx.appendChild(p); }
+    else $('parts-sv').appendChild(p);
   }
   // Markets の並びを Stock / Stock % にする。
   // 価格は TYPES のループ、変化率はその後のループで作るので、作ったあとに並べ替える。
@@ -3040,7 +3043,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       stage.insertAdjacentHTML('beforeend', g);
     }
     JOINS = lineJoins(st.el);
-    elOrder(st.el).forEach(([e, i]) => { if (!hiddenInPreview(e[0])) stage.appendChild(makeEl(e, i, k)); });
+    elOrder(st.el).forEach(([e, i]) => { if (!hiddenInPreview(e[0], e)) stage.appendChild(makeEl(e, i, k)); });
     positionAll();
     if (!hiddenInPreview(70)) insertJoints(stage, '', JOINS.arcs, d, k);   // 線の角の R (角ごとに、後から描く線の直後)
     $('empty').hidden = st.el.length > 0;
@@ -3822,7 +3825,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (st.el.length) { const hd = document.createElement('div'); hd.className = 'li hd'; hd.innerHTML = `<span class="dot" style="visibility:hidden"></span>Part<span class="xy">X, Y</span>`; l.appendChild(hd); }
     st.el.forEach((e, i) => {
       const li = document.createElement('div'); li.className = 'li' + (isSel(i) ? ' on' : '');
-      li.innerHTML = `<span class="dot" style="background:${colOf(e[5])}"></span>${TYPES[e[0]]?.name || e[0]}<span class="xy">${e[1]},${e[2]}</span>`;
+      li.innerHTML = `<span class="dot" style="background:${colOf(e[5])}"></span>${isSv(e[0]) ? svKind(e).nm : (TYPES[e[0]]?.name || e[0])}<span class="xy">${e[1]},${e[2]}</span>`;   // 部品 80 は種類の名前で (一覧が全部「Sun & dates」になり、Air quality と見分けられなかった)
       li.addEventListener('click', (ev) => { setSel(i, addKey(ev)); render(); });
       l.appendChild(li);
     });
@@ -4588,7 +4591,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       }
       st.el.push(c);
     });
-    if (svFull) limitNotice(`A dial holds ${SV_MAX} Sun, Tides & Dates parts, so ${svFull === 1 ? 'one' : svFull} could not be copied.`);
+    if (svFull) limitNotice(`A dial holds ${SV_MAX} sun, tide, air and date parts in total, so ${svFull === 1 ? 'one' : svFull} could not be copied.`);
     if (st.el.length === start) return false;
     selSet.clear(); for (let i = start; i < st.el.length; i++) selSet.add(i); sel = st.el.length - 1; commit();
     return true;
@@ -4775,7 +4778,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       return { err: `All ${GAME_SLOTS} games already have a ${status ? 'status' : 'score'} on this dial — the watch follows ${GAME_SLOTS} games. Take one off first to add another.` };
     }
     if (PAL_SV[key] || key === 49) {
-      if (st.el.filter((e) => isSvUser(e[0])).length >= SV_MAX) return { err: `This dial already has ${SV_MAX} of these parts — the watch holds ${SV_MAX}. Take one off first to add another.` };
+      if (st.el.filter((e) => isSvUser(e[0])).length >= SV_MAX) return { err: `This dial already has ${SV_MAX} sun, tide, air and date parts — the watch holds ${SV_MAX} in total. Take one off first to add another.` };
       return {};
     }
     return {};

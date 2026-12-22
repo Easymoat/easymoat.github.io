@@ -26,6 +26,14 @@
   .tier #shelfcount2 { font-size: 13px; }   /* 4 Collection の見出しにも数 (2026-12-06 ユーザー指示) */
   header .spacer { flex: 1; }
   #lang { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
+  /* 上の Help と The Face の入手先 (2026-12-22 画面見直し 1-7: 編集画面から案内へ行く道が無かった) */
+  header .hlink { color: var(--ink-2); font-size: 13px; align-self: center; text-decoration: none; white-space: nowrap; }
+  header .hlink:hover { color: var(--ink); text-decoration: underline; }
+  body.adminonly header .hlink { display: none; }
+  @media (max-width: 760px) { header { flex-wrap: wrap; row-gap: 6px; } }
+  /* 保存した数は Collection への近道 (1-1) */
+  #shelfcount { cursor: pointer; } #shelfcount:not(:empty)::after { content: ' \2193'; }
+  #empty .btn { margin: 6px 4px 0; }
   :lang(ja) .muted, :lang(ja) .what, :lang(ja) #tip, :lang(zh) .muted, :lang(zh) .what, :lang(zh) #tip { line-break: strict; }
   /* 上のバーのサインイン (2026-11-22): 状態と入力を 1 行に細く */
   #hsign { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; font-size: 13px; color: var(--ink-2); align-self: center; white-space: nowrap; }
@@ -569,8 +577,10 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-20 15:15</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 20:18</span>
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
+  <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
+  <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
 <div id="adminpage" hidden>
@@ -638,7 +648,7 @@
     </div>
     <div class="dialbar top dialsec">
       <div class="grp"><div class="tier"><span class="num">2</span><span class="name">Dial</span><span class="what">Move the parts and the picture here</span></div>
-        <div class="ctl"><button class="btn" id="undo" disabled title="Undo the last change to the dial (⌘Z / Ctrl+Z). Parts, colors, sizes and the background — not the image.">Undo</button><button class="btn" id="redo" disabled title="Put back what Undo took away (⇧⌘Z / Ctrl+Y)">Redo</button><button class="btn danger" id="reset" title="Empty the dial: every part, the background and the text / icon sizes go back to the start. Units and the grid stay. Undo puts it back.">Clear dial</button><span class="vsep"></span><button class="btn" id="imgparts" title="Hide the parts on the dial while you frame the picture. Only this view — nothing is saved.">Hide parts</button><button class="btn" id="imghide" title="Hide the picture on the dial. Only this view — nothing is saved.">Hide image</button><span class="vsep"></span><span class="sub"><span class="muted">Grid</span><select id="grid" title="Also the step for the - / + buttons. Pick a fine grid to place thin double lines close together."><option value="5">200 × 200 (5)</option><option value="10">100 × 100 (10)</option><option value="25">40 × 40 (25)</option><option value="50" selected>20 × 20 (50)</option><option value="100">10 × 10 (100)</option></select><label><input type="checkbox" id="showgrid" checked> show</label><span class="cb units" id="gridcol" title="Grid color. Bright is easier to see on a black or dark dial."></span></span><span class="sub"><span class="muted">Background</span><input type="color" id="bgpick" title="Pick any background color (sent to the watch as bg)" value="#000000"><span class="swatches" id="bgsw" title="Recently used colors"></span></span><span class="sub"><span class="muted">Selected</span><span class="cb units" id="selcol" title="Color of the dashed frame around the part you picked. Bright is easier to see on a dark dial; Dim keeps it out of the way while you judge the design."></span></span><span class="sub" id="shelfsaverow" style="align-items:center;gap:10px"><input type="text" id="shelfname" placeholder="Name (optional)" style="width:150px"><button class="btn primary" id="shelfsave">Save to collection</button><span class="muted" id="shelfcount"></span></span></div>
+        <div class="ctl"><button class="btn" id="undo" disabled title="Undo the last change to the dial (⌘Z / Ctrl+Z). Parts, colors, sizes and the background — not the image.">Undo</button><button class="btn" id="redo" disabled title="Put back what Undo took away (⇧⌘Z / Ctrl+Y)">Redo</button><button class="btn danger" id="reset" title="Empty the dial: every part, the background and the text / icon sizes go back to the start. Units and the grid stay. Undo puts it back.">Clear dial</button><span class="vsep"></span><button class="btn" id="imgparts" title="Hide the parts on the dial while you frame the picture. Only this view — nothing is saved.">Hide parts</button><button class="btn" id="imghide" title="Hide the picture on the dial. Only this view — nothing is saved.">Hide image</button><span class="vsep"></span><span class="sub"><span class="muted">Grid</span><select id="grid" title="Also the step for the - / + buttons. Pick a fine grid to place thin double lines close together."><option value="5">200 × 200 (5)</option><option value="10">100 × 100 (10)</option><option value="25">40 × 40 (25)</option><option value="50" selected>20 × 20 (50)</option><option value="100">10 × 10 (100)</option></select><label><input type="checkbox" id="showgrid" checked> show</label><span class="cb units" id="gridcol" title="Grid color. Bright is easier to see on a black or dark dial."></span></span><span class="sub"><span class="muted">Background</span><input type="color" id="bgpick" title="Pick any background color (sent to the watch as bg)" value="#000000"><span class="swatches" id="bgsw" title="Recently used colors"></span></span><span class="sub"><span class="muted">Selected</span><span class="cb units" id="selcol" title="Color of the dashed frame around the part you picked. Bright is easier to see on a dark dial; Dim keeps it out of the way while you judge the design."></span></span><span class="sub" id="shelfsaverow" style="align-items:center;gap:10px"><input type="text" id="shelfname" placeholder="Name (optional)" style="width:150px"><button class="btn primary" id="shelfsave">Save to collection</button><span class="muted" id="shelfcount" title="How many dials are saved. Click to go down to Collection."></span></span></div>
         <div class="status" id="facestatus"></div>
         <div class="qonly" id="qsend"><div class="status" id="qstat"></div><div class="qsendrow" id="qsendrow" hidden><button class="btn primary" id="qtowatch">To watch</button><span class="muted" id="qsendwhat"></span></div></div>
       </div>
@@ -661,7 +671,7 @@
       <div class="qhd qpartshd"><button type="button" class="qfold" id="qpartsfold" aria-expanded="true"><span class="arr">&#9662;</span> <span class="lbl">Parts on the dial</span></button><span class="muted" id="qpartsnote">Off = taken off the dial, kept for later</span></div>
       <div id="qparts"></div>
     </div>
-    <div class="empty" id="empty" hidden>Empty dial. Drag a part from the left, or load a preset below.</div>
+    <div class="empty" id="empty" hidden>Empty dial. Drag a part from the left, or start from one of these:<div><button class="btn" id="empty-lobby">Start from Lobby</button><button class="btn" id="empty-min">Start from Minimal</button></div></div>
     <div class="imgbox box">
       <div class="tier"><span class="num">3</span><span class="name">Image</span><span class="what">Pick a photo and frame it for the dial</span></div>
       <div class="cols">
@@ -900,7 +910,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=4261c973';
+  const src = (l) => 'lang/' + l + '.js?v=ea49263e';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3902,6 +3912,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const none = !e || !idx.length;          // nothing selected: the controls stay visible but disabled
     if (none) { e = [11, 0, 0, 0, 1, -1, 0]; idx = []; }
     const all = none ? [e] : idx.map((i) => st.el[i]), multi = all.length > 1;
+    const oneFree = !none && !multi && !(TYPES[all[0][0]] && TYPES[all[0][0]].dial);   // 動かせる部品を 1 つだけ選んでいる = Align は「文字盤の真ん中へ」になる
     const def = TYPES[e[0]];
     const same = (k) => all.every((x) => x[k] === e[k]);   // highlight a value only when every selected element has it
     const seg = (label, vals, cur, key, base, off) => { base = base || 0; return `<div class="field${off ? ' off' : ''}"><span>${label}</span><span class="seg" data-key="${key}">${vals.map((v, i) => `<button class="${!off && i + base === cur ? 'on' : ''}" data-v="${i + base}" ${off ? 'disabled' : ''}>${v}</button>`).join('')}</span></div>`; };
@@ -3933,7 +3944,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const allRim = !none && all.every((x) => TYPES[x[0]] && TYPES[x[0]].dial);   // 縁 2026-09-21 / 針 2026-09-21
     const allAna = !none && all.every((x) => isAnalog(x[0]));   // アナログ時計: 大きさ (針の太さ) は使うが、そろえ方とアイコンは使わない
     box.innerHTML = `
-      <div style="font-weight:600;margin-bottom:8px">${none ? '<span class="muted" style="font-weight:400">No part selected — click one on the dial (Shift+click for several)</span>' : multi ? `${all.length} elements <span class="kbd">changes apply to all</span>` : `${isSv(e[0]) ? svKind(e).nm : def.name} <span class="kbd">type ${e[0]}</span>`}</div>
+      <div style="font-weight:600;margin-bottom:8px">${none ? '<span class="muted" style="font-weight:400">No part selected — click one on the dial (Shift+click for several)</span>' : multi ? `${all.length} elements <span class="kbd">changes apply to all</span>` : `<span data-type="${e[0]}">${isSv(e[0]) ? svKind(e).nm : def.name}</span>`}</div>
       <div class="group">
         ${`<div class="field"><span>X</span><input type="number" id="fx" min="0" max="1000" step="${st.grid}" value="${none || multi ? '' : e[1]}" ${multi ? 'disabled title="Several parts selected: drag or use the arrow keys to move them together"' : ''}></div>`}
         ${`<div class="field"><span>Y</span><input type="number" id="fy" min="0" max="1000" step="${st.grid}" value="${none || multi ? '' : e[2]}" ${multi ? 'disabled' : ''}></div>`}
@@ -3960,8 +3971,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         <div class="field"><span>Color</span><span class="swatches simple"><input type="color" class="pick" id="fpick" value="${colOf(e[5])}" title="Pick any color — recent ones stay next to it">${
           (same(5) && e[5] >= 0 && e[5] < PC_BASE ? [e[5]] : []).concat(shownColors(e[5]).reverse()).map((i) => `<button class="sw ${same(5) && i === e[5] ? 'on' : ''}" data-c="${i}" title="${colOf(i).toUpperCase()}" style="background:${colOf(i)}"></button>`).join('')
         }</span></div>
-        <div class="field" title="Line the selected parts up on the one you clicked last (the highlighted row in the list). Rim and hands cannot move, so picking one of them lines everything up on the middle of the dial."><span>Align</span><span class="cb units" id="falign"><button type="button" data-v="x" ${multi ? '' : 'disabled'}>Same X &#8597;</button><button type="button" data-v="y" ${multi ? '' : 'disabled'}>Same Y &#8596;</button></span></div>
-        <div class="field"><button class="btn" id="tofront" title="Draw this part over the others (last in the list)">Front</button><button class="btn" id="toback" title="Draw this part under the others (first in the list)">Back</button><button class="btn" id="dup">Duplicate</button><span class="muted">Flip</span><span class="cb units dpad" id="flipdir" title="Mirror the selected shapes onto the next side: the copy lands beside what you picked, so Duplicate then Flip makes a symmetric pair. Diagonals swap direction and arcs mirror.">${
+        <div class="field" title="Line the selected parts up on the one you clicked last (the highlighted row in the list). Rim and hands cannot move, so picking one of them lines everything up on the middle of the dial. With one part selected, the buttons put it on the middle of the dial instead."><span>Align</span><span class="cb units" id="falign"><button type="button" data-v="x" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center X' : 'Same X'} &#8597;</button><button type="button" data-v="y" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center Y' : 'Same Y'} &#8596;</button></span></div>
+        <div class="field"><button class="btn" id="tofront" title="Draw this part over the others (last in the list)">Front</button><span class="cb units" id="zstep"><button type="button" data-z="1" title="One step toward the front">&#9650;</button><button type="button" data-z="-1" title="One step toward the back">&#9660;</button></span><button class="btn" id="toback" title="Draw this part under the others (first in the list)">Back</button><button class="btn" id="dup">Duplicate</button><span class="muted">Flip</span><span class="cb units dpad" id="flipdir" title="Mirror the selected shapes onto the next side: the copy lands beside what you picked, so Duplicate then Flip makes a symmetric pair. Diagonals swap direction and arcs mirror.">${
           ['up', 'left', 'down', 'right'].map((d, i) => `<button type="button" data-f="${d}" ${shapeSel ? '' : 'disabled'}>${['&#8593;', '&#8592;', '&#8595;', '&#8594;'][i]}</button>`).join('')
         }</span><button class="btn danger" id="del">Remove</button></div>
         <div class="brk"></div>
@@ -4161,9 +4172,15 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       if (k === 2) { x[2] = clamp(c); return; }
       const w = boxW(i); x[1] = clamp(x[3] === 1 ? c - w / 2 : x[3] === 2 ? c + w / 2 : c); };
     const bindAlign = () => document.querySelectorAll('#falign button').forEach((b) => b.addEventListener('click', () => {
-      const idxs = selIdx(); if (idxs.length < 2) return;
+      const idxs = selIdx(); if (!idxs.length) return;
       const k = b.dataset.v === 'x' ? 1 : 2;
       const isFixed = (i) => !!(TYPES[st.el[i][0]] && TYPES[st.el[i][0]].dial);
+      if (idxs.length === 1) {   // 1 つだけ = 文字盤の真ん中へ (Center X / Center Y、2026-12-22 画面見直し 1-10)。箱の中心を 500 に合わせる
+        const i = idxs[0], x = st.el[i]; if (isFixed(i)) return;
+        if (k === 2) x[2] = 500;
+        else x[1] = (isLine(x[0]) ? x[3] === 0 : edgeKind(i) === 0) ? 500 : clamp(x[1] + 500 - edgeOf(i, 0));
+        commit(); return;
+      }
       const move = idxs.filter((i) => !isFixed(i));
       if (!move.length) return;                   // 縁・針だけ: すでに真ん中にある
       const useDial = move.length !== idxs.length;   // 縁・針が混じっている = 盤面の真ん中にそろえる
@@ -4202,7 +4219,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const dupBtn = $('dup');
     if (dupBtn && !none) {   // 選んでいる部品を全部複製する。いくつ増えるかをボタンに出す。
       dupBtn.textContent = multi ? `Duplicate ${all.length}` : 'Duplicate';
-      dupBtn.title = multi ? `Copy all ${all.length} selected parts, one grid step down` : 'Copy this part, one grid step down';
+      dupBtn.title = multi ? `Copy all ${all.length} selected parts, one grid step down (⌘D / Ctrl+D)` : 'Copy this part, one grid step down (⌘D / Ctrl+D)';
     }
     if (dupBtn && all.every((x) => TYPES[x[0]] && TYPES[x[0]].dial)) {   // 縁・針は同じものを 2 つ置いても意味がない
       dupBtn.disabled = true; dupBtn.title = 'Rim and hands are drawn over the whole dial — a copy would land exactly on top.';
@@ -4250,6 +4267,18 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     };
     box.querySelectorAll('#flipdir button').forEach((b) => b.addEventListener('click', () => flip(b.dataset.f)));
     $('tofront').addEventListener('click', () => moveZ(true));
+    // 1 段ずつ手前 / 奥へ (2026-12-22 画面見直し 1-10)。選んだ物どうしの順は保ち、隣が選んだ物なら追い越さない
+    box.querySelectorAll('#zstep button').forEach((b) => b.addEventListener('click', () => {
+      const up = b.dataset.z === '1', idxs = selIdx(); if (!idxs.length) return;
+      const picked = new Set(idxs.map((k) => st.el[k])); let moved = false;
+      for (const k of (up ? idxs.slice().reverse() : idxs)) {
+        const j = up ? k + 1 : k - 1; if (j < 0 || j >= st.el.length || picked.has(st.el[j])) continue;
+        const t = st.el[k]; st.el[k] = st.el[j]; st.el[j] = t; moved = true;
+      }
+      if (!moved) return;
+      selSet.clear(); st.el.forEach((x, k) => { if (picked.has(x)) selSet.add(k); }); sel = [...selSet].pop();
+      commit();
+    }));
     $('toback').addEventListener('click', () => moveZ(false));
     lockInspHeight();
     const fx = $('fx'), fy = $('fy');
@@ -4459,24 +4488,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       const v = Number(b.dataset.v);
       each((x) => { if (isGolfName(x[0])) { setGolfShow(x, v); return; } if (isCrew(x[0])) crewNorm(x); if (hasIconOf(x)) { x[6] = (x[6] & ~3) | v; } });   // 絵があるかの判定は 1 か所 (hasIconOf)。以前は TYPES の icon だけで、サーバ部品と世界時計の Icon only / Value only が効かなかった (2026-10-24)
     }));
-    $('dup').addEventListener('click', () => {   // copies of every selected element, one grid step down, and the copies become the selection
-      const add = loadOf(all);
-      if (loadOf(st.el) + add > LOAD_MAX) {
-        return setStatus('shelfstatus', `That would be load ${fmtLoad(loadOf(st.el) + add)} — the watch holds ${LOAD_MAX}. Remove some parts first (lines and shapes cost almost nothing).`, 'err');
-      }
-      const start = st.el.length; let svFull = 0;
-      all.forEach((x) => {
-        const c = x.slice(); c[2] = clamp(c[2] + st.grid);
-        const src = isSvUser(x[0]) ? svOf(x) : null;
-        if (src) {   // サーバ部品の写しは設定も複製して別の番号にする (写しを変えても元は変わらない、ユーザー決定 2026-10-24)。設定を失った部品はそのまま写す
-          const i = svNew(src.k);
-          if (i < 0) { svFull++; return; }
-          const a = st.sv.slice(); a[i] = { k: a[i].k, p: Object.assign({}, src.p) }; st.sv = a; c[svSlot(x[0])] = i;
-        }
-        st.el.push(c);
-      });
-      if (svFull) limitNotice(`A dial holds ${SV_MAX} Sun, Tides & Dates parts, so ${svFull === 1 ? 'one' : svFull} could not be copied.`);
-      selSet.clear(); for (let i = start; i < st.el.length; i++) selSet.add(i); sel = st.el.length - 1; commit(); });
+    $('dup').addEventListener('click', () => addCopies(all.map(clipItem), st.grid));   // copies of every selected element, one grid step down, and the copies become the selection
     $('del').addEventListener('click', () => { removeSelected(); commit(); });
     // Quick editor で残す欄の印 (大きさ・色・銘柄・試合・選手・Crew・文字)。見出しの文字で決める
     box.querySelectorAll('.field').forEach((f) => {
@@ -4488,6 +4500,33 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       box.querySelectorAll('.field.qk').forEach((f) => { if (((f.querySelector('span') || {}).textContent || '').trim() === 'Size') f.classList.remove('qk'); });
   }
   // 外した縁 (Rim) の色・太さ・数字・寄せ・メーターの組を覚えておき、次に置く縁へ引き継ぐ (2026-10-24、針と同じく入れ替えで色が白に戻る不具合。縁は 2 枚重ねられるので「外して別の縁を置く」流れで効く)
+  // 写しを置く (Duplicate ボタン・⌘D・⌘C → ⌘V、2026-12-22 画面見直し 1-9)。写しは dy だけ下へ置き、写しが選択になる。
+  //   サーバ部品の写しは設定も複製して別の番号にする (写しを変えても元は変わらない、ユーザー決定 2026-10-24)。設定を失った部品はそのまま写す。
+  //   控え (clipItem) は設定ごと持つので、元を消した後の貼り付けでも設定が付く。
+  const clipItem = (x) => { const src = isSvUser(x[0]) ? svOf(x) : null; return { e: x.slice(), sv: src ? { k: src.k, p: Object.assign({}, src.p) } : null }; };
+  function addCopies(items, dy) {
+    if (!items.length) return false;
+    const add = loadOf(items.map((it) => it.e));
+    if (loadOf(st.el) + add > LOAD_MAX) {
+      saySave(`That would be load ${fmtLoad(loadOf(st.el) + add)} — the watch holds ${LOAD_MAX}. Remove some parts first (lines and shapes cost almost nothing).`, 'err');
+      return false;
+    }
+    const start = st.el.length; let svFull = 0;
+    items.forEach((it) => {
+      const c = it.e.slice(); c[2] = clamp(c[2] + dy);
+      if (it.sv) {
+        const i = svNew(it.sv.k);
+        if (i < 0) { svFull++; return; }
+        const a = st.sv.slice(); a[i] = { k: a[i].k, p: Object.assign({}, it.sv.p) }; st.sv = a; c[svSlot(c[0])] = i;
+      }
+      st.el.push(c);
+    });
+    if (svFull) limitNotice(`A dial holds ${SV_MAX} Sun, Tides & Dates parts, so ${svFull === 1 ? 'one' : svFull} could not be copied.`);
+    if (st.el.length === start) return false;
+    selSet.clear(); for (let i = start; i < st.el.length; i++) selSet.add(i); sel = st.el.length - 1; commit();
+    return true;
+  }
+  let CLIP = null;   // ⌘C の控え { items, n }。このページの中だけで、ほかのタブやアプリへは渡さない
   let RIM_MEM = null;
   const rimRemember = (e) => { if (e && TYPES[e[0]] && TYPES[e[0]].dial && TYPES[e[0]].grp === 'rim') RIM_MEM = { at: Date.now(), e: e.slice() }; };
   const rimClearMem = () => { RIM_MEM = null; };
@@ -4601,6 +4640,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   function startMove(ev, i) {
     ev.preventDefault(); ev.stopPropagation();
     const dial = TYPES[st.el[i] && st.el[i][0]] && TYPES[st.el[i][0]].dial;
+    try { const g = window.getSelection(); if (g && !g.isCollapsed) g.removeAllRanges(); } catch (e) { swallow('clearTextSel')(e); }   // 部品を押したら画面の文字の選択は外す (残っていると ⌘C が文字のコピーになり、部品をコピーできない)
     if (dial) { setSel(i, addKey(ev)); render(); return; }   // whole-dial parts stay centred
     if (addKey(ev)) { setSel(i, true); render(); return; }   // add / remove from the selection, no drag
     if (!isSel(i)) setSel(i, false); else sel = i;           // clicking a selected element keeps the group
@@ -4770,7 +4810,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     }
     if (drag.fromPalette && !p.inside && drag.moved) { st.el.splice(drag.i, 1); clearSel(); }
     else if (drag.fromPalette && !drag.moved) { e[1] = 500; e[2] = 500; }
-    else if (e) { drag.items.forEach((it) => { const x = st.el[it.i]; if (x) { x[1] = snap(x[1]); x[2] = snap(x[2]); } }); }
+    else if (e && drag.moved) { drag.items.forEach((it) => { const x = st.el[it.i]; if (x) { x[1] = snap(x[1]); x[2] = snap(x[2]); } }); }   // 動かしていないクリックでは位置を変えない (X 欄や Center X で目盛りの外に置いた部品が、選び直すだけで目盛りへ寄っていた、2026-12-22)
     drag = null; commit();
   });
   // ── 囲んでまとめて選ぶ ──────────────────────────────────────
@@ -4825,6 +4865,18 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (ev.target.matches('input, textarea, select')) return;
     if ((ev.metaKey || ev.ctrlKey) && (ev.key === 'z' || ev.key === 'Z')) { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }
     if ((ev.metaKey || ev.ctrlKey) && (ev.key === 'y' || ev.key === 'Y')) { ev.preventDefault(); redo(); return; }
+    // ⌘A / ⌘C / ⌘V / ⌘D (2026-12-22 画面見直し 1-9: ほかのソフトで覚えた手がそのまま通じるように)。
+    //   画面の文字を選んでいる時の ⌘C はブラウザに任せる (状態行の文をコピーできるように)。縁・針は囲み選択と同じく ⌘A に入れない。
+    if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey) {
+      const k = ev.key.toLowerCase();
+      if (k === 'a') { ev.preventDefault(); const hit = st.el.map((e, i) => i).filter((i) => !(TYPES[st.el[i][0]] && TYPES[st.el[i][0]].dial));
+        selSet.clear(); hit.forEach((i) => selSet.add(i)); sel = hit.length ? hit[hit.length - 1] : -1; render(); return; }
+      if (k === 'c') { const g = window.getSelection ? window.getSelection() : null, txt = (g && !g.isCollapsed) ? String(g) : '';   // 入力欄の中の選択は数えない (Chrome は欄の中の選択も文字として返す。欄にいる時はそもそも上で抜けている)
+        const cur = selIdx().map((i) => st.el[i]).filter((x) => !(TYPES[x[0]] && TYPES[x[0]].dial));
+        if (!txt && cur.length) { ev.preventDefault(); CLIP = { items: cur.map(clipItem), n: 0 }; } return; }
+      if (k === 'v') { if (CLIP && CLIP.items.length) { ev.preventDefault(); if (addCopies(CLIP.items, st.grid * (CLIP.n + 1))) CLIP.n++; } return; }
+      if (k === 'd') { const b = $('dup'); if (selIdx().length) { ev.preventDefault(); if (b && !b.disabled) b.click(); } return; }
+    }
     const all = selIdx().map((i) => st.el[i]); if (!all.length) return;
     const g = st.grid; let h = true;
     const mv = (k, d) => all.forEach((x) => { x[k] = clamp(x[k] + d); });
@@ -5300,14 +5352,19 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   function currentRecipe() {
     return { k: IMG.k || 0, fill: IMG.fill || null, shape: IMG.shape, shape2: IMG.shape2 || null, cut: cutOn() ? 1 : undefined, rot: IMG.rot, rot2: IMG.shape2 ? rotOf(2) : undefined, size: IMG.size, size2: IMG.shape2 ? sizeOf(2) : undefined, cx: IMG.cx, cy: IMG.cy, cx2: IMG.shape2 ? cxOf(2) : undefined, cy2: IMG.shape2 ? cyOf(2) : undefined, panX: IMG.panX, panY: IMG.panY, zoom: IMG.zoom, colors: IMG.colors, bgAuto: IMG.bgAuto, show: IMG.show, br: brOf(), sa: saOf(), fl: IMG.fl.length ? IMG.fl.map((L) => Object.assign({}, L)) : undefined };   // plId は入れない (カメラのコマは結び付けた PL からしか作らない、2026-09-27)
   }
+  // 保存の結果は Save ボタンのすぐ下 (#facestatus) にも出す。Collection の状態行は 1,200px 下で、押しても何も起きないように見えた (2026-12-22 画面見直し 1-1)
+  const saySave = (msg, cls) => { setStatus('shelfstatus', msg, cls); setStatus('facestatus', msg, cls); };
+  $('shelfcount').addEventListener('click', () => { const t = $('shelfcount2'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('empty-lobby').addEventListener('click', () => $('preset-lobby').click());
+  $('empty-min').addEventListener('click', () => $('preset-min').click());
   $('shelfsave').addEventListener('click', async () => {
-    const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return setStatus('shelfstatus', 'Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
-    if (loadOf(st.el) > LOAD_MAX) return setStatus('shelfstatus', `Too much for the watch: load ${fmtLoad(loadOf(st.el))} of ${LOAD_MAX}. Remove parts worth ${fmtLoad(loadOf(st.el) - LOAD_MAX)} and save again (lines and shapes cost almost nothing).`, 'err');
+    const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return saySave('Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
+    if (loadOf(st.el) > LOAD_MAX) return saySave(`Too much for the watch: load ${fmtLoad(loadOf(st.el))} of ${LOAD_MAX}. Remove parts worth ${fmtLoad(loadOf(st.el) - LOAD_MAX)} and save again (lines and shapes cost almost nothing).`, 'err');
     const hasImg = !!(IMG.show && hasSource() && IMG.masked);
     // 絵のない品はウォッチでも絵なしになる。意図しない「絵なし」で保存してしまうのを防ぐ。
-    if (!hasImg && CAM.on && !IMG.cur) return setStatus('shelfstatus', 'No camera frame in the editor yet — this would be saved without a picture. Press Camera again once a frame appears.', 'err');
+    if (!hasImg && CAM.on && !IMG.cur) return saySave('No camera frame in the editor yet — this would be saved without a picture. Press Camera again once a frame appears.', 'err');
     if (hasImg && !IMG.reduced) renderQuality();
-    const tiBad = tiTrouble(); if (tiBad) return setStatus('shelfstatus', tiBad, 'err');
+    const tiBad = tiTrouble(); if (tiBad) return saySave(tiBad, 'err');
     const ti = textImagePayload();
     const body = { device_id: id, layout: layoutObj(), ti: ti.length ? ti : undefined, kind: hasImg ? (IMG.src === 'camera' ? 'camera' : IMG.cur ? 'photo' : 'fill') : 'none', recipe: currentRecipe(), name: $('shelfname').value.trim() };
     // Collection から持ってきた品を編集していた時は、上書きか新しい品かをここで決める
@@ -5316,20 +5373,20 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       if (over) { body.replace = true; body.n = EDIT_N; }
     }
     if (hasImg) { body.image = (IMG.reduced || imgCv).toDataURL('image/png'); body.palette = (IMG.reducedPal && IMG.reducedPal.length >= 2) ? IMG.reducedPal : computeOptimalPalette(IMG.colors); }
-    setStatus('shelfstatus', 'Saving…');
+    saySave('Saving…');
     try { const r = await fetch($('api').value + '/shelf', { method: 'POST', headers: authHeaders(), body: JSON.stringify(body) });
       const j = await r.json();
       if (r.status === 402) { loadAccess(); throw new Error(payMsg(j)); }
       if (!r.ok || !j.ok) throw new Error(j.error === 'shelf_full' ? `the collection is full (${j.max} items) — delete one first`
-        : j.error === 'bad_layout' ? `the server refused this dial (load ${fmtLoad(loadOf(st.el))}, limit ${LOAD_MAX}) — send me the JSON below if the load looks fine`
+        : j.error === 'bad_layout' ? `the server refused this dial (load ${fmtLoad(loadOf(st.el))}, limit ${LOAD_MAX}) — take a part off and save again`
         : (j.error || r.status));
       const parked = (st.park || []).length ? ` — ${st.park.length} parked ${st.park.length === 1 ? 'part is' : 'parts are'} not in it` : '';
       const note = (hasImg ? '' : (hasSource() ? ' (saved without the picture — Show is off)' : ' (no picture)')) + parked;
       EDIT_N = j.n; EDIT_ITEM_NAME = body.name || '';   // 保存したらその品を編集中あつかい
       qSaved(j.n, body.name || 'item ' + j.n);
-      setStatus('shelfstatus', `${j.replaced ? 'Saved over' : 'Saved as'} ${body.name || 'item ' + j.n}${note}${j.replaced ? ' — the watch still has the old copy: send this one to it again.' : ' — use "To watch…" on it to put it on the watch.'}`, hasImg ? 'ok' : 'warn');
+      saySave(`${j.replaced ? 'Saved over' : 'Saved as'} ${body.name || 'item ' + j.n}${note}${j.replaced ? ' — the watch still has the old copy: send this one to it again.' : ' — use "To watch…" on it to put it on the watch.'}`, hasImg ? 'ok' : 'warn');
       loadShelf(); }
-    catch (e) { setStatus('shelfstatus', 'Save failed: ' + e.message, 'err'); }
+    catch (e) { saySave('Save failed: ' + e.message, 'err'); }
   });
   // ── Face Composer Pass (2026-09-19): 1 年の買い切り。状態は /access、キーは /auth (トークンは共有機能用) ──
   // 制限 (WF_ENFORCE) が有効な時だけ、トライアル後 / 期限切れ後に保存と To watch が止まる (402)。

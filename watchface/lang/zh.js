@@ -648,4 +648,15 @@ window.FC_LANG.zh = {
   "This game already has a {0} on the dial, and all {1} games are in use.": "这场比赛的{0}已在表盘上显示，全部 {1} 场比赛都已在使用。",
   "All {0} games are in use on this dial — the watch follows {1} games, Game and Soccer together. Take one off first to add another.": "此表盘已用满全部 {0} 场比赛，手表最多跟踪 {1} 场比赛（Game 和 Soccer 合计）。要添加其他比赛，请先移除一个。",
   "a name and a status": "姓名和状态",
+  "Moves the selected parts one grid step.": "将所选组件移动一格。",
+  "Moves the selected parts {0} grid steps.": "将所选组件移动 {0} 格。",
+  "Removes the selected parts.": "移除所选组件。",
+  "Clears the selection.": "取消选择。",
+  "Undoes the last change.": "撤销上一次更改。",
+  "Puts back what Undo took away.": "恢复被 Undo 撤销的更改。",
+  "Selects all the parts.": "选择所有组件。",
+  "Copies the selected parts, then places the copies.": "复制所选组件，然后放置副本。",
+  "Duplicates the selected parts.": "复制一份所选组件。",
+  "Selects several parts.": "选择多个组件。",
+  "Shows this list.": "显示此列表。"
 };

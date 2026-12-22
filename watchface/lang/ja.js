@@ -647,4 +647,15 @@ window.FC_LANG.ja = {
   "This game already has a {0} on the dial, and all {1} games are in use.": "この試合の{0}は、もう文字盤にあります。{1} 試合すべてを使っています。",
   "All {0} games are in use on this dial — the watch follows {1} games, Game and Soccer together. Take one off first to add another.": "この文字盤は、もう {0} 試合すべてを使っています。ウォッチが追えるのは、Game と Soccer を合わせて {1} 試合までです。別の試合を足すには、先に 1 つ外してください。",
   "a name and a status": "名前と状況",
+  "Moves the selected parts one grid step.": "選んだ部品を 1 目盛り動かします。",
+  "Moves the selected parts {0} grid steps.": "選んだ部品を {0} 目盛り動かします。",
+  "Removes the selected parts.": "選んだ部品を外します。",
+  "Clears the selection.": "選択を外します。",
+  "Undoes the last change.": "直前の変更を取り消します。",
+  "Puts back what Undo took away.": "Undo で取り消した変更を戻します。",
+  "Selects all the parts.": "部品を全部選びます。",
+  "Copies the selected parts, then places the copies.": "選んだ部品を写し、写しを置きます。",
+  "Duplicates the selected parts.": "選んだ部品を複製します。",
+  "Selects several parts.": "部品を複数選びます。",
+  "Shows this list.": "この一覧を出します。"
 };

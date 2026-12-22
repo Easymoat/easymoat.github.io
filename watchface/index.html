@@ -576,6 +576,9 @@
   #askbox label { display: block; margin: 16px 0 12px; }
   #askbox label p { margin-bottom: 6px; }
   #askbox input, #askbox textarea { width: 100%; box-sizing: border-box; min-height: 0; height: auto; padding: 7px 9px; background: var(--ground); border: 1px solid var(--line-2); border-radius: 5px; color: var(--ink); font: 15px/1.4 var(--sans); resize: vertical; }
+  #askbox .asktitle { font-weight: 600; font-size: 17px; }
+  #askbox .askkeys { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; align-items: baseline; }
+  #askbox .askkeys kbd { font: 13px var(--mono); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 4px; padding: 2px 7px; white-space: nowrap; justify-self: start; }
   #askbox .askerr { color: var(--danger); margin: 0 0 4px; }
   #askbox .askrow { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
   #askbox .askrow .btn { min-height: 32px; }
@@ -615,7 +618,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-23 07:31</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-23 07:45</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
@@ -949,7 +952,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=04f5fe76';
+  const src = (l) => 'lang/' + l + '.js?v=edd542a5';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -2236,6 +2239,13 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     undoApply(REDO.pop());
     return true;
   }
+  // 数値の欄 (2026-12-23 画面見直し 1-9): 押すと全部選ぶ / Enter で確定 / Esc で入る前の値へ戻す。値の確定は今までどおり各欄の change
+  const isNumBox = (t) => !!t && t.tagName === 'INPUT' && t.type === 'number';
+  document.addEventListener('focusin', (ev) => { const t = ev.target; if (!isNumBox(t)) return;
+    t.dataset.v0 = t.value; setTimeout(() => { if (document.activeElement === t) t.select(); }, 0); });
+  document.addEventListener('keydown', (ev) => { const t = ev.target; if (!isNumBox(t)) return;
+    if (ev.key === 'Enter') { ev.preventDefault(); t.blur(); }
+    else if (ev.key === 'Escape') { ev.preventDefault(); if (t.dataset.v0 != null) t.value = t.dataset.v0; t.blur(); } });
   const isSel = (i) => selSet.has(i);
   const selIdx = () => [...selSet].filter((i) => st.el[i]).sort((a, b) => a - b);
   function clearSel() { sel = -1; selSet.clear(); }
@@ -5006,6 +5016,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   });
   window.addEventListener('keydown', (ev) => {
     if (ev.target.matches('input, textarea, select')) return;
+    if ($('askbox') && $('askbox').open) return;   // 小窓が開いている間は、文字盤のキー (Delete・矢印・Esc) を効かせない
+    if (ev.key === '?' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) { ev.preventDefault(); showKeys(); return; }
     if ((ev.metaKey || ev.ctrlKey) && (ev.key === 'z' || ev.key === 'Z')) { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }
     if ((ev.metaKey || ev.ctrlKey) && (ev.key === 'y' || ev.key === 'Y')) { ev.preventDefault(); redo(); return; }
     // ⌘A / ⌘C / ⌘V / ⌘D (2026-12-22 画面見直し 1-9: ほかのソフトで覚えた手がそのまま通じるように)。
@@ -5021,7 +5033,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       if (k === 'd') { const b = $('dup'); if (selIdx().length) { ev.preventDefault(); if (b && !b.disabled) b.click(); } return; }
     }
     const all = selIdx().map((i) => st.el[i]); if (!all.length) return;
-    const g = st.grid; let h = true;
+    const g = st.grid * (ev.shiftKey ? SHIFT_STEPS : 1); let h = true;   // Shift を添えると 5 目盛り
     const mv = (k, d) => all.forEach((x) => { x[k] = clamp(x[k] + d); });
     if (ev.key === 'ArrowLeft') mv(1, -g); else if (ev.key === 'ArrowRight') mv(1, g);
     else if (ev.key === 'ArrowUp') mv(2, -g); else if (ev.key === 'ArrowDown') mv(2, g);
@@ -5062,6 +5074,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   //   返す値: やめた (Cancel・Esc) = null / alt のボタン = 'alt' / ok = true、欄がある時は { key: 入れた値 }。
   //   ボタンの名前は結果の言葉 (英語のまま)、説明の文は訳される (p の中の文字を I18N が置き換える)。
   //   欄の check(値) が文を返したら、その文を小窓の中に出して閉じない。
+  //   title = 題 (英語のまま) / rows = [[キー, 説明]] の表 / single = ボタンは ok の 1 つだけ (知らせるだけの小窓)。
   function askBox(o) {
     return new Promise((done) => {
       let d = $('askbox');
@@ -5070,7 +5083,10 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       d.textContent = '';
       const f = document.createElement('form'); f.method = 'dialog'; f.noValidate = true;
       const para = (t, to) => { const e = document.createElement('p'); e.textContent = t; (to || f).appendChild(e); return e; };
+      if (o.title) para(o.title).className = 'asktitle';
       if (o.text) para(o.text);
+      if (o.rows) { const g = document.createElement('div'); g.className = 'askkeys';
+        o.rows.forEach(([k, what]) => { const a = document.createElement('kbd'); a.textContent = k; const b = document.createElement('span'); b.textContent = what; g.append(a, b); }); f.appendChild(g); }
       const ins = [];
       (o.fields || []).forEach((fd) => {
         const l = document.createElement('label'); if (fd.label) para(fd.label, l);
@@ -5084,7 +5100,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       const btn = (name, cls, type) => { const b = document.createElement('button'); b.type = type || 'button'; b.className = cls; b.textContent = name; row.appendChild(b); return b; };
       let out = null;
       const fin = (v) => { out = v; d.close(); };
-      const no = btn(o.cancel || 'Cancel', 'btn'); no.addEventListener('click', () => fin(null));
+      const no = o.single ? null : btn(o.cancel || 'Cancel', 'btn'); if (no) no.addEventListener('click', () => fin(null));
       if (o.alt) btn(o.alt, 'btn').addEventListener('click', () => fin('alt'));
       const yes = btn(o.ok || 'OK', o.danger ? 'btn danger' : 'btn primary', 'submit');
       f.appendChild(row); d.appendChild(f);
@@ -5101,10 +5117,28 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       });
       d.addEventListener('close', () => done(out), { once: true });
       d.showModal();
-      (ins.length ? ins[0][1] : o.danger ? no : yes).focus();
+      (ins.length ? ins[0][1] : o.danger && no ? no : yes).focus();
     });
   }
   window.__fcAsk = askBox;   // 回帰試験用
+  // キーの一覧 ("?" で開く、2026-12-23 画面見直し 1-9)。Mac は ⌘、ほかは Ctrl
+  const KEY_MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
+  const SHIFT_STEPS = 5;   // Shift+矢印 = 5 目盛り (ユーザー決定 2026-12-23)
+  function showKeys() {
+    const m = KEY_MAC ? '\u2318' : 'Ctrl+';
+    return askBox({ title: 'Keyboard', single: true, ok: 'Close', rows: [
+      ['\u2190 \u2191 \u2192 \u2193', 'Moves the selected parts one grid step.'],
+      ['Shift + \u2190 \u2191 \u2192 \u2193', `Moves the selected parts ${SHIFT_STEPS} grid steps.`],
+      ['Delete', 'Removes the selected parts.'],
+      ['Esc', 'Clears the selection.'],
+      [m + 'Z', 'Undoes the last change.'],
+      [KEY_MAC ? '\u21E7\u2318Z' : 'Ctrl+Y', 'Puts back what Undo took away.'],
+      [m + 'A', 'Selects all the parts.'],
+      [m + 'C  ' + m + 'V', 'Copies the selected parts, then places the copies.'],
+      [m + 'D', 'Duplicates the selected parts.'],
+      ['Shift + click', 'Selects several parts.'],
+      ['?', 'Shows this list.']] });
+  }
   $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('json').value); setStatus('jsonstatus', 'Copied.', 'ok'); } catch (e) { $('json').select(); setStatus('jsonstatus', 'Select and copy manually.', ''); } });
   $('apply').addEventListener('click', () => {
     try {

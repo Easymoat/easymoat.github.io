@@ -648,4 +648,15 @@ window.FC_LANG.es = {
   "This game already has a {0} on the dial, and all {1} games are in use.": "Este partido ya tiene su {0} en la esfera, y los {1} partidos están en uso.",
   "All {0} games are in use on this dial — the watch follows {1} games, Game and Soccer together. Take one off first to add another.": "Los {0} partidos ya están en uso en esta esfera; el reloj sigue {1} partidos, sumando Game y Soccer. Quita uno primero para añadir otro.",
   "a name and a status": "un nombre y un estado",
+  "Moves the selected parts one grid step.": "Mueve los elementos seleccionados un paso de la cuadrícula.",
+  "Moves the selected parts {0} grid steps.": "Mueve los elementos seleccionados {0} pasos de la cuadrícula.",
+  "Removes the selected parts.": "Quita los elementos seleccionados.",
+  "Clears the selection.": "Quita la selección.",
+  "Undoes the last change.": "Deshace el último cambio.",
+  "Puts back what Undo took away.": "Recupera lo que quitó Undo.",
+  "Selects all the parts.": "Selecciona todos los elementos.",
+  "Copies the selected parts, then places the copies.": "Copia los elementos seleccionados y luego coloca las copias.",
+  "Duplicates the selected parts.": "Duplica los elementos seleccionados.",
+  "Selects several parts.": "Selecciona varios elementos.",
+  "Shows this list.": "Muestra esta lista."
 };

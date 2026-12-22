@@ -86,11 +86,16 @@
   #insp > div:first-child { display: inline-block; margin-right: 18px; }
   .group { display: flex; flex-direction: column; gap: 6px; }
   .parts { display: grid; grid-template-columns: 1fr; gap: 4px; }
-  /* 部品の群は畳める。見出しをクリックで開閉し、状態はこのブラウザに憶える。*/
-  .group.fold > .lbl { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px; }
+  /* 左右の項目は畳める。開くたびに全部閉じた形から始め、見出しを押すと開く。左右それぞれ 1 つだけ開き、別の項目を開くと前の項目は閉じる
+     (2026-12-22 ユーザー指示: 全部開いて縦に長く、スクロールして文字盤へ戻るのをやめる)。見出しは押せると分かる大きさの行にする。*/
+  .group.fold > .lbl { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px;
+                       padding: 6px 10px; margin: 0 -10px; border-radius: 6px; color: var(--ink-2); }
+  .group.fold > .lbl:hover { background: var(--panel-2); color: var(--ink); }
+  .group.fold:not(.shut) > .lbl { color: var(--ink); }
   .group.fold > .lbl::before { content: "▾"; font-size: 12px; color: var(--ink-3); width: 9px; }
   .group.fold.shut > .lbl::before { content: "▸"; }
-  .group.fold.shut > .lbl { color: var(--ink-3); }
+  aside .group.fold + .group.fold { margin-top: -14px; }   /* 見出しに余白が付いた分、項目の間を詰める (閉じた時の高さを今までと同じくらいに) */
+  aside .group.fold:not(.shut) { padding-bottom: 8px; }
   .group.fold > .lbl .cnt { font: 12px var(--mono); color: var(--ink-3); }
   .group.fold.shut > :not(.lbl) { display: none; }
   /* その群の部品を丸い文字盤のプレビューに出すか。文字盤の中身と実機は変わらない。*/
@@ -577,7 +582,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 20:18</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 21:09</span>
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
@@ -910,7 +915,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=ea49263e';
+  const src = (l) => 'lang/' + l + '.js?v=afe1f2f7';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -2695,14 +2700,12 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   try { (JSON.parse(localStorage.getItem(PV_KEY) || '[]') || []).forEach((g) => PV_OFF.add(g)); } catch (e) {}
   const savePv = () => { try { localStorage.setItem(PV_KEY, JSON.stringify([...PV_OFF])); } catch (e) {} };
   const hiddenInPreview = (t) => { const d = TYPES[t]; return !!(d && PV_OFF.has(d.grp)); };
-  function readFolds() { try { return JSON.parse(localStorage.getItem(FOLD_KEY) || '{}') || {}; } catch (e) { return {}; } }
   function setupFolds() {
-    const folds = readFolds();
+    try { localStorage.removeItem(FOLD_KEY); } catch (e) { console.warn('[folds]', e); }   // 開閉はもう覚えない (前の版が残した控えを消す)。swallow はまだ作られていない位置なので直に書く
     document.querySelectorAll('aside.left .group, aside.right .group').forEach((gp) => {
       const lbl = gp.querySelector('.lbl'), parts = gp.querySelector('.parts');
       if (!lbl) return;
       if (!parts && gp.closest('aside.left')) return;   // 左は部品の群だけ (Parts の説明は畳まない)
-      const name = ((lbl.firstChild && lbl.firstChild.nodeType === 3) ? lbl.firstChild.textContent : lbl.textContent).trim();
       gp.classList.add('fold');
       if (parts) {
         const cnt = document.createElement('span'); cnt.className = 'cnt fcnt'; lbl.appendChild(cnt);
@@ -2717,13 +2720,14 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         });
         lbl.appendChild(eye);
       }
-      if (folds[name]) { gp.classList.add('shut'); }
-      lbl.title = 'Click to fold this group away';
+      gp.classList.add('shut');   // 開くたびに全部閉じた形から
+      lbl.title = 'Click to open or close this group. Opening one closes the other on the same side.';
       lbl.addEventListener('click', () => {
-        gp.classList.toggle('shut');
-        const f = readFolds(); f[name] = gp.classList.contains('shut');
-        try { localStorage.setItem(FOLD_KEY, JSON.stringify(f)); } catch (e) {}
+        const open = gp.classList.contains('shut'), side = gp.closest('aside');   // open = これから開く
+        if (open && side) side.querySelectorAll('.group.fold:not(.shut)').forEach((o) => o.classList.add('shut'));   // 同じ側で開いていた項目は閉じる (左右は別々に 1 つずつ)
+        gp.classList.toggle('shut', !open);
         renderFoldCounts();
+        if (open && lbl.scrollIntoView) lbl.scrollIntoView({ block: 'nearest' });   // 上の項目が閉じて見出しが動いても、押した項目を見える所に
       });
     });
     renderEyes();

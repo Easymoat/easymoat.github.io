@@ -121,7 +121,7 @@ window.FC_LANG.ja = {
   "this much detail": "この細かさ",
   "\"{0}\" is too big as a picture ({1}x{2}). Use a smaller size, or fewer characters.": "「{0}」は画像にすると大きすぎます ({1}x{2})。大きさを小さくするか、文字を減らしてください。",
   "Show or hide these parts in the dial preview (the watch still shows them)": "この画面の文字盤で、これらの部品を表示 / 非表示にします (ウォッチには表示されます)",
-  "Click to fold this group away": "クリックすると、このまとまりを畳みます",
+  "Click to open or close this group. Opening one closes the other on the same side.": "クリックすると、この項目を開いたり閉じたりします。開くと、同じ側で開いていた項目は閉じます。",
   "Click to put it on the dial, click again to take it off": "クリックで文字盤に置き、もう一度クリックで外します",
   "Shows the person at the top of your list in PulseLink. After you place it, pick what to show (distance, heart rate or steps). Needs PulseLink on the same watch. To change who, reorder the list in PulseLink.": "PulseLink の一覧で一番上の人を出します。置いた後で、出す物 (距離・心拍・歩数) を選んでください。同じウォッチに PulseLink が必要です。人を変えるには、PulseLink で一覧の順番を変えます。",
   "One part is one crew member. After you place it, pick Crew 1, 2 or 3 and what to show (distance, heart rate or steps). Needs PulseLink on the same watch. Who is Crew 1, 2 and 3 is set in PulseLink.": "1 つの部品に 1 人を出します。置いた後で、Crew 1・2・3 と、出す物 (距離・心拍・歩数) を選んでください。同じウォッチに PulseLink が必要です。Crew 1・2・3 が誰かは PulseLink で決めます。",

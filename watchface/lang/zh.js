@@ -122,7 +122,7 @@ window.FC_LANG.zh = {
   "this much detail": "这么多细节",
   "\"{0}\" is too big as a picture ({1}x{2}). Use a smaller size, or fewer characters.": "“{0}”作为图片太大（{1}x{2}）。请使用更小的尺寸或更少的字符。",
   "Show or hide these parts in the dial preview (the watch still shows them)": "在表盘预览中显示或隐藏这些组件（手表上仍会显示）",
-  "Click to fold this group away": "点击折叠此组",
+  "Click to open or close this group. Opening one closes the other on the same side.": "点击可展开或收起此组。展开一组时，同一侧已展开的那一组会收起。",
   "Click to put it on the dial, click again to take it off": "点击放到表盘上，再次点击取下",
   "Shows the person at the top of your list in PulseLink. After you place it, pick what to show (distance, heart rate or steps). Needs PulseLink on the same watch. To change who, reorder the list in PulseLink.": "显示 PulseLink 列表中排在最前的人。放置后，选择要显示的内容（距离、心率或步数）。需要同一块手表上装有 PulseLink。要更换人选，请在 PulseLink 中调整列表顺序。",
   "One part is one crew member. After you place it, pick Crew 1, 2 or 3 and what to show (distance, heart rate or steps). Needs PulseLink on the same watch. Who is Crew 1, 2 and 3 is set in PulseLink.": "一个组件对应一位 Crew 成员。放置后，选择 Crew 1、2 或 3 以及要显示的内容（距离、心率或步数）。需要同一块手表上装有 PulseLink。Crew 1、2、3 分别是谁在 PulseLink 中设置。",

@@ -122,7 +122,7 @@ window.FC_LANG.es = {
   "this much detail": "este nivel de detalle",
   "\"{0}\" is too big as a picture ({1}x{2}). Use a smaller size, or fewer characters.": "\"{0}\" es demasiado grande como imagen ({1}x{2}). Usa un tamaño menor o menos caracteres.",
   "Show or hide these parts in the dial preview (the watch still shows them)": "Muestra u oculta estos elementos en la vista previa de la esfera (el reloj los sigue mostrando)",
-  "Click to fold this group away": "Haz clic para plegar este grupo",
+  "Click to open or close this group. Opening one closes the other on the same side.": "Haz clic para abrir o cerrar este grupo. Al abrir uno, se cierra el otro del mismo lado.",
   "Click to put it on the dial, click again to take it off": "Haz clic para ponerlo en la esfera y otra vez para quitarlo",
   "Shows the person at the top of your list in PulseLink. After you place it, pick what to show (distance, heart rate or steps). Needs PulseLink on the same watch. To change who, reorder the list in PulseLink.": "Muestra a la persona que está primera en tu lista de PulseLink. Tras colocarlo, elige qué mostrar (distancia, frecuencia cardíaca o pasos). Requiere PulseLink en el mismo reloj. Para cambiar de persona, reordena la lista en PulseLink.",
   "One part is one crew member. After you place it, pick Crew 1, 2 or 3 and what to show (distance, heart rate or steps). Needs PulseLink on the same watch. Who is Crew 1, 2 and 3 is set in PulseLink.": "Un elemento es un miembro del Crew. Tras colocarlo, elige Crew 1, 2 o 3 y qué mostrar (distancia, frecuencia cardíaca o pasos). Requiere PulseLink en el mismo reloj. Quién es Crew 1, 2 y 3 se define en PulseLink.",

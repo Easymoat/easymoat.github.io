@@ -307,8 +307,11 @@ function toIndexed(src, size, pl, keep, dith) {
   return idx;
 }
 // keep (Uint8Array、1 = 使う画素) の外は色選びに入れず、パレットの先頭の色で埋める。
-async function quantOne(src, size, ncol, keep) {
-  const pl = pickPalette(src, keep, ncol), idx = toIndexed(src, size, pl, keep, state.dith === 'on');
+async function quantOne(src, size, ncol, keep, pins = []) {
+  let pl = pickPalette(src, keep, ncol);
+  const miss = pins.filter((q) => !pl.some((c) => Math.hypot(c[0] - q[0], c[1] - q[1], c[2] - q[2]) < 30)).slice(0, 1);   // 部品の赤い弧の色が無い時だけ、1 色減らして足す
+  if (miss.length) pl = pickPalette(src, keep, ncol - 1).concat(miss);
+  const idx = toIndexed(src, size, pl, keep, state.dith === 'on');
   const rgba = new Uint8ClampedArray(size * size * 4);
   for (let p = 0; p < size * size; p++) { const c = pl[idx[p]]; rgba[p * 4] = c[0]; rgba[p * 4 + 1] = c[1]; rgba[p * 4 + 2] = c[2]; rgba[p * 4 + 3] = 255; }
   const png = await encodePng(size, pl, idx, rgba);
@@ -330,12 +333,12 @@ async function bake() {
   }
   const src = ctx.getImageData(0, 0, size, size).data;
   const two = state.imgs === '2' && size === 454;      // 320 は 1 枚。リムなしも 2 枚 (内と外に分ける。1 枚は大きく実機が受け取れなかった 2026-12-21)
-  if (!two) { const a = await quantOne(src, size, ncol, null); return { size, ncol, two: false, rc: 0, pal: a.pal, png: a.png, rim: null, rgba: a.rgba }; }
+  if (!two) { const a = await quantOne(src, size, ncol, null, redPins()); return { size, ncol, two: false, rc: 0, pal: a.pal, png: a.png, rim: null, rgba: a.rgba }; }
   // 時計は「リムの絵を敷き、半径 rc-1 の円を地の絵で塗る」。円のふちが 1〜2 点ずれても破れないよう、境目の帯は両方の絵に入れる。
   const rc = state.rim === 'R0' ? SPLIT_R0 : await rimInner(state.rim), o = size / 2 - 0.5, n = size * size;
   const inD = new Uint8Array(n), inR = new Uint8Array(n), dial = new Uint8Array(n);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const r = Math.hypot(x - o, y - o), p = y * size + x; inD[p] = r < rc + 2 ? 1 : 0; inR[p] = r >= rc - 3 ? 1 : 0; dial[p] = r < rc - 0.5 ? 1 : 0; }
-  const d = await quantOne(src, size, ncol, inD), r = await quantOne(src, size, ncol, inR);
+  const d = await quantOne(src, size, ncol, inD, redPins()), r = await quantOne(src, size, ncol, inR);
   const rgba = new Uint8ClampedArray(n * 4);                                  // 見本 = 時計が重ねた結果
   for (let p = 0; p < n; p++) { const s4 = dial[p] ? d.rgba : r.rgba; rgba[p * 4] = s4[p * 4]; rgba[p * 4 + 1] = s4[p * 4 + 1]; rgba[p * 4 + 2] = s4[p * 4 + 2]; rgba[p * 4 + 3] = 255; }
   return { size, ncol, two: true, rc, pal: d.pal, png: d.png, rim: { pal: r.pal, png: r.png }, rgba };
@@ -551,6 +554,8 @@ const DIR = { 0: [0, -1], 3: [1, 0], 6: [0, 1], 9: [-1, 0] };
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'];
 let curRi = 200;                                    // 最後に焼いた絵の「地の見える半径」(454px で)
 const slotsUsed = () => SLOTS.map(([k, , h]) => [h, state[k]]).filter(([, v]) => v && v !== 'none');
+// 赤い弧の色 (partsStatic の #c7473f・#d6474d)。絵の色を減らす時に必ず残す
+const redPins = () => { const v = slotsUsed().map(([, k]) => k); return v.some((k) => PRK[k] && PRK[k][3]) ? [[199, 71, 63]] : v.some((k) => k === 'sBat' || k === 'sBB') ? [[214, 71, 77]] : []; };
 // 銘の置き場所: 12 時側が空いていれば上、だめなら 6 時側、どちらも部品があれば入れない
 function meiY() {
   if (state.s12 === 'none' || state.s12 === 'day') return -0.42;
@@ -604,7 +609,7 @@ function partsStatic(ctx, R, dk, lt) {
       // 数字 0.05R → 0.075R (2026-12-22 ユーザー「もう少し大きく」)。字の幅と高さの分だけ外へ逃がして扇に掛からないようにする
       (baro ? [[-55, 'RAIN'], [0, 'CHANGE'], [55, 'FAIR']] : [[-55, '0'], [0, '50'], [55, '100']]).forEach(([a, t]) => { const q = (baro ? 0.062 : 0.075) * R; ctx.font = `600 ${Math.round(q)}px Cinzel, serif`;
         const hw = ctx.measureText(t).width / 2, [x, y] = pol(px, py, r * 1.03 + hw * Math.abs(Math.sin(a * D2)) + q * 0.36 * Math.cos(a * D2), a); text(t, x, y, q, mix(lt, dk, 0.15)); });
-      text(PRK[item][0], px, py - 0.135 * R, 0.05 * R, mix(lt, dk, 0.15));   // 名前は扇の中 (2026-12-22 ユーザー)。針は時計がこの上に描く
+      text(PRK[item][0], px, py - 0.163 * R, 0.088 * R, mix(lt, dk, 0.15), LAB.f, LAB.w);   // 名前は扇の中 (2026-12-22 ユーザー)、0.05R → 0.088R (同日「RESERVE も大きく」)。針は時計がこの上に描く
     } else if (item === 'moon') {
       const A = MOON.A * R, y = MOON.y0 * R;
       ctx.restore(); ctx.save();

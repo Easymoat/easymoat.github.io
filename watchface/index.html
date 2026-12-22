@@ -584,7 +584,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 21:17</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 21:28</span>
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
@@ -630,7 +630,7 @@
     </div>
   </div>
   <aside class="left">
-    <div class="group"><span class="lbl">Parts</span><span class="muted">Drag onto the dial, or click to drop at center.</span></div>
+    <div class="group"><span class="lbl">Parts</span></div>
     <div class="group"><span class="lbl">Clock</span><div class="parts" id="parts-clock"></div></div>
     <div class="group"><span class="lbl">Hands</span><div class="parts" id="parts-hands"></div></div>
     <div class="group"><span class="lbl">Rim</span><div class="parts" id="parts-rim"></div></div>
@@ -638,6 +638,7 @@
     <div class="group"><span class="lbl">Weather</span><div class="parts" id="parts-wx"></div></div>
     <div class="group"><span class="lbl">Lines &amp; Text</span><div class="parts" id="parts-line"></div></div>
     <div class="group"><span class="lbl">Graphs</span><div class="parts" id="parts-graph"></div></div>
+    <div class="group" id="partshow"><span class="muted">Drag onto the dial, or click to drop at center.</span></div>
   </aside>
 
   <section class="stagewrap">
@@ -917,7 +918,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=afe1f2f7';
+  const src = (l) => 'lang/' + l + '.js?v=e41689f1';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -2790,6 +2791,58 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   };
   // Markets / USA Sports / Soccer の札は 1 種類 1 枚 (2026-10-04 ユーザー指示)。Stock 1・2 と Game 1-4 を並べず、置く時に空いている枠を選ぶ。
   const PAL_HIDE = new Set([31, 34, 35, 36, 37, 38, 39, 7, 9]);
+  // 左の札の説明 (重ねると吹き出しに出る、2026-12-22 ユーザー指示: 右には説明があるのに左には無かった)。
+  //   中身の出典はマニュアル 5 章 (Parts Reference) と 4 章の重さの表。札を足したらここにも足し、訳 (web/lang/*.js) も足す。
+  const PART_TIPS = {
+    1: "The time. After you place it, pick the time zone: this watch or one of 32 cities. 12 or 24 hours is set in Style.",
+    2: "The date and the weekday. Show picks both, the weekday only or the date only.",
+    44: "A small analog clock you can place anywhere, several per dial. It can show another time zone, or the seconds.",
+    4: "The time with seconds. On AMOLED watches the seconds show only while your wrist is raised.",
+    5: "The seconds alone. On AMOLED watches it shows only while your wrist is raised. Keep other parts clear of it.",
+    40: "How many phone notifications are waiting.",
+    3: "The watch battery, in percent.",
+    50: "Hour and minute hands as two thick bars. Click to put them on the dial, click again to take them off. A dial has one set of hands: picking another replaces it.",
+    51: "Hour and minute hands as needles, wide at the center and pointed at the tip. Click to put them on the dial, click again to take them off. A dial has one set of hands: picking another replaces it.",
+    52: "Hour and minute hands in a kite (diamond) shape. Click to put them on the dial, click again to take them off. A dial has one set of hands: picking another replaces it.",
+    53: "Hour and minute hands as hollow bars, outline only. Click to put them on the dial, click again to take them off. A dial has one set of hands: picking another replaces it.",
+    55: "No hands across the dial: two small diamonds at the edge mark the hour and the minute, and the middle stays free. Click to put them on the dial, click again to take them off. A dial has one set of hands: picking another replaces it.",
+    56: "Hour and minute hands as two slim bars. Click to put them on the dial, click again to take them off. A dial has one set of hands: picking another replaces it.",
+    57: "Hour and minute hands as hollow bars with rounded corners. Click to put them on the dial, click again to take them off. A dial has one set of hands: picking another replaces it.",
+    60: "Tick marks around the edge. Click to put it on the dial, click again to take it off. Up to 4 rims can be stacked.",
+    69: "Fine minute marks with twelve bars and a marker at 12, in the style of a dress watch. Click to put it on the dial, click again to take it off. Up to 4 rims can be stacked.",
+    61: "Dots around the edge. Click to put it on the dial, click again to take it off. Up to 4 rims can be stacked.",
+    62: "Numerals around the edge: 12 3 6 9, all twelve, or Roman. Click to put it on the dial, click again to take it off. Up to 4 rims can be stacked.",
+    63: "A ring around the edge. Click to put it on the dial, click again to take it off. Up to 4 rims can be stacked.",
+    64: "Four short arcs at 12, 3, 6 and 9. Each arc can be a meter: battery, steps, Body Battery, stress, humidity, rain now or heart rate. Click to put it on the dial, click again to take it off. Up to 4 rims can be stacked.",
+    66: "Four long arcs at 12, 3, 6 and 9. Each arc can be a meter: battery, steps, Body Battery, stress, humidity, rain now or heart rate. Click to put it on the dial, click again to take it off. Up to 4 rims can be stacked.",
+    67: "Four arcs at the diagonals (1:30, 4:30, 7:30 and 10:30). Each arc can be a meter: battery, steps, Body Battery, stress, humidity, rain now or heart rate. Click to put it on the dial, click again to take it off. Up to 4 rims can be stacked.",
+    68: "Four short arcs near 1, 5, 7 and 11 o'clock. Each arc can be a meter: battery, steps, Body Battery, stress, humidity, rain now or heart rate. Click to put it on the dial, click again to take it off. Up to 4 rims can be stacked.",
+    10: "Your heart rate now. Level color can color the value by how high it is.",
+    11: "Steps today.",
+    12: "Floors climbed today.",
+    13: "Calories burned today.",
+    14: "Your weight from your Garmin profile, in kg.",
+    15: "Body Battery now, 0 to 100.",
+    16: "Stress level now, 0 to 100. Level color can color the value by level.",
+    17: "Breaths per minute.",
+    20: "The current weather icon and temperature.",
+    21: "Humidity now, in percent.",
+    22: "Wind speed, with an arrow for the direction. The unit is set in Style.",
+    23: "Air pressure. The unit is set in Style.",
+    24: "Altitude. m or ft is set in Style.",
+    27: "Today's high and low temperature.",
+    28: "Chance of rain this hour.",
+    29: "A strip of the weather now and in the next hours. After you place it, pick the columns (up to +4h) and what to show: temperature, rain % or wind. Counts 3 toward the load limit of 28.",
+    26: "The moon phase and its age in days. Counts 2 toward the load limit of 28.",
+    45: "Words you type, up to 20 characters. Plain letters, digits and symbols are drawn by the watch itself; anything else (Japanese, for example) is sent as a small picture.",
+    75: "A circle: full, half or quarter, outline or filled. The ring can also fill up as a meter (battery, steps and more).",
+    76: "A rectangle: outline, filled, or both. Drag the handle at its lower right to resize.",
+    71: "A straight line. After you place it, pick the direction, length and thickness. Two lines that meet can join with a round corner.",
+    41: "The last 6 hours of heart rate. Counts 3 toward the load limit of 28.",
+    42: "The last 6 hours of stress, as bars. Counts 3 toward the load limit of 28.",
+    43: "The last 7 days of steps; today is on the right. Counts 3 toward the load limit of 28.",
+    49: "The tide from 2 hours ago to 22 hours ahead at the station you pick. The line near the left is now. Counts 3 toward the load limit of 28.",
+  };
   const PAL_NAME = { 30: 'Stock', 32: 'Game score', 33: 'Game status', 6: 'Golfer', 8: 'Golfer status' };
   for (const [t, d] of Object.entries(TYPES)) {
     if (d.hidden) continue;   // retired parts stay renderable but are not offered
@@ -2797,7 +2850,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const p = document.createElement('div');
     p.className = 'part'; p.dataset.t = t;
     if (d.dial) {
-      p.className = 'part tgl'; p.title = 'Click to put it on the dial, click again to take it off';
+      p.className = 'part tgl'; if (!PART_TIPS[t]) p.title = 'Click to put it on the dial, click again to take it off';
       p.innerHTML = `<span class="ico">${d.grp === 'rim' ? rimTileArt(+t) : d.grp === 'hands' ? handsTileArt(+t) : dialArt(+t, 1, 26, 26, 'currentColor', +t === 69 ? 18 : 0)}</span><span class="nm">${d.name.replace(/^(Hands|Rim):\s*/, '')}</span>`;
       p.addEventListener('click', () => toggleDialPart(+t));
     }
@@ -2812,6 +2865,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (d.crewOne) p.dataset.tip = CREW_ONE_LIVE ? 'Shows the person at the top of your list in PulseLink. After you place it, pick what to show (distance, heart rate or steps). Needs PulseLink on the same watch. To change who, reorder the list in PulseLink.'
       : 'One part is one crew member. After you place it, pick Crew 1, 2 or 3 and what to show (distance, heart rate or steps). Needs PulseLink on the same watch. Who is Crew 1, 2 and 3 is set in PulseLink.';
     if (d.stk != null) p.dataset.tip = STOCK_TIP;   // Stock
+    if (!p.dataset.tip && PART_TIPS[t]) p.dataset.tip = PART_TIPS[t];
     if (PAL_NAME[t]) { const nm = p.querySelector('.nm'); if (nm) nm.textContent = PAL_NAME[t]; }
     if (!d.dial) p.addEventListener('pointerdown', (ev) => startPaletteDrag(ev, +t));
     $('parts-' + d.grp).appendChild(p);

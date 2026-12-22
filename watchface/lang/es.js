@@ -638,4 +638,5 @@ window.FC_LANG.es = {
   "The last 6 hours of stress, as bars. Counts 3 toward the load limit of 28.": "Las últimas 6 horas de estrés, en barras. Cuenta 3 para el límite de carga de 28.",
   "The last 7 days of steps; today is on the right. Counts 3 toward the load limit of 28.": "Los pasos de los últimos 7 días; hoy está a la derecha. Cuenta 3 para el límite de carga de 28.",
   "The tide from 2 hours ago to 22 hours ahead at the station you pick. The line near the left is now. Counts 3 toward the load limit of 28.": "La marea desde hace 2 horas hasta dentro de 22 horas en la estación que elijas. La línea cerca de la izquierda es ahora. Cuenta 3 para el límite de carga de 28.",
+  "The watch you are building this dial for. The preview takes its screen size and shape.": "El reloj para el que creas esta esfera. La vista previa toma el tamaño y la forma de su pantalla.",
 };

@@ -637,4 +637,5 @@ window.FC_LANG.ja = {
   "The last 6 hours of stress, as bars. Counts 3 toward the load limit of 28.": "直近 6 時間のストレスを棒で出します。重さの上限 28 のうち 3 を使います。",
   "The last 7 days of steps; today is on the right. Counts 3 toward the load limit of 28.": "直近 7 日間の歩数です。右端が今日です。重さの上限 28 のうち 3 を使います。",
   "The tide from 2 hours ago to 22 hours ahead at the station you pick. The line near the left is now. Counts 3 toward the load limit of 28.": "選んだ地点の、2 時間前から 22 時間先までの潮位です。左寄りの線が今です。重さの上限 28 のうち 3 を使います。",
+  "The watch you are building this dial for. The preview takes its screen size and shape.": "この文字盤を作る相手のウォッチです。プレビューの画面の大きさと形は、ここで選んだ機種に合わせます。",
 };

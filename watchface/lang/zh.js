@@ -638,4 +638,5 @@ window.FC_LANG.zh = {
   "The last 6 hours of stress, as bars. Counts 3 toward the load limit of 28.": "最近 6 小时的压力，以柱状显示。占用负载上限 28 中的 3。",
   "The last 7 days of steps; today is on the right. Counts 3 toward the load limit of 28.": "最近 7 天的步数；最右边是今天。占用负载上限 28 中的 3。",
   "The tide from 2 hours ago to 22 hours ahead at the station you pick. The line near the left is now. Counts 3 toward the load limit of 28.": "所选站点从 2 小时前到 22 小时后的潮位。靠左侧的线表示现在。占用负载上限 28 中的 3。",
+  "The watch you are building this dial for. The preview takes its screen size and shape.": "这个表盘要用在哪款手表上。预览会按所选机型的屏幕大小和形状显示。",
 };

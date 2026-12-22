@@ -25,6 +25,14 @@
   #shelfcount.full, #shelfcount2.full { color: var(--danger); font-weight: 600; }
   .tier #shelfcount2 { font-size: 13px; }   /* 4 Collection の見出しにも数 (2026-12-06 ユーザー指示) */
   header .spacer { flex: 1; }
+  .hdev { display: inline-flex; align-items: center; gap: 6px; align-self: center; font-size: 13px; color: var(--ink-2); white-space: nowrap; min-width: 0; }
+  .hdev #dev { height: 24px; font-size: 13px; padding: 0 4px; width: 230px; max-width: 100%; min-width: 0; flex: 0 1 auto; }
+  @media (min-width: 761px) { header h1, header #pubstamp { white-space: nowrap; flex-shrink: 0; } }   /* 行が詰まったら機種の欄が先に縮む (題が 2 行に折れて行が高くならないように) */
+  @media (max-width: 1099px) { header #pubstamp { display: none; } }   /* 幅 1100 未満は公開時刻を畳んで機種の欄に場所を譲る (1024 で欄が 93px まで縮んだ) */
+  @media (max-width: 760px) { header { flex-wrap: wrap; row-gap: 6px; } body:not(.full) .hdev { display: none; } }   /* 携帯: ロビーは編集の欄を出さない。Full editor は折り返して全部見せる */
+  .hdev { flex: 0 1 auto; }
+  body.adminonly .hdev, body.marketonly .hdev { display: none; }
+  @media (max-width: 760px) { body.quick .hdev { display: none; } }   /* 携帯の Quick editor は今までも機種の欄を出していない */
   #lang { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
   /* 上の Help と The Face の入手先 (2026-12-22 画面見直し 1-7: 編集画面から案内へ行く道が無かった) */
   header .hlink { color: var(--ink-2); font-size: 13px; align-self: center; text-decoration: none; white-space: nowrap; }
@@ -587,7 +595,8 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 23:04</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 23:19</span>
+  <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
@@ -654,9 +663,6 @@
     </div>
     <div class="tier" id="tier-layout"><span class="num">1</span><span class="name">Layout</span><span class="what">Build the dial: parts, sizes, colors</span></div>
     <div class="stagebar">
-      <div class="devrow">
-      <div class="grp"><span class="lbl">Device</span><div class="ctl"><select id="dev"></select></div></div>
-      </div>
       <div class="grp" id="selgrp"><span class="lbl">Selected part</span><div id="insp"><span class="muted">Click an element on the dial.</span></div></div>
       <div class="grp" id="fixednote" hidden style="flex-basis:100%"><div class="ctl"><span class="muted" id="fixednotetxt"></span></div></div>
     </div>
@@ -923,7 +929,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=ea5db1c3';
+  const src = (l) => 'lang/' + l + '.js?v=755b517a';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });

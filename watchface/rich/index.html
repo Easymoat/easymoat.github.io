@@ -514,7 +514,9 @@ const MEISZ = [['S', '小'], ['M', '中'], ['L', '大']], MEIK = { S: 1, M: 1.35
 // インダイヤルの縁 (2026-12-22 ユーザー「選ぶ時の画面の点々が装飾として良い」): 線 = これまで、点々 = 線の外 0.252R に点線の輪を足す (48 本、12・3・6・9 時に対称)
 const SUBRINGS = [['line', '線'], ['dash', '線と点々']], DASH = { r: 0.252, w: 1.9, n: 48, on: 0.56 };
 // インダイヤルの中の小さな文字 (2026-12-22 ユーザー「BPM などが小さすぎて読めない」: 0.15r は時計で約 7px だった)。大きさは r に対する割合、[大きさ, 縦の位置]
-const LAB = { f: '"Roboto Condensed", sans-serif', w: 700, col: '#dde1e8', sSec: [0.31, 0.575], sBat: [0.33, 0.65], sBB: [0.33, 0.65], sHr: [0.40, 0.56], sStp: [0.35, 0.55] };
+//   書体は Cinzel (同日ユーザー「Roboto Condensed は安っぽい、今までの高級感のある書体に」)。3 つ目は幅の上限 (r に対して): 超える時は横を 85 % まで詰め、それでも入らなければ小さくする
+const LAB = { f: 'Cinzel, serif', w: 600, col: '#e4e7ed', sSec: [0.30, 0.575, 0.9], sBat: [0.33, 0.65, 0.90], sBB: [0.33, 0.65, 0.90], sHr: [0.40, 0.56, 0.95], sStp: [0.35, 0.55, 0.94] };
+function labFit(ctx, s, q, mw) { ctx.font = `${LAB.w} 100px ${LAB.f}`; const w = ctx.measureText(s).width / 100 * q, k = Math.min(1, Math.max(0.85, mw / w)); return [q * Math.min(1, mw / (w * k)), k]; }   // [大きさ, 横の詰め]
 const SAMPLE = { bat: 0.82, bb: 0.65, str: 0.34, p: 1016, p3: 1011, hr: 72, steps: 6420 };
 // 曜日・日付の字の大きさ: 時計の書体の絵は 曜日 20〜26px・日付 26〜33px だけなので、四捨五入して範囲に収める (時計の pfText と同じ)
 const pfSize = (px, day) => Math.min(day ? 26 : 33, Math.max(day ? 20 : 26, Math.round(px)));
@@ -609,7 +611,7 @@ function partsStatic(ctx, R, dk, lt) {
       // 数字 0.05R → 0.075R (2026-12-22 ユーザー「もう少し大きく」)。字の幅と高さの分だけ外へ逃がして扇に掛からないようにする
       (baro ? [[-55, 'RAIN'], [0, 'CHANGE'], [55, 'FAIR']] : [[-55, '0'], [0, '50'], [55, '100']]).forEach(([a, t]) => { const q = (baro ? 0.062 : 0.075) * R; ctx.font = `600 ${Math.round(q)}px Cinzel, serif`;
         const hw = ctx.measureText(t).width / 2, [x, y] = pol(px, py, r * 1.03 + hw * Math.abs(Math.sin(a * D2)) + q * 0.36 * Math.cos(a * D2), a); text(t, x, y, q, mix(lt, dk, 0.15)); });
-      text(PRK[item][0], px, py - 0.163 * R, 0.088 * R, mix(lt, dk, 0.15), LAB.f, LAB.w);   // 名前は扇の中 (2026-12-22 ユーザー)、0.05R → 0.088R (同日「RESERVE も大きく」)。針は時計がこの上に描く
+      { const [q, k] = labFit(ctx, PRK[item][0], 0.088, 0.335); ctx.save(); ctx.translate(px, py - 0.165 * R); ctx.scale(k, 1); text(PRK[item][0], 0, 0, q * R, mix(lt, dk, 0.15), LAB.f, LAB.w); ctx.restore(); }   // 名前は扇の中 (2026-12-22 ユーザー)、0.05R → 0.088R (同日「RESERVE も大きく」)。針は時計がこの上に描く
     } else if (item === 'moon') {
       const A = MOON.A * R, y = MOON.y0 * R;
       ctx.restore(); ctx.save();
@@ -634,32 +636,30 @@ function partsStatic(ctx, R, dk, lt) {
         for (let i = 0; i < DASH.n; i++) { arcD(cx, cy, DASH.r * R, (i - DASH.on / 2) * st, (i + DASH.on / 2) * st); ctx.stroke(); }
       }
       const lab = { sSec: 'SEC', sBat: 'BATT', sBB: 'BODY', sHr: 'BPM', sStp: 'STEPS', sTz: tzOf()[2] }[item];
-      const lb = (s, x, y, q) => text(s, cx + x * r, cy + y * r, q * r, LAB.col, LAB.f, LAB.w);
+      const lb = (s, x, y, q, mw) => { const [q1, k] = labFit(ctx, s, q, mw); ctx.save(); ctx.translate(cx + x * r, cy + y * r); ctx.scale(k, 1); text(s, 0, 0, q1 * r, LAB.col, LAB.f, LAB.w); ctx.restore(); };
       if (item === 'sSec') {
         for (let i = 0; i < 60; i++) tick(cx, cy, i * 6, i % 5 ? r * 0.82 : r * 0.72, r * 0.91, (i % 5 ? 0.8 : 1.3) * u, ink);
         [[0, '60'], [120, '20'], [240, '40']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.50, a); text(t, x, y, 0.29 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });   // 数字 0.19r → 0.29r (2026-12-22)
-        lb(lab, 0, LAB.sSec[1], LAB.sSec[0]);
+        lb(lab, 0, LAB.sSec[1], LAB.sSec[0], LAB.sSec[2]);
       } else if (item === 'sTz') {                 // セカンドタイム: 12 時間の目盛、12・3・9 の数字、6 時の側に都市の名前
         // 2026-12-21 ユーザー「目盛がフルに入って見苦しい・都市名が小さすぎ」: 分の目盛をやめ 1 時間ごとの 12 本、都市名 0.15r → 0.24r
         for (let i = 0; i < 12; i++) tick(cx, cy, i * 30, r * 0.76, r * 0.91, 1.6 * u, ink);
         [[0, '12'], [90, '3'], [270, '9']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.54, a); text(t, x, y, 0.29 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });
-        // 都市名 (2026-12-22): 2 語の名前は 2 行に分け、幅 1.22r に収まる一番大きい字 (上限 0.34r)
-        const ws = lab.split(' '), q0 = ws.length > 1 ? 0.30 : 0.34; ctx.font = `${LAB.w} 100px ${LAB.f}`;
-        const q = Math.min(q0, 1.22 / (Math.max(...ws.map((w) => ctx.measureText(w).width)) / 100));
-        ws.forEach((w, i) => lb(w, 0, ws.length > 1 ? 0.30 + 0.26 * i : 0.44, q));
+        // 都市名 (2026-12-22): 2 語の名前は 2 行に分ける
+        const ws = lab.split(' '); ws.forEach((w, i) => (ws.length > 1 ? lb(w, 0, 0.30 + 0.25 * i, 0.27, 1.06) : lb(w, 0, 0.45, 0.33, 1.24)));
       } else if (item === 'sBar') {
         for (let i = 0; i <= BARO.n; i++) tick(cx, cy, -135 + 270 / BARO.n * i, i % 2 ? r * 0.83 : r * 0.76, r * 0.92, (i % 2 ? 0.9 : 1.4) * u, ink);
-        lb('CHANGE', 0, -0.48, 0.28); lb('RAIN', -0.39, 0.22, 0.27); lb('FAIR', 0.39, 0.22, 0.27);
-        lb('BARO', 0, 0.61, 0.30);
+        lb('CHANGE', 0, -0.46, 0.27, 0.98); lb('RAIN', -0.40, 0.22, 0.26, 0.60); lb('FAIR', 0.40, 0.22, 0.26, 0.60);
+        lb('BARO', 0, 0.61, 0.30, 0.9);
       } else if (item === 'sBat' || item === 'sBB') {
         for (let i = 0; i < 11; i++) tick(cx, cy, -135 + 27 * i, i % 5 ? r * 0.82 : r * 0.74, r * 0.92, 1.2 * u, ink);
         ctx.strokeStyle = '#d6474d'; ctx.lineWidth = 3 * u; arcD(cx, cy, r * 0.88, -135, -81); ctx.stroke();
         text('0', cx - r * 0.44, cy + r * 0.24, 0.27 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500);
         text('100', cx + r * 0.39, cy + r * 0.24, 0.27 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500);
-        lb(lab, 0, LAB[item][1], LAB[item][0]);
+        lb(lab, 0, LAB[item][1], LAB[item][0], LAB[item][2]);
       } else {
         ctx.strokeStyle = 'rgba(255,255,255,.14)'; ctx.lineWidth = 3.6 * u; ctx.lineCap = 'round'; arcD(cx, cy, r * 0.84, -135, 135); ctx.stroke();
-        lb(lab, 0, LAB[item][1], LAB[item][0]);
+        lb(lab, 0, LAB[item][1], LAB[item][0], LAB[item][2]);
       }
     }
     ctx.restore();

@@ -102,7 +102,7 @@ details .pane{padding:8px 0 0}
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">見本の 12・3・6・9 時の場所をタップして選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1222b より前だと、ボディバッテリー・ストレス・気圧計は別の部品が描かれます。気圧計は白い針が今、金の針が 3 時間前の気圧 (海面の高さに直した値) で、金の針は時計が 3 時間ほど記録すると出ます。ここの数字は見本 (電池 82 %・ボディバッテリー 65・ストレス 34・心拍 72・歩数 6420)。</p>
+      <p class="note">見本の 12・3・6・9 時の場所をタップして選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1222b より前だと、ボディバッテリー・ストレス・気圧計は別の部品が描かれます。b1222c より前だと、12 時の扇形の針が少し下にずれます。気圧計は白い針が今、金の針が 3 時間前の気圧 (海面の高さに直した値) で、金の針は時計が 3 時間ほど記録すると出ます。ここの数字は見本 (電池 82 %・ボディバッテリー 65・ストレス 34・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -577,8 +577,8 @@ function winBox(item, h, R) {                       // 日付窓・曜日窓の�
   if (item === 'day') { const [dx, dy] = DIR[h]; return { x: dx * 0.55 * R, y: dy * 0.58 * R, w: 0.34 * R, h: 0.13 * R }; }
   const [dx, dy] = DIR[h]; return { x: dx * 0.60 * R, y: dy * 0.60 * R, w: 0.22 * R, h: 0.15 * R };
 }
-// パワーリザーブの軸 (扇はどちらも上に開く): 12 時 (0, -0.16R)、6 時 (0, 0.58R)
-const prPivot = (h, R) => [0, (h === 6 ? 0.58 : -0.16) * R];
+// パワーリザーブの軸 (扇はどちらも上に開く): 12 時 (0, -0.20R) (2026-12-22 ユーザー「8 px 上げる」、それまで -0.16R)、6 時 (0, 0.58R)。時計の RfParts と同じ数字
+const prPivot = (h, R) => [0, (h === 6 ? 0.58 : -0.20) * R];
 const D2 = Math.PI / 180, pol = (cx, cy, r, deg) => [cx + Math.sin(deg * D2) * r, cy - Math.cos(deg * D2) * r];
 
 function partsStatic(ctx, R, dk, lt) {

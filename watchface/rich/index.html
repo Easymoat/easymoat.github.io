@@ -779,7 +779,7 @@ async function decor(ctx, size, ri) {
     shadow(() => {
       hours((a) => bar(a, R * 0.74, R * 0.90, tw * 0.8), [0, 3, 6, 9]);
       ctx.fillStyle = mix(lt, dk, 0.1); ctx.font = `600 ${Math.round(R * 0.22)}px "Cormorant Garamond", "Times New Roman", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      [[0, '12'], [3, '3'], [6, '6'], [9, '9']].filter(([h]) => !busyH.includes(h)).forEach(([h, t]) => { const a = h * 30 * D, r = R * 0.77; ctx.fillText(t, Math.sin(a) * r, -Math.cos(a) * r + R * 0.012); });
+      [[0, '12'], [3, '3'], [6, '6'], [9, '9']].filter(([h]) => !skipBar.includes(h)).forEach(([h, t]) => { const a = h * 30 * D, r = R * (h % 6 === 0 && busyH.includes(h) ? 0.79 : 0.77);   /* 部品がある 12・6 は縁から離す */ ctx.fillText(t, Math.sin(a) * r, -Math.cos(a) * r + R * 0.012); });
     });
   }
   partsStatic(ctx, R, dk, lt);

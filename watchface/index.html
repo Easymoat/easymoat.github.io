@@ -595,7 +595,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 23:19</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-23 00:09</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
@@ -929,7 +929,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=755b517a';
+  const src = (l) => 'lang/' + l + '.js?v=061cac0f';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -1522,6 +1522,16 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const bbOf = (i) => (st.bb || [])[i] || null;
   const bbLg = (i) => (bbOf(i) || {}).lg || 'mlb';
   const bbTm = (i) => { const b = bbOf(i); return b ? b.tm : 0; };
+  // Sports の札は 3 枚 (2026-12-23 ユーザー決定): Game (USA の 4 リーグ) / Soccer / Golfer。スコアと状況は 1 枚で、置いた後に Selected part の Shows で選ぶ。
+  //   面の中身は今までどおり 32-39 (試合の枠 1-4 のスコア・状況) と 6-9 (選手 1-2 の名前・状況)。Game と Soccer の違いは枠のリーグだけ。
+  const slotSoccer = (sl) => isSoccer(bbLg(sl));
+  const ballUsed = (sl, list) => (list || st.el).some((y) => isBall(y[0]) && bbSlot(y[0]) === sl);
+  // 一覧と見出しに出す名前: Game 1 score / Soccer 1 status。番号は仲間 (Game / Soccer) ごとに、置いてある枠を前から数える
+  const ballName = (t) => { const sl = bbSlot(t), soc = slotSoccer(sl); let n = 0;
+    for (let i = 0; i <= sl; i++) if (i === sl || (ballUsed(i) && slotSoccer(i) === soc)) n++;
+    return `${soc ? 'Soccer' : 'Game'} ${n} ${t % 2 ? 'status' : 'score'}`; };
+  // 空いている枠へ置く時、枠のリーグを札の仲間に合わせる (前に外した試合のリーグが残っているため)。相方のいる枠は触らない
+  const ballFamily = (t, soc, list) => { const sl = bbSlot(t); if (!ballUsed(sl, list) && slotSoccer(sl) !== !!soc) setBb(sl, { lg: soc ? SOC_DEF : 'mlb', tm: 0 }); };
   // ゴルフ選手 (部品 6/7)。st.gf = [{ id: ESPN の選手 ID, nm: 時計に出す名前 } | null] × 2
   const GF_MAX = 2;
   // 汎用サーバ部品 (80、2026-10-17、docs/SERVER_PART_SPEC_v0.2.md)。面の sv = [{ k: 種類, p: 設定 } | null] × 6、要素の 9 番目 = sv の番号。
@@ -1608,6 +1618,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const isGolf = (t) => !!(TYPES[t] && TYPES[t].gf != null);
   const gfSlot = (t) => (TYPES[t] || {}).gf || 0;
   const isGolfSt = (t) => !!(TYPES[t] && TYPES[t].gfSt);      // 8/9 = 状況
+  const sportKind = (t) => (isBall(t) ? t % 2 : isGolfSt(t) ? 1 : 0);   // 0 = スコア (名前とスコア) / 1 = 状況
   const isGolfName = (t) => isGolf(t) && !isGolfSt(t);         // 6/7 = 名前 (Icon) + 順位とスコア (Value)
   // 6/7 の Show: 1 名前+スコア / 3 名前だけ / 0 スコアだけ (他の部品の Icon + value と同じ並び)。
   //   名前を隠す印は f の bit 4 (16)。昔の面 (bit 無し) は名前を出したまま。スコアを隠すのは他の部品と同じ bit 1 (2)
@@ -2803,7 +2814,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     return `<svg width="26" height="26" viewBox="0 0 26 26" style="display:block">${o}</svg>`;
   };
   // Markets / USA Sports / Soccer の札は 1 種類 1 枚 (2026-10-04 ユーザー指示)。Stock 1・2 と Game 1-4 を並べず、置く時に空いている枠を選ぶ。
-  const PAL_HIDE = new Set([31, 34, 35, 36, 37, 38, 39, 7, 9]);
+  const PAL_HIDE = new Set([31, 33, 34, 35, 36, 37, 38, 39, 7, 8, 9]);   // 33 (Game status)・8 (Golfer status) の札は 2026-12-23 に無くした (Shows で選ぶ)
   // 左の札の説明 (重ねると吹き出しに出る、2026-12-22 ユーザー指示: 右には説明があるのに左には無かった)。
   //   中身の出典はマニュアル 5 章 (Parts Reference) と 4 章の重さの表。札を足したらここにも足し、訳 (web/lang/*.js) も足す。
   const PART_TIPS = {
@@ -2856,7 +2867,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     43: "The last 7 days of steps; today is on the right. Counts 3 toward the load limit of 28.",
     49: "The tide from 2 hours ago to 22 hours ahead at the station you pick. The line near the left is now. Counts 3 toward the load limit of 28.",
   };
-  const PAL_NAME = { 30: 'Stock', 32: 'Game score', 33: 'Game status', 6: 'Golfer', 8: 'Golfer status' };
+  const PAL_NAME = { 30: 'Stock', 32: 'Game', 6: 'Golfer' };
   for (const [t, d] of Object.entries(TYPES)) {
     if (d.hidden) continue;   // retired parts stay renderable but are not offered
     if (PAL_HIDE.has(+t)) continue;
@@ -2927,18 +2938,21 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const bat = tile('clock', 3), ana = tile('clock', 44);
     if (bat && ana) { const ph = document.createComment(''); bat.replaceWith(ph); ana.replaceWith(bat); ph.replaceWith(ana); }
   }
-  { const tip = 'Shows one game: MLB, NFL, NBA, NHL or soccer (Premier League, LaLiga, Serie A, Bundesliga, Ligue 1, J1 League). After you place it, pick the league and team in Selected part. The watch follows 4 games.';
-    ['32', '33'].forEach((t) => { const p = $('parts-bb').querySelector(`.part[data-t="${t}"]`); if (p) p.dataset.tip = tip; }); }
-  { const gs = $('parts-bb').querySelector('.part[data-t="33"]'), gl = $('parts-bb').querySelector('.part[data-t="6"]'), gt = $('parts-bb').querySelector('.part[data-t="8"]');
-    if (gs && gl) gs.after(gl); if (gl && gt) gl.after(gt);
-    if (gl) gl.dataset.tip = 'One golfer: the name (Icon) and position and score (Value) this week (PGA Tour, LPGA, DP World Tour, LIV, Champions, Korn Ferry). After you place it, search the player in Selected part. The watch follows 2 golfers.';
-    if (gt) gt.dataset.tip = 'The golfer\'s status: Thru 13 while playing, F after the round, the start time before it. It follows the same golfer as a Golfer part (it takes the golfer that has no status yet).'; }
+  { // Sports の札: Game / Soccer / Golfer の 3 枚 (2026-12-23 ユーザー決定)。Soccer の札は Stock % と同じく手で作る (置く部品は Game と同じ 32-39、枠のリーグだけサッカー)
+    const bb = $('parts-bb'), g = bb.querySelector('.part[data-t="32"]'), gl = bb.querySelector('.part[data-t="6"]');
+    const sc = document.createElement('div'); sc.className = 'part'; sc.dataset.t = '92';
+    sc.innerHTML = `<span class="ico">${mdiIcon('soccer', 22)}</span><span class="nm">Soccer</span><span class="hint">32</span>`;
+    sc.addEventListener('pointerdown', (ev) => startPaletteDrag(ev, 92));
+    if (g) { g.after(sc); if (gl) sc.after(gl); }
+    if (g) g.dataset.tip = 'One game: MLB, NFL, NBA or NHL. It starts as the score. In Selected part, pick the league and team, and Shows switches it to the status (Top 7, Q3 4:12). Place it again to add the status of the same game. The watch follows 4 games, Game and Soccer together.';
+    sc.dataset.tip = "One soccer match: Premier League, LaLiga, Serie A, Bundesliga, Ligue 1 or J1 League. It starts as the score. In Selected part, pick the league and team, and Shows switches it to the status (67', FT). Place it again to add the status of the same match. The watch follows 4 games, Game and Soccer together.";
+    if (gl) gl.dataset.tip = 'One golfer this week (PGA Tour, LPGA, DP World Tour, LIV, Champions, Korn Ferry). It starts as the name with the position and score. In Selected part, search the player, and Shows switches it to the status (Thru 13, F, or the start time). Place it again to add the status of the same golfer. The watch follows 2 golfers.'; }
   // Time + sec の札は「10:08:30」だと枠からはみ出して名前に重なる。時刻の下に小さく秒を置く 2 段にする (2026-10-04 ユーザー指示)
   { const ico = $('parts-clock').querySelector('.part[data-t="4"] .ico');
     if (ico) ico.innerHTML = '<span style="display:flex;flex-direction:column;align-items:center;line-height:1.05;font:500 12px var(--watch)">10:08<span style="font-size:10px;color:var(--ink-3)">:30</span></span>'; }
   // Markets / USA Sports / Soccer の札にも絵を付ける (2026-10-04 ユーザー指示)。札の見た目だけで、時計に出るアイコンは変えない
   //   (時計の Stock は今までどおり '$'、試合の部品はアイコンなし)。
-  [['mkt', 30, 'chart-line'], ['mkt', 90, 'percent-circle-outline'], ['bb', 32, 'scoreboard-outline'], ['bb', 33, 'timer-outline'], ['bb', 6, 'golf'], ['bb', 8, 'timer-outline'],
+  [['mkt', 30, 'chart-line'], ['mkt', 90, 'percent-circle-outline'], ['bb', 32, 'scoreboard-outline'], ['bb', 6, 'golf'],
    ].forEach(([g, t, n]) => {
     const ico = $('parts-' + g).querySelector(`.part[data-t="${t}"] .ico`); if (ico) ico.innerHTML = mdiIcon(n, 22);
   });
@@ -3608,7 +3622,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // (文字盤の中身ではないので、コレクションにも入らない)。このブラウザの下書きには残る。
   // ── Quick editor (携帯) ──────────────────────────────────────────────
   let QWHAT = 'part';
-  const qName = (x) => { const t = x[0], d = TYPES[t] || {}; return (isStock(t) ? (stkOf(t) || 'Stock') : isGolf(t) ? ((gfOf(gfSlot(t)) || {}).nm || 'Golfer') : isSv(t) ? svKind(x).nm : d.name) || ('Part ' + t); };
+  const qName = (x) => { const t = x[0], d = TYPES[t] || {}; return (isStock(t) ? (stkOf(t) || 'Stock') : isGolf(t) ? ((gfOf(gfSlot(t)) || {}).nm || 'Golfer') : isSv(t) ? svKind(x).nm : isBall(t) ? ballName(t) : d.name) || ('Part ' + t); };
   // オフにした部品の元の番号 (st.el の何番目か = 重なりの順)。一覧の同じ所に残し、オンで同じ重なりへ戻す (2026-10-06 ユーザー指示)。
   //   部品そのもの (配列) をキーにするので、Undo や再読み込みで作り直された部品は覚えていない → 一覧の最後・オンは一番手前 (今までどおり)。
   const QOFF = new WeakMap();
@@ -3621,10 +3635,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (isSv(t)) return out;   // サーバ部品の取り替えは Full editor で (種類は置き直す)
     if (isStock(t)) { out.push({ lb: x[6] & 4 ? 'Stock' : 'Stock %', t, how: 'pct' }); return out; }
     if (isBall(t) || isGolf(t)) {
-      if (isBall(t)) out.push({ lb: t % 2 ? 'Game score' : 'Game status', t: t % 2 ? t - 1 : t + 1, how: 'same' });
-      else { out.push(isGolfSt(t) ? { lb: 'Golfer', t: t - 2, how: 'same' } : { lb: 'Golfer status', t: t + 2, how: 'same' });   // 同じ選手のまま
-             out.push({ lb: 'Game score', t: 32, how: 'new' }, { lb: 'Game status', t: 33, how: 'new' }); }
-      if (!isGolf(t)) out.push({ lb: 'Golfer', t: 6, how: 'new' }, { lb: 'Golfer status', t: 8, how: 'new' });
+      // スコアと状況の切り替えは Shows の欄で (Quick editor にも出る)。ここは札 3 枚の間の取り替えだけ (2026-12-23)
+      if (isGolf(t)) out.push({ lb: 'Game', t: 32, how: 'new' }, { lb: 'Soccer', t: 92, how: 'new' });
+      else out.push({ lb: 'Golfer', t: 6, how: 'new' });
       return out;
     }
     if (!['clock', 'body', 'wx', 'graph', 'hands', 'rim'].includes(d.grp)) return out;   // 文字・丸は取り替える相手が無い
@@ -3646,11 +3659,13 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       e = x.slice(); e[6] ^= 4;
     } else {
       let t = o.t;
-      if (isBall(t) || isGolf(t)) {   // 空いている枠 (Game 1-4 / Golfer 1-2)。スコアと状況の入れ替えは同じ試合のまま
+      const soc0 = t === 92 ? true : t === 32 ? false : null;   // Game / Soccer の札へ取り替える時の仲間
+      if (isBall(t) || isGolf(t) || t === 92) {   // 空いている枠 (Game 1-4 / Golfer 1-2)。スコアと状況の入れ替えは同じ試合のまま
         if (o.how === 'same') { if (st.el.some((y) => y[0] === t)) return limitNotice(isGolf(t) ? `This golfer already has ${isGolfSt(t) ? 'a status' : 'a name and score'} on the dial.` : `This game already has a ${t % 2 ? 'status' : 'score'} on the dial.`); }
         else { const tg = palTarget(t); if (tg.err) return limitNotice(tg.err); t = tg.t; }
       }
       const rest = st.el.filter((y) => y !== x);
+      if (soc0 != null && isBall(t)) ballFamily(t, soc0, rest);
       if (!canAdd(t, rest)) return limitNotice(`The watch is full — with ${TYPES[t].name} the load would be ${fmtLoad(loadOf(rest) + weightOf(t))} of ${LOAD_MAX}. Take a part off first.`, true);
       if (o.how === 'same') { e = x.slice(); e[0] = t; }
       else {
@@ -3847,7 +3862,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (st.el.length) { const hd = document.createElement('div'); hd.className = 'li hd'; hd.innerHTML = `<span class="dot" style="visibility:hidden"></span>Part<span class="xy">X, Y</span>`; l.appendChild(hd); }
     st.el.forEach((e, i) => {
       const li = document.createElement('div'); li.className = 'li' + (isSel(i) ? ' on' : '');
-      li.innerHTML = `<span class="dot" style="background:${colOf(e[5])}"></span>${isSv(e[0]) ? svKind(e).nm : (TYPES[e[0]]?.name || e[0])}<span class="xy">${e[1]},${e[2]}</span>`;   // 部品 80 は種類の名前で (一覧が全部「Sun & dates」になり、Air quality と見分けられなかった)
+      li.innerHTML = `<span class="dot" style="background:${colOf(e[5])}"></span>${isSv(e[0]) ? svKind(e).nm : isBall(e[0]) ? ballName(e[0]) : (TYPES[e[0]]?.name || e[0])}<span class="xy">${e[1]},${e[2]}</span>`;   // 部品 80 は種類の名前で (一覧が全部「Sun & dates」になり、Air quality と見分けられなかった)
       li.addEventListener('click', (ev) => { setSel(i, addKey(ev)); render(); });
       l.appendChild(li);
     });
@@ -4019,6 +4034,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const allStock = !none && all.every((x) => isStock(x[0])) && all.every((x) => x[0] === e[0]);   // 同じ銘柄の部品だけ
     const allBall = !none && all.every((x) => isBall(x[0]));
     const oneGolf = !none && all.length === 1 && isGolf(e[0]);
+    const oneKind = !none && all.length === 1 && (isBall(e[0]) || isGolf(e[0]));   // Shows (スコア / 状況) の欄を出す
     const allCirc = !none && all.every((x) => isCircle(x[0]));
     const allRect = !none && all.every((x) => isRect(x[0]));   // 四角形
     const allCityClock = !none && all.every((x) => hasCity(x[0]));   // 時刻 (世界時計にできる)
@@ -4036,7 +4052,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const allRim = !none && all.every((x) => TYPES[x[0]] && TYPES[x[0]].dial);   // 縁 2026-09-21 / 針 2026-09-21
     const allAna = !none && all.every((x) => isAnalog(x[0]));   // アナログ時計: 大きさ (針の太さ) は使うが、そろえ方とアイコンは使わない
     box.innerHTML = `
-      <div style="font-weight:600;margin-bottom:8px">${none ? '<span class="muted" style="font-weight:400">No part selected — click one on the dial (Shift+click for several)</span>' : multi ? `${all.length} elements <span class="kbd">changes apply to all</span>` : `<span data-type="${e[0]}">${isSv(e[0]) ? svKind(e).nm : def.name}</span>`}</div>
+      <div style="font-weight:600;margin-bottom:8px">${none ? '<span class="muted" style="font-weight:400">No part selected — click one on the dial (Shift+click for several)</span>' : multi ? `${all.length} elements <span class="kbd">changes apply to all</span>` : `<span data-type="${e[0]}">${isSv(e[0]) ? svKind(e).nm : isBall(e[0]) ? ballName(e[0]) : def.name}</span>`}</div>
       <div class="group">
         ${`<div class="field"><span>X</span><input type="number" id="fx" min="0" max="1000" step="${st.grid}" value="${none || multi ? '' : e[1]}" ${multi ? 'disabled title="Several parts selected: drag or use the arrow keys to move them together"' : ''}></div>`}
         ${`<div class="field"><span>Y</span><input type="number" id="fy" min="0" max="1000" step="${st.grid}" value="${none || multi ? '' : e[2]}" ${multi ? 'disabled' : ''}></div>`}
@@ -4162,12 +4178,15 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
             TZ_CITIES.map((c) => [c, tzOffsetNow(c[3])]).sort((a, b) => a[1] - b[1]).map(([c, off]) =>
               `<option value="${c[0]}" ${all.every((x) => cityOf(x) === c[0]) ? 'selected' : ''}>${c[2]} (UTC${fmtOff(off)})</option>`)).join('')
         }</select></div>` : ''}
+        ${oneKind ? `<div class="field" title="${isGolf(e[0]) ? 'What this part shows: the name with the position and score, or the status (Thru 13, F, or the start time). To show both, place the Golfer part again — it becomes the other one for the same golfer.' : 'What this part shows: the score, or the status of the game. To show both, place the same part again — it becomes the other one for the same game.'}"><span>Shows</span><span class="cb units" id="fbbk">${
+          [[0, isGolf(e[0]) ? 'Name & score' : 'Score'], [1, 'Status']].map(([v, lb]) => `<button type="button" data-v="${v}" class="${sportKind(e[0]) === v ? 'on' : ''}">${lb}</button>`).join('')
+        }</span></div>` : ''}
         ${oneGolf ? `<div class="field" title="The golfer this part follows. Type at least 2 letters of the name, then pick the player."><span>Golfer ${gfSlot(e[0]) + 1}</span><b id="fgfnow">${gfOf(gfSlot(e[0])) ? String(gfOf(gfSlot(e[0])).nm).replace(/</g, '&lt;') : '— none —'}</b>
           <input type="text" id="fgfq" placeholder="Search a name" autocomplete="off" style="width:150px"><span id="fgfres" class="cb units" style="flex-wrap:wrap"></span></div>
         <div class="field"><span>State</span><span class="cb units" id="fbbc"><button type="button" data-v="0" title="Always use the color below" class="${!(e[6] & 8) ? 'on' : ''}">Keep color</button><button type="button" data-v="8" title="Green while the golfer is on the course, orange when the round or the event is over — instead of the color below" class="${(e[6] & 8) ? 'on' : ''}">By state</button></span></div>` : ''}
-        ${allBall ? `<div class="field" title="Which league and team this slot follows"><span>Game ${bbSlot(e[0]) + 1}</span><select id="fleague">${
-          [['USA Sports', LEAGUES], ['Soccer', SOC_LEAGUES]].map(([gp, list]) => `<optgroup label="${gp}">` + list.map(([k, nm]) =>
-            `<option value="${k}" ${bbLg(bbSlot(e[0])) === k ? 'selected' : ''}>${nm}</option>`).join('') + '</optgroup>').join('')
+        ${allBall ? `<div class="field" title="Which league and team this slot follows"><span>${ballName(e[0]).replace(/ (score|status)$/, '')}</span><select id="fleague">${
+          (slotSoccer(bbSlot(e[0])) ? SOC_LEAGUES : LEAGUES).map(([k, nm]) =>   // Game は USA の 4 リーグ、Soccer はサッカーだけ (2026-12-23)
+            `<option value="${k}" ${bbLg(bbSlot(e[0])) === k ? 'selected' : ''}>${nm}</option>`).join('')
         }</select></div>
         <div class="field" title="The team whose game is shown"><span>Team</span><select id="fteam">${
           ['<option value="">— pick a team —</option>'].concat(leagueTeams(bbLg(bbSlot(e[0]))).map(([id, nm]) => `<option value="${id}" ${String(bbTm(bbSlot(e[0]))) === String(id) ? 'selected' : ''}>${nm}</option>`)).join('')
@@ -4574,6 +4593,24 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       if (v) { if (x.length < 10) x.push(v); else x[9] = v; if (!was) x[6] = (x[6] & ~3) | 1; }   // 初めて都市にした時は名前も出す
       else { if (x.length > 9) x.length = 9; x[6] &= ~3; }                                       // ウォッチの時刻に戻したら名前は無し
     }));
+    // Shows: スコア ⇄ 状況。同じ試合 (選手) にその部品がもうある時は、空いている試合 (選手) へ移る。空きも無ければ理由を出す
+    document.querySelectorAll('#fbbk button').forEach((b) => b.addEventListener('click', () => {
+      const k = +b.dataset.v, t = e[0]; if (sportKind(t) === k) return;
+      const has = (u) => st.el.some((y) => y[0] === u);
+      let to = null;
+      if (isGolf(t)) {
+        const of = (sl) => (k ? 8 : 6) + sl, sl = gfSlot(t);
+        if (!has(of(sl))) to = of(sl);
+        else { for (let i = 0; i < GF_MAX; i++) if (!st.el.some((y) => isGolf(y[0]) && gfSlot(y[0]) === i)) { to = of(i); break; } }
+        if (to == null) return limitNotice(`This golfer already has ${k ? 'a status' : 'a name and score'} on the dial, and the other golfer is in use.`);
+      } else {
+        const of = (sl) => 32 + 2 * sl + k, sl = bbSlot(t);
+        if (!has(of(sl))) to = of(sl);
+        else { for (let i = 0; i < GAME_SLOTS; i++) if (!ballUsed(i)) { to = of(i); setBb(i, { lg: bbLg(sl), tm: 0 }); break; } }   // 新しい試合は同じリーグで、チームは選び直し
+        if (to == null) return limitNotice(`This game already has a ${k ? 'status' : 'score'} on the dial, and all ${GAME_SLOTS} games are in use.`);
+      }
+      e[0] = to; commit();
+    }));
     const fl = $('fleague');
     if (fl) fl.addEventListener('change', (ev) => { setBb(slot, { lg: ev.target.value, tm: 0 }); commit(); });   // リーグを変えたらチームは選び直し
     document.querySelectorAll('#fshow button').forEach((b) => b.addEventListener('click', () => {
@@ -4585,7 +4622,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     // Quick editor で残す欄の印 (大きさ・色・銘柄・試合・選手・Crew・文字)。見出しの文字で決める
     box.querySelectorAll('.field').forEach((f) => {
       const t = ((f.querySelector('span') || {}).textContent || '').trim();
-      if (/^(Size|Color|Symbol|Name|Team|State|Crew|PL Member|Shows|Text|Thickness)$|^Game \d|^Golfer \d/.test(t)) f.classList.add('qk');
+      if (/^(Size|Color|Symbol|Name|Team|State|Crew|PL Member|Shows|Text|Thickness)$|^Game \d|^Soccer \d|^Golfer \d/.test(t)) f.classList.add('qk');
     });
     // 線・四角形・丸は S/M/L ではなく Thickness (同じ値を別の名前で出している) だけ (2026-10-07 ユーザー指示)
     if (!none && all.length && all.every((x) => x && (isLine(x[0]) || isRect(x[0]) || isCircle(x[0]))))
@@ -4781,23 +4818,19 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       }
       return { err: `Both stocks already show ${want ? 'their change %' : 'their price'} on this dial — the watch holds ${STOCK_SLOTS} stocks. Take a Stock off first to add another.` };
     }
-    if (key === 6 || key === 8) {   // 名前とスコア (6/7) / 状況 (8/9)。相方が既にある選手の枠が先 (試合のスコアと状況と同じ)
-      const status = key === 8, lacking = [];
-      for (let sl = 0; sl < GF_MAX; sl++) if (!st.el.some((e) => e[0] === (status ? 8 : 6) + sl)) lacking.push(sl);
-      const used = (sl) => st.el.some((e) => isGolf(e[0]) && gfSlot(e[0]) === sl);
-      const sl = lacking.find(used) ?? lacking.find((x) => !used(x));
-      if (sl != null) return { t: (status ? 8 : 6) + sl };
-      return { err: `Both golfers already have ${status ? 'a status' : 'a name and score'} on this dial — the watch follows ${GF_MAX} golfers. Take one off first to add another.` };
+    const has = (t) => st.el.some((e) => e[0] === t);
+    // Golfer の札 (6): 名前とスコア → 同じ選手の状況 → 次の選手。片方だけ置いてある選手を先に埋める (2026-12-23 ユーザー決定)
+    if (key === 6) {
+      for (let sl = 0; sl < GF_MAX; sl++) if (has(6 + sl) !== has(8 + sl)) return { t: has(6 + sl) ? 8 + sl : 6 + sl };
+      for (let sl = 0; sl < GF_MAX; sl++) if (!has(6 + sl) && !has(8 + sl)) return { t: 6 + sl };
+      return { err: `Both golfers already have a name and a status on this dial — the watch follows ${GF_MAX} golfers. Take one off first to add another.` };
     }
-    if (key === 32 || key === 33 || key === 92 || key === 93) {
-      const status = key === 33 || key === 93;
-      const lacking = [];   // この部品がまだ無い枠
-      for (let sl = 0; sl < GAME_SLOTS; sl++) { const t = 32 + 2 * sl + (status ? 1 : 0); if (!st.el.some((e) => e[0] === t)) lacking.push([sl, t]); }
-      // 1 順目 = 相方 (スコアか状況) がもうある枠 (同じ試合に並ぶ)。2 順目 = 何も置いていない枠
-      const used = (sl) => st.el.some((e) => isBall(e[0]) && bbSlot(e[0]) === sl);
-      const pick = lacking.find(([sl]) => used(sl)) || lacking.find(([sl]) => !used(sl));
-      if (pick) return { t: pick[1] };
-      return { err: `All ${GAME_SLOTS} games already have a ${status ? 'status' : 'score'} on this dial — the watch follows ${GAME_SLOTS} games. Take one off first to add another.` };
+    // Game の札 (32) / Soccer の札 (92): スコア → 同じ試合の状況 → 次の試合。相方を足すのは同じ仲間 (Game / Soccer) の枠だけ
+    if (key === 32 || key === 92) {
+      const soc = key === 92, sc = (sl) => 32 + 2 * sl, stt = (sl) => 33 + 2 * sl;
+      for (let sl = 0; sl < GAME_SLOTS; sl++) if (slotSoccer(sl) === soc && has(sc(sl)) !== has(stt(sl))) return { t: has(sc(sl)) ? stt(sl) : sc(sl) };
+      for (let sl = 0; sl < GAME_SLOTS; sl++) if (!ballUsed(sl)) return { t: sc(sl) };
+      return { err: `All ${GAME_SLOTS} games are in use on this dial — the watch follows ${GAME_SLOTS} games, Game and Soccer together. Take one off first to add another.` };
     }
     if (PAL_SV[key] || key === 49) {
       if (st.el.filter((e) => isSvUser(e[0])).length >= SV_MAX) return { err: `This dial already has ${SV_MAX} sun, tide, air and date parts — the watch holds ${SV_MAX} in total. Take one off first to add another.` };
@@ -4842,8 +4875,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (slotT != null) { t = slotT; d = TYPES[t]; }   // 空いている枠 (Stock 1/2・Game 1-4)
     const svk = PAL_SV[t]; if (svk) { t = 80; d = TYPES[80]; }   // サーバ部品の札 (801..812) → 部品 80 + 種類
     if (isBall(t)) {                             // チーム未選択の枠だけ、置いた群に合わせてリーグを寄せる
-      const sl = bbSlot(t);
-      if (soc && !bbTm(sl) && !isSoccer(bbLg(sl))) setBb(sl, { lg: SOC_DEF, tm: 0 });   // Sports にまとめた後は寄せない (選んだリーグを置き換えない)
+      ballFamily(t, !!soc);                       // 空いている枠は札の仲間 (Game / Soccer) のリーグに合わせる。相方のいる枠は触らない
     }
     const e = freshEl(t, !!pct, svk ? svk.k : 0);
     placeFront(e);

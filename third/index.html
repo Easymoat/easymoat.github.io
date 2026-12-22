@@ -49,7 +49,7 @@
   .count { text-align:center; font-size:15px; }
   .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:6px 12px; font-size:14px; }
   .grid2 span { color:var(--dim); }
-  input { font:inherit; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 8px; width:100%; }
+  input, select { font:inherit; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:8px; padding:6px 8px; width:100%; } input, select { font-size:16px; } select { width:auto; }
   a { color:var(--dim); }
 </style>
 </head>
@@ -72,7 +72,9 @@
     <button id="locBtn">現在地</button>
   </div>
   <details style="margin-top:8px"><summary class="note" id="manualSum">手で入れる</summary>
-    <div class="row" style="margin-top:6px"><input id="manual" placeholder="35.68, 139.77" inputmode="decimal" style="flex:1"><button id="manualBtn">使う</button></div>
+    <div class="row" style="margin-top:6px"><select id="ns"></select><input id="mLat" inputmode="decimal" autocomplete="off" style="flex:1;min-width:0;width:100%"></div>
+    <div class="row" style="margin-top:6px"><select id="ew"></select><input id="mLon" inputmode="decimal" autocomplete="off" style="flex:1;min-width:0;width:100%"></div>
+    <div class="row" style="margin-top:6px;flex-wrap:nowrap;justify-content:space-between"><span class="note" id="manualMsg" aria-live="polite" style="flex:1;min-width:0"></span><button id="manualBtn" style="flex-shrink:0">使う</button></div>
   </details>
 </div>
 
@@ -110,7 +112,7 @@ const MINEL = 10;           // これより低い通過は出さない (度)
 const JA = (navigator.language || 'ja').toLowerCase().startsWith('ja');
 const T = JA ? {
   sub:'宇宙ステーションを探す', iss:'ISS', css:'天宮', loc:'現在地', manual:'手で入れる', use:'使う', where:'位置を使います', priv:'位置はこの iPhone の中だけで使い、どこにも送りません',
-  here:(a,b)=>`北緯 ${a.toFixed(2)}° 東経 ${b.toFixed(2)}°`, noLoc:'位置が分かりません。現在地を押すか、手で入れてください', locFail:'位置を取れませんでした',
+  here:(a,b)=>`${a<0?'南緯':'北緯'} ${Math.abs(a).toFixed(2)}° ${b<0?'西経':'東経'} ${Math.abs(b).toFixed(2)}°`, noLoc:'位置が分かりません。現在地を押すか、手で入れてください', locFail:'位置を取れませんでした。もう一度押すか、手で入れてください', locDenied:'位置の使用が許可されていません。iPhone の設定 → プライバシーとセキュリティ → 位置情報サービス → Safari で許可するか、手で入れてください', locating:'位置を調べています…', locSlow:'位置がまだ届きません。許可を聞かれていたら許可し、もう一度押してください。だめな時は iPhone の設定 → プライバシーとセキュリティ → 位置情報サービス → Safari を見るか、手で入れてください', ns:['北緯','南緯'], ew:['東経','西経'], ex:v=>`例 ${v}`, badPos:'緯度 (0〜90) と経度 (0〜180) を数字で入れてください', used:'この位置で計算しました',
   az:'方位', el:'高さ', dist:'距離', now:'いま', below:'地平線の下', passes:'これからの通過', none:'72 時間のうちに高く上がる通過はありません',
   max:'いちばん高い', rise:'昇る', set:'沈む', eye:'肉眼で見える', noeye:'機材で', inT:s=>`あと ${s}`, day:'昼', shadow:'地球の影',
   dirs:['北','北東','東','南東','南','南西','西','北西'], right:d=>`右へ ${d}°`, left:d=>`左へ ${d}°`, up:d=>`上へ ${d}°`, down:d=>`下へ ${d}°`, there:'そこです！',
@@ -122,7 +124,7 @@ const T = JA ? {
   elems:t=>`軌道の要素 ${t}`, noElems:'軌道の要素を読めませんでした', vis:(a,b)=>`見える ${a}〜${b}`, eyeShort:'肉眼',
 } : {
   sub:'Find the space stations', iss:'ISS', css:'Tiangong', loc:'Locate', manual:'Enter by hand', use:'Use', where:'Uses your location', priv:'Your location stays on this iPhone',
-  here:(a,b)=>`${a.toFixed(2)}°, ${b.toFixed(2)}°`, noLoc:'No location yet. Tap Locate or enter it by hand', locFail:'Could not get the location',
+  here:(a,b)=>`${a.toFixed(2)}°, ${b.toFixed(2)}°`, noLoc:'No location yet. Tap Locate or enter it by hand', locFail:'Could not get the location. Try again or enter it by hand', locDenied:'Location is not allowed. Allow it for Safari in iPhone Settings → Privacy & Security → Location Services, or enter it by hand', locating:'Finding your location…', locSlow:'No location yet. If you were asked, allow it and tap again. Otherwise check iPhone Settings → Privacy & Security → Location Services → Safari, or enter it by hand', ns:['N','S'], ew:['E','W'], ex:v=>`e.g. ${v}`, badPos:'Enter numbers: latitude 0–90, longitude 0–180', used:'Calculated for this position',
   az:'Azimuth', el:'Height', dist:'Range', now:'Now', below:'Below the horizon', passes:'Next passes', none:'No high pass in the next 72 hours',
   max:'Highest', rise:'Rises', set:'Sets', eye:'Naked eye', noeye:'With optics', inT:s=>`in ${s}`, day:'day', shadow:"Earth's shadow",
   dirs:['N','NE','E','SE','S','SW','W','NW'], right:d=>`Right ${d}°`, left:d=>`Left ${d}°`, up:d=>`Up ${d}°`, down:d=>`Down ${d}°`, there:'Right there!',
@@ -305,11 +307,20 @@ function tick() {
 }
 
 // ---- 位置と要素 ----
-function setMe(a, b) { st.me = [a, b]; try { localStorage.setItem('me', JSON.stringify(st.me)); } catch (e) {} $('whereTxt').textContent = T.here(a, b); compute(); }
+// 手で入れる枠には、今使っている位置を本物の値として入れておく (記入例の薄い字だけだと、入っているように見えて押しても動かなかった。2026-12-22)
+function showMe() { const [a, b] = st.me; $('whereTxt').textContent = T.here(a, b); $('ns').value = a < 0 ? 1 : 0; $('ew').value = b < 0 ? 1 : 0; $('mLat').value = Math.abs(a).toFixed(2); $('mLon').value = Math.abs(b).toFixed(2); $('manualMsg').textContent = ''; }
+const num = id => { const v = $(id).value.replace(/[０-９．，]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(',', '.').trim(); return /^\d+(\.\d*)?$/.test(v) ? +v : NaN; };
+function useManual() {
+  const a = num('mLat'), b = num('mLon');
+  if (!(a <= 90 && b <= 180)) { $('manualMsg').textContent = T.badPos; return; }
+  clearTimeout(st.locT); setMe($('ns').value === '1' ? -a : a, $('ew').value === '1' ? -b : b); $('manualMsg').textContent = T.used; $('mLat').blur(); $('mLon').blur();
+}
+function setMe(a, b) { st.me = [a, b]; try { localStorage.setItem('me', JSON.stringify(st.me)); } catch (e) {} showMe(); compute(); }
 function locate() {
-  if (!navigator.geolocation) return;
-  $('whereTxt').textContent = '…';
-  navigator.geolocation.getCurrentPosition(p => setMe(p.coords.latitude, p.coords.longitude), () => { $('whereTxt').textContent = T.locFail; }, { enableHighAccuracy:false, timeout:15000, maximumAge:600000 });
+  if (!navigator.geolocation) { $('whereTxt').textContent = T.locFail; return; }
+  $('whereTxt').textContent = T.locating;
+  clearTimeout(st.locT); st.locT = setTimeout(() => { $('whereTxt').textContent = T.locSlow; }, 18000);      // 許可の返事が来ないと、Safari の timeout は働かない (Sim で確認 2026-12-22)
+  navigator.geolocation.getCurrentPosition(p => { clearTimeout(st.locT); setMe(p.coords.latitude, p.coords.longitude); }, e => { clearTimeout(st.locT); $('whereTxt').textContent = e.code === 1 ? T.locDenied : T.locFail; }, { enableHighAccuracy:false, timeout:15000, maximumAge:600000 });
 }
 async function loadElements() {
   for (const u of ELEMENTS) {
@@ -328,12 +339,12 @@ $('sub1').textContent = T.sub; $('locBtn').textContent = T.loc; $('manualSum').t
 $('cssBtn').textContent = T.css; $('backBtn').textContent = T.back; $('compassBtn').textContent = T.compass; $('beepBtn').textContent = T.beep;
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { st.sat = b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); if (st.pass) closeFinder(); else renderList(); });
 $('locBtn').onclick = locate;
-$('manualBtn').onclick = () => { const m = $('manual').value.replace(/[０-９．，－]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/); if (m && Math.abs(+m[1]) <= 90 && Math.abs(+m[2]) <= 180) setMe(+m[1], +m[2]); };
+$('manualBtn').onclick = useManual; for (const [id, o] of [['ns', T.ns], ['ew', T.ew]]) o.forEach((x, i) => $(id).add(new Option(x, i))); $('mLat').placeholder = T.ex('35.68'); $('mLon').placeholder = T.ex('139.77');
 $('backBtn').onclick = closeFinder; $('compassBtn').onclick = useCompass;
 $('beepBtn').onclick = () => { st.beep = !st.beep; $('beepBtn').textContent = st.beep ? T.beepOn : T.beep; $('beepBtn').classList.toggle('on', st.beep); if (st.beep) beep(); };
 $('redBtn').onclick = () => { document.body.classList.toggle('red'); try { localStorage.setItem('red', document.body.classList.contains('red') ? 1 : 0); } catch (e) {} renderList(); };
-try { if (localStorage.getItem('red') === '1') document.body.classList.add('red'); const m = JSON.parse(localStorage.getItem('me') || 'null'); if (m) { st.me = m; $('whereTxt').textContent = T.here(m[0], m[1]); } } catch (e) {}
-loadElements().then(compute);
+try { if (localStorage.getItem('red') === '1') document.body.classList.add('red'); const m = JSON.parse(localStorage.getItem('me') || 'null'); if (m) { st.me = m; showMe(); } } catch (e) {}
+loadElements().then(compute); locate();      // 開いたら自動で位置を調べる (2026-12-22)。前の位置があれば、新しい位置が届くまでそれで計算しておく
 setInterval(() => { if (st.pass) tick(); }, 250);
 setInterval(() => { if (!st.pass) renderList(); }, 1000);
 setInterval(compute, 30 * 60 * 1000);

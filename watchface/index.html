@@ -344,6 +344,12 @@
   .btn.danger:hover { background: #2A1618; border-color: var(--danger); }
   .btn:hover { border-color: var(--ink-3); }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  /* 琥珀の主ボタンは見えている範囲に 1 つ (2026-12-23 ユーザー決定、画面見直し 1-2 案 B):
+     サインイン前は上の Sign in、済んだら Save to collection、Collection の中は品ごとの To watch。Setup の Add / Link / Sign in は標準の型。
+     Marketplace の Add は、Marketplace だけが見えている画面 (?market=1・携帯の Marketplace タブ) でだけ琥珀。 */
+  body.marketonly .btn.mkmain, body.pmarket .btn.mkmain { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
+  body.marketonly .btn.mkmain:hover, body.pmarket .btn.mkmain:hover { filter: brightness(1.08); }
+  #shelfsave { font-weight: 600; }   /* 琥珀が外れても字の太さは同じ (幅が変わると行が動く) */
   .btn:disabled { opacity: .45; cursor: default; }
   /* Every status / note line keeps a fixed one-line height and never wraps, so a message appearing or
      changing never pushes the dial or the panels up and down. Long text is cut with … (full text on hover). */
@@ -597,7 +603,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-23 06:42</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-23 06:49</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
@@ -758,10 +764,10 @@
           <div class="ctl" id="passinrow" hidden><span>Signed in</span><span class="muted" id="passinnote"></span><button class="btn" id="passout" title="Sign this browser out. To use the collection again, sign in with the Web code from the watch.">Sign out</button></div>
           <div class="status" id="passstatus"></div>
           <div class="ctl" id="secondrow" hidden><span>Second watch</span><span class="muted" id="secondnote"></span><button class="btn" id="secondremove" title="Stop sending to this watch. You can change the second watch once a month.">Remove</button></div>
-          <div class="ctl" id="secondaddrow" hidden><span>Add another watch</span><input type="text" id="secondid" placeholder="Its Device ID" style="width:140px" autocomplete="off"><input type="text" id="secondcode" inputmode="numeric" placeholder="Its Web code" maxlength="8" style="width:120px" autocomplete="off"><button class="btn primary" id="secondadd">Add</button></div>
+          <div class="ctl" id="secondaddrow" hidden><span>Add another watch</span><input type="text" id="secondid" placeholder="Its Device ID" style="width:140px" autocomplete="off"><input type="text" id="secondcode" inputmode="numeric" placeholder="Its Web code" maxlength="8" style="width:120px" autocomplete="off"><button class="btn" id="secondadd">Add</button></div>
           <div class="ctl" id="secondaddnote" hidden><span></span><span class="muted" style="max-width:640px">One Pass covers two of your watches. Put The Face on the other watch, then type its Device ID and the Web code it shows now (settings → Watch Face → Customize). Collection stays one — pick which watch to send to above the collection. You can change the second watch once a month.</span></div>
           <div class="status" id="secondst"></div>
-          <div class="ctl" id="wfsignrow" hidden><span>Web code</span><input type="text" id="wfcode" inputmode="numeric" placeholder="6 digits" maxlength="8" autocomplete="off" style="width:110px"><button class="btn primary" id="wfsignin">Sign in</button><span class="status" id="wfsignst"></span></div>
+          <div class="ctl" id="wfsignrow" hidden><span>Web code</span><input type="text" id="wfcode" inputmode="numeric" placeholder="6 digits" maxlength="8" autocomplete="off" style="width:110px"><button class="btn" id="wfsignin">Sign in</button><span class="status" id="wfsignst"></span></div>
           <div class="ctl" id="wfsignnote" hidden><span></span><span class="muted" style="max-width:640px">This watch is registered, so this browser has to sign in once (it stays signed in while you keep using it — it ends after 90 days without a visit). On the watch, open settings → Watch Face → Customize → Web code: it shows a 6-digit code that changes every minute. Type it here. To end every sign-in, choose Sign out web on the watch.</span></div>
           <div class="status" id="watchseen" title="Your watch asks the server for a new dial about every 5 minutes. This line says when it last asked, and whether it already has the dial you sent."></div>
       </div>
@@ -778,7 +784,7 @@
           <div class="opt"><span class="muted" style="max-width:640px">A dial shows one camera of yours: <b>this watch's camera</b> (on a spare phone, open <b>easymoat.com/camera</b> and sign in with this watch's Device ID and Web code) or <b>the PulseLink Cam</b> of the PulseLink linked below (its first camera). If you have both, this watch's camera comes first. Cameras others share with you are not shown.</span></div>
           <div class="opt" id="camsrcrow" style="display:none"><button class="btn" id="camsrcswitch" disabled>Switch camera</button><span class="muted" id="camsrchint" style="max-width:560px"></span></div>
           <div class="opt" id="pllinkrow" title="Proves you hold that PulseLink watch. The code is shown on the watch for 10 minutes and works once."><span class="lbl">Link PulseLink</span><span class="status" id="pllinkst" style="flex:1 1 auto"></span></div>
-          <div class="opt"><input type="text" id="plidnew" placeholder="PulseLink ID" title="The PulseLink watch's Device ID (XXXX-XXXX)" style="width:170px" autocomplete="off"><input type="text" id="plcode" inputmode="numeric" placeholder="6-digit Web code" maxlength="8" style="width:140px" autocomplete="off"><button class="btn primary" id="pllink">Link</button><button class="btn" id="plunlink">Unlink</button></div>
+          <div class="opt"><input type="text" id="plidnew" placeholder="PulseLink ID" title="The PulseLink watch's Device ID (XXXX-XXXX)" style="width:170px" autocomplete="off"><input type="text" id="plcode" inputmode="numeric" placeholder="6-digit Web code" maxlength="8" style="width:140px" autocomplete="off"><button class="btn" id="pllink">Link</button><button class="btn" id="plunlink">Unlink</button></div>
           <div class="opt"><span class="muted" style="max-width:640px">Type the PulseLink watch's Device ID and its Web code (on that watch: You → Device ID → Web code; 6 digits, valid 10 minutes, one use). The link is for the PulseLink Cam above and Follow PulseLink in b. PL Member parts do not need it: they show as long as PulseLink is on the same watch. Signing out of the web in PulseLink also ends it.</span></div>
       </div>
     </div>
@@ -5671,6 +5677,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const t = signed ? tokenEntry(id) : null, left = t ? Math.max(0, Math.ceil((Date.parse(t.exp) - Date.now()) / 86400000)) : 0;
     $('hwho').innerHTML = !okId ? '' : `<span class="hdot ${signed ? 'on' : need ? 'off' : ''}"></span><b>${escH(id)}</b> ${signed ? 'signed in' : need ? 'not signed in' : 'no sign-in needed'}`;
     $('hwho').title = signed ? `Signed in on this browser. It stays signed in while you keep using it (it ends after ${left} days without a visit).` : need ? 'This watch is registered: type the 6-digit Web code the watch shows now.' : 'This watch is not registered yet, so no sign-in is needed.';
+    { const sv = $('shelfsave'); if (sv) sv.classList.toggle('primary', $('hsignin').hidden); }   // 主ボタンは 1 つ: 上に Sign in が出ている間は Save を標準の型に
   }
   async function headSignIn() {
     const edit = !$('hdid').hidden, v = edit ? normIdIn($('hdid').value) : devId();
@@ -5930,7 +5937,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         <span class="cap">by ${escH(it.by)}${it.orig && it.orig !== it.by ? ' · originally by ' + escH(it.orig) : ''}</span>
         <span class="cap">${it.kind === 'none' ? 'no image' : it.kind === 'camera' ? 'camera' : it.kind === 'fill' ? 'color shape' : 'photo'} · added ${it.adds} time${it.adds === 1 ? '' : 's'}${it.dev ? ' · made for ' + escH(it.dev) : ''}</span>
         ${it.locked ? '<span class="cap">🔒 Needs a secret word from the author to add</span>' : ''}
-        <div class="row"><button class="btn primary" data-a="add" title="Put a copy in your own collection (1-Year Pass)">Add to my collection</button></div>
+        <div class="row"><button class="btn mkmain" data-a="add" title="Put a copy in your own collection (1-Year Pass)">Add to my collection</button></div>
         <div class="row"><button class="btn" data-a="report" title="Tell us this dial should not be here">Report</button></div>
         <span class="cap mst"></span>`;
       const lay = faceLayout(it.layout); if (lay) itemMini(d.querySelector('.mini'), { kind: it.kind, url: it.url }, lay);

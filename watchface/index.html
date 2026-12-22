@@ -568,6 +568,18 @@
   #elcount { font-family: var(--mono); font-size: 12px; color: var(--ink-3); white-space: nowrap; }
   .pcnt { font-family: var(--mono); font-size: 12px; color: var(--ink-3); text-transform: none; letter-spacing: 0; white-space: nowrap; }
   .pcnt.full { color: var(--accent); font-weight: 700; }
+  /* 確認と入力の小窓 (ブラウザ素の confirm / prompt の代わり、2026-12-23 画面見直し 1-11 案 B)。1 種類だけ */
+  #askbox { background: var(--panel); color: var(--ink); border: 1px solid var(--line-2); border-radius: 10px; padding: 20px 22px 16px; box-sizing: border-box;
+            width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 18px 60px rgba(0, 0, 0, .6); font: 15px/1.55 var(--sans); }
+  #askbox::backdrop { background: rgba(5, 7, 10, .62); }
+  #askbox p { margin: 0 0 12px; white-space: pre-line; overflow-wrap: anywhere; }
+  #askbox label { display: block; margin: 16px 0 12px; }
+  #askbox label p { margin-bottom: 6px; }
+  #askbox input, #askbox textarea { width: 100%; box-sizing: border-box; min-height: 0; height: auto; padding: 7px 9px; background: var(--ground); border: 1px solid var(--line-2); border-radius: 5px; color: var(--ink); font: 15px/1.4 var(--sans); resize: vertical; }
+  #askbox .askerr { color: var(--danger); margin: 0 0 4px; }
+  #askbox .askrow { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
+  #askbox .askrow .btn { min-height: 32px; }
+  @media (max-width: 760px) { #askbox input, #askbox textarea { font-size: 16px; } #askbox .askrow .btn { min-height: 44px; padding-left: 16px; padding-right: 16px; } }
   #limitToast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 9998; display: none; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
                 padding: 14px 18px; background: #3A1D22; color: #FFE3E3; border: 1px solid var(--danger); border-radius: 10px; font: 500 16px/1.5 var(--sans); box-shadow: 0 8px 28px rgba(0, 0, 0, .55); cursor: pointer; }
   #limitToast b { color: #fff; }
@@ -603,7 +615,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-23 06:49</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-23 07:31</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
@@ -937,7 +949,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=061cac0f';
+  const src = (l) => 'lang/' + l + '.js?v=04f5fe76';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -945,9 +957,6 @@ const I18N = (() => {
     if (obs) obs.disconnect();
     restore(document.body); lang = l; apply();
   }
-  // 確認の小窓も訳す
-  const c0 = window.confirm.bind(window), p0 = window.prompt.bind(window);
-  window.confirm = (m) => c0(t(m)); window.prompt = (m, d) => p0(t(m), d);
   if (lang !== 'en') document.write('<script src="' + src(lang) + '"><\/script>');   // 英語が一瞬見えないよう、本体より先に読む
   window.__fcLang = set; window.__fcTr = tr;   // 回帰試験用
   return { t, set, apply, get lang() { return lang; } };
@@ -2196,6 +2205,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // こうすると呼び出し側は何も変えなくていい (ドラッグも 1 回で 1 段)。
   const UNDO_MAX = 60;
   let UNDO = [], REDO = [], UNDO_SNAP = null, UNDO_BUSY = false;
+  let CLEAR_MEM = null;   // Clear dial の直前の姿と、その時に編集していた Collection の品。Undo でその姿へ戻ったら結び付きも戻す (2026-12-23)
   // ★ 色に関わる控え (pc) とメーターの組 (ms) を入れ忘れると、元に戻した時に色が化ける (2026-09-26)。
   const UNDO_KEYS = ['bg', 'el', 'park', 'pc', 'tt', 'tx', 'tm', 'ic', 'io', 'b', 'mt', 'mc', 'mk', 'mv', 'ms', 'sc', 'hc', 'hr', 'stk', 'stn', 'bb', 'gf', 'sv', 'uc'];   // sv = サーバ部品の設定 (抜けると、消した Countdown を Undo で戻した時に別の種類を表示する、2026-10-24 QC)
   const undoSnap = () => JSON.stringify(UNDO_KEYS.map((k) => st[k]));
@@ -2210,6 +2220,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const v = JSON.parse(json);
     UNDO_KEYS.forEach((k, i) => { st[k] = v[i]; });
     UNDO_SNAP = undoSnap();
+    if (CLEAR_MEM && EDIT_N == null && UNDO_SNAP === CLEAR_MEM.snap) { EDIT_N = CLEAR_MEM.n; EDIT_ITEM_NAME = CLEAR_MEM.name; shelfName(); }
     clearSel();
     UNDO_BUSY = true; try { commit(); } finally { UNDO_BUSY = false; }
   }
@@ -5046,6 +5057,54 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
 
   // ── JSON / presets ─────────────────────────────────────────────────────────
   const setStatus = (id, msg, cls) => { const s = $(id); s.textContent = msg; s.title = msg; s.className = 'status ' + (cls || ''); };
+  // ── 確認と入力の小窓 (2026-12-23、画面見直し 1-11 案 B)。ブラウザ素の confirm / prompt は使わない ──
+  //   askBox({ text, ok, cancel, alt, danger, fields: [{ key, label, rows, max, type, check }] })
+  //   返す値: やめた (Cancel・Esc) = null / alt のボタン = 'alt' / ok = true、欄がある時は { key: 入れた値 }。
+  //   ボタンの名前は結果の言葉 (英語のまま)、説明の文は訳される (p の中の文字を I18N が置き換える)。
+  //   欄の check(値) が文を返したら、その文を小窓の中に出して閉じない。
+  function askBox(o) {
+    return new Promise((done) => {
+      let d = $('askbox');
+      if (!d) { d = document.createElement('dialog'); d.id = 'askbox'; document.body.appendChild(d); }
+      if (d.open) d.close();
+      d.textContent = '';
+      const f = document.createElement('form'); f.method = 'dialog'; f.noValidate = true;
+      const para = (t, to) => { const e = document.createElement('p'); e.textContent = t; (to || f).appendChild(e); return e; };
+      if (o.text) para(o.text);
+      const ins = [];
+      (o.fields || []).forEach((fd) => {
+        const l = document.createElement('label'); if (fd.label) para(fd.label, l);
+        const i = document.createElement(fd.rows ? 'textarea' : 'input');
+        if (fd.rows) i.rows = fd.rows; else i.type = fd.type || 'text';
+        i.maxLength = fd.max || 300; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'off');
+        l.appendChild(i); f.appendChild(l); ins.push([fd, i]);
+      });
+      const err = para(''); err.className = 'askerr'; err.hidden = true;
+      const row = document.createElement('div'); row.className = 'askrow';
+      const btn = (name, cls, type) => { const b = document.createElement('button'); b.type = type || 'button'; b.className = cls; b.textContent = name; row.appendChild(b); return b; };
+      let out = null;
+      const fin = (v) => { out = v; d.close(); };
+      const no = btn(o.cancel || 'Cancel', 'btn'); no.addEventListener('click', () => fin(null));
+      if (o.alt) btn(o.alt, 'btn').addEventListener('click', () => fin('alt'));
+      const yes = btn(o.ok || 'OK', o.danger ? 'btn danger' : 'btn primary', 'submit');
+      f.appendChild(row); d.appendChild(f);
+      f.addEventListener('submit', (ev) => {
+        ev.preventDefault();
+        if (!ins.length) return fin(true);
+        const vals = {};
+        for (const [fd, i] of ins) {
+          const v = i.value.trim(), bad = fd.check ? fd.check(v) : null;
+          if (bad) { err.textContent = bad; err.hidden = false; i.focus(); return; }
+          vals[fd.key] = v;
+        }
+        fin(vals);
+      });
+      d.addEventListener('close', () => done(out), { once: true });
+      d.showModal();
+      (ins.length ? ins[0][1] : o.danger ? no : yes).focus();
+    });
+  }
+  window.__fcAsk = askBox;   // 回帰試験用
   $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('json').value); setStatus('jsonstatus', 'Copied.', 'ok'); } catch (e) { $('json').select(); setStatus('jsonstatus', 'Select and copy manually.', ''); } });
   $('apply').addEventListener('click', () => {
     try {
@@ -5075,14 +5134,15 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   $('redo').addEventListener('click', () => { if (!redo()) setStatus('jsonstatus', 'Nothing to redo.', ''); });
   // 盤面を最初の状態へ。単位やグリッドは好みなので残す。Undo で戻せる。
   $('reset').addEventListener('click', () => {
-    if (st.el.length && !confirm(`Clear the dial? ${elCount(st.el)} parts, the background and the sizes go back to the start. Undo (\u2318Z) puts it back.`)) return;
+    // 確認はしない (Undo で戻せる操作なので、押した後に知らせる。2026-12-23 ユーザー決定)
+    CLEAR_MEM = EDIT_N != null ? { snap: undoSnap(), n: EDIT_N, name: EDIT_ITEM_NAME } : null;
     st.el = []; st.bg = 0; st.pc = DEF_PC.slice();
     st.tx = DEF_TX.slice(); st.tm = DEF_TM.slice(); st.ic = DEF_IC.slice(); st.io = DEF_IO; st.b = 0;
     st.mt = [0, 0, 0, 0]; st.mc = [-1, -1, -1, -1]; st.mk = [-1, -1, -1, -1]; st.mv = [1, 1, 1, 1]; st.ms = [];
     EDIT_N = null; EDIT_ITEM_NAME = ''; shelfName();
     st.stk = ['', '']; st.stn = ['', '']; st.bb = []; st.gf = [null, null]; st.sv = []; st.uc = 0; st.tt = [];
     clearSel(); commit(); renderSizes(); renderBold(); renderUpCol();
-    setStatus('jsonstatus', 'Dial reset — Undo puts it back.', 'ok');
+    setStatus('jsonstatus', 'Dial reset — Undo puts it back.', 'ok'); setStatus('facestatus', 'Dial reset — Undo puts it back.', 'ok');
   });
   // pc を持たない古い面: 10 以上の色は昔の固定パレットの色だったので、そのまま控えに写す。
   function legacyPc(el) {
@@ -5501,8 +5561,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const body = { device_id: id, layout: layoutObj(), ti: ti.length ? ti : undefined, kind: hasImg ? (IMG.src === 'camera' ? 'camera' : IMG.cur ? 'photo' : 'fill') : 'none', recipe: currentRecipe(), name: $('shelfname').value.trim() };
     // Collection から持ってきた品を編集していた時は、上書きか新しい品かをここで決める
     if (EDIT_N != null && SHELF.items.some((it) => it.n === EDIT_N)) {
-      const over = window.confirm(`Save over "${EDIT_ITEM_NAME || 'item ' + EDIT_N}" in the collection?\n\nOK — replace it (it keeps its number).\nCancel — save as a new item.`);
-      if (over) { body.replace = true; body.n = EDIT_N; }
+      const over = await askBox({ text: `Save over "${EDIT_ITEM_NAME || 'item ' + EDIT_N}" in the collection?\n\nReplace — it keeps its number.\nSave as new — it becomes another item.`, ok: 'Replace', alt: 'Save as new' });
+      if (over == null) return;   // Cancel・Esc = 保存しない
+      if (over === true) { body.replace = true; body.n = EDIT_N; }
     }
     if (hasImg) { body.image = (IMG.reduced || imgCv).toDataURL('image/png'); body.palette = (IMG.reducedPal && IMG.reducedPal.length >= 2) ? IMG.reducedPal : computeOptimalPalette(IMG.colors); }
     saySave('Saving…');
@@ -5774,7 +5835,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   $('secondadd').addEventListener('click', addSecond);
   $('secondcode').addEventListener('keydown', (ev) => { if (ev.key === 'Enter') addSecond(); });
   $('secondremove').addEventListener('click', async () => {
-    if (!SECOND.id || !confirm(`Stop sending to ${SECOND.id}?\n\nThe dial it shows now stays on it. You can change the second watch once a month.`)) return;
+    if (!SECOND.id || !await askBox({ text: `Stop sending to ${SECOND.id}?\n\nThe dial it shows now stays on it. You can change the second watch once a month.`, ok: 'Stop sending', cancel: 'Keep', danger: true })) return;
     try {
       const r = await fetch($('api').value + '/second-watch', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ device_id: devId(), remove: true }) });
       const j = await r.json().catch(() => ({}));
@@ -5827,7 +5888,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         catch (e) { setStatus('shelfstatus', 'Copy this link: ' + link, 'ok'); }
       });
       row.querySelector('[data-a="rm"]').addEventListener('click', async () => {
-        if (!window.confirm('Remove this link? People who already added the dial keep their copy.')) return;
+        if (!await askBox({ text: 'Remove this link? People who already added the dial keep their copy.', ok: 'Remove link', cancel: 'Keep', danger: true })) return;
         try { await fetch($('api').value + '/share', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ device_id: id, remove: true, code: it.code }) }); } catch (e) {}
         loadLinks();
       });
@@ -5858,15 +5919,16 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         return setStatus('shelfstatus', 'Put your name in "Shared as" below first — it is shown with your dial in the Marketplace.', 'err');
       }
       // OK = 権利の確認と規約への同意 (サーバは agreed: true が無いと出さない、QC 2026-10-10)
-      if (!window.confirm(`List "${name || 'Untitled'}" in the Marketplace?\n\nAnyone can see it — its name, the picture and the layout — with your name "${AUTHOR}". Pass holders can add it to their own collection.\n\nBy pressing OK you confirm that you have the right to share this picture (no one else's photo or artwork without permission) and you agree to the Marketplace terms: easymoat.com/facecomposer/terms\n\nTake it down any time: Links you shared → Remove.`)) return;
-      // 合言葉 (secret word。password とは呼ばない = 法務、任意、2026-10-10 ユーザー決定)。付けると、合言葉を知っている人だけが追加できる (見本は誰でも見える)
-      var marketPw = window.prompt('Secret word (optional)\n\nOnly people you tell it to can add this dial. Everyone can still see it. Leave empty so any Pass holder can add it. 4 to 32 characters.', '');
-      if (marketPw == null) return;
-      marketPw = marketPw.trim();
-      if (marketPw && (marketPw.length < 4 || marketPw.length > 32)) return setStatus('shelfstatus', 'The secret word needs 4 to 32 characters.', 'err');
+      // 出品の確認と合言葉を 1 つの小窓で。合言葉 (secret word。password とは呼ばない = 法務、任意、2026-10-10 ユーザー決定) を付けると、知っている人だけが追加できる (見本は誰でも見える)
+      const lst = await askBox({ text: `List "${name || 'Untitled'}" in the Marketplace?\n\nAnyone can see it — its name, the picture and the layout — with your name "${AUTHOR}". Pass holders can add it to their own collection.\n\nBy pressing List in Marketplace you confirm that you have the right to share this picture (no one else's photo or artwork without permission) and you agree to the Marketplace terms: easymoat.com/facecomposer/terms\n\nTake it down any time: Links you shared → Remove.`,
+        ok: 'List in Marketplace',
+        fields: [{ key: 'pw', max: 32, label: 'Secret word (optional)\n\nOnly people you tell it to can add this dial. Everyone can still see it. Leave empty so any Pass holder can add it. 4 to 32 characters.',
+          check: (v) => (v && (v.length < 4 || v.length > 32) ? 'The secret word needs 4 to 32 characters.' : null) }] });
+      if (!lst) return;
+      var marketPw = lst.pw;
     } else if (src && src.from_by) {
       const who = src.from_orig || src.from_by;
-      if (!window.confirm(`This dial came from ${who}. Sharing it on is fine — your link will say it is from you, and "originally by ${who}" stays with it. Make a link?`)) return;
+      if (!await askBox({ text: `This dial came from ${who}. Sharing it on is fine — your link will say it is from you, and "originally by ${who}" stays with it. Make a link?`, ok: 'Make link' })) return;
     }
     const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return setStatus('shelfstatus', 'Enter the Device ID first.', 'err');
     if (!AUTHOR) {   // 名前は必須 (相手に出るのはこの名前だけ)。入力欄へ案内する
@@ -5946,7 +6008,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         if (document.body.classList.contains('marketonly')) { location.href = `./?s=${encodeURIComponent(it.code)}`; return; }   // Marketplace だけのページ → 共有リンクの画面で追加
         const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return note('Sign in with your watch first (Device ID and Web code).', 'err');
         let pw = '';
-        if (it.locked) { pw = window.prompt('Secret word — ask the author of this dial for it.', ''); if (pw == null) return; pw = pw.trim(); if (!pw) return note('Type the secret word to add this dial.', 'err'); }
+        if (it.locked) { const a = await askBox({ ok: 'Add', fields: [{ key: 'pw', max: 32, label: 'Secret word — ask the author of this dial for it.', check: (v) => (v ? null : 'Type the secret word to add this dial.') }] }); if (!a) return; pw = a.pw; }
         note('Adding…');
         try {
           const r = await fetch($('api').value + '/share-add', { method: 'POST', headers: authHeaders(), body: JSON.stringify(Object.assign({ code: it.code, device_id: id }, pw ? { word: pw } : {})) });
@@ -5963,10 +6025,12 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         } catch (e) { note('Could not add it: ' + e.message, 'err'); }
       });
       d.querySelector('[data-a="report"]').addEventListener('click', async () => {
-        const why = window.prompt('Why should this dial not be here? (for example: someone\'s photo without permission, offensive, copied) Please don\'t include more personal information than needed.', '');
-        if (why == null) return;
         // メールは任意 (受け付けと結果を知らせる、法務 2026-10-10)。空なら送らない
-        const mail = (window.prompt('Your email (optional) — we will tell you that we received it and what we decided. Leave empty to skip.', '') || '').trim();
+        const rp = await askBox({ ok: 'Send report', fields: [
+          { key: 'why', rows: 3, max: 1000, label: 'Why should this dial not be here? (for example: someone\'s photo without permission, offensive, copied) Please don\'t include more personal information than needed.' },
+          { key: 'mail', type: 'email', max: 200, label: 'Your email (optional) — we will tell you that we received it and what we decided. Leave empty to skip.' }] });
+        if (!rp) return;
+        const why = rp.why, mail = rp.mail;
         try { const r = await fetch($('api').value + '/market-report', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ code: it.code, reason: why }, mail ? { email: mail } : {})) });
           if (r.status === 400) throw new Error('that email address does not look right');
           if (r.status === 429) throw new Error('too many reports from here — try again later'); if (!r.ok) throw new Error(r.status);
@@ -6031,7 +6095,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       if (it.layout) { const lay = faceLayout(it.layout); if (lay) itemMini(row.querySelector('.mini'), { kind: 'none', url: null }, lay); }
       if (it.image) fetch(`${$('api').value}/admin/market-image/${it.code}.png`, { headers: { 'X-Admin-Token': admKey() } })
         .then((r) => (r.ok ? r.blob() : null)).then((b) => { if (b) row.querySelector('.mini').style.backgroundImage = `url("${URL.createObjectURL(b)}")`; }).catch(() => {});
-      const act = async (body, ask) => { if (ask && !window.confirm(ask)) return; st('Working…'); try { await admFetch('/admin/market', body); st('Done.', 'ok'); await admLoad(); } catch (e) { st('Failed: ' + e.message, 'err'); } };
+      const act = async (body, q) => { if (q && !await askBox({ text: q })) return; st('Working…'); try { await admFetch('/admin/market', body); st('Done.', 'ok'); await admLoad(); } catch (e) { st('Failed: ' + e.message, 'err'); } };
       const reasonOf = () => ({ reason_code: row.querySelector('[data-f="rc"]').value, fact: (row.querySelector('[data-f="fact"]').value || '').trim() });
       const need = () => { const r = reasonOf(); if (!r.fact) { st('Write what is wrong first — the author sees it.', 'err'); return null; } return r; };
       const b = (a) => row.querySelector(`[data-a="${a}"]`);
@@ -6084,7 +6148,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       const id = ($('shareid').value || '').trim();
       if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return setStatus('sharestatus', 'Enter your Device ID (XXXX-XXXX).', 'err');
       let pw = '';
-      if (j.locked) { pw = window.prompt('Secret word — ask the person who shared this dial for it.', ''); if (pw == null) return; pw = pw.trim(); if (!pw) return setStatus('sharestatus', 'Type the secret word to add this dial.', 'err'); }
+      if (j.locked) { const a = await askBox({ ok: 'Add', fields: [{ key: 'pw', max: 32, label: 'Secret word — ask the person who shared this dial for it.', check: (v) => (v ? null : 'Type the secret word to add this dial.') }] }); if (!a) return; pw = a.pw; }
       setStatus('sharestatus', 'Adding…');
       try {
         const r = await fetch($('api').value + '/share-add', { method: 'POST', headers: authHeaders(), body: JSON.stringify(Object.assign({ code, device_id: id }, pw ? { word: pw } : {})) });
@@ -6150,7 +6214,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   let SENT_TO = null;
   async function sendShelfItem(n) {
     const id = sendTarget(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return setStatus('syncstatus', 'Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
-    if (SENT_TO !== id && !confirm(`Send this dial to the watch ${id}?\n\nIt replaces whatever that watch is showing now.`)) return;
+    if (SENT_TO !== id && !await askBox({ text: `Send this dial to the watch ${id}?\n\nIt replaces whatever that watch is showing now.`, ok: 'Send to watch' })) return;
     SENT_TO = id;
     const it = SHELF.items.find((i) => i.n === n) || {};
     const name = it.name || 'item ' + n;
@@ -6179,7 +6243,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     } catch (e) { setStatus('syncstatus', 'Send failed: ' + e.message, 'err'); }
   }
   async function removeShelfItem(n, name) {
-    if (!window.confirm(`Delete ${name || 'item ' + n} from the collection?`)) return;
+    if (!await askBox({ text: `Delete ${name || 'item ' + n} from the collection?`, ok: 'Delete', cancel: 'Keep', danger: true })) return;
     try { const r = await fetch($('api').value + '/shelf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device_id: devId(), remove: true, n }) });
       const j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || r.status); setStatus('shelfstatus', 'Deleted.', 'ok'); loadShelf(); }
     catch (e) { setStatus('shelfstatus', 'Delete failed: ' + e.message, 'err'); }
@@ -6745,7 +6809,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   $('imgfill').addEventListener('change', (e) => { if (IMG.fill) pushFillHist(e.target.value); });   // remember when the picker closes
   $('imgremove').addEventListener('click', async () => {
     if (!IMG.k) return; const k = IMG.k;
-    if (!window.confirm(`Delete photo ${k} from the shelf? Collection items made from it keep their cut-out, but cannot be re-adjusted.`)) return;
+    if (!await askBox({ text: `Delete photo ${k} from the shelf? Collection items made from it keep their cut-out, but cannot be re-adjusted.`, ok: 'Delete photo', cancel: 'Keep', danger: true })) return;
     try { const r = await fetch(imgApi() + '/photo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device_id: devId(), remove: true, k }) });
       const j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || r.status);
       clearImgPreview(); IMG.k = 0; await loadPhotos(); setStatus('imgstatus', `Photo ${k} deleted.`, 'ok'); }
@@ -6921,7 +6985,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   });
   $('plunlink')?.addEventListener('click', async () => {
     const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return;
-    if (!window.confirm('Unlink PulseLink from this watch? The forecast stops following it and the camera stops updating. You can link again with a new Web code.')) return;
+    if (!await askBox({ text: 'Unlink PulseLink from this watch? The forecast stops following it and the camera stops updating. You can link again with a new Web code.', ok: 'Unlink', cancel: 'Keep', danger: true })) return;
     try { const r = await fetch($('api').value + '/pl-link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device_id: id, remove: true }) });
       const j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || r.status);
       if (CAM.on) setCamera(false);

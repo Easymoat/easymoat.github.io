@@ -94,7 +94,7 @@ details .pane{padding:8px 0 0}
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">見本の 12・3・6・9 時の丸をタップして場所を選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1222a より前だと、曜日・日付窓は枠だけが出たり別の部品が描かれたりします。ここの数字は見本 (電池 82 %・心拍 72・歩数 6420)。</p>
+      <p class="note">見本の 12・3・6・9 時の丸をタップして場所を選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1222b より前だと、ボディバッテリーとストレスは別の部品が描かれます。ここの数字は見本 (電池 82 %・ボディバッテリー 65・ストレス 34・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -460,7 +460,7 @@ function drawHands() {
 // ── 部品 (12・3・6・9 時の場所ごとに 1 つ) ───────────────────────────────────────────
 //   枠・目盛・夜空など動かない部分はページが地の絵に焼く (partsStatic)。数字・針・月は時計が描く (partsLive、ページでは見本として上に描く)。
 //   長さはどれも「地の見える半径 R」に対する割合。見本の値: 電池 82 %・心拍 72・歩数 6420 / 10000。
-const SUBS = [['sSec', 'インダイヤル: 秒'], ['sBat', 'インダイヤル: 電池'], ['sHr', 'インダイヤル: 心拍'], ['sStp', 'インダイヤル: 歩数'], ['sTz', 'インダイヤル: セカンドタイム']];
+const SUBS = [['sSec', 'インダイヤル: 秒'], ['sBat', 'インダイヤル: 電池'], ['sBB', 'インダイヤル: ボディバッテリー'], ['sHr', 'インダイヤル: 心拍'], ['sStp', 'インダイヤル: 歩数'], ['sTz', 'インダイヤル: セカンドタイム']];
 // セカンドタイムの都市 (2026-12-21 ユーザー「都市を選ぶ」)。[鍵, 画面の名前, 文字盤の名前, IANA のタイムゾーン]。
 //   時計は時差を計算できないので、送る時点の時差 (夏時間を含む) を 15 分単位で名前に入れて運ぶ。夏時間が切り替わったら送り直し。
 const TZS = [['HNL', 'ホノルル', 'HONOLULU', 'Pacific/Honolulu'], ['LAX', 'ロサンゼルス', 'LOS ANGELES', 'America/Los_Angeles'], ['NYC', 'ニューヨーク', 'NEW YORK', 'America/New_York'],
@@ -474,10 +474,13 @@ function tzOffsetMin(zone, d = new Date()) {         // その都市の今の時
   return Math.round((Date.UTC(g('year'), g('month') - 1, g('day'), g('hour') % 24, g('minute')) - t0) / 60000);
 }
 const tzQ = () => Math.round(tzOffsetMin(tzOf()[3]) / 15);
+// パワーリザーブ型 (2026-12-22 ユーザー「ボディバッテリーもパワーリザーブとインダイヤルで、ストレスもパワーリザーブで」): [文字, 赤い弧の始まり・終わり (0〜1), 見本の値の鍵]
+const PRS = [['pr', 'パワーリザーブ: 電池'], ['prB', 'パワーリザーブ: ボディバッテリー'], ['prS', 'パワーリザーブ: ストレス']];
+const PRK = { pr: ['RESERVE', 0, 0.2, 'bat'], prB: ['BODY', 0, 0.2, 'bb'], prS: ['STRESS', 0.75, 1, 'str'] };   // ストレスは高い側 (75 から上) が赤
 const SLOTS = [
-  ['s12', '12 時', 0, [['none', 'なし'], ['day', '曜日窓'], ['pr', 'パワーリザーブ']].concat(SUBS)],
+  ['s12', '12 時', 0, [['none', 'なし'], ['day', '曜日窓']].concat(PRS, SUBS)],
   ['s3', '3 時', 3, [['none', 'なし'], ['date', '日付窓'], ['day', '曜日窓'], ['dd', '曜日・日付窓']].concat(SUBS)],
-  ['s6', '6 時', 6, [['none', 'なし'], ['moon', 'ムーンフェイズ'], ['date', '日付窓'], ['day', '曜日窓'], ['pr', 'パワーリザーブ']].concat(SUBS)],
+  ['s6', '6 時', 6, [['none', 'なし'], ['moon', 'ムーンフェイズ'], ['date', '日付窓'], ['day', '曜日窓']].concat(PRS, SUBS)],
   ['s9', '9 時', 9, [['none', 'なし'], ['day', '曜日窓'], ['dd', '曜日・日付窓']].concat(SUBS)],
 ];
 const PRESETS = [
@@ -497,11 +500,11 @@ const SPLIT_R0 = 150, ONE_MAX = 40 * 1024;
 const MEISZ = [['S', '小'], ['M', '中'], ['L', '大']], MEIK = { S: 1, M: 1.35, L: 1.75 };
 // インダイヤルの縁 (2026-12-22 ユーザー「選ぶ時の画面の点々が装飾として良い」): 線 = これまで、点々 = 線の外 0.252R に点線の輪を足す (48 本、12・3・6・9 時に対称)
 const SUBRINGS = [['line', '線'], ['dash', '線と点々']], DASH = { r: 0.252, w: 1.9, n: 48, on: 0.56 };
-const SAMPLE = { bat: 0.82, hr: 72, steps: 6420 };
+const SAMPLE = { bat: 0.82, bb: 0.65, str: 0.34, hr: 72, steps: 6420 };
 // 曜日・日付の字の大きさ: 時計の書体の絵は 曜日 20〜26px・日付 26〜33px だけなので、四捨五入して範囲に収める (時計の pfText と同じ)
 const pfSize = (px, day) => Math.min(day ? 26 : 33, Math.max(day ? 20 : 26, Math.round(px)));
 // 時計へは面の名前で運ぶ (サーバーは名前を 40 字まで保存): 12・3・6・9 時の 4 文字 + 目盛の色 1 文字。時計の RfParts.mc と同じ表。
-const PCODE = { none: 'n', day: 'w', pr: 'p', sSec: 's', sBat: 'b', sHr: 'h', sStp: 't', sTz: 'z', date: 'd', moon: 'm', dd: 'c' };   // c = 曜日・日付窓 (2026-12-21、時計 b1222a から)
+const PCODE = { none: 'n', day: 'w', pr: 'p', sSec: 's', sBat: 'b', sHr: 'h', sStp: 't', sTz: 'z', date: 'd', moon: 'm', dd: 'c', prB: 'a', prS: 'r', sBB: 'y' };   // a・r・y = ボディバッテリー / ストレス (2026-12-22、時計 b1222b から)。 c = 曜日・日付窓 (2026-12-21、時計 b1222a から)
 const ICODE = { same: '=', steel: 's', gold: 'g', rose: 'r', blue: 'u', black: 'k', white: 'w' };
 // セカンドタイムがある時だけ、後ろに時差 (15 分単位、符号つき。例 東京 "+36"、ニューヨーク "-20")
 const partsCode = () => { const sl = [state.s12, state.s3, state.s6, state.s9], q = sl.includes('sTz') ? tzQ() : null;
@@ -576,7 +579,7 @@ function partsStatic(ctx, R, dk, lt) {
       const sh = ctx.createLinearGradient(0, b.y - b.h / 2, 0, b.y + b.h / 2); sh.addColorStop(0, 'rgba(0,0,0,.40)'); sh.addColorStop(0.45, 'rgba(0,0,0,0)');
       ctx.fillStyle = sh; ctx.fill();
       if (b.dw) { ctx.fillStyle = g; ctx.fillRect(b.x - b.w / 2 + b.dw - 0.008 * R, b.y - b.h / 2, 0.016 * R, b.h); }   // 曜日と日付の仕切り (枠と同じ金属)
-    } else if (item === 'pr') {
+    } else if (PRK[item]) {
       const [px, py] = prPivot(h, R), r = 0.34 * R;
       ctx.restore(); ctx.save();
       // 扇の地 (2026-12-21 ユーザーの見本どおり): 地の色を暗くした無地で地の模様を隠す。目盛より両側に 3° 広い。上がわずかに明るい
@@ -584,11 +587,11 @@ function partsStatic(ctx, R, dk, lt) {
       ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(px, py); ctx.arc(px, py, r, (-58 - 90) * D2, (58 - 90) * D2); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = mix(lt, dk, 0.15); ctx.lineWidth = 1.1 * u; arcD(px, py, r * 0.91, -55, 55); ctx.stroke();
       for (let i = 0; i < 11; i++) tick(px, py, -55 + 11 * i, i % 5 ? r * 0.80 : r * 0.72, r * 0.91, (i % 5 ? 1.1 : 1.6) * u, mix(lt, dk, 0.15));
-      ctx.strokeStyle = '#c7473f'; ctx.lineWidth = 3 * u; arcD(px, py, r * 0.96, -55, -33); ctx.stroke();
+      ctx.strokeStyle = '#c7473f'; ctx.lineWidth = 3 * u; arcD(px, py, r * 0.96, -55 + 110 * PRK[item][1], -55 + 110 * PRK[item][2]); ctx.stroke();
       // 数字 0.05R → 0.075R (2026-12-22 ユーザー「もう少し大きく」)。字の幅と高さの分だけ外へ逃がして扇に掛からないようにする
       [[-55, '0'], [0, '50'], [55, '100']].forEach(([a, t]) => { const q = 0.075 * R; ctx.font = `600 ${Math.round(q)}px Cinzel, serif`;
         const hw = ctx.measureText(t).width / 2, [x, y] = pol(px, py, r * 1.03 + hw * Math.abs(Math.sin(a * D2)) + q * 0.36 * Math.cos(a * D2), a); text(t, x, y, q, mix(lt, dk, 0.15)); });
-      text('RESERVE', px, py + 0.09 * R, 0.042 * R, mix(lt, dk, 0.25));
+      text(PRK[item][0], px, h === 6 ? py + 0.09 * R : -0.615 * R, 0.042 * R, mix(lt, dk, 0.25));   // 12 時は針の軸に隠れて読めないので「50」の上へ (2026-12-22)
     } else if (item === 'moon') {
       const A = MOON.A * R, y = MOON.y0 * R;
       ctx.restore(); ctx.save();
@@ -612,7 +615,7 @@ function partsStatic(ctx, R, dk, lt) {
         ctx.strokeStyle = lum > 0.45 ? mix(dk, '#000000', 0.45) : mix(lt, dk, 0.1); ctx.lineWidth = DASH.w * u; ctx.lineCap = 'butt';
         for (let i = 0; i < DASH.n; i++) { arcD(cx, cy, DASH.r * R, (i - DASH.on / 2) * st, (i + DASH.on / 2) * st); ctx.stroke(); }
       }
-      const lab = { sSec: 'SEC', sBat: 'BATT', sHr: 'BPM', sStp: 'STEPS', sTz: tzOf()[2] }[item];
+      const lab = { sSec: 'SEC', sBat: 'BATT', sBB: 'BODY', sHr: 'BPM', sStp: 'STEPS', sTz: tzOf()[2] }[item];
       if (item === 'sSec') {
         for (let i = 0; i < 60; i++) tick(cx, cy, i * 6, i % 5 ? r * 0.82 : r * 0.72, r * 0.91, (i % 5 ? 0.8 : 1.3) * u, ink);
         [[0, '60'], [120, '20'], [240, '40']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.50, a); text(t, x, y, 0.29 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });   // 数字 0.19r → 0.29r (2026-12-22)
@@ -623,7 +626,7 @@ function partsStatic(ctx, R, dk, lt) {
         [[0, '12'], [90, '3'], [270, '9']].forEach(([a, t]) => { const [x, y] = pol(cx, cy, r * 0.54, a); text(t, x, y, 0.29 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500); });
         ctx.font = `600 ${Math.round(0.24 * r)}px Cinzel, serif`; const fit = Math.min(1, r * 1.30 / ctx.measureText(lab).width);
         text(lab, cx, cy + r * 0.42, 0.24 * r * fit, '#c4c9d3');
-      } else if (item === 'sBat') {
+      } else if (item === 'sBat' || item === 'sBB') {
         for (let i = 0; i < 11; i++) tick(cx, cy, -135 + 27 * i, i % 5 ? r * 0.82 : r * 0.74, r * 0.92, 1.2 * u, ink);
         ctx.strokeStyle = '#d6474d'; ctx.lineWidth = 3 * u; arcD(cx, cy, r * 0.88, -135, -81); ctx.stroke();
         text('0', cx - r * 0.44, cy + r * 0.30, 0.27 * r, ink, '"Zen Kaku Gothic New", sans-serif', 500);
@@ -670,8 +673,8 @@ function partsLive(ctx, R, now) {
       const ref = Math.round(ctx.measureText(day ? 'H' : '0').actualBoundingBoxAscent);
       ctx.fillStyle = '#1b1612'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.fillText(s, b.x * P, (b.y + b.h * 0.04) * P + ref / 2);
       ctx.restore();
-    } else if (item === 'pr') {
-      const [px, py] = prPivot(h, R), a = -55 + 110 * SAMPLE.bat, [tx, ty] = pol(px, py, 0.31 * R, a), [lx, ly] = pol(px, py, 0.018 * R, a - 90), [rx, ry] = pol(px, py, 0.018 * R, a + 90);
+    } else if (PRK[item]) {
+      const [px, py] = prPivot(h, R), a = -55 + 110 * SAMPLE[PRK[item][3]], [tx, ty] = pol(px, py, 0.31 * R, a), [lx, ly] = pol(px, py, 0.018 * R, a - 90), [rx, ry] = pol(px, py, 0.018 * R, a + 90);
       ctx.fillStyle = mix(lt, '#e9c77d', 0.5); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(lx, ly); ctx.lineTo(rx, ry); ctx.closePath(); ctx.fill();
       ctx.beginPath(); ctx.arc(px, py, 0.025 * R, 0, 7); ctx.fill();
     } else if (item === 'moon') {
@@ -685,7 +688,7 @@ function partsLive(ctx, R, now) {
         const t = new Date(now.getTime() + tzQ() * 15 * 60000), hh = t.getUTCHours() % 12, mm = t.getUTCMinutes();
         needle(cx, cy, (hh + mm / 60) * 30, r * 0.52, '#f6f6f6', 2.6 * u); needle(cx, cy, mm * 6, r * 0.80, '#f6f6f6', 1.6 * u);
       }
-      else if (item === 'sBat') needle(cx, cy, -135 + 270 * SAMPLE.bat, r * 0.80, '#f6f6f6', 1.6 * u);
+      else if (item === 'sBat' || item === 'sBB') needle(cx, cy, -135 + 270 * (item === 'sBB' ? SAMPLE.bb : SAMPLE.bat), r * 0.80, '#f6f6f6', 1.6 * u);
       else {
         const hr = item === 'sHr', f = hr ? SAMPLE.hr / 200 : SAMPLE.steps / 10000;
         ctx.strokeStyle = hr ? '#e0505a' : mix(lt, '#e9c77d', 0.4); ctx.lineWidth = 3.6 * u; ctx.lineCap = 'round'; arcD(cx, cy, r * 0.84, -135, -135 + 270 * f); ctx.stroke();
@@ -719,7 +722,7 @@ async function decor(ctx, size, ri) {
   };
   const hours = (fn, skip = []) => { for (let h = 0; h < 12; h++) if (!skip.includes(h)) fn(h * 30, h); };
   const used = slotsUsed(), busyH = used.map(([h]) => h), skipBar = used.filter(([h, v]) => v === 'date' || v === 'dd' || (v === 'day' && (h === 3 || h === 9))).map(([h]) => h);   // 日付窓・曜日・日付窓と 3・9 時の曜日窓の時はその時のバーを抜く
-  if (used.length) { await font('600 20px Cinzel', 'SECBATPMRV'); await font('500 20px "Zen Kaku Gothic New"', '0123456789'); await font('600 20px "Playfair Display"', 'SUNMOTEWDHFRIA0123456789'); await font('700 20px "Roboto Condensed"', '0123456789-'); }
+  if (used.length) { await font('600 20px Cinzel', 'SECBATPMRVODY'); await font('500 20px "Zen Kaku Gothic New"', '0123456789'); await font('600 20px "Playfair Display"', 'SUNMOTEWDHFRIA0123456789'); await font('700 20px "Roboto Condensed"', '0123456789-'); }
   ctx.save(); ctx.translate(size / 2, size / 2);
   if (state.tier === 'two') { ring(R * 0.70 + 0.9 * s, 'rgba(0,0,0,.45)', 1.6 * s); ring(R * 0.70 - 0.7 * s, 'rgba(255,255,255,.22)', 1 * s); }
   if (state.trk === 'T1') {

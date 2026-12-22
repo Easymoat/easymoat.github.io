@@ -587,7 +587,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 22:53</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 23:04</span>
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
@@ -805,7 +805,8 @@
     <div class="group" title="Text height in px on a 454 dial: S / M / L. Sent to the watch with the layout."><span class="lbl">Text size (px)</span><div class="ctl"><span class="pxs" id="tx"></span></div></div>
     <div class="group" title="Icon height in px on a 454 dial: S / M / L. Independent of the text size — use it to balance the look on devices whose text is fixed to S/M/L."><span class="lbl">Icon size (px)</span><div class="ctl"><span class="pxs" id="ic"></span><span class="stp" title="Move every icon up or down against the numbers (px on a 454 dial, + is down)."><span class="sml" title="Move every icon up or down against the numbers">Up&#8597;</span><button class="step" type="button" id="iodn">&minus;</button><input type="number" id="io" min="-20" max="20"><button class="step" type="button" id="ioup">+</button></span></div></div>
     <div class="group" title="Clock height in px on a 454 dial: S / M / L."><span class="lbl">Time size (px)</span><div class="ctl"><span class="pxs" id="tm"></span></div></div>
-    <div class="group"><span class="lbl">Elements <span id="elcount" class="cnt"></span></span><div class="list" id="list"></div></div>
+    <div class="tier"><span class="name">Elements</span></div>   <!-- 置いた部品の一覧。Parts・Settings と同じ大きな題 (ユーザー決定 2026-12-22) -->
+    <div class="group"><span class="lbl"><span id="elcount" class="cnt"></span></span><div class="list" id="list"></div></div>
   </aside>
 </main>
 <div id="limitToast" role="alert"></div>
@@ -3832,7 +3833,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (ec) {
       ec.textContent = `load ${fmtLoad(w)}/${LOAD_MAX}`;
       ec.className = 'cnt' + (w > LOAD_MAX ? ' over' : w > LOAD_HEAVY ? ' heavy' : '');
-      ec.title = `${elCount(st.el)} parts. Load is what the watch's memory can hold: text parts count 1, the forecast strip and graphs 3, moon age 2, a rim 1.2, an analog dial 0.5, a circle 0.25, hands and shapes 0.1, lines 0.05.` + (w > LOAD_HEAVY ? ` Past ${LOAD_HEAVY} the watch is close to its limit.` : '');
+      // 説明は行の全体に付ける: 数字 (幅 70px) の上だけだと気づかれなかった (2026-12-22 ユーザー指摘)
+      const row = ec.closest('.lbl') || ec; delete row.dataset.tip;
+      row.title = `${elCount(st.el)} parts. Load is what the watch's memory can hold: text parts count 1, the forecast strip and graphs 3, moon age 2, a rim 1.2, an analog dial 0.5, a circle 0.25, hands and shapes 0.1, lines 0.05.` + (w > LOAD_HEAVY ? ` Past ${LOAD_HEAVY} the watch is close to its limit.` : '');
     }
     const l = $('list'); l.innerHTML = '';
     if (st.el.length) { const hd = document.createElement('div'); hd.className = 'li hd'; hd.innerHTML = `<span class="dot" style="visibility:hidden"></span>Part<span class="xy">X, Y</span>`; l.appendChild(hd); }

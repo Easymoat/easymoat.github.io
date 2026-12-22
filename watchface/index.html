@@ -585,7 +585,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 21:52</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-22 22:17</span>
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
@@ -637,6 +637,8 @@
     <div class="group"><span class="lbl">Rim</span><div class="parts" id="parts-rim"></div></div>
     <div class="group"><span class="lbl">Body</span><div class="parts" id="parts-body"></div></div>
     <div class="group"><span class="lbl">Weather</span><div class="parts" id="parts-wx"></div></div>
+    <div class="group"><span class="lbl">Astro</span><div class="parts" id="parts-astro"></div></div>
+    <div class="group"><span class="lbl">Marine</span><div class="parts" id="parts-marine"></div></div>
     <div class="group"><span class="lbl">Lines &amp; Text</span><div class="parts" id="parts-line"></div></div>
     <div class="group"><span class="lbl">Graphs</span><div class="parts" id="parts-graph"></div></div>
     <div class="group" id="partshow"><span class="muted">Drag onto the dial, or click to drop at center.</span></div>
@@ -798,7 +800,6 @@
       <div class="ctl" title="What a long press on a weather part opens. In face = the dial redraws as a detail screen (now / hourly / daily). Garmin = the watch's own weather screen (scrolls freely, no time limit, Garmin's own look).">Long press on weather <span class="cb units" id="wxdetail"></span></div></div>
     <div class="group"><span class="lbl">Markets <span id="pcnt-mkt" class="cnt pcnt"></span></span><div class="parts" id="parts-mkt"></div></div>
     <div class="group"><span class="lbl">Sports <span id="pcnt-bb" class="cnt pcnt"></span></span><div class="parts" id="parts-bb"></div></div>
-    <div class="group" title="Sun, tides, calendar: the server works these out and the watch just shows them."><span class="lbl">Sun, Tides &amp; Dates</span><div class="parts" id="parts-sv"></div></div>
     <div class="group" title="Text height in px on a 454 dial: S / M / L. Sent to the watch with the layout."><span class="lbl">Text size (px)</span><div class="ctl"><span class="pxs" id="tx"></span></div></div>
     <div class="group" title="Icon height in px on a 454 dial: S / M / L. Independent of the text size — use it to balance the look on devices whose text is fixed to S/M/L."><span class="lbl">Icon size (px)</span><div class="ctl"><span class="pxs" id="ic"></span><span class="stp" title="Move every icon up or down against the numbers (px on a 454 dial, + is down)."><span class="sml" title="Move every icon up or down against the numbers">Up&#8597;</span><button class="step" type="button" id="iodn">&minus;</button><input type="number" id="io" min="-20" max="20"><button class="step" type="button" id="ioup">+</button></span></div></div>
     <div class="group" title="Clock height in px on a 454 dial: S / M / L."><span class="lbl">Time size (px)</span><div class="ctl"><span class="pxs" id="tm"></span></div></div>
@@ -1038,7 +1039,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     28: { name: 'Rain now',   grp: 'wx',   sample: '40%',    icon: 'umbrella',  iw: 26 },
     29: { name: 'Now 1h 2h', grp: 'wx',    sample: '29°',    icon: 'weather',   iw: 34, strip: 3 },
     25: { name: 'Precip %',  grp: 'wx',    sample: '40%',    icon: 'umbrella',  iw: 26 , hidden: true },   // removed from the palette 2026-09-06 (Garmin's current-hour value; use 28 Rain now). Kept so saved faces still render.
-    26: { name: 'Moon age',  grp: 'wx',    sample: moonAgeStr(), icon: 'moon',  iw: 26 },
+    26: { name: 'Moon age',  grp: 'astro',    sample: moonAgeStr(), icon: 'moon',  iw: 26 },
     // 41-43 = グラフ (2026-09-19)。s = 大きさ (0 小 / 1 大)。心拍とストレスは 6 時間、歩数は過去 7 日 (今日を含む)。
     // 心拍は時計の記録 (SensorHistory)、ストレスは記録が無い機種が多いので文字盤が 5 分ごとに自分で測って貯める。
     41: { name: 'HR graph',     grp: 'graph', graph: 'hr' },
@@ -1544,19 +1545,19 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const slotInfo = (t) => ELEMENT_SLOTS[t] || SLOT_NONE;
   window.__fcLedger = { slots: ELEMENT_SLOTS, types: Object.keys(TYPES).map(Number) };   // 回帰試験が台帳の抜けを調べる
   const SV_KINDS = {
-    1: { nm: 'Sunrise', sm: '06:12', ic: 'sunup', tip: 'Sunrise today at the place your watch last reported (the weather location).' },
-    2: { nm: 'Sunset', sm: '17:30', ic: 'sundown', tip: 'Sunset today at the place your watch last reported.' },
-    3: { nm: 'Sunrise / Sunset', sm: '06:12', ic: 'sun', tip: 'Whichever comes next: sunrise until the sun is up, then sunset until it goes down, then tomorrow\'s sunrise. The icon changes with it.' },   // 2026-11-24 ユーザー決定 (それまでは 2 つの時刻)
-    4: { nm: 'Day length', sm: '11h18m', ic: 'daylen', tip: 'Hours of daylight today.' },
-    5: { nm: 'Next tide', sm: 'H 14:05 1.6m', ic: 'wave', st: true, tip: 'The next high (H) or low (L) tide at the station you pick. Japan and USA stations.' },
-    6: { nm: "Today's tides", sm: 'H14:05 L20:12', ic: 'wave', st: true, tip: 'The high and low tides from 2 hours ago to 22 hours ahead at the station you pick, in time order — at night it already shows tomorrow\'s.' },
-    7: { nm: 'Air quality', sm: 'AQI 42 Good', ic: 'leaf', wx: true, tip: 'Air quality index (US AQI) at the place your watch last reported. Yellow above 50, red above 150.' },
-    8: { nm: 'UV index', sm: 'UV 6 High', ic: 'uv', wx: true, tip: 'UV index now. Yellow from 3, red from 8.' },
-    9: { nm: 'Next economic event', sm: 'FOMC 14:00', ic: 'calendar', cc: true, tip: 'The next high-impact economic event (rate decisions, jobs, CPI) within 3 days, in your local time. Pick a country or any.' },
-    10: { nm: 'Countdown', sm: 'Race 12d', ic: 'flag', cd: true, tip: 'Days until a date you set, with a short label.' },
-    11: { nm: 'Week number', sm: 'W42', ic: 'week', tip: 'ISO week number of the year.' },
+    1: { nm: 'Sunrise', sm: '06:12', ic: 'sunup', pal: 'astro', tip: 'Sunrise today at the place your watch last reported (the weather location).' },
+    2: { nm: 'Sunset', sm: '17:30', ic: 'sundown', pal: 'astro', tip: 'Sunset today at the place your watch last reported.' },
+    3: { nm: 'Sunrise / Sunset', sm: '06:12', ic: 'sun', pal: 'astro', tip: 'Whichever comes next: sunrise until the sun is up, then sunset until it goes down, then tomorrow\'s sunrise. The icon changes with it.' },   // 2026-11-24 ユーザー決定 (それまでは 2 つの時刻)
+    4: { nm: 'Day length', sm: '11h18m', ic: 'daylen', pal: 'astro', tip: 'Hours of daylight today.' },
+    5: { nm: 'Next tide', sm: 'H 14:05 1.6m', ic: 'wave', pal: 'marine', st: true, tip: 'The next high (H) or low (L) tide at the station you pick. Japan and USA stations.' },
+    6: { nm: "Today's tides", sm: 'H14:05 L20:12', ic: 'wave', pal: 'marine', st: true, tip: 'The high and low tides from 2 hours ago to 22 hours ahead at the station you pick, in time order — at night it already shows tomorrow\'s.' },
+    7: { nm: 'Air quality', sm: 'AQI 42 Good', ic: 'leaf', pal: 'wx', tip: 'Air quality index (US AQI) at the place your watch last reported. Yellow above 50, red above 150.' },
+    8: { nm: 'UV index', sm: 'UV 6 High', ic: 'uv', pal: 'wx', tip: 'UV index now. Yellow from 3, red from 8.' },
+    9: { nm: 'Next economic event', sm: 'FOMC 14:00', ic: 'calendar', pal: 'mkt', cc: true, tip: 'The next high-impact economic event (rate decisions, jobs, CPI) within 3 days, in your local time. Pick a country or any.' },
+    10: { nm: 'Countdown', sm: 'Race 12d', ic: 'flag', pal: 'clock', cd: true, tip: 'Days until a date you set, with a short label.' },
+    11: { nm: 'Week number', sm: 'W42', ic: 'week', pal: 'clock', tip: 'ISO week number of the year.' },
     13: { nm: 'Tide graph', sm: '', ic: 'wave', st: true, graph: true, tip: 'The tide from 2 hours ago to 22 hours ahead at the station you pick. The line near the left is now.' },
-    12: { nm: 'Day of year', sm: 'Day 290', ic: 'month', tip: 'Day of the year, 1 to 366.' },
+    12: { nm: 'Day of year', sm: 'Day 290', ic: 'month', pal: 'clock', tip: 'Day of the year, 1 to 366.' },
   };
   const PAL_SV = {}; for (const k of Object.keys(SV_KINDS)) if (!SV_KINDS[k].graph) PAL_SV[800 + Number(k)] = { t: 80, k: Number(k) };   // グラフの種類 (13) は Graphs の札 (部品 49) から   // 札の番号 801..812 → 部品 80 + 種類
   const isSv = (t) => t === 80;
@@ -2702,8 +2703,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const PV_KEY = 'faceComposer.preview';
   const PV_OFF = new Set();
   try { (JSON.parse(localStorage.getItem(PV_KEY) || '[]') || []).forEach((g) => PV_OFF.add(g)); } catch (e) {}
+  PV_OFF.delete('sv');   // 右の Sun, Tides & Dates は無くなった。前の版で隠していた人の印が残ると、戻すボタンが無いまま隠れ続ける
   const savePv = () => { try { localStorage.setItem(PV_KEY, JSON.stringify([...PV_OFF])); } catch (e) {} };
-  const hiddenInPreview = (t, e) => { const d = TYPES[t]; return !!(d && PV_OFF.has((e && isSv(t) && svKind(e).wx) ? 'wx' : d.grp)); };   // Air quality / UV index (部品 80) は Weather の目に従う
+  const hiddenInPreview = (t, e) => { const d = TYPES[t]; return !!(d && PV_OFF.has((e && isSv(t)) ? (svKind(e).pal || 'astro') : d.grp)); };   // 部品 80 は札を置いた項目の目に従う (Air quality は Weather、Countdown は Clock…)
   function setupFolds() {
     try { localStorage.removeItem(FOLD_KEY); } catch (e) { console.warn('[folds]', e); }   // 開閉はもう覚えない (前の版が残した控えを消す)。swallow はまだ作られていない位置なので直に書く
     document.querySelectorAll('aside.left .group, aside.right .group').forEach((gp) => {
@@ -2888,13 +2890,19 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     p.innerHTML = `<span class="ico">${ICONS[k.ic] ? ICONS[k.ic]('#1D222B') : ''}</span><span class="nm">${k.nm}</span><span class="hint">80</span>`;
     p.dataset.tip = k.tip;
     p.addEventListener('pointerdown', (ev) => startPaletteDrag(ev, +key));
-    // Air quality と UV index は天気の仲間なので左の Weather に並べる (2026-12-22 ユーザー指示)。面の中身は今までどおり部品 80 + 種類。Moon age の前に入れる
-    if (k.wx) { const wx = $('parts-wx'), moon = wx.querySelector('.part[data-t="26"]'); if (moon) wx.insertBefore(p, moon); else wx.appendChild(p); }
-    else $('parts-sv').appendChild(p);
+    // 札は中身の仲間の項目に並べる (2026-12-22 ユーザー指示: 右の Sun, Tides & Dates を解いて引っ越す)。面の中身は今までどおり部品 80 + 種類。
+    //   astro = Astro (太陽・月) / marine = Marine (潮) / wx = Weather / clock = Clock (日付の仲間) / mkt = Markets (経済指標)
+    //   Astro と Marine を分けたのは今後の広がりのため (ユーザー決定 2026-12-22: Marine は SeaWatch、Astro は次の文字盤との関係で部品が増えうる)
+    $('parts-' + (k.pal || 'astro')).appendChild(p);
+  }
+  { // Weather: Air quality・UV index は Altitude の次。Astro: Moon age は太陽の 4 枚の後ろ (TYPES の札が先に作られるので並べ直す)
+    const tile = (grp, t) => $('parts-' + grp).querySelector(`.part[data-t="${t}"]`);
+    const alt = tile('wx', 24), aq = tile('wx', 807), uv = tile('wx', 808); if (alt && aq && uv) { alt.after(aq); aq.after(uv); }
+    const len = tile('astro', 804), moon = tile('astro', 26); if (len && moon) len.after(moon);
   }
   // Markets の並びを Stock / Stock % にする。
   // 価格は TYPES のループ、変化率はその後のループで作るので、作ったあとに並べ替える。
-  ['30', '90'].forEach((t) => {
+  ['30', '90', '809'].forEach((t) => {   // 809 = Next economic event (Stock / Stock % の後ろ)
     const el = $('parts-mkt').querySelector(`.part[data-t="${t}"]`);
     if (el) $('parts-mkt').appendChild(el);
   });

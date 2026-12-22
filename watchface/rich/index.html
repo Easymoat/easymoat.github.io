@@ -45,8 +45,16 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .d.busy .busy{opacity:1}
 .spots{position:absolute;inset:0;display:none}
 .d.spotsOn .spots{display:block}
-.spot{position:absolute;left:calc(50% + var(--dx) * 21.5% * var(--k));top:calc(50% + var(--dy) * 21.5% * var(--k));width:calc(25% * var(--k));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:1.5px dashed rgba(255,255,255,.85);background:rgba(0,0,0,.06);box-shadow:0 0 0 1px rgba(0,0,0,.4),inset 0 0 0 1px rgba(0,0,0,.4);padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.spot[aria-pressed="true"]{border:2.5px solid var(--gold);background:rgba(205,174,116,.14);box-shadow:0 0 0 1.5px rgba(0,0,0,.45),0 0 10px rgba(205,174,116,.55)}
+/* 場所の印 = 四隅のかぎ (2026-12-22 ユーザー): 縁に掛からない大きさ (半径 0.275R)。選ぶ前は細い白で外側の 2 隅だけ (隣と交錯しない)、選ぶと金で四隅 */
+.spot{position:absolute;left:calc(50% + var(--dx) * 21.5% * var(--k));top:calc(50% + var(--dy) * 21.5% * var(--k));width:calc(27.5% * var(--k));aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;border:0;background:none;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.spot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.spot path{vector-effect:non-scaling-stroke;stroke:rgba(255,255,255,.9);stroke-width:1px}
+.spot .sh{stroke:rgba(0,0,0,.8);stroke-width:3px}
+.spot .in{display:none}
+.spot[aria-pressed="true"]{z-index:1}
+.spot[aria-pressed="true"] .in{display:inline}
+.spot[aria-pressed="true"] path{stroke:var(--gold);stroke-width:3px}
+.spot[aria-pressed="true"] .sh{stroke:rgba(0,0,0,.55);stroke-width:5px}
 .panes{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-top:1px solid var(--line)}
 .pane{padding:14px 16px 22px;display:grid;gap:14px}
 .pane[hidden]{display:none}
@@ -94,7 +102,7 @@ details .pane{padding:8px 0 0}
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">見本の 12・3・6・9 時の丸をタップして場所を選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1222b より前だと、ボディバッテリー・ストレス・気圧計は別の部品が描かれます。気圧計は白い針が今、金の針が 3 時間前の気圧 (海面の高さに直した値) で、金の針は時計が 3 時間ほど記録すると出ます。ここの数字は見本 (電池 82 %・ボディバッテリー 65・ストレス 34・心拍 72・歩数 6420)。</p>
+      <p class="note">見本の 12・3・6・9 時の場所をタップして選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1222b より前だと、ボディバッテリー・ストレス・気圧計は別の部品が描かれます。気圧計は白い針が今、金の針が 3 時間前の気圧 (海面の高さに直した値) で、金の針は時計が 3 時間ほど記録すると出ます。ここの数字は見本 (電池 82 %・ボディバッテリー 65・ストレス 34・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -829,9 +837,11 @@ function buildUI() {
     }
   }
   if (!SLOTS.some(([k]) => k === state.slot)) state.slot = 's12';
-  for (const [k, l, h] of SLOTS) {               // 見本の上の場所の丸 (部品タブの時だけ出す)
+  for (const [k, l, h] of SLOTS) {               // 見本の上の場所の印 (部品タブの時だけ出す)
     const [dx, dy] = DIR[h], b = document.createElement('button'); b.type = 'button'; b.className = 'spot'; b.dataset.slot = k; b.setAttribute('aria-label', l + 'の部品を選ぶ');
     b.style.setProperty('--dx', dx); b.style.setProperty('--dy', dy);
+    const cor = [-1, 1].flatMap((sx) => [-1, 1].map((sy) => [sx * dx + sy * dy > 0 ? '' : ' in', `M${50 + sx * 50} ${50 + sy * 35}V${50 + sy * 50}H${50 + sx * 35}`]));   // 中央寄りの 2 隅は in
+    b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + ['sh', ''].map((c) => cor.map(([i, d]) => `<path class="${c}${i}" d="${d}"/>`).join('')).join('') + '</svg>';
     b.addEventListener('click', () => { state.slot = k; save(); paint(false); }); $('spots').appendChild(b);
   }
   const pn = document.querySelector('#p-parts > .note'); if (pn) $('p-parts').appendChild(pn);   // 説明は部品タブの最後に

@@ -17,12 +17,16 @@
     --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --watch: "Roboto", "Helvetica Neue", Arial, sans-serif;
+    /* 字の決まり (2026-12-23 ユーザー決定、画面見直し 1-5 案 A)。
+       大きさは 5 段階だけ: 12 = 見出しの札・数・品の添え書き / 13 = 選ぶボタン・注記・状態文 / 14 = 本文・ボタン・一覧 / 16 = 節の題・吹き出し・携帯で指で押す物 / 20 = 画面の題。
+       (文字盤の中と、札の絵・矢印などの記号は別。) 日本語と中国語の説明文は 14 以上 (この style の最後)。
+       等幅 (--mono) は数字と ID だけ: 数値の欄・座標・Device ID・Web code・load や個数・JSON の欄。文は --sans。そろえたい数字は tabular-nums。 */
   }
   * { box-sizing: border-box; }
-  body { margin: 0; background: var(--ground); color: var(--ink); font: 15px/1.45 var(--sans); min-height: 100vh; }
+  body { margin: 0; background: var(--ground); color: var(--ink); font: 14px/1.5 var(--sans); min-height: 100vh; }
   button, input, select, textarea { font: inherit; color: inherit; }
   header { display: flex; align-items: baseline; gap: 16px; padding: 14px 20px; border-bottom: 1px solid var(--line); }
-  header h1 { font-size: 19px; font-weight: 600; margin: 0; letter-spacing: .01em; }
+  header h1 { font-size: 20px; line-height: 1.4; font-weight: 600; margin: 0; letter-spacing: .01em; }   /* 行の高さ 28px = 帯の高さは今までどおり 57px */
   header .sub { color: var(--ink-2); font-size: 14px; }
   #shelfcount.full, #shelfcount2.full { color: var(--danger); font-weight: 600; }
   .tier #shelfcount2 { font-size: 13px; }   /* 4 Collection の見出しにも数 (2026-12-06 ユーザー指示) */
@@ -63,7 +67,7 @@
   .imgbox.box, .shelfbox.box { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 22px 0 0; }
   .box > .tier { margin: 0 0 2px; }
   aside > .tier { margin: 0; }   /* 左の Parts の題は中央の Layout / Dial と同じ字 (番号なし、2026-12-22 ユーザー指示) */
-  .tier .num { font: 600 14px var(--mono); color: var(--accent); }
+  .tier .num { font: 600 14px var(--sans); color: var(--accent); }
   .tier .name { font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
   .tier .what { font-size: 13px; color: var(--ink-3); }
   main { display: grid; grid-template-columns: 244px minmax(0, 1fr) 256px;   /* 左は 200 → 244 (2026-12-22): Markets と Sports が左へ来た。札 Next economic event (部品名は 1 行の決まり) と見出しの 0/2 stocks が収まる幅 */ gap: 0; min-height: calc(100vh - 52px); }
@@ -227,7 +231,7 @@
   body.adminonly header .kbd, body.adminonly header .sub:not(#pubstamp) { display: none; }
   #adminpage { max-width: 1100px; margin: 0 auto; padding: 16px; box-sizing: border-box; }
   #adminpage .mphead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 8px; }
-  #adminpage .mphead h2 { margin: 0; font-size: 22px; }
+  #adminpage .mphead h2 { margin: 0; font-size: 20px; }
   .admrow { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 14px; padding: 14px 0; border-top: 1px solid var(--line); }
   .admrow .mini { width: 120px; height: 120px; border-radius: 50%; overflow: hidden; position: relative; background: #000 center/cover no-repeat; border: 2px solid var(--line-2); }
   .admrow .meta { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -241,7 +245,7 @@
   body.marketonly header .kbd, body.marketonly header .sub:not(#pubstamp) { display: none; }
   #marketpage { max-width: 1040px; margin: 0 auto; padding: 16px; box-sizing: border-box; }
   #marketpage .mphead { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 12px; }
-  #marketpage .mphead h2 { margin: 0; font-size: 22px; }
+  #marketpage .mphead h2 { margin: 0; font-size: 20px; }
   #marketpage .mphead .muted { flex: 1 1 320px; }
   body.marketonly #marketbox > summary, body.marketonly #marketbox .mkinfo { display: none; }
   body.marketonly #marketbox { margin-top: 0; }
@@ -252,7 +256,7 @@
   .item .mini .inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
   .item .mini .inner .anchor, .item .mini .inner .grid { display: none !important; }
   .item .mini .inner .el { outline: none !important; }
-  .item .cap { font: 12px var(--mono); color: var(--ink-3); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
+  .item .cap { font: 12px var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-3); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
   .item .cap b { color: var(--ink-2); font-weight: 500; }
   .item .row { gap: 6px; justify-content: center; }
   .item .btn { padding: 3px 8px; font-size: 13px; }
@@ -264,7 +268,7 @@
   .face .mini .inner { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; }
   .face .mini .inner .anchor, .face .mini .inner .grid { display: none !important; }
   .face .mini .inner .el { outline: none !important; }
-  .face .cap { font: 12px var(--mono); color: var(--ink-3); }
+  .face .cap { font: 12px var(--sans); color: var(--ink-3); }
   .face.on .cap { color: var(--accent); }
   .face .mini.empty::after { content: "+"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
                              color: var(--ink-3); font: 300 28px var(--sans); }
@@ -274,7 +278,7 @@
   .imgbox .cb button { height: 28px; min-width: 40px; }
   .cb.units { display: inline-flex; gap: 6px; }
   .cb.units button { background: var(--panel-2); border: 2px solid var(--line-2); border-radius: 5px; padding: 3px 9px;
-                     cursor: pointer; color: var(--ink); font: 13px var(--mono); white-space: nowrap; }
+                     cursor: pointer; color: var(--ink); font: 13px var(--sans); white-space: nowrap; }
   .cb.units button:hover { border-color: var(--ink-2); }
   .cb.units button.on { background: var(--sel); border-color: var(--sel); color: var(--sel-ink); }
   .cb.units.dpad { display: inline-grid; grid-template-columns: repeat(3, 30px); grid-template-rows: repeat(2, auto); gap: 3px; }
@@ -287,10 +291,10 @@
   .cb.units.step button { min-width: 28px; padding: 3px 0; text-align: center; }
   .cb.units.step b { min-width: 42px; text-align: center; font-weight: 600; }
   .mts { display: flex; gap: 10px; flex-wrap: wrap; }
-  .mts .mt { display: flex; align-items: center; gap: 4px; font: 12px var(--mono); color: var(--ink-3); }
+  .mts .mt { display: flex; align-items: center; gap: 4px; font: 12px var(--sans); color: var(--ink-3); }
   .mts .mt.off select, .mts .mt.off .pick { opacity: .35; }
   .mts .mvb { min-width: 34px; height: 22px; padding: 0 5px; border: 1px solid var(--line); border-radius: 5px;
-              background: var(--bg-2); color: var(--ink-3); font: 12px var(--mono); cursor: pointer; }
+              background: var(--bg-2); color: var(--ink-3); font: 12px var(--sans); cursor: pointer; }
   .mts .mvb.on { background: var(--sel); border-color: var(--sel); color: var(--sel-ink); }
   .mts .mdb { width: 24px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 5px;
               background: var(--panel-2); color: var(--ink-2); font-size: 14px; line-height: 1; cursor: pointer; }
@@ -307,12 +311,12 @@
   .imgstage .parts .el { outline: none !important; }
   .imgstage .parts[hidden] { display: none; }
   .imgbox .cb { display: inline-flex; gap: 8px; flex-wrap: wrap; }
-  .imgbox .cb button { background: var(--panel-2); border: 2px solid var(--ink-3); border-radius: 5px; padding: 3px 9px; cursor: pointer; color: var(--ink); font: 13px var(--mono); }
+  .imgbox .cb button { background: var(--panel-2); border: 2px solid var(--ink-3); border-radius: 5px; padding: 3px 9px; cursor: pointer; color: var(--ink); font: 13px var(--sans); }
   .imgbox .cb button:hover { background: var(--line); border-color: var(--ink-2); }
   .imgbox .cb button.on { background: var(--sel); color: var(--sel-ink); border-color: var(--sel); }
   .imgbox .cb button:disabled { opacity: .4; cursor: default; }
   .imgbox input[type=range] { width: 140px; vertical-align: middle; }
-  .imgbox .verdict { font: 13px var(--mono); padding: 6px 8px; border-radius: 5px; background: var(--panel-2); }
+  .imgbox .verdict { font: 13px var(--sans); font-variant-numeric: tabular-nums; padding: 6px 8px; border-radius: 5px; background: var(--panel-2); }
   .imgbox .verdict.ok { color: var(--ok); } .imgbox .verdict.warn { color: var(--accent); } .imgbox .verdict.bad { color: var(--danger); }
   .imgbox .frow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
   #stage .stageimg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -353,7 +357,7 @@
   .btn:disabled { opacity: .45; cursor: default; }
   /* Every status / note line keeps a fixed one-line height and never wraps, so a message appearing or
      changing never pushes the dial or the panels up and down. Long text is cut with … (full text on hover). */
-  .status { font-family: var(--mono); font-size: 13px; color: var(--ink-2); height: 19px; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+  .status { font-family: var(--sans); font-size: 13px; color: var(--ink-2); height: 19px; line-height: 19px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   #facenote, #imgslotnote { display: block; min-height: 1.4em; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   #insp .hint { min-height: 1.4em; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .imgbox .status:empty { display: none; }
@@ -373,7 +377,7 @@
   /* Collection の送信結果は長い案内が出る (PL Cam の未接続など)。切らずに折り返す。空の時の高さは今のまま */
   #syncstatus, #shelfstatus { white-space: normal; height: auto; min-height: 19px; line-height: 1.5; }
   #sharebody .status { white-space: normal; height: auto; line-height: 1.5; }   /* リンク切れの案内が 1 行で切れていた (2026-12-17) */
-  #locbox .status { white-space: normal; height: auto; line-height: 1.5; font-family: var(--sans); font-size: 14px; }
+  #locbox .status { white-space: normal; height: auto; line-height: 1.5; font-size: 14px; }
   .field input[type=number] { width: 100%; font-family: var(--mono); }
   .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 5px; overflow: hidden; }
   .seg button { background: transparent; border: 0; padding: 5px 10px; cursor: pointer; color: var(--ink-2); border-right: 1px solid var(--line-2); }
@@ -387,17 +391,17 @@
   .swatches .pick { margin-left: 6px; }
   .pxs { display: inline-flex; gap: 18px; }
   .stp { display: inline-flex; align-items: center; gap: 6px; }
-  .stp .sml { font: 600 12px var(--mono); color: var(--ink-3); width: 30px; text-align: center; margin-right: 2px; }
+  .stp .sml { font: 600 12px var(--sans); color: var(--ink-3); width: 30px; text-align: center; margin-right: 2px; }
   .pxs input, .stp input { width: 42px; height: 28px; padding: 0 2px; font: 14px var(--mono); text-align: center; -moz-appearance: textfield;
                background: var(--panel-2); border: 2px solid var(--line-2); border-radius: 5px; color: var(--ink); }
   .pxs input::-webkit-outer-spin-button, .pxs input::-webkit-inner-spin-button, .stp input::-webkit-outer-spin-button, .stp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-  .pxs .step, .stp .step { width: 28px; height: 28px; padding: 0; line-height: 1; font: 600 17px var(--sans); border-radius: 5px; background: var(--panel-2); border: 2px solid var(--ink-3); color: var(--ink); cursor: pointer; }
+  .pxs .step, .stp .step { width: 28px; height: 28px; padding: 0; line-height: 1; font: 600 16px var(--sans); border-radius: 5px; background: var(--panel-2); border: 2px solid var(--ink-3); color: var(--ink); cursor: pointer; }
   .pxs .step:hover, .stp .step:hover { background: var(--line); } .pxs .step:active, .stp .step:active { background: var(--line-2); }
   .sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); cursor: pointer; padding: 0; box-sizing: border-box; }
   .sw.on { border-color: var(--panel); box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px #FFFFFF; transform: scale(1.1); }
   .swatches .sep { width: 1px; height: 20px; background: var(--line-2); margin: 0 3px; }   /* 基本色 | 使った色 */
 
-  .kbd { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .kbd { font-size: 12px; color: var(--ink-3); }
   /* ── 携帯 (細い画面): コレクションだけを出して、面の切り替えに専念する ──
      body.full を付ければ全部出る (Editor ボタン)。 */
   #phonebar { display: none; }
@@ -407,7 +411,7 @@
     body.full #pnav { display: flex; align-items: center; gap: 8px; order: 0;   /* 上に貼り付けない (2026-10-07 ユーザー指示) */
                       padding: 6px 10px; background: var(--panel); border-bottom: 1px solid var(--line); }
     /* ボタンは左端: Full editor は PC の画面そのままで携帯では幅が 900px を超えるので、右寄せだと画面の外に出る */
-    body.full #pnav .btn { min-height: 40px; padding: 0 12px; font-size: 15px; }
+    body.full #pnav .btn { min-height: 40px; padding: 0 12px; font-size: 16px; }
     body.quick .dialbar .sub:has(#grid) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
     body.quick #shelfsaverow { flex-wrap: wrap; }   /* 「1 of 30 saved」が画面の外へ出た */
     body.quick #grid { height: 40px; font-size: 14px; width: 124px; }
@@ -419,7 +423,7 @@
   .only-phone { display: none; }
   /* 携帯のバー。行はすべて同じ高さで左端をそろえ、指で押せる大きさ (44px) にする。 */
   .prow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; width: 100%; }
-  .prow input[type=text] { flex: 1 1 150px; min-width: 0; height: 44px; box-sizing: border-box; font-size: 17px; }
+  .prow input[type=text] { flex: 1 1 150px; min-width: 0; height: 44px; box-sizing: border-box; font-size: 16px; }
   .prow .btn { height: 44px; padding: 0 18px; display: inline-flex; align-items: center; }
   .prow .pgrow { flex: 1 1 auto; }
   .pwho { display: flex; align-items: baseline; gap: 8px; }
@@ -431,10 +435,8 @@
   .psign, .pon { max-width: 100%; box-sizing: border-box; min-width: 0; }
   .pnote { overflow-wrap: anywhere; }
   .prow .btn { flex: 0 0 auto; }
-  #phonebar .status { white-space: normal; height: auto; line-height: 1.5; margin-top: 8px;
-                      font-family: var(--sans); font-size: 14px; }
-  #watchseen { white-space: normal; height: auto; line-height: 1.5; max-width: 520px;
-               font-family: var(--sans); font-size: 14px; }
+  #phonebar .status { white-space: normal; height: auto; line-height: 1.5; margin-top: 8px; font-size: 14px; }
+  #watchseen { white-space: normal; height: auto; line-height: 1.5; max-width: 520px; font-size: 14px; }
   @media (max-width: 760px) {
     body:not(.full) header .sub, body:not(.full) header .kbd { display: none; }
     body:not(.full) aside.left, body:not(.full) aside.right,
@@ -463,7 +465,7 @@
   @media (max-width: 760px) {
     body:not(.full) #ptabs { display: flex; margin-bottom: 12px; }
     #ptabs .cb.units { display: flex; width: 100%; gap: 8px; }
-    #ptabs .cb.units button { flex: 1 1 0; height: 44px; font-family: var(--sans); font-size: 16px; font-weight: 600; }
+    #ptabs .cb.units button { flex: 1 1 0; height: 44px; font-size: 16px; font-weight: 600; }
     body:not(.full) #marketstatus { white-space: normal; height: auto; line-height: 1.5; }   /* 長い文が 1 行のままだと画面が横に広がった */
     body:not(.full):not(.pmarket):not(.marketonly) #marketbox { display: none; }   /* ?market=1 のページは携帯でも出す */
     body.pmarket:not(.full) .shelfbox:not(#watchbox) > :not(#marketbox) { display: none; }
@@ -473,7 +475,7 @@
   /* ── 携帯の Quick editor (2026-10-06): Full editor と同じ画面から、指で使う物だけを残す ── */
   .qonly { display: none; }
   #qpanel .qhd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
-  #qpanel .cb.units button { height: 40px; padding: 0 14px; font-size: 15px; }
+  #qpanel .cb.units button { height: 40px; padding: 0 14px; font-size: 16px; }
   .qpad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 56px); gap: 6px; margin: 4px 0 6px; }
   .qpad button { font-size: 26px; border: 2px solid var(--line-2); border-radius: 10px; background: var(--panel-2); color: var(--ink); }
   .qpad button:active { background: var(--line-2); }
@@ -489,7 +491,7 @@
   #qparts .nm { flex: 1 1 auto; }
   #qparts .qswap { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: -2px 0 6px 34px; }
   #qparts .qswap .muted { flex: 0 0 100%; font-size: 13px; }
-  #qparts .qswap .btn { min-height: 40px; padding: 0 12px; font-size: 15px; }
+  #qparts .qswap .btn { min-height: 40px; padding: 0 12px; font-size: 16px; }
   #qsend .status { white-space: normal; height: auto; line-height: 1.5; margin-top: 8px; }
   #qsend .qsendrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
   #qsend .qsendrow[hidden] { display: none; }
@@ -508,7 +510,7 @@
     /* PC の「選ぶ部品で枠が縮まない」高さ固定 (lockInspHeight) は、文字盤が上にある Quick では要らず、
        隠した項目ぶんの空白が文字盤の下に残った (2026-10-06 ユーザー報告) */
     body.quick #insp { min-height: 0 !important; }
-    body.quick #insp .seg button, body.quick #insp .cb.units button { min-height: 40px; min-width: 44px; font-size: 15px; }
+    body.quick #insp .seg button, body.quick #insp .cb.units button { min-height: 40px; min-width: 44px; font-size: 16px; }
     body.quick #insp .sw { width: 32px; height: 32px; }
     body.quick .imgbox .cols { grid-template-columns: minmax(0, 1fr); gap: 18px; }
     /* 写真を替えても明るさ・彩度は前のまま残るので、Quick でも直せるように出す (2026-10-06 ユーザー指示)。指で動かせるよう 1 本ずつ行に */
@@ -570,15 +572,15 @@
   .pcnt.full { color: var(--accent); font-weight: 700; }
   /* 確認と入力の小窓 (ブラウザ素の confirm / prompt の代わり、2026-12-23 画面見直し 1-11 案 B)。1 種類だけ */
   #askbox { background: var(--panel); color: var(--ink); border: 1px solid var(--line-2); border-radius: 10px; padding: 20px 22px 16px; box-sizing: border-box;
-            width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 18px 60px rgba(0, 0, 0, .6); font: 15px/1.55 var(--sans); }
+            width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 18px 60px rgba(0, 0, 0, .6); font: 14px/1.55 var(--sans); }
   #askbox::backdrop { background: rgba(5, 7, 10, .62); }
   #askbox p { margin: 0 0 12px; white-space: pre-line; overflow-wrap: anywhere; }
   #askbox label { display: block; margin: 16px 0 12px; }
   #askbox label p { margin-bottom: 6px; }
-  #askbox input, #askbox textarea { width: 100%; box-sizing: border-box; min-height: 0; height: auto; padding: 7px 9px; background: var(--ground); border: 1px solid var(--line-2); border-radius: 5px; color: var(--ink); font: 15px/1.4 var(--sans); resize: vertical; }
-  #askbox .asktitle { font-weight: 600; font-size: 17px; }
+  #askbox input, #askbox textarea { width: 100%; box-sizing: border-box; min-height: 0; height: auto; padding: 7px 9px; background: var(--ground); border: 1px solid var(--line-2); border-radius: 5px; color: var(--ink); font: 14px/1.4 var(--sans); resize: vertical; }
+  #askbox .asktitle { font-weight: 600; font-size: 16px; }
   #askbox .askkeys { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; align-items: baseline; }
-  #askbox .askkeys kbd { font: 13px var(--mono); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 4px; padding: 2px 7px; white-space: nowrap; justify-self: start; }
+  #askbox .askkeys kbd { font: 13px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 4px; padding: 2px 7px; white-space: nowrap; justify-self: start; }
   #askbox .askerr { color: var(--danger); margin: 0 0 4px; }
   #askbox .askrow { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
   #askbox .askrow .btn { min-height: 32px; }
@@ -598,7 +600,7 @@
   .li.hd:hover { background: transparent; } .li.hd .xy { font-size: 12px; letter-spacing: .08em; }
   .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
   .muted { color: var(--ink-3); font-size: 13px; }
-  .onlyfor { font-size: 15px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
+  .onlyfor { font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
   @media (min-width: 981px) {
     /* 高さは「画面に見えている分」だけ。上の帯がまだ見えている間は列が帯の下から始まるので、100vh のままだと帯の高さ (56px) だけ下が画面の外へ出て、
        列を一番下まで送っても最後の行が見えなかった (真ん中を下げた後だけ見えた、2026-12-22 ユーザー報告)。--asidetop は syncAsideTop が入れる。 */
@@ -613,12 +615,22 @@
     .drawer { grid-template-columns: 1fr; }
   }
   @media (prefers-reduced-motion: no-preference) { .el { transition: outline-color .12s; } }
+  .fine { font-size: 12px; }
+  /* Device ID と Web code の欄は等幅 (0 と O、1 と l を見分ける)。薄い案内の字 (placeholder) はふつうの字 */
+  #hdid, #hcode, #devid, #devid2, #wfcode, #wfcode2, #secondid, #secondcode, #plidnew, #plcode, #shareid { font-family: var(--mono); }
+  #hdid::placeholder, #hcode::placeholder, #devid::placeholder, #devid2::placeholder, #wfcode::placeholder, #wfcode2::placeholder, #secondid::placeholder,
+  #secondcode::placeholder, #plidnew::placeholder, #plcode::placeholder, #shareid::placeholder { font-family: var(--sans); }
+  /* 日本語と中国語の説明文は 14px 以上 (画面見直し 1-5)。漢字・かなは同じ px でも欧文より詰まって見える。訳される文だけ (ボタン名・品の添え書きは英語のままなので変えない) */
+  :lang(ja) .muted, :lang(zh) .muted, :lang(ja) .tier .what, :lang(zh) .tier .what, :lang(ja) .status, :lang(zh) .status,
+  :lang(ja) .tray .empty, :lang(zh) .tray .empty, :lang(ja) .lblnote, :lang(zh) .lblnote, :lang(ja) .fine, :lang(zh) .fine,
+  :lang(ja) .imgbox .verdict, :lang(zh) .imgbox .verdict, :lang(ja) .admrow .why, :lang(zh) .admrow .why,
+  :lang(ja) #qparts .qswap .muted, :lang(zh) #qparts .qswap .muted { font-size: 14px; }
 </style>
 </head>
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-family:var(--mono);font-size:11px;color:var(--ink-3)">published 2026-12-23 07:45</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 10:09</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
@@ -1829,8 +1841,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         DATE_REGIONS.map((q) => `<option value="${q.id}" ${all.every((x) => dateSpec(x).r.id === q.id) && q.id === r.id ? 'selected' : ''}>${q.nm}</option>`).join('')}</select></div>`
       + `<div class="field" title="How the month and day are written. The buttons show Friday, September 4."><span>Date</span>${btns('fdfmt', r.d.map((d, k) => [k, dfFormat(d[0], dfMons(r, d), 4, 9, 2026)]), s.di)}</div>`
       + `<div class="field" title="How the day of the week is written. It shows when Show includes the icon."><span>Day</span>${btns('fdwfmt', r.w.map((w, k) => [k, w[5]]), s.wi)}</div>`
-      + ((DEVICES[st.dev] || {}).frozen ? `<div class="field"><span></span><span class="muted" style="font-size:12px;max-width:300px">On ${escH((DEVICES[st.dev] || {}).name)} the date stays in English (Fri, Sep 4). Other watches use the region.</span></div>` : '')
-      + (r.cjk ? `<div class="field"><span></span><span class="muted" style="font-size:12px;max-width:300px">These characters show only when your watch's language is ${r.cjk}. The watch draws them in its built-in font, so the size can differ a little from here.</span></div>` : '');
+      + ((DEVICES[st.dev] || {}).frozen ? `<div class="field"><span></span><span class="muted fine" style="max-width:300px">On ${escH((DEVICES[st.dev] || {}).name)} the date stays in English (Fri, Sep 4). Other watches use the region.</span></div>` : '')
+      + (r.cjk ? `<div class="field"><span></span><span class="muted fine" style="max-width:300px">These characters show only when your watch's language is ${r.cjk}. The watch draws them in its built-in font, so the size can differ a little from here.</span></div>` : '');
   }
   const isStrip = (t) => !!(TYPES[t] && TYPES[t].strip);
   // 帯のコマの数 (10 番目、3-5。無ければ 3 = 従来どおり)。2026-09-20 に Now+3 / Now+4 を追加。
@@ -4197,7 +4209,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
           (e[0] === 10 ? hcCols() : scCols()).map((ci, n) => `<input type="color" class="pick" data-n="${n}" value="${colOf(ci)}" title="${['rest', 'low', 'medium', 'high'][n]}">`).join('')
         }</span></div>` : ''}
         ${e[0] === 10 && (e[6] & F_LEVEL) ? hrRows() : ''}` : ''}
-        ${!none && all.every((x) => RIM_POS.includes(x[0])) ? `<div class="field" title="How far the rim sits in from the edge of the screen. All the way left touches the edge; slide right to move it toward the center and leave room for other rims."><span>Position</span><span class="muted" style="font-size:12px">Edge</span><input type="range" id="frimpos" min="0" max="${RIM_INSET.max}" step="1" value="${rimInset(e)}" style="width:130px"><span class="muted" style="font-size:12px">Center</span><span class="muted" id="frimposv" style="min-width:5.5em">${rimPosTxt(rimInset(e))}</span></div>` : ''}
+        ${!none && all.every((x) => RIM_POS.includes(x[0])) ? `<div class="field" title="How far the rim sits in from the edge of the screen. All the way left touches the edge; slide right to move it toward the center and leave room for other rims."><span>Position</span><span class="muted fine">Edge</span><input type="range" id="frimpos" min="0" max="${RIM_INSET.max}" step="1" value="${rimInset(e)}" style="width:130px"><span class="muted fine">Center</span><span class="muted" id="frimposv" style="min-width:5.5em">${rimPosTxt(rimInset(e))}</span></div>` : ''}
         ${!none && all.every((x) => x[0] === 62) ? `<div class="field" title="Which numbers the rim shows"><span>Numbers</span><span class="cb units" id="frimnum">${
           [[0, '12 3 6 9'], [1, 'All 12'], [2, 'Roman']].map(([v, lb]) => `<button type="button" data-v="${v}" class="${all.every((x) => rimNum(x) === v) ? 'on' : ''}">${lb}</button>`).join('')
         }</span></div>` : ''}
@@ -4251,7 +4263,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         ${arcEl && msOf(arcEl).mt.includes(10) ? hrRows() : ''}
         ${arcEl ? `<div class="field" title="A line around each arc, like a framed gauge. The arc and its fill sit inside with a little space. Edge still touches the rim with the outline."><span>Outline</span><span class="cb units" id="frimol">${
           [[0, 'None'], [1, 'Thin'], [2, 'Thick']].map(([v, lb]) => `<button type="button" data-v="${v}" class="${rimOlW(arcEl) === v ? 'on' : ''}">${lb}</button>`).join('')
-        }</span>${rimOlW(arcEl) ? `<input type="color" class="pick" id="frimolc" value="${colOf(rimOlC(arcEl) >= 0 ? rimOlC(arcEl) : arcEl[5])}" title="Color of the outline — right-click to follow each arc's own color again">${rimOlC(arcEl) < 0 ? '<span class="muted" style="font-size:12px">each arc\'s color</span>' : ''}` : ''}</div>` : ''}
+        }</span>${rimOlW(arcEl) ? `<input type="color" class="pick" id="frimolc" value="${colOf(rimOlC(arcEl) >= 0 ? rimOlC(arcEl) : arcEl[5])}" title="Color of the outline — right-click to follow each arc's own color again">${rimOlC(arcEl) < 0 ? '<span class="muted fine">each arc\'s color</span>' : ''}` : ''}</div>` : ''}
       </div>
       <div class="muted hint">${COLOR_NOTE ? `<span class="status err">${COLOR_NOTE}</span> ` : ''}${none ? '' : multi ? `${all.length} parts selected — Anchor, Size, Icon size, Color and Icon apply to all of them.` : ''}</div>`;
     // 色の入力欄を触っている間は右の欄を作り直さない (作り直すとパネルごと消える)。
@@ -6169,7 +6181,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const other = j.dev && mine && j.dev !== mine;
     body.innerHTML = `<div class="item" style="max-width:260px"><div class="mini"></div><span class="cap"><b>${(j.name || 'Untitled').replace(/</g, '&lt;')}</b></span>
         </div>
-      ${j.by ? `<div class="ctl" style="font-size:17px;color:var(--ink)">Shared by <b>${String(j.by).replace(/</g, '&lt;')}</b>${j.orig && j.orig !== j.by ? ` <span class="muted" style="font-size:15px">· originally by ${String(j.orig).replace(/</g, '&lt;')}</span>` : ''}</div>` : ''}
+      ${j.by ? `<div class="ctl" style="font-size:16px;color:var(--ink)">Shared by <b>${String(j.by).replace(/</g, '&lt;')}</b>${j.orig && j.orig !== j.by ? ` <span class="muted" style="font-size:14px">· originally by ${String(j.orig).replace(/</g, '&lt;')}</span>` : ''}</div>` : ''}
       <div class="ctl"><span class="muted">${j.kind === 'none' ? 'no image' : j.kind === 'camera' ? 'with a camera picture' : 'with a picture'} · added ${j.adds} time${j.adds === 1 ? '' : 's'}${j.locked ? ' · 🔒 needs a secret word from the author' : ''}</span></div>
       ${j.kind === 'camera' ? `<div class="ctl"><span class="muted" style="max-width:640px">${CAM_HOW_SHARE}</span></div>` : ''}
       ${j.dev ? `<div class="ctl"><span class="muted">Made for ${String(j.dev).replace(/</g, '&lt;')}${other ? ' — ' + devNote(j.devk) : ''}</span></div>` : ''}

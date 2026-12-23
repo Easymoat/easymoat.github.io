@@ -58,6 +58,10 @@
   @media (max-width: 1099px) { header #pubstamp { display: none; } }   /* 幅 1100 未満は公開時刻を畳んで機種の欄に場所を譲る (1024 で欄が 93px まで縮んだ) */
   @media (max-width: 760px) { header { flex-wrap: wrap; row-gap: 6px; } body:not(.full) .hdev { display: none; } }   /* 携帯: ロビーは編集の欄を出さない。Full editor は折り返して全部見せる */
   .hdev { flex: 0 1 auto; }
+  /* 上の行に入りきらない時は、最後のサインインの欄だけ 2 段目へ送る (2026-12-24)。それまでは機種の欄がどこまでも縮み、ID を入れた幅 1024 や、
+     サインインの知らせが出た幅 1280 で欄が 12px になり、行が画面の外へはみ出した。機種の欄が約 80px を割る所で折り返す (130px = Device の字 + 欄)。
+     入りきる間は今までと同じ 1 段で、欄は余った幅だけ広がる (最大 230px)。帯の高さが変わると左右の列は syncAsideTop が合わせる。 */
+  @media (min-width: 761px) { header { flex-wrap: wrap; row-gap: 6px; } .hdev { flex: 1000 1 130px; max-width: max-content; } }
   body.adminonly .hdev, body.marketonly .hdev { display: none; }
   @media (max-width: 760px) { body.quick .hdev { display: none; } }   /* 携帯の Quick editor は今までも機種の欄を出していない */
   #lang, #theme { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
@@ -77,7 +81,7 @@
   #hsign input { height: 24px; font-size: 13px; padding: 0 6px; box-sizing: border-box; }
   #hsign #hdid { width: 104px; } #hsign #hcode { width: 78px; }
   #hsign .btn { height: 24px; padding: 0 8px; font-size: 12px; line-height: 1; }
-  #hsign b { font-family: var(--mono); font-weight: 500; color: var(--ink); }
+  #hsign b { font-family: var(--mono); font-weight: 500; color: var(--ink); font-size: 13px; }   /* ID は等幅 13px のまま (隣の説明だけ 14px になる言語がある) */
   #hsign .hdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); margin-right: 6px; }
   #hsign .hdot.on { background: var(--ok); } #hsign .hdot.off { background: var(--accent); }
   #hsign #hstat { max-width: 200px; height: auto; }
@@ -681,7 +685,8 @@
   :lang(ja) .muted, :lang(zh) .muted, :lang(ja) .tier .what, :lang(zh) .tier .what, :lang(ja) .status, :lang(zh) .status,
   :lang(ja) .tray .empty, :lang(zh) .tray .empty, :lang(ja) .lblnote, :lang(zh) .lblnote, :lang(ja) .fine, :lang(zh) .fine,
   :lang(ja) .imgbox .verdict, :lang(zh) .imgbox .verdict, :lang(ja) .admrow .why, :lang(zh) .admrow .why,
-  :lang(ja) #qparts .qswap .muted, :lang(zh) #qparts .qswap .muted { font-size: 14px; }
+  :lang(ja) #qparts .qswap .muted, :lang(zh) #qparts .qswap .muted,
+  :lang(ja) #hwho, :lang(zh) #hwho { font-size: 14px; }   /* 上の行の「サインイン済み」など (ID が入っている時だけ出るので、試験が見ていなかった。2026-12-24) */
 </style>
 </head>
 <body>
@@ -694,7 +699,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 00:26</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 00:38</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>

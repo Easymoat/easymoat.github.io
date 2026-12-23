@@ -66,7 +66,10 @@
   /* 面の切り替え Design / Collection / Setup (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ。携帯は今までの Collection / Quick / Full のまま。
      上の帯はいつも 2 段: 1 段目 = 題・機種・言葉・色・案内、2 段目 = 面の切り替え (左) とサインインの欄 (右)。
      サインインの状態で段が増えたり減ったりしない (それまでは入りきらない時だけ 2 段になり、文字盤が 30px 上下した)。
-     Design = 左右の列 + Layout・Dial・Image / Collection = 保存した品と Marketplace / Setup = ウォッチ・天気の場所・カメラ。共有の箱 (#sharebox) はどの面にも出す。 */
+     Design = 左右の列 + Layout・Dial・Image / Collection = 保存した品 / Share = 出したリンクと Marketplace / Setup = ウォッチ・天気の場所・カメラ。共有の箱 (#sharebox) はどの面にも出す。
+     Share (2026-12-24 ユーザー指示: いつも畳まれていて共有の機能が埋もれている): Collection の箱の中の Links you shared と Marketplace を、開いた形で 1 つの面に出す。
+     箱は Collection の中に置いたまま (携帯は今までどおり Collection の下に畳んで出る)。Share の面では Collection の箱のうちこの 2 つと題 (#sharehead) だけを出す。 */
+  #sharehead { display: none; }
   #views { display: none; }
   #hrow2 { display: contents; }   /* 携帯: 段を作らない (中のサインインの欄は携帯では出ない) */
   @media (min-width: 761px) {
@@ -79,16 +82,24 @@
     #views a[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
     #views .vcnt { margin-left: 6px; font-size: 12px; line-height: 1; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
     body.adminonly #hrow2, body.marketonly #hrow2 { display: none; }
-    .v-collection main, .v-setup main { grid-template-columns: minmax(0, 1fr); }
-    .v-collection main > aside, .v-setup main > aside { display: none; }
-    :root:not(.v-collection):not(.v-setup) .stagewrap > .shelfbox { display: none; }
+    .v-collection main, .v-share main, .v-setup main { grid-template-columns: minmax(0, 1fr); }
+    .v-collection main > aside, .v-share main > aside, .v-setup main > aside { display: none; }
+    :root:not(.v-collection):not(.v-share):not(.v-setup) .stagewrap > .shelfbox { display: none; }
     .v-collection .stagewrap > :not(.shelfbox):not(#sharebox), .v-collection .stagewrap > #watchbox { display: none !important; }
+    .v-share .stagewrap > :not(.shelfbox):not(#sharebox), .v-share .stagewrap > #watchbox { display: none !important; }
+    .v-share .stagewrap > .shelfbox > :not(#sharehead):not(#linksbox):not(#marketbox) { display: none !important; }
+    .v-share #sharehead { display: block; }
+    .v-collection #linksbox, .v-collection #marketbox { display: none !important; }   /* PC では Share の面へ */
+    .v-share #linksbox > summary, .v-share #marketbox > summary { pointer-events: none; cursor: default !important; list-style: none; }   /* Share の面では畳まない: 見出しとして出す */
+    .v-share #linksbox > summary::-webkit-details-marker, .v-share #marketbox > summary::-webkit-details-marker { display: none; }
+    .v-share #sharehow { max-width: 900px; margin: 8px 0 0; }
+    .v-share #sharehead > .tier { margin-bottom: 0; }
     .v-setup .stagewrap > :not(#watchbox):not(#sharebox) { display: none !important; }
     main #shelfcount:not(:empty)::after { content: ' \2192'; }   /* Save の隣の数: 押すと Collection の面へ (携帯は下へ送るので ↓ のまま) */
     .stagewrap > .shelfbox.box { border-top: 0; padding-top: 0; }   /* 面の一番上に来るので、上の区切り線は要らない */
     .stagewrap > .shelfbox > .tier .num { display: none; }          /* 4・5 の番号は面の名前になった (携帯は 1〜5 のまま) */
-    .v-collection .stagewrap, .v-setup .stagewrap { align-items: flex-start; padding-left: 20px; padding-right: 20px; }   /* 題は上の面の名前と同じ左端 (20px) から。面を替えても題の位置が動かない */
-    .v-collection .stagewrap > .shelfbox, .v-collection .stagewrap > .shelfbox > .tier { max-width: none; }   /* 左右の列が無いぶん、品を横に多く並べる (Setup は読む文なので 1040px のまま) */
+    .v-collection .stagewrap, .v-share .stagewrap, .v-setup .stagewrap { align-items: flex-start; padding-left: 20px; padding-right: 20px; }   /* 題は上の面の名前と同じ左端 (20px) から。面を替えても題の位置が動かない */
+    .v-collection .stagewrap > .shelfbox, .v-collection .stagewrap > .shelfbox > .tier, .v-share .stagewrap > .shelfbox { max-width: none; }   /* 左右の列が無いぶん、品を横に多く並べる (Setup は読む文なので 1040px のまま) */
   }
   @media (max-width: 760px) { body.quick .hdev { display: none; } }   /* 携帯の Quick editor は今までも機種の欄を出していない */
   #lang, #theme { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
@@ -723,19 +734,19 @@
     if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     if (t === 'dim' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {} })();
   // 開いている面 (#collection・#setup) も最初の描画の前に当てる (後から変えると一瞬 Design が見える)
-  (function () { var h = location.hash; if (h === '#collection' || h === '#setup') document.documentElement.classList.add('v-' + h.slice(1)); })();
+  (function () { var h = location.hash; if (h === '#collection' || h === '#share' || h === '#setup') document.documentElement.classList.add('v-' + h.slice(1)); })();
 </script>
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 06:36</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 06:51</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <button type="button" class="hlink" id="hkeys" title="Show the keyboard shortcuts. The ? key opens the same list.">Keys</button>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
-  <div id="hrow2"><nav id="views" aria-label="Screens"><a href="#design" data-v="design" aria-current="page" title="Build the dial: parts, sizes, colors">Design</a><a href="#collection" data-v="collection" title="Save the edited dial to the collection area, then upload it to your Garmin Watch.">Collection<span class="vcnt" id="viewcount"></span></a><a href="#setup" data-v="setup" title="Two settings you make once: which watch receives your dials, and where its weather comes from">Setup</a></nav>   <!-- 面の切り替え (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ -->
+  <div id="hrow2"><nav id="views" aria-label="Screens"><a href="#design" data-v="design" aria-current="page" title="Build the dial: parts, sizes, colors">Design</a><a href="#collection" data-v="collection" title="Save the edited dial to the collection area, then upload it to your Garmin Watch.">Collection<span class="vcnt" id="viewcount"></span></a><a href="#share" data-v="share" title="Send a dial to anyone with a link, list it in the Marketplace, or add a dial someone else made">Share</a><a href="#setup" data-v="setup" title="Two settings you make once: which watch receives your dials, and where its weather comes from">Setup</a></nav>   <!-- 面の切り替え (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ -->
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span></div>
 </header>
 <div id="adminpage" hidden>
@@ -862,6 +873,9 @@
     </div>
     <div class="shelfbox box">
       <div class="tier"><span class="num">4</span><span class="name">Collection</span><span class="muted" id="shelfcount2"></span><span class="what">Save the edited dial to the collection area, then upload it to your Garmin Watch.</span></div>
+      <div id="sharehead"><div class="tier"><span class="name">Share</span><span class="what">Send a dial to anyone with a link, list it in the Marketplace, or add a dial someone else made</span></div>
+        <div class="muted" id="sharehow">To share one of your dials: open Collection and press Share… (makes a link) or Market… (lists it in the Marketplace) on the dial.</div>
+        <div class="status" id="linkstatus"></div></div>
       <div class="ctl" id="targetrow" hidden><span>Send to</span><span id="targetsel" style="display:flex;gap:8px;flex-wrap:wrap"></span></div>
       <div class="grp">
         <div class="status" id="syncstatus"></div>
@@ -1066,7 +1080,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=4abf5938';
+  const src = (l) => 'lang/' + l + '.js?v=041dfda5';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3120,8 +3134,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   //   長い 1 本のページ (3,495px) を 3 つの面に分ける。幅 761px 以上だけで、携帯は今までのまま (CSS が幅で区切る。印は <html> の v-collection / v-setup)。
   //   開いている面は URL の # に残る (#collection・#setup、Design は # なし)。ブラウザの「戻る」で前の面へ戻る。
   //   面ごとに、離れた時のスクロール位置を覚えて戻す。隠れている間は部品の幅が 0 なので、Design へ戻ったら描き直す。
-  const VIEWS = ['design', 'collection', 'setup'], VIEW_Y = {};
-  const curView = () => { const c = document.documentElement.classList; return c.contains('v-collection') ? 'collection' : c.contains('v-setup') ? 'setup' : 'design'; };
+  const VIEWS = ['design', 'collection', 'share', 'setup'], VIEW_Y = {};
+  const curView = () => { const c = document.documentElement.classList; return c.contains('v-collection') ? 'collection' : c.contains('v-share') ? 'share' : c.contains('v-setup') ? 'setup' : 'design'; };
   const hashView = () => { const v = (location.hash || '').slice(1); return VIEWS.includes(v) ? v : 'design'; };
   // 面が効いているか = 上の切り替えが出ているか。CSS の区切り (幅 761px 以上) をそのまま使う: 携帯で画面を引いて見ている時は innerWidth が 760 を超えることがあり、数で比べるとずれる
   const viewsOn = () => { const n = document.getElementById('views'); return !!n && n.getClientRects().length > 0; };
@@ -3130,9 +3144,10 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (!VIEWS.includes(v)) v = 'design';
     const was = curView(), c = document.documentElement.classList;
     document.querySelectorAll('#views a').forEach((a) => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (v === 'share' && viewsOn()) for (const id of ['linksbox', 'marketbox']) { const d = document.getElementById(id); if (d && !d.open) d.open = true; }   // Share の面は開いた形 (Marketplace は開いた時に初回だけ読み込む)
     if (v === was && !top) return;
     if (v !== was) VIEW_Y[was] = window.scrollY;
-    c.toggle('v-collection', v === 'collection'); c.toggle('v-setup', v === 'setup');
+    c.toggle('v-collection', v === 'collection'); c.toggle('v-share', v === 'share'); c.toggle('v-setup', v === 'setup');
     if (v === 'design' && was !== 'design') { render(); if (typeof markDialSend === 'function') markDialSend(); }
     syncAsideTop(); window.scrollTo(0, top ? 0 : (VIEW_Y[v] || 0));
   }
@@ -3146,6 +3161,14 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     ev.preventDefault(); goView(a.dataset.v); }));
   window.addEventListener('popstate', () => showView(hashView()));
   window.addEventListener('hashchange', () => showView(hashView()));
+  // Share の面に出ている間、共有の知らせは Share の面の中へ (Collection の知らせの欄は隠れている)。携帯と Collection の面では今までの欄
+  const shareNote = (msg, kind) => setStatus(viewsOn() && curView() === 'share' ? 'linkstatus' : 'shelfstatus', msg, kind);
+  function openLinks() {   // 「Shared as」の欄へ案内する: PC は Share の面へ移る、携帯は Collection の下の欄を開く
+    if (viewsOn()) goView('share');
+    const box = $('linksbox'); if (box) { box.open = true; box.scrollIntoView({ block: 'center' }); }
+    const nb = $('authorname'); if (nb) nb.focus();
+  }
+  ['linksbox', 'marketbox'].forEach((id) => { const d = document.getElementById(id); if (d) d.addEventListener('toggle', () => { if (!d.open && viewsOn() && curView() === 'share') d.open = true; }); });   // キーで畳まれても開いたまま
   showView(curView());   // # つきの URL で直に開いた時: 面は <head> の印で出ているので、切り替えの下線も合わせる (2026-12-24 本番で Design に下線が残った)
   for (const [k, d] of Object.entries(DEVICES)) { const o = document.createElement('option'); o.value = k; o.textContent = d.name; $('dev').appendChild(o); }
   $('dev').value = st.dev; $('grid').value = String(st.grid); $('showgrid').checked = st.showGrid;
@@ -6169,17 +6192,18 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const items = (j && j.items) || [];
     SHARE_MINE = items.map((x) => x.code);
     box.hidden = false; $('linkcount').textContent = String(items.length);
-    if (!items.length) { wrap.innerHTML = '<span class="muted">No links yet — use Share… on an item above.</span>'; return; }
+    if (!items.length) { wrap.innerHTML = '<span class="muted">No links yet — use Share… on an item in Collection.</span>'; return; }
     wrap.innerHTML = '';
     for (const it of items) {
       const link = location.origin + location.pathname + '?s=' + it.code;
       const row = document.createElement('div'); row.className = 'ctl'; row.style.cssText = 'flex-wrap:wrap;gap:10px;padding:6px 0;border-top:1px solid var(--line)';
+      // 日時〜機種は内側の span 1 つに: すぐ後ろに太字 (in the Marketplace) が続くと、訳す時に「made for {機種}」の差し込みが太字まで飲み込み語順が崩れた (2026-12-24)
       row.innerHTML = `<b style="min-width:140px">${(it.name || 'Untitled').replace(/</g, '&lt;')}</b>
-        <span class="muted">${fmtTime(it.ts * 1000)} · opened ${it.opens || 0} · added ${it.adds} time${it.adds === 1 ? '' : 's'}${it.orig && it.orig !== it.by ? ' · originally by ' + String(it.orig).replace(/</g, '&lt;') : ''}${it.dev ? ' · made for ' + String(it.dev).replace(/</g, '&lt;') : ''}${it.market ? ((it.hidden || it.removed) ? ` · <b style="color:var(--warn,#e0a040)">${it.removed ? 'removed from' : 'taken down from'} the Marketplace</b>${it.hidden_reason ? `<br><span style="white-space:pre-line">${escH(it.hidden_reason)}</span>` : ''}` : (it.locked ? ' · <b>in the Marketplace 🔒 secret word</b>' : ' · <b>in the Marketplace</b>')) : ''}</span>
+        <span class="muted"><span>${fmtTime(it.ts * 1000)} · opened ${it.opens || 0} · added ${it.adds} time${it.adds === 1 ? '' : 's'}${it.orig && it.orig !== it.by ? ' · originally by ' + String(it.orig).replace(/</g, '&lt;') : ''}${it.dev ? ' · made for ' + String(it.dev).replace(/</g, '&lt;') : ''}</span>${it.market ? ((it.hidden || it.removed) ? ` · <b style="color:var(--warn,#e0a040)">${it.removed ? 'removed from' : 'taken down from'} the Marketplace</b>${it.hidden_reason ? `<br><span style="white-space:pre-line">${escH(it.hidden_reason)}</span>` : ''}` : (it.locked ? ' · <b>in the Marketplace 🔒 secret word</b>' : ' · <b>in the Marketplace</b>')) : ''}</span>
         ${it.removed ? '' : '<button class="btn" data-a="copy">Copy link</button>'}<button class="btn danger" data-a="rm">Remove</button>`;
       if (row.querySelector('[data-a="copy"]')) row.querySelector('[data-a="copy"]').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(link); setStatus('shelfstatus', 'Link copied: ' + link, 'ok'); }
-        catch (e) { setStatus('shelfstatus', 'Copy this link: ' + link, 'ok'); }
+        try { await navigator.clipboard.writeText(link); shareNote('Link copied: ' + link, 'ok'); }
+        catch (e) { shareNote('Copy this link: ' + link, 'ok'); }
       });
       row.querySelector('[data-a="rm"]').addEventListener('click', async () => {
         if (!await askBox({ text: 'Remove this link? People who already added the dial keep their copy.', ok: 'Remove link', cancel: 'Keep', danger: true })) return;
@@ -6208,9 +6232,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const src = (SHELF.items || []).find((x) => x.n === n);
     if (market) {
       if (!AUTHOR) {
-        const box = $('linksbox'); if (box) { box.open = true; box.scrollIntoView({ block: 'center' }); }
-        const nb = $('authorname'); if (nb) nb.focus();
-        return setStatus('shelfstatus', 'Put your name in "Shared as" below first — it is shown with your dial in the Marketplace.', 'err');
+        openLinks();
+        return shareNote('Put your name in "Shared as" first — it is shown with your dial in the Marketplace.', 'err');
       }
       // OK = 権利の確認と規約への同意 (サーバは agreed: true が無いと出さない、QC 2026-10-10)
       // 出品の確認と合言葉を 1 つの小窓で。合言葉 (secret word。password とは呼ばない = 法務、任意、2026-10-10 ユーザー決定) を付けると、知っている人だけが追加できる (見本は誰でも見える)
@@ -6226,9 +6249,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     }
     const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return setStatus('shelfstatus', 'Enter the Device ID first.', 'err');
     if (!AUTHOR) {   // 名前は必須 (相手に出るのはこの名前だけ)。入力欄へ案内する
-      const box = $('linksbox'); if (box) { box.open = true; box.scrollIntoView({ block: 'center' }); }
-      const nb = $('authorname'); if (nb) nb.focus();
-      return setStatus('shelfstatus', 'Put your name in "Shared as" below first — it is shown to whoever opens your link.', 'err');
+      openLinks();
+      return shareNote('Put your name in "Shared as" first — it is shown to whoever opens your link.', 'err');
     }
     setStatus('shelfstatus', market ? 'Listing it…' : 'Making a link…');
     try {
@@ -6249,7 +6271,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         : j.error === 'need_agree' ? 'please confirm the picture rights and the terms'
         : j.error === 'bad_word_length' ? 'the secret word needs 4 to 32 characters'
         : j.error === 'market_banned' ? 'listing in the Marketplace is paused for this watch — see Links you shared for the reason, or email easymoat@gmail.com'
-        : j.error === 'need_author' ? 'put your name in "Shared as" below first' : (j.error || r.status));
+        : j.error === 'need_author' ? 'put your name in "Shared as" first' : (j.error || r.status));
       const link = location.origin + location.pathname + '?s=' + j.code;
       if (market) { setStatus('shelfstatus', `"${name || 'Untitled'}" is in the Marketplace now${marketPw ? ' — locked: only people with your secret word can add it' : ''}. Take it down any time in Links you shared.`, 'ok'); loadLinks(); MARKET.loaded = false; if ($('marketbox').open) loadMarket(true); return; }
       try { await navigator.clipboard.writeText(link); } catch (e) {}

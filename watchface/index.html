@@ -65,6 +65,8 @@
   header .hlink { color: var(--ink-2); font-size: 13px; align-self: center; text-decoration: none; white-space: nowrap; }
   header .hlink:hover { color: var(--ink); text-decoration: underline; }
   body.adminonly header .hlink { display: none; }
+  header button.hlink { background: none; border: 0; padding: 0; cursor: pointer; font-family: inherit; }   /* Keys: リンクと同じ見た目のボタン (キーの一覧を開く、画面見直し 1-9 残り 2026-12-23) */
+  @media (hover: none) { #hkeys { display: none; } }   /* 指だけの画面にはキーが無い */
   @media (max-width: 760px) { header { flex-wrap: wrap; row-gap: 6px; } }
   /* 保存した数は Collection への近道 (1-1) */
   #shelfcount { cursor: pointer; } #shelfcount:not(:empty)::after { content: ' \2193'; }
@@ -676,11 +678,12 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 20:57</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 21:47</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
+  <button type="button" class="hlink" id="hkeys" title="Show the keyboard shortcuts. The ? key opens the same list.">Keys</button>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
 </header>
@@ -1011,7 +1014,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=43d69487';
+  const src = (l) => 'lang/' + l + '.js?v=c71e897f';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -5235,6 +5238,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // キーの一覧 ("?" で開く、2026-12-23 画面見直し 1-9)。Mac は ⌘、ほかは Ctrl
   const KEY_MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
   const SHIFT_STEPS = 5;   // Shift+矢印 = 5 目盛り (ユーザー決定 2026-12-23)
+  { const hk = $('hkeys'); if (hk) hk.addEventListener('click', () => showKeys()); }
   function showKeys() {
     const m = KEY_MAC ? '\u2318' : 'Ctrl+';
     return askBox({ title: 'Keyboard', single: true, ok: 'Close', rows: [
@@ -5248,6 +5252,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       [m + 'C  ' + m + 'V', 'Copies the selected parts, then places the copies.'],
       [m + 'D', 'Duplicates the selected parts.'],
       ['Shift + click', 'Selects several parts.'],
+      ['Tab  Enter', 'Tab moves to a group or a tile on the left. Enter opens the group or puts the part on the dial.'],
       ['?', 'Shows this list.']] });
   }
   $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('json').value); setStatus('jsonstatus', 'Copied.', 'ok'); } catch (e) { $('json').select(); setStatus('jsonstatus', 'Select and copy manually.', ''); } });

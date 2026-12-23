@@ -22,6 +22,8 @@ window.FC_LANG.ja = {
   "The stored photo does not change": "保存した写真は変わりません",
   "Spread the selected parts out evenly: Space X across, Space Y down. The two parts at the ends stay where they are and the ones between them move. Select three or more parts. Rim and hands cannot move, so they do not count.": "選んだ部品を等間隔に並べます。Space X は横、Space Y は縦です。両端の 2 つは動かさず、間の部品だけを動かします。部品を 3 つ以上選ぶと押せます。縁と針は動かせないので数えません。",
   "Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch.": "この画面の色です。Dark (暗い)、Dim (少し明るい暗色)、Light (明るい)、Auto (パソコンの設定に合わせる) から選べます。文字盤そのものの見え方と時計の表示は変わりません。",
+  "Show the keyboard shortcuts. The ? key opens the same list.": "キーボードで使えるキーの一覧を出します。「?」キーでも同じ一覧が開きます。",
+  "Tab moves to a group or a tile on the left. Enter opens the group or puts the part on the dial.": "Tab で左の項目や札へ移ります。Enter で項目を開き、札の部品を文字盤に置きます。",
   "on the part you clicked last": "最後にクリックした部品に揃えます",
   "Shift+click: bigger step": "Shift+クリックで大きく動きます",
   "Move the parts and the picture here": "ここで部品と写真を動かします",

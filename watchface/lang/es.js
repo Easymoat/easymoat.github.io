@@ -23,6 +23,8 @@ window.FC_LANG.es = {
   "The stored photo does not change": "La foto guardada no cambia",
   "Spread the selected parts out evenly: Space X across, Space Y down. The two parts at the ends stay where they are and the ones between them move. Select three or more parts. Rim and hands cannot move, so they do not count.": "Reparte los elementos seleccionados a distancias iguales: Space X en horizontal, Space Y en vertical. Los dos de los extremos se quedan donde están y se mueven los que hay entre ellos. Selecciona tres o más elementos. El borde y las agujas no se pueden mover, así que no cuentan.",
   "Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch.": "Colores de esta pantalla: Dark (oscuro), Dim (oscuro más suave), Light (claro) o Auto, que sigue el ajuste de tu ordenador. La esfera se ve siempre igual, y tu reloj también.",
+  "Show the keyboard shortcuts. The ? key opens the same list.": "Muestra los atajos de teclado. La tecla ? abre la misma lista.",
+  "Tab moves to a group or a tile on the left. Enter opens the group or puts the part on the dial.": "Tab pasa a un grupo o a una ficha de la izquierda. Enter abre el grupo o pone el elemento en la esfera.",
   "on the part you clicked last": "con el último elemento pulsado",
   "Shift+click: bigger step": "Shift+clic: paso mayor",
   "Move the parts and the picture here": "Mueve aquí los elementos y la imagen",

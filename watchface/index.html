@@ -573,9 +573,11 @@
     body.quick .stage-row, body.quick .stage-col, body.quick .dialrow { width: 100%; justify-content: center; }
   }
   /* 吹き出し (data-tip): ブラウザの title は小さすぎて読めないので、説明が長い所だけ自前で大きく出す (2026-10-04 ユーザー指摘) */
-  #tip { position: fixed; z-index: 9999; display: none; max-width: 380px; padding: 12px 16px; box-sizing: border-box;
+  #tip { position: fixed; z-index: 9999; display: none; max-width: min(380px, calc(100vw - 16px)); padding: 12px 16px; box-sizing: border-box;
          background: #232A36; color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px;
          font: 400 16px/1.55 var(--sans); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); pointer-events: none; }
+  /* 指で長押しすると説明を出すので、その間に字の選択や長押しのメニューが始まらないようにする (画面見直し 1-8、2026-12-23) */
+  @media (hover: none) { [data-tip], [title] { -webkit-touch-callout: none; } button, label, summary, .li { -webkit-user-select: none; user-select: none; } }
   #elcount { font-family: var(--mono); font-size: 12px; color: var(--ink-3); white-space: nowrap; }
   .pcnt { font-family: var(--mono); font-size: 12px; color: var(--ink-3); text-transform: none; letter-spacing: 0; white-space: nowrap; }
   .pcnt.full { color: var(--accent); font-weight: 700; }
@@ -639,7 +641,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 12:34</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 15:09</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
@@ -7161,11 +7163,13 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       new ResizeObserver(() => { const w = stage.offsetWidth; if (w && !lastW) render(); lastW = w; }).observe(stage);
     }
   })();
-  // 吹き出し (data-tip): カーソルを置くと大きな文字で説明を出す。画面からはみ出さないよう、要素の下か上に置く。
+  // 吹き出し (data-tip): 大きな文字で説明を出す。画面からはみ出さないよう、要素の下か上に置く。
+  //   出し方は 3 通り (画面見直し 1-8 案 A、2026-12-23 ユーザー決定。画面に物は足さない):
+  //   マウス = 重ねる / キーボード = Tab で移った時 / 指 = 項目の名前を押す。名前そのものが押すもの (ボタン・札) は長押しで出し、その時は押したことにしない。
   (() => {
-    const tip = document.createElement('div'); tip.id = 'tip'; document.body.appendChild(tip);
-    let timer = null, cur = null;
-    const hide = () => { clearTimeout(timer); timer = null; cur = null; tip.style.display = 'none'; };
+    const tip = document.createElement('div'); tip.id = 'tip'; tip.setAttribute('role', 'tooltip'); document.body.appendChild(tip);
+    let timer = null, cur = null, desc = null;
+    const hide = () => { clearTimeout(timer); timer = null; cur = null; tip.style.display = 'none'; if (desc) { desc.removeAttribute('aria-describedby'); desc = null; } };
     const show = (el) => {
       tip.textContent = I18N.t(el.dataset.tip); tip.style.display = 'block';
       const r = el.getBoundingClientRect(), w = tip.offsetWidth, h = tip.offsetHeight, m = 8;
@@ -7181,13 +7185,71 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       return el.dataset.tip || '';
     };
     const find = (node) => { for (let el = node && node.closest ? node.closest('[data-tip],[title]') : null; el; el = el.parentElement && el.parentElement.closest('[data-tip],[title]')) { if (tipOf(el)) return el; } return null; };
+    // ── マウス ── 指で押した直後にブラウザが作るマウスの出来事は数えない (押しただけで説明が出てしまう)
+    let lastTouch = -1e9;
     document.addEventListener('mouseover', (ev) => {
+      if (performance.now() - lastTouch < 1000) return;
       const el = find(ev.target);
       if (!el || el === cur) return;
       hide(); cur = el; timer = setTimeout(() => show(el), 250);
     });
-    document.addEventListener('mouseout', (ev) => { if (cur && !cur.contains(ev.relatedTarget)) hide(); });
-    ['pointerdown', 'scroll', 'keydown'].forEach((t) => document.addEventListener(t, hide, true));
+    document.addEventListener('mouseout', (ev) => { if (performance.now() - lastTouch < 1000) return; if (cur && !cur.contains(ev.relatedTarget)) hide(); });
+    // ── キーボード ── Tab で移った時だけ出す。値を変えて欄が作り直され、フォーカスが戻っただけの時は出さない。次のキーで消える (Esc も)
+    let tabbed = false;
+    document.addEventListener('keydown', (ev) => { tabbed = ev.key === 'Tab'; hide(); }, true);
+    document.addEventListener('focusin', (ev) => {
+      if (!tabbed) return;
+      const el = find(ev.target); if (!el) return;
+      hide(); cur = el; desc = ev.target;
+      timer = setTimeout(() => { show(el); if (desc && desc.setAttribute) desc.setAttribute('aria-describedby', 'tip'); }, 250);
+    });
+    document.addEventListener('focusout', () => { if (desc) hide(); });
+    // ── 指 (とペン) ── 名前 (押しても何も起きない所) は軽く押すと出て、もう一度押すと消える。
+    //   押すもの (ボタン・札・行・手の形のカーソルになる所) は 0.5 秒の長押しで出し、離しても押したことにしない。
+    //   字を打つ欄は、欄そのものに説明がある時だけ押すと出る (打ち始めると消える)。選ぶ欄は名前の側を押す。
+    const HOLD = 'button, a[href], label, summary, .part, .li, [role=button]', CTL = HOLD + ', input, select, textarea, [contenteditable]';
+    const TYPED = 'input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]):not([type=button]), textarea';
+    const looksPressable = (n) => /pointer|grab/.test(getComputedStyle(n).cursor);
+    let press = null, eatClick = 0;
+    const endPress = () => { if (press) { clearTimeout(press.t); press = null; } };
+    document.addEventListener('pointerdown', (ev) => {
+      const was = cur && tip.style.display === 'block' ? cur : null;
+      tabbed = false; hide(); endPress();
+      if ((ev.pointerType !== 'touch' && ev.pointerType !== 'pen') || !ev.isPrimary) return;
+      lastTouch = performance.now();
+      const t = ev.target; if (!t || !t.closest) return;
+      const ctl = t.closest(CTL);
+      let el = find(t), hold = false;
+      if (!el) {   // 名前の隣にある欄の説明 (欄だけに説明が付いている所: Grid など)
+        if (ctl || looksPressable(t) || !t.parentElement) return;
+        const sib = [...t.parentElement.children].filter((c) => c.matches('select, input, textarea') && tipOf(c));
+        if (sib.length !== 1) return;
+        el = sib[0];
+      } else if (ctl && (el.contains(ctl) || ctl.contains(el))) {
+        if (ctl.matches('input[type=range], select')) return;   // つまみと選ぶ欄は触っている最中に出さない
+        if (ctl.matches(HOLD) || looksPressable(ctl)) hold = true;
+        else if (!(ctl === el && ctl.matches(TYPED))) return;
+      } else hold = looksPressable(t);
+      press = { el, id: ev.pointerId, x: ev.clientX, y: ev.clientY, hold, was, fired: false, t: 0 };
+      if (hold) press.t = setTimeout(() => {
+        if (!press || press.el !== el) return;
+        press.fired = true; cur = el; show(el);
+        PAL_PEND = null;   // 札: 長押しは「置く」にしない
+      }, 500);
+    }, true);
+    document.addEventListener('pointermove', (ev) => {
+      if (press && ev.pointerId === press.id && !press.fired && (Math.abs(ev.clientX - press.x) > 10 || Math.abs(ev.clientY - press.y) > 10)) endPress();
+    }, true);
+    document.addEventListener('pointerup', (ev) => {
+      if (!press || ev.pointerId !== press.id) return;
+      const p = press; endPress(); lastTouch = performance.now();
+      if (p.fired) { eatClick = performance.now() + 700; return; }
+      if (!p.hold && p.el !== p.was && p.el.isConnected) { cur = p.el; show(p.el); }
+    }, true);
+    document.addEventListener('pointercancel', () => endPress(), true);   // なぞって送った時
+    document.addEventListener('click', (ev) => { if (performance.now() < eatClick) { eatClick = 0; ev.preventDefault(); ev.stopPropagation(); } }, true);
+    document.addEventListener('contextmenu', (ev) => { if (press && press.hold) ev.preventDefault(); }, true);   // 長押しのメニュー (Android)
+    document.addEventListener('scroll', hide, true);
   })();
   // ?s=xxxx-xxxx で開かれたら、共有された文字盤を上に出す (2026-09-21)
   (() => { const m = /[?&]s=([a-z0-9]{4}-[a-z0-9]{4})/i.exec(location.search); if (m) openSharedLink(m[1].toLowerCase()); })();

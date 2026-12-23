@@ -397,6 +397,9 @@
      Marketplace の Add は、Marketplace だけが見えている画面 (?market=1・携帯の Marketplace タブ) でだけ琥珀。 */
   body.marketonly .btn.mkmain, body.pmarket .btn.mkmain { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
   body.marketonly .btn.mkmain:hover, body.pmarket .btn.mkmain:hover { filter: brightness(1.08); }
+  #dialsend[hidden] { display: none; }
+  /* To watch が出ている間は、隣の数 (1 of 30 saved) を出さない: 両方並べると行が折り返し、保存した瞬間に文字盤が 41px 下がる。数は Collection の見出しにもある */
+  body:not(.quick) #shelfsaverow.sendon #shelfcount { display: none; }
   #shelfsave { font-weight: 600; }   /* 琥珀が外れても字の太さは同じ (幅が変わると行が動く) */
   .btn:disabled { opacity: .45; cursor: default; }
   /* Every status / note line keeps a fixed one-line height and never wraps, so a message appearing or
@@ -545,6 +548,7 @@
   #qsend .status { white-space: normal; height: auto; line-height: 1.5; margin-top: 8px; }
   #qsend .qsendrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
   #qsend .qsendrow[hidden] { display: none; }
+  body.quick #dialsend { display: none !important; }   /* Quick は下の To watch (#qtowatch) を使う */
   #qsend .btn { min-height: 44px; padding: 0 18px; font-size: 16px; }
   @media (max-width: 760px) {
     body.quick .qonly { display: block; }
@@ -690,7 +694,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 00:05</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 00:26</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -766,7 +770,7 @@
     </div>
     <div class="dialbar top dialsec">
       <div class="grp"><div class="tier"><span class="num">2</span><span class="name">Dial</span><span class="what">Move the parts and the picture here</span><span class="what keynote">Undo does not restore the picture</span><span class="what keynote">Hide parts / Hide image: this view only</span></div>
-        <div class="ctl"><button class="btn" id="undo" disabled title="Undo the last change to the dial (⌘Z / Ctrl+Z). Parts, colors, sizes and the background — not the image.">Undo</button><button class="btn" id="redo" disabled title="Put back what Undo took away (⇧⌘Z / Ctrl+Y)">Redo</button><button class="btn danger" id="reset" title="Empty the dial: every part, the background and the text / icon sizes go back to the start. Units and the grid stay. Undo puts it back.">Clear dial</button><span class="vsep"></span><button class="btn" id="imgparts" title="Hide the parts on the dial while you frame the picture. Only this view — nothing is saved.">Hide parts</button><button class="btn" id="imghide" title="Hide the picture on the dial. Only this view — nothing is saved.">Hide image</button><span class="vsep"></span><span class="sub"><span class="muted">Grid</span><select id="grid" title="Also the step for the - / + buttons. Pick a fine grid to place thin double lines close together."><option value="5">200 × 200 (5)</option><option value="10">100 × 100 (10)</option><option value="25">40 × 40 (25)</option><option value="50" selected>20 × 20 (50)</option><option value="100">10 × 10 (100)</option></select><label><input type="checkbox" id="showgrid" checked> show</label><span class="cb units" id="gridcol" title="Grid color. Bright is easier to see on a black or dark dial."></span></span><span class="sub"><span class="muted">Background</span><input type="color" id="bgpick" title="Pick any background color (sent to the watch as bg)" value="#000000"><span class="swatches" id="bgsw" title="Recently used colors"></span></span><span class="sub"><span class="muted">Selected</span><span class="cb units" id="selcol" title="Color of the dashed frame around the part you picked. Bright is easier to see on a dark dial; Dim keeps it out of the way while you judge the design."></span></span><span class="sub" id="shelfsaverow" style="align-items:center;gap:10px"><input type="text" id="shelfname" placeholder="Name (optional)" style="width:150px"><button class="btn primary" id="shelfsave">Save to collection</button><span class="muted" id="shelfcount" title="How many dials are saved. Click to go down to Collection."></span></span></div>
+        <div class="ctl"><button class="btn" id="undo" disabled title="Undo the last change to the dial (⌘Z / Ctrl+Z). Parts, colors, sizes and the background — not the image.">Undo</button><button class="btn" id="redo" disabled title="Put back what Undo took away (⇧⌘Z / Ctrl+Y)">Redo</button><button class="btn danger" id="reset" title="Empty the dial: every part, the background and the text / icon sizes go back to the start. Units and the grid stay. Undo puts it back.">Clear dial</button><span class="vsep"></span><button class="btn" id="imgparts" title="Hide the parts on the dial while you frame the picture. Only this view — nothing is saved.">Hide parts</button><button class="btn" id="imghide" title="Hide the picture on the dial. Only this view — nothing is saved.">Hide image</button><span class="vsep"></span><span class="sub"><span class="muted">Grid</span><select id="grid" title="Also the step for the - / + buttons. Pick a fine grid to place thin double lines close together."><option value="5">200 × 200 (5)</option><option value="10">100 × 100 (10)</option><option value="25">40 × 40 (25)</option><option value="50" selected>20 × 20 (50)</option><option value="100">10 × 10 (100)</option></select><label><input type="checkbox" id="showgrid" checked> show</label><span class="cb units" id="gridcol" title="Grid color. Bright is easier to see on a black or dark dial."></span></span><span class="sub"><span class="muted">Background</span><input type="color" id="bgpick" title="Pick any background color (sent to the watch as bg)" value="#000000"><span class="swatches" id="bgsw" title="Recently used colors"></span></span><span class="sub"><span class="muted">Selected</span><span class="cb units" id="selcol" title="Color of the dashed frame around the part you picked. Bright is easier to see on a dark dial; Dim keeps it out of the way while you judge the design."></span></span><span class="sub" id="shelfsaverow" style="align-items:center;gap:10px"><input type="text" id="shelfname" placeholder="Name (optional)" style="width:150px"><button class="btn primary" id="shelfsave">Save to collection</button><button class="btn primary" id="dialsend" title="Make this the dial your watch shows" hidden>To watch</button><span class="muted" id="shelfcount" title="How many dials are saved. Click to go down to Collection."></span></span></div>
         <div class="status" id="facestatus"></div>
         <div class="qonly" id="qsend"><div class="status" id="qstat"></div><div class="qsendrow" id="qsendrow" hidden><button class="btn primary" id="qtowatch">To watch</button><span class="muted" id="qsendwhat"></span></div></div>
       </div>
@@ -3837,7 +3841,31 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     QSAVE = { n, name, snap: qSnap() };
     $('qsendwhat').textContent = `Sends “${name}” as saved.`;
     $('qsendrow').hidden = false;
+    markDialSend();
   }
+  // パソコンでも、保存した品をその場で時計へ送る (画面見直し 2-4 案 A、ユーザー決定 2026-12-24)。Save to collection の隣の #dialsend。
+  //   出すのは「保存した姿のまま」の間だけ: 文字盤か写真を変えたら消え、Undo などで保存した姿に戻れば、また出る。
+  //   ボタンの姿は Collection の品のボタンと同じ決まり (To watch <ID> / Showing / Update watch、paintSend)。結果の一言はボタンの下 (#facestatus) にも出す。
+  //   琥珀の主ボタンは 1 つ: 保存した姿のままの間は Save を標準の型にし、送る前は To watch が琥珀。変えたら Save が琥珀に戻る (= まだ保存していない印)。
+  let SEND_CNT_W = 0;
+  const savedAsIs = () => !!QSAVE && qSnap() === QSAVE.snap;   // QSAVE が無い間は qSnap を呼ばない (起動の途中は写真の状態がまだ無い)
+  function markDialSend() {
+    const b = $('dialsend'), sv = $('shelfsave'); if (!b || !sv) return;
+    const asIs = savedAsIs();
+    const cnt = $('shelfcount'), nm = $('shelfname'), row = $('shelfsaverow');
+    if (!row.classList.contains('sendon') && cnt.offsetWidth) SEND_CNT_W = cnt.offsetWidth;   // 数が見えている間に幅を覚える
+    b.hidden = !asIs; if (asIs) { b.style.minWidth = SEND_CNT_W + 'px'; paintSend(b, QSAVE.n); }   // Showing は数より狭い。行が縮んでも折り返しが変わりうるので、数の幅より狭くしない
+    row.classList.toggle('sendon', asIs);
+    // 行の幅を変えない: To watch は隣の数 (1 of 30 saved) と入れ替わり、数より広い分だけ Name の欄を縮める。
+    //   行が 1px でも広がると、幅 1280 や 1440 では折り返して、保存した瞬間に文字盤が 41px 下がる (測った値)。
+    nm.style.width = (asIs && b.offsetWidth ? Math.max(70, 150 - Math.max(0, b.offsetWidth - SEND_CNT_W)) : 150) + 'px';
+    sv.classList.toggle('primary', $('hsignin').hidden && !asIs);   // 上に Sign in が出ている間も Save は標準の型
+  }
+  $('dialsend').addEventListener('click', async () => {
+    if (!savedAsIs()) return markDialSend();
+    await sendShelfItem(QSAVE.n, true); markDialSend();
+  });
+  setInterval(() => { if (QSAVE && !document.hidden) markDialSend(); }, 800);   // 写真の調整は commit を通らないので、出ている間だけ見張る
   { const copy = (src) => { const q = $('qstat'), e = $(src); if (q && e) { q.textContent = e.textContent; q.className = e.className; } };
     ['shelfstatus', 'syncstatus'].forEach((id) => { const e = $(id); if (e) new MutationObserver(() => copy(id)).observe(e, { childList: true, characterData: true, subtree: true, attributes: true }); }); }
   $('qtowatch').addEventListener('click', () => {
@@ -4855,6 +4883,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     try { localStorage.setItem('faceComposer', JSON.stringify(st)); } catch (e) {}
     render();
     if (typeof IMG !== 'undefined' && IMG.bgMode === 'dial' && hasSource()) repaintQuality();   // photo preview follows the dial color
+    if (QSAVE) markDialSend();   // 保存した後に変えたら、Save の隣の To watch を消す
   }
 
   // ドラッグ中だけの軽い描き直し。線と角の R だけを作り直す (一覧や JSON は触らない)。
@@ -5691,27 +5720,35 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     markShelfOnWatch();
   }
   // 実機に出ている品は、その品のボタンが「Showing」(緑) になる。
+  // 送るボタンの姿 (Collection の品のボタンと、Dial の Save の隣の #dialsend で同じ決まり)。返す値 = その品が時計に出ているか
+  function paintSend(b, n) {
+    const cur = WSLOTS.faces[String(WSLOTS.active || 1)] || WSLOTS.faces['1'] || null;
+    const on = !!(cur && Number(cur.shelf) === Number(n));
+    // 出ている品を上書きした後は、実機がまだ古い写しを持っている。
+    // 送った時の保存時刻 (sts) と今の保存時刻を比べて「Update watch」に変える (2026-09-26)。
+    const item = (SHELF.items || []).find((x) => Number(x.n) === Number(n));
+    const stale = on && !!(item && cur && Number(cur.sts) && Number(item.ts) > Number(cur.sts));
+    if (b) {
+      const txt = stale ? 'Update watch' : on ? 'Showing' : ('To watch ' + (sendTarget() || '—'));   // 送り先を取り違えないよう ID をボタンに出す
+      if (b.textContent !== txt) b.textContent = txt;
+      b.classList.toggle('primary', !on);
+      b.classList.toggle('toggle', on);      // Showing も Update watch も同じ緑 (Update は押せる、2026-09-27)
+      b.classList.toggle('on', on);
+      b.disabled = on && !stale;
+      const tip = stale ? 'You changed this dial after sending it — send the new one to the watch'
+        : on ? 'This is the dial your watch shows' : 'Make this the dial your watch shows';
+      if (b.hasAttribute('data-tip')) { if (b.dataset.tip !== tip) b.dataset.tip = tip; } else if (b.title !== tip) b.title = tip;   // 吹き出しが title を data-tip へ移した後は、そちらを直す
+    }
+    return on;
+  }
   function markShelfOnWatch() {
     const cur = WSLOTS.faces[String(WSLOTS.active || 1)] || WSLOTS.faces['1'] || null;
     document.querySelectorAll('.shelf .item').forEach((d) => {
-      const on = !!(cur && Number(cur.shelf) === Number(d.dataset.n));
-      // 出ている品を上書きした後は、実機がまだ古い写しを持っている。
-      // 送った時の保存時刻 (sts) と今の保存時刻を比べて「Update watch」に変える (2026-09-26)。
-      const item = (SHELF.items || []).find((x) => Number(x.n) === Number(d.dataset.n));
-      const stale = on && !!(item && cur && Number(cur.sts) && Number(item.ts) > Number(cur.sts));
-      const b = d.querySelector('[data-a="send"]');
-      if (b) {
-        b.textContent = stale ? 'Update watch' : on ? 'Showing' : ('To watch ' + (sendTarget() || '—'));   // 送り先を取り違えないよう ID をボタンに出す
-        b.classList.toggle('primary', !on);
-        b.classList.toggle('toggle', on);      // Showing も Update watch も同じ緑 (Update は押せる、2026-09-27)
-        b.classList.toggle('on', on);
-        b.disabled = on && !stale;
-        b.title = stale ? 'You changed this dial after sending it — send the new one to the watch'
-          : on ? 'This is the dial your watch shows' : 'Make this the dial your watch shows';
-      }
+      const on = paintSend(d.querySelector('[data-a="send"]'), d.dataset.n);
       const el = d.querySelector('.onw'); if (el) el.textContent = '';
       d.classList.toggle('onwatch', on);
     });
+    markDialSend();
     // どの品も「Showing」にならない時は、その理由を Collection の上に出す (2026-10-07 ユーザー指摘: 携帯で使用中の印が無い)。
     //   読めなかった (サインインが要る) / 時計の面が Collection に無い / 時計は同梱の面のまま
     const note = $('onwatchnote'); if (!note) return;
@@ -5926,7 +5963,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const t = signed ? tokenEntry(id) : null, left = t ? Math.max(0, Math.ceil((Date.parse(t.exp) - Date.now()) / 86400000)) : 0;
     $('hwho').innerHTML = !okId ? '' : `<span class="hdot ${signed ? 'on' : need ? 'off' : ''}"></span><b>${escH(id)}</b> ${signed ? 'signed in' : need ? 'not signed in' : 'no sign-in needed'}`;
     $('hwho').title = signed ? `Signed in on this browser. It stays signed in while you keep using it (it ends after ${left} days without a visit).` : need ? 'This watch is registered: type the 6-digit Web code the watch shows now.' : 'This watch is not registered yet, so no sign-in is needed.';
-    { const sv = $('shelfsave'); if (sv) sv.classList.toggle('primary', $('hsignin').hidden); }   // 主ボタンは 1 つ: 上に Sign in が出ている間は Save を標準の型に
+    markDialSend();   // 主ボタンは 1 つ: 上に Sign in が出ている間は Save を標準の型に
   }
   async function headSignIn() {
     const edit = !$('hdid').hidden, v = edit ? normIdIn($('hdid').value) : devId();
@@ -6358,7 +6395,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const full = await fetchShelfItem(n); if (!full) return setStatus('shelfstatus', 'Could not load that item.', 'err');
     const c = faceLayout(full.layout); if (!c) return setStatus('shelfstatus', 'That item has no usable layout.', 'err');
     EDIT_N = n; EDIT_ITEM_NAME = full.name || '';   // この品を編集中 (保存の時に上書きか新規かを聞く)
-    QSAVE = null; $('qsendrow').hidden = true;   // 前に保存した別の品の To watch は消す
+    QSAVE = null; $('qsendrow').hidden = true; markDialSend();   // 前に保存した別の品の To watch は消す
     shelfName();
     setEditing('draft'); loadIntoEditor(c); commit();
     const rc = full.recipe || {};
@@ -6400,13 +6437,14 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // Device ID を書き換えた直後の 1 回目だけ、送り先を口頭で確認する。
   // ID を知っていれば誰の面でも上書きできるので、取り違えの被害が大きい (2026-09-18)。
   let SENT_TO = null;
-  async function sendShelfItem(n) {
-    const id = sendTarget(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return setStatus('syncstatus', 'Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
+  async function sendShelfItem(n, near) {   // near = Dial の Save の隣から送った: 結果をそのボタンの下 (#facestatus) にも出す
+    const say = (m, c) => { setStatus('syncstatus', m, c); if (near) setStatus('facestatus', m, c); };
+    const id = sendTarget(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return say('Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
     if (SENT_TO !== id && !await askBox({ text: `Send this dial to the watch ${id}?\n\nIt replaces whatever that watch is showing now.`, ok: 'Send to watch' })) return;
     SENT_TO = id;
     const it = SHELF.items.find((i) => i.n === n) || {};
     const name = it.name || 'item ' + n;
-    setStatus('syncstatus', 'Sending…');
+    say('Sending…');
     try {
       const r = await fetch($('api').value + '/watch', { method: 'POST', headers: authHeaders(),
         body: JSON.stringify({ device_id: id, slot: 1, from_shelf: n, activate: true, only: true }) });
@@ -6415,12 +6453,12 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       // PulseLink Cam の品: PL を結び付けていれば To watch の時点で最新のコマになり、あとは時計が自分で更新する。
       // 結び付けていないと更新できない (保存した時の 1 枚のまま) ので、その理由と手順を出す (2026-10-03 ユーザー指示)。
       if (j.camera === 'unlinked') {
-        setStatus('syncstatus', `Your watch now shows "${name}", but its camera picture will not update: this watch has no camera yet. To fix it, ${CAM_SETUP}. After that the camera starts updating by itself at the watch's next check — there is no need to send this dial again.`, 'warn');
+        say(`Your watch now shows "${name}", but its camera picture will not update: this watch has no camera yet. To fix it, ${CAM_SETUP}. After that the camera starts updating by itself at the watch's next check — there is no need to send this dial again.`, 'warn');
       } else if (j.camera === 'live' && j.camera_src === 'none') {
         // linked but nothing to show yet: no camera picture of your own (2026-10-04、2026-12-11 Crew の言葉を外した)
-        setStatus('syncstatus', `Your watch now shows "${name}", but there is no camera picture to show yet: neither this watch's camera nor the PulseLink you linked has sent a picture. The picture appears by itself at the watch's next check once either exists — ${CAM_HOW_SHORT}`, 'warn');
+        say(`Your watch now shows "${name}", but there is no camera picture to show yet: neither this watch's camera nor the PulseLink you linked has sent a picture. The picture appears by itself at the watch's next check once either exists — ${CAM_HOW_SHORT}`, 'warn');
       } else {
-        setStatus('syncstatus', j.camera === 'live'
+        say(j.camera === 'live'
           ? (j.camera_src === 'crew'
             ? `Your watch now shows "${name}" with a camera picture from your old PulseLink Crew (its Leader's PulseLink Cam). It arrives within 5 minutes, and the picture refreshes by itself after that.`
             : `Your watch now shows "${name}" with the latest camera picture. It arrives within 5 minutes, and the picture refreshes by itself after that.`)
@@ -6428,12 +6466,13 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       }
       WSLOTS.active = 1; WSLOTS.faces = { '1': { v: j.v, shelf: n, kind: it.kind || 'none', sts: it.ts || 0 } }; markShelfOnWatch();
       loadWatchSlots(); loadWatchState();
-    } catch (e) { setStatus('syncstatus', 'Send failed: ' + e.message, 'err'); }
+    } catch (e) { say('Send failed: ' + e.message, 'err'); }
   }
   async function removeShelfItem(n, name) {
     if (!await askBox({ text: `Delete ${name || 'item ' + n} from the collection?`, ok: 'Delete', cancel: 'Keep', danger: true })) return;
     try { const r = await fetch($('api').value + '/shelf', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device_id: devId(), remove: true, n }) });
-      const j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || r.status); setStatus('shelfstatus', 'Deleted.', 'ok'); loadShelf(); }
+      const j = await r.json(); if (!r.ok || !j.ok) throw new Error(j.error || r.status); setStatus('shelfstatus', 'Deleted.', 'ok'); if (QSAVE && Number(QSAVE.n) === Number(n)) { QSAVE = null; $('qsendrow').hidden = true; }   // 消した品はもう送れない
+      loadShelf(); }
     catch (e) { setStatus('shelfstatus', 'Delete failed: ' + e.message, 'err'); }
   }
 
@@ -7086,6 +7125,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     // ID を入れ替えたら「編集中の品」は別の人の Collection の番号になる = 上書きの相手が変わってしまう。
     // 新規あつかいに戻す (2026-09-21)。盤面の中身はそのまま残す (作りかけを失わないため)。
     EDIT_N = null; EDIT_ITEM_NAME = ''; SENT_TO = null;
+    QSAVE = null; $('qsendrow').hidden = true; markDialSend();   // 保存した品の番号も前の ID の Collection の物。Save の隣の To watch を消す
     loadAccess(); IMG.k = 0; clearImgPreview(); loadPhotos(); loadShelf(); loadWatchSlots(); loadWatchState(); loadPlLink(); loadLoc(); refreshLocIfAllowed(); });
   $('imgparts').addEventListener('click', () => { stage.classList.toggle('noparts'); $('imgparts').textContent = stage.classList.contains('noparts') ? 'Show parts' : 'Hide parts'; });
   $('imghide').addEventListener('click', () => { stage.classList.toggle('noimg'); $('imghide').textContent = stage.classList.contains('noimg') ? 'Show image' : 'Hide image'; });

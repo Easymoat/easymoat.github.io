@@ -22,6 +22,7 @@ window.FC_LANG.zh = {
   "Hide parts / Hide image: this view only": "Hide parts / Hide image：仅影响此视图",
   "The stored photo does not change": "保存的照片不会改变",
   "Spread the selected parts out evenly: Space X across, Space Y down. The two parts at the ends stay where they are and the ones between them move. Select three or more parts. Rim and hands cannot move, so they do not count.": "将所选组件等距排列：Space X 为横向，Space Y 为纵向。两端的两个组件保持不动，只移动中间的组件。需选中三个或更多组件。表圈和指针无法移动，因此不计入。",
+  "Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch.": "此页面的配色：Dark（深色）、Dim（较柔和的深色）、Light（浅色），或 Auto（跟随电脑设置）。表盘本身的显示始终不变，手表上也一样。",
   "on the part you clicked last": "对齐到最后点击的组件",
   "Shift+click: bigger step": "Shift+点击：移动更大一格",
   "Move the parts and the picture here": "在此移动组件和图片",

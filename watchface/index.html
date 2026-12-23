@@ -8,10 +8,15 @@
 <title>Face Composer</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Roboto:wght@400;500&family=Roboto+Condensed:wght@400;700&display=swap">
 <style>
-  :root {
+  /* 画面の色 (2026-12-23 ユーザー指示: 暗い画面が嫌な人のために明るい画面も)。Dark = 今までの色 (既定) / Dim = 少し明るい暗色 / Light = 白ではない明るい灰色 / Auto = OS の設定で Dark か Light。
+     色は全部この変数で決まる。html の data-theme (dim / light、無ければ Dark) で入れ替える。上の行の #theme で選び、faceComposer.theme に覚える。
+     文字盤・写真の位置合わせ・Collection の小さい文字盤・Parked の置き場 (時計の色のままの部品を映す所) は、どの画面でも Dark の色のまま = 下の 1 行目の並びに入れてある。
+     新しい色を足す時は直に書かず変数にする (Dim と Light の値も足す)。 */
+  :root, #stage, .imgstage, .mini, .tray {
     --ground: #0E1116; --panel: #161A21; --panel-2: #1D222B; --line: #2A3140; --line-2: #3A4356;
     --ink: #E7EAF0; --ink-2: #C0C7D2; --ink-3: #A7AFBD;   /* 2026-09-30 読みやすさ: #A3ACBC / #8A93A3 から明るく */
     --accent: #F2B441; --accent-ink: #1A1200; --danger: #E5484D; --ok: #4CC38A;
+    --ok-ink: #05170C; --danger-bg: #2A1618; --tip: #232A36; --tip-ink: #E7EAF0; --shadow: rgba(0, 0, 0, .6);   /* 緑の塗りの上の字 / Remove に重ねた時の地 / 吹き出しの地と字 / 浮いた物の影 */
     /* 選択中の値は明るい無彩色の塗り 1 つ (2026-12-23 ユーザー決定、画面見直し 1-3 案 B)。琥珀 = 主ボタン・フォーカス・注意、緑 = 入っている・成功 */
     --sel: #DDE1E8; --sel-ink: #0E1116;
     --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -24,6 +29,20 @@
        (文字盤の中と、札の絵・矢印などの記号は別。) 日本語と中国語の説明文は 14 以上 (この style の最後)。
        等幅 (--mono) は数字と ID だけ: 数値の欄・座標・Device ID・Web code・load や個数・JSON の欄。文は --sans。そろえたい数字は tabular-nums。 */
   }
+  :root[data-theme="dim"] {
+    --ground: #22272E; --panel: #2B313A; --panel-2: #353C47; --line: #454D5A; --line-2: #5B6575;
+    --ink: #EEF1F5; --ink-2: #CBD2DC; --ink-3: #B3BBC8;
+    --danger: #FF7B7F; --sel-ink: #1C2128; --danger-bg: #4A2A2E; --tip: #1A1E24; --tip-ink: #EEF1F5; --shadow: rgba(0, 0, 0, .5);
+  }
+  :root[data-theme="light"] {
+    --ground: #ECEEF2; --panel: #F5F6F8; --panel-2: #FFFFFF; --line: #D3D8E0; --line-2: #A9B1BE;
+    --ink: #1A1E25; --ink-2: #3B4452; --ink-3: #566070;
+    --accent: #A44D06; --accent-ink: #FFFFFF; --danger: #CF222E; --ok: #1A7F37; --ok-ink: #FFFFFF;
+    --sel: #272D36; --sel-ink: #FFFFFF; --danger-bg: #FFEBE9; --tip: #272D36; --tip-ink: #F3F5F8; --shadow: rgba(27, 31, 36, .22);
+  }
+  html { background: var(--ground); color-scheme: dark; }   /* 欄・スクロールバーなどブラウザが描く部品も画面の色に合わせる */
+  :root[data-theme="light"], :root[data-theme="light"] body { color-scheme: light; }
+  #stage, .imgstage, .mini, .tray { color: var(--ink); color-scheme: dark; }
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--ground); color: var(--ink); font: 14px/1.5 var(--sans); min-height: 100vh; }
   button, input, select, textarea { font: inherit; color: inherit; }
@@ -41,7 +60,7 @@
   .hdev { flex: 0 1 auto; }
   body.adminonly .hdev, body.marketonly .hdev { display: none; }
   @media (max-width: 760px) { body.quick .hdev { display: none; } }   /* 携帯の Quick editor は今までも機種の欄を出していない */
-  #lang { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
+  #lang, #theme { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
   /* 上の Help と The Face の入手先 (2026-12-22 画面見直し 1-7: 編集画面から案内へ行く道が無かった) */
   header .hlink { color: var(--ink-2); font-size: 13px; align-self: center; text-decoration: none; white-space: nowrap; }
   header .hlink:hover { color: var(--ink); text-decoration: underline; }
@@ -139,8 +158,8 @@
   /* 針と縁は置く場所が無い (中心固定) ので、掴んで運ぶのではなく入 / 切のボタン。
      形も並びも他の部品と同じで、使用中だけ色が付く (.sw は色見本が使っている名前なので使わない)。*/
   .part.tgl { cursor: pointer; }
-  .part.tgl.on { background: var(--ok); border-color: var(--ok); color: #05170c; }
-  .part.tgl.on .ico { color: #05170c; }
+  .part.tgl.on { background: var(--ok); border-color: var(--ok); color: var(--ok-ink); }
+  .part.tgl.on .ico { color: var(--ok-ink); }
   .stagewrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 18px 16px 40px; }
   .stagebar { display: flex; flex-wrap: wrap; gap: 22px 40px; align-items: flex-start; justify-content: center;
               width: 100%; max-width: 1040px; padding: 12px 0 0; }   /* no box: tier 1 reads as one area with the dial */
@@ -351,12 +370,12 @@
   .btn:disabled { opacity: .45; cursor: default; }
   .btn.file { display: inline-block; }
   .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); font-weight: 600; }
-  .btn.toggle.on { background: var(--ok); border-color: var(--ok); color: #05170c; font-weight: 600; }
+  .btn.toggle.on { background: var(--ok); border-color: var(--ok); color: var(--ok-ink); font-weight: 600; }
   .btn.toggle.on:disabled { opacity: 1; }   /* 状態表示 (Showing) は薄くしない */
   .btn.primary:hover { filter: brightness(1.08); background: var(--accent); }
   .btn.primary:disabled { filter: none; }
   .btn.danger { color: var(--danger); border-color: var(--danger); }
-  .btn.danger:hover { background: #2A1618; border-color: var(--danger); }
+  .btn.danger:hover { background: var(--danger-bg); border-color: var(--danger); }
   .btn:hover { border-color: var(--ink-3); }
   .btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 600; }
   /* 琥珀の主ボタンは見えている範囲に 1 つ (2026-12-23 ユーザー決定、画面見直し 1-2 案 B):
@@ -415,7 +434,7 @@
   .pxs .step, .stp .step { width: 28px; height: 28px; padding: 0; line-height: 1; font: 600 16px var(--sans); border-radius: 5px; background: var(--panel-2); border: 2px solid var(--ink-3); color: var(--ink); cursor: pointer; }
   .pxs .step:hover, .stp .step:hover { background: var(--line); } .pxs .step:active, .stp .step:active { background: var(--line-2); }
   .sw { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--line-2); cursor: pointer; padding: 0; box-sizing: border-box; }
-  .sw.on { border-color: var(--panel); box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px #FFFFFF; transform: scale(1.1); }
+  .sw.on { border-color: var(--panel); box-shadow: 0 0 0 2px var(--panel), 0 0 0 4px var(--ink); transform: scale(1.1); }
   .swatches .sep { width: 1px; height: 20px; background: var(--line-2); margin: 0 3px; }   /* 基本色 | 使った色 */
 
   .kbd { font-size: 12px; color: var(--ink-3); }
@@ -560,7 +579,7 @@
     /* 上下 14px = 文字盤の外の縁 (#stage の box-shadow 12px) が切れない余白 (6px では上が切れた、2026-10-07 ユーザー指摘)。
        margin −10 = 上下の欄との隙間 (gap 10) の分だけ食い込む (それ以上は保存の行や Selected part に被る) */
     body.quick .stage-row { position: sticky; top: 0; z-index: 30; background: var(--ground); padding: 14px 0; margin: -10px 0;
-                            box-shadow: 0 8px 10px -6px rgba(0, 0, 0, .6); }
+                            box-shadow: 0 8px 10px -6px var(--shadow); }
     /* 文字盤が止まる所 (#qmark の位置) で、指を離した後の惰性のスクロールを一旦止める (下の qStopAtDial)。
        CSS の scroll snap は iPhone で惰性が消えたのでやめた (2026-10-07 ユーザー報告) */
     body.quick #qmark { order: 2; height: 0; margin-bottom: -10px; }
@@ -582,8 +601,8 @@
   }
   /* 吹き出し (data-tip): ブラウザの title は小さすぎて読めないので、説明が長い所だけ自前で大きく出す (2026-10-04 ユーザー指摘) */
   #tip { position: fixed; z-index: 9999; display: none; max-width: min(380px, calc(100vw - 16px)); padding: 12px 16px; box-sizing: border-box;
-         background: #232A36; color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px;
-         font: 400 16px/1.55 var(--sans); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); pointer-events: none; }
+         background: var(--tip); color: var(--tip-ink); border: 1px solid var(--line-2); border-radius: 8px;
+         font: 400 16px/1.55 var(--sans); box-shadow: 0 6px 20px var(--shadow); pointer-events: none; }
   /* 指で長押しすると説明を出すので、その間に字の選択や長押しのメニューが始まらないようにする (画面見直し 1-8、2026-12-23) */
   @media (hover: none) { [data-tip], [title] { -webkit-touch-callout: none; } button, label, summary, .li { -webkit-user-select: none; user-select: none; } }
   #elcount { font-family: var(--mono); font-size: 12px; color: var(--ink-3); white-space: nowrap; }
@@ -591,7 +610,7 @@
   .pcnt.full { color: var(--accent); font-weight: 700; }
   /* 確認と入力の小窓 (ブラウザ素の confirm / prompt の代わり、2026-12-23 画面見直し 1-11 案 B)。1 種類だけ */
   #askbox { background: var(--panel); color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px; padding: 20px 22px 16px; box-sizing: border-box;
-            width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 18px 60px rgba(0, 0, 0, .6); font: 14px/1.55 var(--sans); }
+            width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 18px 60px var(--shadow); font: 14px/1.55 var(--sans); }
   #askbox::backdrop { background: rgba(5, 7, 10, .62); }
   #askbox p { margin: 0 0 12px; white-space: pre-line; overflow-wrap: anywhere; }
   #askbox label { display: block; margin: 16px 0 12px; }
@@ -618,6 +637,7 @@
   .li.hd { cursor: default; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-bottom: 2px; border-bottom: 1px solid var(--line); border-radius: 0; }
   .li.hd:hover { background: transparent; } .li.hd .xy { font-size: 12px; letter-spacing: .08em; }
   .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
+  :root[data-theme="light"] .dot { box-shadow: 0 0 0 1px var(--line-2); }   /* 明るい地では白い部品の丸が見えないので縁を付ける */
   .muted { color: var(--ink-3); font-size: 13px; }
   .onlyfor { font-size: 14px; font-weight: 600; color: var(--accent); letter-spacing: .02em; }
   @media (min-width: 981px) {
@@ -647,11 +667,19 @@
 </style>
 </head>
 <body>
+<script>
+  // 画面の色を最初の描画の前に当てる (後から変えると一瞬 Dark が見える)。選び直しは下の本体の #theme
+  (function () { try { var t = localStorage.getItem('faceComposer.theme');
+    if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+    if (t === 'dim' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {} })();
+</script>
+
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 20:49</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 20:57</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
+  <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
   <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
@@ -983,7 +1011,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=7ddf9873';
+  const src = (l) => 'lang/' + l + '.js?v=43d69487';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -993,6 +1021,14 @@ const I18N = (() => {
   }
   if (lang !== 'en') document.write('<script src="' + src(lang) + '"><\/script>');   // 英語が一瞬見えないよう、本体より先に読む
   window.__fcLang = set; window.__fcTr = tr;   // 回帰試験用
+  // 画面の色 (Dark / Dim / Light / Auto)。覚えるのはこのブラウザだけ (文字盤の中身ではないので下書きにも時計にも送らない)
+  { const box = document.getElementById('theme'), mq = window.matchMedia ? matchMedia('(prefers-color-scheme: light)') : null;
+    const apply = (v) => { const t = v === 'auto' ? (mq && mq.matches ? 'light' : 'dark') : v;
+      if (t === 'dim' || t === 'light') document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme; };
+    let cur = 'dark'; try { const v = localStorage.getItem('faceComposer.theme'); if (/^(dark|dim|light|auto)$/.test(v || '')) cur = v; } catch (e) {}
+    if (box) { box.value = cur; box.addEventListener('change', () => { cur = box.value; try { localStorage.setItem('faceComposer.theme', cur); } catch (e) {} apply(cur); }); }
+    if (mq && mq.addEventListener) mq.addEventListener('change', () => { if (cur === 'auto') apply(cur); });
+    apply(cur); }
   return { t, set, apply, get lang() { return lang; } };
 })();
 </script>

@@ -728,7 +728,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 01:08</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 06:36</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -3146,6 +3146,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     ev.preventDefault(); goView(a.dataset.v); }));
   window.addEventListener('popstate', () => showView(hashView()));
   window.addEventListener('hashchange', () => showView(hashView()));
+  showView(curView());   // # つきの URL で直に開いた時: 面は <head> の印で出ているので、切り替えの下線も合わせる (2026-12-24 本番で Design に下線が残った)
   for (const [k, d] of Object.entries(DEVICES)) { const o = document.createElement('option'); o.value = k; o.textContent = d.name; $('dev').appendChild(o); }
   $('dev').value = st.dev; $('grid').value = String(st.grid); $('showgrid').checked = st.showGrid;
   let bgHist = [];

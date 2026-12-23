@@ -286,7 +286,7 @@ function toIndexed(src, size, pl, keep, dith) {
   const n = size * size, idx = new Uint8Array(n), buf = new Float32Array(n * 3), k = pl.length;
   for (let p = 0; p < n; p++) { buf[p * 3] = src[p * 4]; buf[p * 3 + 1] = src[p * 4 + 1]; buf[p * 3 + 2] = src[p * 4 + 2]; }
   const pr = Float32Array.from(pl, (c) => c[0]), pg = Float32Array.from(pl, (c) => c[1]), pb = Float32Array.from(pl, (c) => c[2]);
-  const cl = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
+  const cl = (v) => (v < 0 ? 0 : v > 255 ? 255 : v), dO = new Float32Array(k);
   for (let y = 0; y < size; y++) {
     const s = y % 2 === 0 ? 1 : -1;
     for (let t = 0; t < size; t++) {
@@ -294,10 +294,15 @@ function toIndexed(src, size, pl, keep, dith) {
       if (keep && !keep[p]) continue;
       const r = cl(buf[p * 3]), g = cl(buf[p * 3 + 1]), b = cl(buf[p * 3 + 2]);
       let bi = 0, bd = Infinity;
-      for (let c = 0; c < k; c++) { const d = (r - pr[c]) ** 2 + (g - pg[c]) ** 2 + (b - pb[c]) ** 2; if (d < bd) { bd = d; bi = c; } }
+      if (dith) {                                   // 元の色から遠い色は選ばない (たまった誤差で遠い色の点が出るのを防ぐ)
+        const o0 = src[p * 4], o1 = src[p * 4 + 1], o2 = src[p * 4 + 2]; let dn = Infinity;
+        for (let c = 0; c < k; c++) { const d = (o0 - pr[c]) ** 2 + (o1 - pg[c]) ** 2 + (o2 - pb[c]) ** 2; dO[c] = d; if (d < dn) dn = d; }
+        const lim = Math.max(576, 9 * dn);   // 距離 24 まで、またはいちばん近い色の 3 倍まで
+        for (let c = 0; c < k; c++) { if (dO[c] > lim) continue; const d = (r - pr[c]) ** 2 + (g - pg[c]) ** 2 + (b - pb[c]) ** 2; if (d < bd) { bd = d; bi = c; } }
+      } else for (let c = 0; c < k; c++) { const d = (r - pr[c]) ** 2 + (g - pg[c]) ** 2 + (b - pb[c]) ** 2; if (d < bd) { bd = d; bi = c; } }
       idx[p] = bi;
       if (!dith) continue;
-      const er = r - pr[bi], eg = g - pg[bi], eb = b - pb[bi], xn = x + s, xp = x - s;
+      const e32 = (v) => (v < -32 ? -32 : v > 32 ? 32 : v), er = e32(r - pr[bi]), eg = e32(g - pg[bi]), eb = e32(b - pb[bi]), xn = x + s, xp = x - s;
       const add = (q, f) => { buf[q * 3] += er * f; buf[q * 3 + 1] += eg * f; buf[q * 3 + 2] += eb * f; };
       if (xn >= 0 && xn < size) add(p + s, 7 / 16);
       if (y + 1 < size) { if (xp >= 0 && xp < size) add(p + size - s, 3 / 16); add(p + size, 5 / 16); if (xn >= 0 && xn < size) add(p + size + s, 1 / 16); }

@@ -315,7 +315,7 @@ async function quantOne(src, size, ncol, keep, pins = []) {
   const rgba = new Uint8ClampedArray(size * size * 4);
   for (let p = 0; p < size * size; p++) { const c = pl[idx[p]]; rgba[p * 4] = c[0]; rgba[p * 4 + 1] = c[1]; rgba[p * 4 + 2] = c[2]; rgba[p * 4 + 3] = 255; }
   const png = await encodePng(size, pl, idx, rgba);
-  return { pal: pl.map((c) => (c[0] << 16) | (c[1] << 8) | c[2]), rgba, png };
+  return { pal: pl.map((c) => (c[0] << 16) | (c[1] << 8) | c[2]), rgba, png, pl, idx };
 }
 async function bake() {
   const size = parseInt(state.size, 10), ncol = parseInt(state.ncol, 10);
@@ -341,7 +341,10 @@ async function bake() {
   const d = await quantOne(src, size, ncol, inD, redPins()), r = await quantOne(src, size, ncol, inR);
   const rgba = new Uint8ClampedArray(n * 4);                                  // 見本 = 時計が重ねた結果
   for (let p = 0; p < n; p++) { const s4 = dial[p] ? d.rgba : r.rgba; rgba[p * 4] = s4[p * 4]; rgba[p * 4 + 1] = s4[p * 4 + 1]; rgba[p * 4 + 2] = s4[p * 4 + 2]; rgba[p * 4 + 3] = 255; }
-  return { size, ncol, two: true, rc, pal: d.pal, png: d.png, rim: { pal: r.pal, png: r.png }, rgba };
+  // 1 枚が大きい時は内と外に切って 3 枚にする (見本は同じ)。リムつきは地、リムなしは外の絵を切る
+  if (state.rim !== 'R0' && d.png.bytes > PIECE_MAX) { const c = await cutPiece(d, size, CUT_TRY, 0, rc); if (c) return { size, ncol, two: true, rc, pal: d.pal, png: c.inn, rim: { pal: r.pal, png: r.png }, out: { pal: d.pal, png: c.out, q: c.q }, rgba }; }
+  if (state.rim === 'R0' && r.png.bytes > PIECE_MAX) { const c = await cutPiece(r, size, CUT_TRY0, rc, 227); if (c) return { size, ncol, two: true, rc: c.q, pal: d.pal, png: d.png, rim: { pal: r.pal, png: c.out }, out: { pal: r.pal, png: c.inn, q: rc }, rgba }; }
+  return { size, ncol, two: true, rc, pal: d.pal, png: d.png, rim: { pal: r.pal, png: r.png }, out: null, rgba };
 }
 
 // パレット形式 (8bit) の PNG。圧縮はブラウザの CompressionStream。無いブラウザは canvas の PNG にする。
@@ -509,6 +512,31 @@ const PRESETS = [
 const SUBG = () => [0.43, 0.23];
 // 2 枚の形 (2026-12-21): リムなしの地を分ける半径 (454px で)。1 枚の形の上限 (実機で約 41 KB は通った・それより大きい 1 枚が I0 で届かなかった)
 const SPLIT_R0 = 150, ONE_MAX = 40 * 1024;
+// 3 枚の形 (2026-12-23 実機 fr965: 地 50.0 KB は届き、52.4 KB は I0 で届かない)。1 枚が PIECE_MAX を超えたら、その絵を内と外に切って送る。
+//   色の組も画素もそのまま切るので、時計が重ねると元の絵と同じになる (切れ目なし)。境目の内外 6 点は両方の絵に入れる
+//   (時計はこの境を粗い階段で重ねる = 塗る所は q+4 以内・塗らない所は q-4 以上。行ごとの円より 20 倍少ない枚数で済む)。
+//   時計 (b1223a〜) は「面 2 を敷く → 面 3 を半径 rc-1 の円で → 面 1 を半径 q-1 の円で」重ねる。rc は面 1 の名前、q は面 3 の名前 "out|q|pid" で運ぶ。
+//     リムつき: 地を切る。  面 1 = 地の内、面 3 = 地の外、面 2 = リム。          rc = リムの内側、q = 切った所
+//     リムなし: 外の絵を切る。面 1 = 内、  面 3 = 外の絵の内側、面 2 = 外の絵の外側。rc = 切った所、  q = SPLIT_R0
+//   PIECE_HARD を超える絵は送らない (これまで 2 枚の時は大きさを見ずに送り、「送りました」と出て届かなかった)。
+//   46 KB = 実機で届いた 50.0 KB から、b1223a で減る分の余裕を引いた値。
+const PIECE_MAX = 44 * 1024, PIECE_HARD = 46 * 1024, CUT_TRY = [100, 110, 120, 130, 140, 150, 160], CUT_TRY0 = [175, 180, 185, 190, 195, 200];
+async function cutPiece(d, size, tries, lo, hi) {
+  const n = size * size, o = size / 2 - 0.5, rr = new Float32Array(n);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) rr[y * size + x] = Math.hypot(x - o, y - o);
+  const piece = (fn) => {
+    const idx = new Uint8Array(n), rgba = new Uint8ClampedArray(n * 4);
+    for (let p = 0; p < n; p++) { const i = fn(rr[p]) ? d.idx[p] : 0, c = d.pl[i]; idx[p] = i; rgba[p * 4] = c[0]; rgba[p * 4 + 1] = c[1]; rgba[p * 4 + 2] = c[2]; rgba[p * 4 + 3] = 255; }
+    return encodePng(size, d.pl, idx, rgba);
+  };
+  let best = null;                      // 大きい方が一番小さくなる分け目を選ぶ
+  for (const q of tries) {
+    if (q < lo + 20 || q > hi - 20) continue;
+    const inn = await piece((r) => r < q + 6), out = await piece((r) => r >= q - 6), m = Math.max(inn.bytes, out.bytes);
+    if (!best || m < best.m) best = { m, q, inn, out };
+  }
+  return best;
+}
 // 銘の大きさ (2026-12-21): 小 = これまでの大きさ
 const MEISZ = [['S', '小'], ['M', '中'], ['L', '大']], MEIK = { S: 1, M: 1.35, L: 1.75 };
 // インダイヤルの縁 (2026-12-22 ユーザー「選ぶ時の画面の点々が装飾として良い」): 線 = これまで、点々 = 線の外 0.252R に点線の輪を足す (48 本、12・3・6・9 時に対称)
@@ -892,7 +920,8 @@ async function paint(pic) {
     baked = b;
     const cv = $('pic'); cv.width = cv.height = b.size; cv.getContext('2d').putImageData(new ImageData(b.rgba, b.size, b.size), 0, 0);
     const kb = (x) => (x / 1024).toFixed(1) + ' KB';
-    $('info').textContent = b.two ? `時計へ送る絵: ${b.size}×${b.size}px・2 枚 (地 ${b.pal.length} 色 ${kb(b.png.bytes)} + リム ${b.rim.pal.length} 色 ${kb(b.rim.png.bytes)})`
+    $('info').textContent = b.two && b.out ? `時計へ送る絵: ${b.size}×${b.size}px・3 枚 (` + (state.rim === 'R0' ? `内 ${kb(b.png.bytes)} + 外を 2 つに分けて ${kb(b.out.png.bytes)} と ${kb(b.rim.png.bytes)}` : `地を 2 つに分けて ${kb(b.png.bytes)} と ${kb(b.out.png.bytes)} + リム ${kb(b.rim.png.bytes)}`) + `、どれも ${b.pal.length} 色)。3 枚の絵は時計のアプリが Build b1223a 以降で出ます`
+      : b.two ? `時計へ送る絵: ${b.size}×${b.size}px・2 枚 (地 ${b.pal.length} 色 ${kb(b.png.bytes)} + リム ${b.rim.pal.length} 色 ${kb(b.rim.png.bytes)})`
       : `時計へ送る絵: ${b.size}×${b.size}px・1 枚 (${b.pal.length} 色 ${kb(b.png.bytes)})` + (state.imgs === '2' ? '。320 は 1 枚で送ります' : '');
     $('send').disabled = false;
   } catch (e) { baked = null; $('info').textContent = '絵を作れませんでした: ' + e.message; }
@@ -935,9 +964,10 @@ $('signoutBtn').addEventListener('click', () => {
 $('send').addEventListener('click', async () => {
   if (!auth.id || !auth.token) return setStatus('sendStatus', '先に「時計とつなぐ」でサインインしてください。', 'err');
   if (!baked) return setStatus('sendStatus', '絵がまだできていません。', 'err');
-  const big = Math.max(baked.png.bytes, baked.rim ? baked.rim.png.bytes : 0);
+  const big = Math.max(baked.png.bytes, baked.rim ? baked.rim.png.bytes : 0, baked.out ? baked.out.png.bytes : 0);
   if (big > 300 * 1024) return setStatus('sendStatus', `絵が大きすぎます (${(big / 1024).toFixed(0)} KB、上限 300 KB)。色数を減らすか 320 にしてください。`, 'err');
   if (!baked.two && baked.size === 454 && baked.png.bytes > ONE_MAX) return setStatus('sendStatus', `1 枚の絵が ${(baked.png.bytes / 1024).toFixed(0)} KB あり、時計が受け取れない大きさです。「絵の分け方」を 2 枚にしてください。`, 'err');
+  if (baked.two && big > PIECE_HARD) return setStatus('sendStatus', `絵の 1 枚が ${(big / 1024).toFixed(0)} KB あり、時計が受け取れない大きさです (上限 ${PIECE_HARD / 1024} KB)。色数を減らすか、地の模様を変えてください。`, 'err');
   $('send').disabled = true; setStatus('sendStatus', '送っています…');
   // 針の設定は面の名前で運ぶ (β だけの近道)。2 枚のときは 面 1 = 地の絵、面 2 = リムの絵。同じ合言葉 (pid) の対だけを時計が重ねる。
   const pid = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
@@ -949,8 +979,9 @@ $('send').addEventListener('click', async () => {
   };
   try {
     let { r, j } = await post({ device_id: auth.id, slot: 1, layout: { bg: 0, el: [] }, image: baked.png.url, palette: baked.pal, colors: baked.ncol, name, kind: 'photo', activate: true, only: true });
+    if (r.ok && j.ok && baked.out) ({ r, j } = await post({ device_id: auth.id, slot: 3, layout: { bg: 0, el: [] }, image: baked.out.png.url, palette: baked.out.pal, colors: baked.ncol, name: 'out|' + baked.out.q + '|' + pid, kind: 'photo' }));
     if (r.ok && j.ok && baked.two) ({ r, j } = await post({ device_id: auth.id, slot: 2, layout: { bg: 0, el: [] }, image: baked.rim.png.url, palette: baked.rim.pal, colors: baked.ncol, name: 'rim|' + pid, kind: 'photo' }));
-    if (r.ok && j.ok) setStatus('sendStatus', `送りました (${new Date().toLocaleTimeString()}、${baked.two ? '2 枚' : '1 枚'})。時計には 5 分以内に届きます。`, 'ok');
+    if (r.ok && j.ok) setStatus('sendStatus', `送りました (${new Date().toLocaleTimeString()}、${baked.out ? '3 枚' : baked.two ? '2 枚' : '1 枚'})。時計には 5 分以内に届きます。`, 'ok');
     else if (r.status === 401) { setStatus('sendStatus', 'サインインが切れています。サインアウトして、もう一度サインインしてください。', 'err'); }
     else if (r.status === 402) setStatus('sendStatus', `この Device ID の試用期間が終わっています (${j.error || 402})。担当に知らせてください。`, 'err');
     else setStatus('sendStatus', `送れませんでした (${j.error || r.status})。`, 'err');

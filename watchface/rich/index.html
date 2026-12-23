@@ -146,7 +146,7 @@ const IDXS = [['I0', 'なし'], ['I1', '立体のバー'], ['I4', '細いバー'
 const TRKS = [['T0', 'なし'], ['T1', '線'], ['T2', '点']];
 const LUME = '#e6f0da', RED = '#d6362c';
 
-const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S', slot: 's12', subRing: 'line' };
+const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', patO: 'M1', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S', slot: 's12', subRing: 'line' };
 try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; if (!HCOL[state.hc]) state.hc = 'steel'; } catch (e) {}
 const $ = (id) => document.getElementById(id);
 function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
@@ -154,28 +154,27 @@ function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.cl
 // ── 地の模様を描く (base/dials.py と同じ式)。戻り値は size×size の ImageData ──────────────
 function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function gauss(r) { return Math.sqrt(-2 * Math.log(r() + 1e-12)) * Math.cos(2 * Math.PI * r()); }
-function renderDial(pat, base, fume, out, T = 0) {   // T = 二段の地の境目 (半径の割合、0 = 一段)
+function renderDial(pat, base, fume, out, T = 0, patO = 'M1') {   // T = 二段の地の境目 (半径の割合、0 = 一段)
   const SS = 2, n = out * SS, PX = 1 / 160, TAU = Math.PI * 2;
   let L = [-0.55, -0.55, 0.63]; const ln = Math.hypot(...L); L = L.map((v) => v / ln);
   let H = [L[0], L[1], L[2] + 1]; const hn = Math.hypot(...H); H = H.map((v) => v / hn);
-  const relief = pat === 'M3' || pat === 'M4' || pat === 'M5';
+  const isRel = (q) => q === 'M3' || q === 'M4' || q === 'M5', both = T ? [pat, patO] : [pat];   // both = この絵に出てくる模様 (二段なら中央と外の帯)
   const f = new Float32Array(n * n);            // relief: 高さ / それ以外: 明るさの倍率
   const rnd = rng(7);
   let hair = null;
-  if (pat === 'M2') { const z = new Float32Array(1440); for (let i = 0; i < 1440; i++) z[i] = gauss(rnd); hair = new Float32Array(1440); for (let i = 0; i < 1440; i++) hair[i] = (z[(i + 1439) % 1440] + z[i] + z[(i + 1) % 1440]) / 3; }
-  const wl = pat === 'M8' ? new Float32Array(n * n) : null;   // M8: 波線の覆い (0〜1)
+  if (both.includes('M2')) { const z = new Float32Array(1440); for (let i = 0; i < 1440; i++) z[i] = gauss(rnd); hair = new Float32Array(1440); for (let i = 0; i < 1440; i++) hair[i] = (z[(i + 1439) % 1440] + z[i] + z[(i + 1) % 1440]) / 3; }
+  const wl = both.includes('M8') ? new Float32Array(n * n) : null;   // M8: 波線の覆い (0〜1)
   let row = null;   // ヘアライン: 筋のむら (横は行ごと、縦は列ごとに使う)
-  if (pat === 'M6' || pat === 'M7') { const z = new Float32Array(n); for (let j = 0; j < n; j++) z[j] = gauss(rnd); row = new Float32Array(n); for (let j = 0; j < n; j++) row[j] = (z[Math.max(0, j - 1)] + 2 * z[j] + z[Math.min(n - 1, j + 1)]) / 4; }
+  if (both.includes('M6') || both.includes('M7')) { const z = new Float32Array(n); for (let j = 0; j < n; j++) z[j] = gauss(rnd); row = new Float32Array(n); for (let j = 0; j < n; j++) row[j] = (z[Math.max(0, j - 1)] + 2 * z[j] + z[Math.min(n - 1, j + 1)]) / 4; }
   const frac = (v) => v - Math.floor(v), clip01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   for (let j = 0; j < n; j++) {
     const y = (j + 0.5) / n * 2 - 1;
     for (let i = 0; i < n; i++) {
       const x = (i + 0.5) / n * 2 - 1, r = Math.hypot(x, y), th = Math.atan2(y, x);
-      let v;
-      if (T && r > T) v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
-      else if (pat === 'M6') v = 0.964 + 0.07 * row[j] + 0.012 * gauss(rnd) + 0.08 * Math.exp(-Math.pow((y + 0.18 - 0.30 * x) / 0.42, 2)) - 0.05 * (x + y) / 2;
-      else if (pat === 'M7') v = 0.964 + 0.07 * row[i] + 0.012 * gauss(rnd) + 0.08 * Math.exp(-Math.pow((x + 0.18 - 0.30 * y) / 0.42, 2)) - 0.05 * (x + y) / 2;   // 縦: 列ごとの筋
-      else if (pat === 'M8') {                     // 2026-12-21 ユーザー「この模様の地を」: 見本集 (ref/luxury_parts_study.html) のギョーシェ。
+      let v; const pp = T && r > T ? patO : pat;   // この点の模様
+      if (pp === 'M6') v = 0.964 + 0.07 * row[j] + 0.012 * gauss(rnd) + 0.08 * Math.exp(-Math.pow((y + 0.18 - 0.30 * x) / 0.42, 2)) - 0.05 * (x + y) / 2;
+      else if (pp === 'M7') v = 0.964 + 0.07 * row[i] + 0.012 * gauss(rnd) + 0.08 * Math.exp(-Math.pow((x + 0.18 - 0.30 * y) / 0.42, 2)) - 0.05 * (x + y) / 2;   // 縦: 列ごとの筋
+      else if (pp === 'M8') {                     // 2026-12-21 ユーザー「この模様の地を」: 見本集 (ref/luxury_parts_study.html) のギョーシェ。
         // 同心の波線 (間隔 3.1px・振幅 1.7px・1 周 16 山、輪ごとに山の位置が 0.21 rad/px ずれる、線の太さ 0.9px。どれも 454px の絵で)。地は中央の少し上が明るい
         v = 1.10 - 0.26 * Math.min(1, Math.hypot(x, y + 0.10)) + 0.04 * (-(x + y) / 2);   // むらの雑音は入れない (絵が大きくなるため)
         const P = 227, rp = r * P, st = 3.1, j0 = Math.round((rp - 6) / st), hw = 0.45, ps = P * 2 / n;
@@ -183,10 +182,10 @@ function renderDial(pat, base, fume, out, T = 0) {   // T = 二段の地の境�
         for (let q = j0 - 1; q <= j0 + 1; q++) { if (q < 0) continue; const Rj = 6 + q * st; d = Math.min(d, Math.abs(rp - (Rj + 1.7 * Math.sin(16 * th + Rj * 0.21)))); }
         wl[j * n + i] = rp < 4 ? 0 : clip01((hw + ps / 2 - d) / ps);
       }
-      else if (pat === 'M1') v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
-      else if (pat === 'M2') { const c = Math.cos(th + Math.PI * 0.75), c2 = c * c; v = 0.88125 + 0.31 * c2 * c2 + 0.05 * c2 + 0.045 * clip01(r / 0.2) * hair[Math.floor((th + Math.PI) / TAU * 1440) % 1440]; }   // 2026-12-21 ユーザー: リムと同じく左上・右下の光を半分に (平均の明るさは同じ)
-      else if (pat === 'M3') { const nn = 72, tri = Math.abs(2 * frac(th * nn / TAU) - 1); v = (TAU * r / nn / 2) * 0.30 * tri * clip01((r - 0.03) / 0.08); }
-      else if (pat === 'M4') { const p = 9 * PX, a = Math.abs(2 * frac((x + y) / Math.SQRT2 / p) - 1), b = Math.abs(2 * frac((x - y) / Math.SQRT2 / p) - 1); v = (p / 2) * 0.70 * (1 - Math.max(a, b)); }
+      else if (pp === 'M1') v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
+      else if (pp === 'M2') { const c = Math.cos(th + Math.PI * 0.75), c2 = c * c; v = 0.88125 + 0.31 * c2 * c2 + 0.05 * c2 + 0.045 * clip01(r / 0.2) * hair[Math.floor((th + Math.PI) / TAU * 1440) % 1440]; }   // 2026-12-21 ユーザー: リムと同じく左上・右下の光を半分に (平均の明るさは同じ)
+      else if (pp === 'M3') { const nn = 72, tri = Math.abs(2 * frac(th * nn / TAU) - 1); v = (TAU * r / nn / 2) * 0.30 * tri * clip01((r - 0.03) / 0.08); }
+      else if (pp === 'M4') { const p = 9 * PX, a = Math.abs(2 * frac((x + y) / Math.SQRT2 / p) - 1), b = Math.abs(2 * frac((x - y) / Math.SQRT2 / p) - 1); v = (p / 2) * 0.70 * (1 - Math.max(a, b)); }
       else { const p2 = 4.5 * PX, amp = 0.013 * clip01(r / 0.35); v = (p2 / TAU) * 0.42 * Math.cos(TAU * (r + amp * Math.sin(12 * th)) / p2) * clip01((r - 0.03) / 0.10); }
       f[j * n + i] = v;
     }
@@ -202,19 +201,19 @@ function renderDial(pat, base, fume, out, T = 0) {   // T = 二段の地の境�
       const x = (i + 0.5) / n * 2 - 1, r = Math.hypot(x, y);
       if (r > 1) continue;
       let m0, m1, m2;
-      const band = T && r > T;
-      if (relief && !band) {
+      const band = T && r > T, pp = band ? patO : pat, edge = T && Math.abs(r - T) < 2.5 * dx;   // edge = 境目のすぐそば (隣の点が別の模様なので傾きを取らない)
+      if (isRel(pp)) {
         const i0 = i > 0 ? i - 1 : i, i1 = i < n - 1 ? i + 1 : i;
-        const gx = (f[j * n + i1] - f[j * n + i0]) / ((i1 - i0) * dx), gy = (f[j1 * n + i] - f[j0 * n + i]) / ((j1 - j0) * dx);
+        const gx = edge ? 0 : (f[j * n + i1] - f[j * n + i0]) / ((i1 - i0) * dx), gy = edge ? 0 : (f[j1 * n + i] - f[j0 * n + i]) / ((j1 - j0) * dx);
         const inv = 1 / Math.sqrt(gx * gx + gy * gy + 1);
         const d = Math.max(0, (-gx * L[0] - gy * L[1] + L[2]) * inv) / L[2];
         const s = Math.min(1, Math.max(0, (-gx * H[0] - gy * H[1] + H[2]) * inv));
-        const k = 0.40 + 0.60 * d, sp = specK * Math.pow(s, 24), vg = 1.04 - 0.16 * r * r;
+        const k = 0.40 + 0.60 * d, sp = specK * Math.pow(s, 24), vg = (1.04 - 0.16 * r * r) * (band ? 0.9 : 1);
         m0 = (base[0] * k + spec[0] * sp) * vg; m1 = (base[1] * k + spec[1] * sp) * vg; m2 = (base[2] * k + spec[2] * sp) * vg;
       } else {
         const k = f[j * n + i] * (1.03 - 0.14 * r * r) * (band ? 0.9 : 1);
         m0 = base[0] * k; m1 = base[1] * k; m2 = base[2] * k;
-        if (wl && !band) { const a = wl[j * n + i] * (lum > 0.55 ? -0.16 : 0.17), t = a > 0 ? 255 * (1.03 - 0.14 * r * r) : 0, aa = Math.abs(a);   // 暗い地は白い線、明るい地は暗い線
+        if (wl && pp === 'M8') { const a = wl[j * n + i] * (lum > 0.55 ? -0.16 : 0.17), t = a > 0 ? 255 * (1.03 - 0.14 * r * r) : 0, aa = Math.abs(a);   // 暗い地は白い線、明るい地は暗い線
           m0 += (t - m0) * aa; m1 += (t - m1) * aa; m2 += (t - m2) * aa; }
       }
       if (fume) { const g = fumeAt(r); m0 *= g; m1 *= g; m2 *= g; }
@@ -324,7 +323,7 @@ async function bake() {
   const ctx = cv.getContext('2d', { willReadFrequently: true });
   const ri = state.rim === 'R0' ? 227 : await rimInner(state.rim);       // 地の見える半径 (454px で)
   curRi = ri;
-  ctx.putImageData(renderDial(state.pat, base, state.fin === 'F', size, state.tier === 'two' ? ri * 0.70 / 227 : 0), 0, 0);
+  ctx.putImageData(renderDial(state.pat, base, state.fin === 'F', size, state.tier === 'two' ? ri * 0.70 / 227 : 0, state.patO), 0, 0);
   await decor(ctx, size, ri);
   if (state.rim !== 'R0') {
     const im = await rimImage(state.rim), fw = im.width / 4, mi = METALS.findIndex((m) => m[0] === state.metal);
@@ -605,8 +604,15 @@ function winBox(item, h, R) {                       // 日付窓・曜日窓の�
   if (item === 'day') { const [dx, dy] = DIR[h]; return { x: dx * 0.55 * R, y: dy * 0.58 * R, w: 0.34 * R, h: 0.13 * R }; }
   const [dx, dy] = DIR[h]; return { x: dx * 0.60 * R, y: dy * 0.60 * R, w: 0.22 * R, h: 0.15 * R };
 }
-// パワーリザーブの軸 (扇はどちらも上に開く): 12 時 (0, -0.20R) (2026-12-22 ユーザー「8 px 上げる」、それまで -0.16R)、6 時 (0, 0.58R)。時計の RfParts と同じ数字
-const prPivot = (h, R) => [0, (h === 6 ? 0.58 : -0.20) * R];
+// パワーリザーブの軸 (扇はどちらも上に開く): 12 時 (0, -0.216R)、6 時 (0, 0.596R)。12 時は 2026-12-22 に 8 px 上げて -0.16R → -0.20R。時計の RfParts と同じ数字
+// 扇の針の根元 (2026-12-23 ユーザー「針の根元は扇の中に」「根元の中心に時計の針の中心と同じ丸い軸」、形は B 案 = 扇を下へのばす):
+//   扇の下の頂点を軸より 0.06R 下げる。軸は文字盤の中心の軸を 0.7 倍にした形 (縁 = 目盛の金属、芯 = 針の色)。時計の RfParts.fanHub と同じ数字
+const FAN = { d: 0.06 };
+function fanHub(ctx, px, py, R, col, dk, lt) {
+  const dot = (dx, dy, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(px + dx * R, py + dy * R, r * R, 0, 7); ctx.fill(); };
+  dot(0.003, 0.0035, 0.031, tone(dk, lt, 0.02)); dot(-0.003, -0.0035, 0.031, tone(dk, lt, 1.15)); dot(0, 0, 0.029, tone(dk, lt, 0.55)); dot(0, 0, 0.017, col); dot(0, 0, 0.006, tone(dk, lt, 0.12));
+}
+const prPivot = (h, R) => [0, (h === 6 ? 0.596 : -0.216) * R];   // 2026-12-24 ユーザー「上と下両方とも 3px リム側へ」: 0.58 → 0.596、-0.20 → -0.216 (R=190 で 3 px)
 const D2 = Math.PI / 180, pol = (cx, cy, r, deg) => [cx + Math.sin(deg * D2) * r, cy - Math.cos(deg * D2) * r];
 
 function partsStatic(ctx, R, dk, lt) {
@@ -631,7 +637,7 @@ function partsStatic(ctx, R, dk, lt) {
       ctx.restore(); ctx.save();
       // 扇の地 (2026-12-21 ユーザーの見本どおり): 地の色を暗くした無地で地の模様を隠す。目盛より両側に 3° 広い。上がわずかに明るい
       const fg = ctx.createLinearGradient(0, py - r, 0, py); fg.addColorStop(0, mix(baseHex, '#000000', 0.30)); fg.addColorStop(1, mix(baseHex, '#000000', 0.42));
-      ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(px, py); ctx.arc(px, py, r, (-58 - 90) * D2, (58 - 90) * D2); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = fg; ctx.beginPath(); ctx.moveTo(px, py + FAN.d * R); ctx.arc(px, py, r, (-58 - 90) * D2, (58 - 90) * D2); ctx.closePath(); ctx.fill();   // 下の頂点は軸より FAN.d 下 (針の根元と軸が扇の中に入る)
       ctx.strokeStyle = mix(lt, dk, 0.15); ctx.lineWidth = 1.1 * u; arcD(px, py, r * 0.91, -55, 55); ctx.stroke();
       const baro = item === 'prP', nT = baro ? BARO.n : 10, mj = baro ? 2 : 5;
       for (let i = 0; i <= nT; i++) tick(px, py, -55 + 110 / nT * i, i % mj ? r * 0.80 : r * (baro ? 0.75 : 0.72), r * 0.91, (i % mj ? 1.1 : 1.6) * u, mix(lt, dk, 0.15));
@@ -730,11 +736,11 @@ function partsLive(ctx, R, now) {
       const [px, py] = prPivot(h, R), a = -55 + 110 * baroF(SAMPLE.p), [gx, gy] = pol(px, py, 0.30 * R, -55 + 110 * baroF(SAMPLE.p3));
       ctx.strokeStyle = BARO.gold; ctx.lineWidth = 1.5 * u; ctx.lineCap = 'butt'; ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(gx, gy); ctx.stroke();
       ctx.fillStyle = '#f6f6f6'; ctx.beginPath(); for (const [d, g] of [[0.31, a], [0.018, a - 90], [0.018, a + 90]]) ctx.lineTo(...pol(px, py, d * R, g)); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.arc(px, py, 0.025 * R, 0, 7); ctx.fill();
+      fanHub(ctx, px, py, R, '#f6f6f6', dk, lt);
     } else if (PRK[item]) {
       const [px, py] = prPivot(h, R), a = -55 + 110 * SAMPLE[PRK[item][3]], [tx, ty] = pol(px, py, 0.31 * R, a), [lx, ly] = pol(px, py, 0.018 * R, a - 90), [rx, ry] = pol(px, py, 0.018 * R, a + 90);
       ctx.fillStyle = mix(lt, '#e9c77d', 0.5); ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(lx, ly); ctx.lineTo(rx, ry); ctx.closePath(); ctx.fill();
-      ctx.beginPath(); ctx.arc(px, py, 0.025 * R, 0, 7); ctx.fill();
+      fanHub(ctx, px, py, R, mix(lt, '#e9c77d', 0.5), dk, lt);
     } else if (item === 'moon') {
       const A = MOON.A * R, y = MOON.y0 * R, ph = (moonAge(now) / 29.530588 - 0.5) * Math.PI;
       const mx = Math.sin(ph) * MOON.rho * A, my = y - Math.cos(ph) * MOON.rho * A;
@@ -835,14 +841,14 @@ const TABS = [
 ];
 const HCOLS = Object.entries(HCOL).map(([k, v]) => [k, v[0]]);
 const PANES = {
-  dial: [['pat', '地の模様', PATTERNS], ['col', '地の色', COLORS, true], ['fin', '地の仕上げ', FINS], ['tier', '地の段', TIERS]],
+  dial: [['pat', '地の模様', PATTERNS], ['col', '地の色', COLORS, true], ['fin', '地の仕上げ', FINS], ['tier', '地の段', TIERS], ['patO', '外の帯の模様', PATTERNS]],
   idx: [['idx', 'インデックス', IDXS], ['ic', '目盛と銘の色', [['same', '針と同じ']].concat(HCOLS)], ['trk', '分目盛', TRKS], 'mei', ['meiSz', '銘の大きさ', MEISZ]],
   rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS]],
   hand: [['hand', '針', HANDS], ['hc', '針の色', HCOLS], ['sec', '秒針', SECS]],
   parts: [['subRing', 'インダイヤルの縁 (全部に共通)', SUBRINGS]].concat(SLOTS.map(([k, l, , list]) => [k, l + 'の部品', list]), [['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])], 'presets']),   // 選んだ場所の選択肢を見本のすぐ下に
   more: [['size', '絵の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
 };
-const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'subRing', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
+const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'patO', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'subRing', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
 const save = () => { try { localStorage.setItem('faceRich.state', JSON.stringify(state)); } catch (e) {} };
 function setKey(key, v) { state[key] = v; save(); paint(PIC_KEYS.includes(key) || (key === 'hc' && state.ic === 'same')); }
 function buildUI() {
@@ -906,6 +912,8 @@ async function paint(pic) {
   if ($('meiNote')) $('meiNote').hidden = !(state.mei && meiY() === null);
   const tzRow = document.querySelector('.chips[data-key="tz"]');   // 都市の行はセカンドタイムを置いた時だけ
   if (tzRow) { tzRow.parentElement.hidden = ![state.s12, state.s3, state.s6, state.s9].includes('sTz'); const q = tzQ(), hm = Math.abs(q) * 15; tzRow.parentElement.querySelector('b').textContent = `セカンドタイムの都市 (今は UTC${q < 0 ? '−' : '+'}${Math.floor(hm / 60)}:${String(hm % 60).padStart(2, '0')}。夏時間が切り替わったら送り直してください)`; }
+  const poRow = document.querySelector('.chips[data-key="patO"]');   // 外の帯の模様は二段の時だけ出す。その時「地の模様」は中央の円の模様
+  if (poRow) { poRow.parentElement.hidden = state.tier !== 'two'; document.querySelector('.chips[data-key="pat"]').parentElement.querySelector('b').textContent = state.tier === 'two' ? '地の模様 (中央の円)' : '地の模様'; }
   const srRow = document.querySelector('.chips[data-key="subRing"]');   // 縁の行はインダイヤルを置いた時だけ
   if (srRow) srRow.parentElement.hidden = !slotsUsed().some(([, v]) => SUBS.some(([k]) => k === v));
   if (!pic) return;

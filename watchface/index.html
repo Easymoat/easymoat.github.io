@@ -72,6 +72,10 @@
   .tier .num { font: 600 14px var(--sans); color: var(--accent); }
   .tier .name { font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
   .tier .what { font-size: 13px; color: var(--ink-3); }
+  /* 知らないと困る一言は吹き出しの外にも出す (画面見直し 1-8、2026-12-23 ユーザー決定の 5 つ)。場所が無い時に行を増やして文字盤を下げない */
+  .tier .what.keynote::before { content: "·"; margin-right: 10px; color: var(--ink-3); }
+  #insp .fnote { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; }   /* Align の行の残りに入る。入りきらない幅では出さない (JS) */
+  @media (hover: none) { .shiftnote { display: none; } }   /* 指には Shift が無い */
   main { display: grid; grid-template-columns: 244px minmax(0, 1fr) 256px;   /* 左は 200 → 244 (2026-12-22): Markets と Sports が左へ来た。札 Next economic event (部品名は 1 行の決まり) と見出しの 0/2 stocks が収まる幅 */ gap: 0; min-height: calc(100vh - 52px); }
   /* 幅 1100 未満: 左 244 だと文字盤 (520 + 余白) が右の列に重なる (1024 で 12px)。左を 216 にして、収まらない札の名前だけ 2 行にする */
   @media (max-width: 1099px) { main { grid-template-columns: 216px minmax(0, 1fr) 256px; } aside.left .parts { grid-template-columns: minmax(0, 1fr); } aside.left .part .nm { white-space: normal; } }
@@ -515,7 +519,7 @@
     body.quick .imgbox .ctl:has(#rotl), body.quick .imgbox .grp:has(#imgbg), body.quick #imgbgrow,
     body.quick .imgbox .lblnote, body.quick .imgbox .tier .what { display: none !important; }
     /* Selected part は大きさ・色・銘柄 / チーム / 選手・文字だけ (qk の印は renderInspector が付ける) */
-    body.quick #insp .field:not(.qk), body.quick #insp .brk { display: none !important; }
+    body.quick #insp .field:not(.qk), body.quick #insp .brk, body.quick #insp .fnote { display: none !important; }   /* Align は Quick に無いので、その一言も出さない */
     /* PC の「選ぶ部品で枠が縮まない」高さ固定 (lockInspHeight) は、文字盤が上にある Quick では要らず、
        隠した項目ぶんの空白が文字盤の下に残った (2026-10-06 ユーザー報告) */
     body.quick #insp { min-height: 0 !important; }
@@ -641,7 +645,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 15:09</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 17:17</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
@@ -713,7 +717,7 @@
       <div class="grp" id="fixednote" hidden style="flex-basis:100%"><div class="ctl"><span class="muted" id="fixednotetxt"></span></div></div>
     </div>
     <div class="dialbar top dialsec">
-      <div class="grp"><div class="tier"><span class="num">2</span><span class="name">Dial</span><span class="what">Move the parts and the picture here</span></div>
+      <div class="grp"><div class="tier"><span class="num">2</span><span class="name">Dial</span><span class="what">Move the parts and the picture here</span><span class="what keynote">Undo does not restore the picture</span><span class="what keynote">Hide parts / Hide image: this view only</span></div>
         <div class="ctl"><button class="btn" id="undo" disabled title="Undo the last change to the dial (⌘Z / Ctrl+Z). Parts, colors, sizes and the background — not the image.">Undo</button><button class="btn" id="redo" disabled title="Put back what Undo took away (⇧⌘Z / Ctrl+Y)">Redo</button><button class="btn danger" id="reset" title="Empty the dial: every part, the background and the text / icon sizes go back to the start. Units and the grid stay. Undo puts it back.">Clear dial</button><span class="vsep"></span><button class="btn" id="imgparts" title="Hide the parts on the dial while you frame the picture. Only this view — nothing is saved.">Hide parts</button><button class="btn" id="imghide" title="Hide the picture on the dial. Only this view — nothing is saved.">Hide image</button><span class="vsep"></span><span class="sub"><span class="muted">Grid</span><select id="grid" title="Also the step for the - / + buttons. Pick a fine grid to place thin double lines close together."><option value="5">200 × 200 (5)</option><option value="10">100 × 100 (10)</option><option value="25">40 × 40 (25)</option><option value="50" selected>20 × 20 (50)</option><option value="100">10 × 10 (100)</option></select><label><input type="checkbox" id="showgrid" checked> show</label><span class="cb units" id="gridcol" title="Grid color. Bright is easier to see on a black or dark dial."></span></span><span class="sub"><span class="muted">Background</span><input type="color" id="bgpick" title="Pick any background color (sent to the watch as bg)" value="#000000"><span class="swatches" id="bgsw" title="Recently used colors"></span></span><span class="sub"><span class="muted">Selected</span><span class="cb units" id="selcol" title="Color of the dashed frame around the part you picked. Bright is easier to see on a dark dial; Dim keeps it out of the way while you judge the design."></span></span><span class="sub" id="shelfsaverow" style="align-items:center;gap:10px"><input type="text" id="shelfname" placeholder="Name (optional)" style="width:150px"><button class="btn primary" id="shelfsave">Save to collection</button><span class="muted" id="shelfcount" title="How many dials are saved. Click to go down to Collection."></span></span></div>
         <div class="status" id="facestatus"></div>
         <div class="qonly" id="qsend"><div class="status" id="qstat"></div><div class="qsendrow" id="qsendrow" hidden><button class="btn primary" id="qtowatch">To watch</button><span class="muted" id="qsendwhat"></span></div></div>
@@ -745,8 +749,8 @@
           <div class="imgstage master" id="imgstage"><canvas id="imgCanvas" width="320" height="320"></canvas><canvas id="imgQ" width="320" height="320"></canvas></div>
           <div class="ctl" id="imgsizerow">Size <span class="muted" id="imgsizewho"></span> <input id="imgsize" type="range" min="30" max="100" step="1" value="100"><span class="muted" id="imgsizev">100%</span></div>
           <div class="ctl">Zoom <input id="imgzoom" type="range" min="1" max="3" step="0.01" value="1"></div>
-          <div class="ctl" title="Only the cut-out changes — the stored photo is never touched."><span class="tone">Brightness <input id="imgbr" type="range" min="20" max="180" step="1" value="100"><span class="muted" id="imgbrv">100%</span></span> <span class="tone">Saturation <input id="imgsa" type="range" min="0" max="200" step="1" value="100"><span class="muted" id="imgsav">100%</span></span><button class="btn" id="imgtone" title="Brightness and saturation back to 100 %">Reset tone</button></div>
-          <div class="ctl" id="imgdragrow" title="What dragging the empty part of the dial does. Dragging a part always moves that part.">Dragging the dial moves <span class="cb" id="imgdrag"><button type="button" data-m="image" class="on">Picture</button><button type="button" data-m="frame">Frame</button></span><span class="vsep"></span><span class="muted">Nudge</span><span class="cb units dpad" id="imgnudge" title="Move it one step at a time. Hold Shift for a bigger step."><button type="button" data-d="up">&#8593;</button><button type="button" data-d="left">&#8592;</button><button type="button" data-d="down">&#8595;</button><button type="button" data-d="right">&#8594;</button></span></div>
+          <div class="ctl" title="Only the cut-out changes — the stored photo is never touched."><span class="tone">Brightness <input id="imgbr" type="range" min="20" max="180" step="1" value="100"><span class="muted" id="imgbrv">100%</span></span> <span class="tone">Saturation <input id="imgsa" type="range" min="0" max="200" step="1" value="100"><span class="muted" id="imgsav">100%</span></span><button class="btn" id="imgtone" title="Brightness and saturation back to 100 %">Reset tone</button><span class="muted keynote">The stored photo does not change</span></div>
+          <div class="ctl" id="imgdragrow" title="What dragging the empty part of the dial does. Dragging a part always moves that part.">Dragging the dial moves <span class="cb" id="imgdrag"><button type="button" data-m="image" class="on">Picture</button><button type="button" data-m="frame">Frame</button></span><span class="vsep"></span><span class="muted">Nudge</span><span class="cb units dpad" id="imgnudge" title="Move it one step at a time. Hold Shift for a bigger step."><button type="button" data-d="up">&#8593;</button><button type="button" data-d="left">&#8592;</button><button type="button" data-d="down">&#8595;</button><button type="button" data-d="right">&#8594;</button></span><span class="muted keynote shiftnote">Shift+click: bigger step</span></div>
           <div class="ctl"><button class="btn" id="imgreset" title="Put the frame back to the middle at 100 % (the picture stays)">Reset frame</button><button class="btn danger" id="imgclear" title="Take the picture (or the color) out of this editor and start over. Nothing is deleted from the server or from the collection.">Reset image</button></div>
           <details class="box camdet" id="camgrp"><summary class="lbl" style="cursor:pointer">Camera</summary>
             <div class="ctl"><button class="btn toggle" id="camon">Camera: OFF</button><span class="status" id="camnote" style="flex:1 1 auto"></span></div>
@@ -975,7 +979,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=edd542a5';
+  const src = (l) => 'lang/' + l + '.js?v=07d076ff';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3989,6 +3993,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // 選ぶ部品で行数が変わっても枠が縮まないように、これまでで一番高い形に合わせておく。
   // (縮むと下の文字盤プレビューが上下に動いて編集しづらい)
   let INSP_MIN = 0;
+  // Align の横の一言: 行の残りに入りきらない幅では出さない (切れた字を見せない・行も増やさない)。訳に置き換わった後の幅で見るので次の描画で測る
+  function fitAlignNote() { requestAnimationFrame(() => { const n = $('falignnote'); if (n) n.style.visibility = n.scrollWidth > n.clientWidth + 1 ? 'hidden' : ''; }); }
+  window.addEventListener('resize', fitAlignNote);
   function lockInspHeight() {
     const el = $('insp'); if (!el) return;
     const h = Math.ceil(el.getBoundingClientRect().height);
@@ -4131,7 +4138,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         <div class="field"><span>Color</span><span class="swatches simple"><input type="color" class="pick" id="fpick" value="${colOf(e[5])}" title="Pick any color — recent ones stay next to it">${
           (same(5) && e[5] >= 0 && e[5] < PC_BASE ? [e[5]] : []).concat(shownColors(e[5]).reverse()).map((i) => `<button class="sw ${same(5) && i === e[5] ? 'on' : ''}" data-c="${i}" title="${colOf(i).toUpperCase()}" style="background:${colOf(i)}"></button>`).join('')
         }</span></div>
-        <div class="field" title="Line the selected parts up on the one you clicked last (the highlighted row in the list). Rim and hands cannot move, so picking one of them lines everything up on the middle of the dial. With one part selected, the buttons put it on the middle of the dial instead."><span>Align</span><span class="cb units" id="falign"><button type="button" data-v="x" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center X' : 'Same X'} &#8597;</button><button type="button" data-v="y" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center Y' : 'Same Y'} &#8596;</button></span></div>
+        <div class="field" title="Line the selected parts up on the one you clicked last (the highlighted row in the list). Rim and hands cannot move, so picking one of them lines everything up on the middle of the dial. With one part selected, the buttons put it on the middle of the dial instead."><span>Align</span><span class="cb units" id="falign"><button type="button" data-v="x" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center X' : 'Same X'} &#8597;</button><button type="button" data-v="y" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center Y' : 'Same Y'} &#8596;</button></span></div>${oneFree ? '' : '<span class="muted fnote" id="falignnote">on the part you clicked last</span>'}
         <div class="field"><button class="btn" id="tofront" title="Draw this part over the others (last in the list)">Front</button><span class="cb units" id="zstep"><button type="button" data-z="1" title="One step toward the front">&#9650;</button><button type="button" data-z="-1" title="One step toward the back">&#9660;</button></span><button class="btn" id="toback" title="Draw this part under the others (first in the list)">Back</button><button class="btn" id="dup">Duplicate</button><span class="muted">Flip</span><span class="cb units dpad" id="flipdir" title="Mirror the selected shapes onto the next side: the copy lands beside what you picked, so Duplicate then Flip makes a symmetric pair. Diagonals swap direction and arcs mirror.">${
           ['up', 'left', 'down', 'right'].map((d, i) => `<button type="button" data-f="${d}" ${shapeSel ? '' : 'disabled'}>${['&#8593;', '&#8592;', '&#8595;', '&#8594;'][i]}</button>`).join('')
         }</span><button class="btn danger" id="del">Remove</button></div>
@@ -4367,7 +4374,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     COLOR_NOTE = '';
     if (none) {
       box.querySelectorAll('input, button').forEach((b) => { b.disabled = true; });
-      bindMeters(); bindAlign(); bindPickers(); lockInspHeight(); return;
+      bindMeters(); bindAlign(); fitAlignNote(); bindPickers(); lockInspHeight(); return;
     }
     const each = (fn) => { all.forEach(fn); commit(); };
     // 重なり順 = el の並び。選んだ部品を先頭 (奥) / 末尾 (手前) へ動かす。
@@ -4454,7 +4461,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     box.querySelectorAll('.sw[data-c]').forEach((b) => b.addEventListener('click', () => each((x) => { x[5] = +b.dataset.c; })));
     const fp = $('fpick');
     if (fp) fp.addEventListener('change', (ev) => { const i = pickColor(ev.target, ev.target.value); if (i >= 0) each((x) => { x[5] = i; }); else renderInspector(); });
-    bindMeters(); bindAlign(); bindPickers();
+    bindMeters(); bindAlign(); fitAlignNote(); bindPickers();
     box.querySelectorAll('#flevel button').forEach((b) => b.addEventListener('click', () => each((x) => { x[6] = (x[6] & ~F_LEVEL) | (+b.dataset.v); })));
     box.querySelectorAll('#fbold button').forEach((b) => b.addEventListener('click', () => each((x) => { boldGrow(x); x[11] = +b.dataset.v; })));
     box.querySelectorAll('#flevcol input').forEach((pk) => pk.addEventListener('change', () => {

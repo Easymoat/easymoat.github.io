@@ -17,6 +17,8 @@
     --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
     --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     --watch: "Roboto", "Helvetica Neue", Arial, sans-serif;
+    /* 形の決まり (2026-12-23 ユーザー決定、画面見直し 1-4)。角は 2 種類: 操作するもの (ボタン・入力欄・札・一覧の行) 5px / パネル・小窓・置き場 8px (丸い物は 50%、文字盤の上の印は 3px)。
+       線は押せるものが 2px、入力欄 (text / number / textarea) と区切り・パネルが 1px。1 つ選ぶボタンの組は別々のボタン 1 種類 (.cb.units / .seg)。 */
     /* 字の決まり (2026-12-23 ユーザー決定、画面見直し 1-5 案 A)。
        大きさは 5 段階だけ: 12 = 見出しの札・数・品の添え書き / 13 = 選ぶボタン・注記・状態文 / 14 = 本文・ボタン・一覧 / 16 = 節の題・吹き出し・携帯で指で押す物 / 20 = 画面の題。
        (文字盤の中と、札の絵・矢印などの記号は別。) 日本語と中国語の説明文は 14 以上 (この style の最後)。
@@ -106,7 +108,7 @@
   /* 左右の項目は畳める。開くたびに全部閉じた形から始め、見出しを押すと開く。左右それぞれ 1 つだけ開き、別の項目を開くと前の項目は閉じる
      (2026-12-22 ユーザー指示: 全部開いて縦に長く、スクロールして文字盤へ戻るのをやめる)。見出しは押せると分かる大きさの行にする。*/
   .group.fold > .lbl { cursor: pointer; user-select: none; display: flex; align-items: center; gap: 6px;
-                       padding: 6px 10px; margin: 0 -10px; border-radius: 6px; color: var(--ink-2); }
+                       padding: 6px 10px; margin: 0 -10px; border-radius: 5px; color: var(--ink-2); }
   .group.fold > .lbl:hover { background: var(--panel-2); color: var(--ink); }
   .group.fold:not(.shut) > .lbl { color: var(--ink); }
   .group.fold > .lbl::before { content: "▾"; font-size: 12px; color: var(--ink-3); width: 9px; }
@@ -119,7 +121,7 @@
   .group.fold > .lbl .eye { margin-left: auto; font-size: 13px; color: var(--ok); cursor: pointer; padding: 0 2px; }
   .group.fold > .lbl .eye.off { color: var(--ink-3); }
   .group.fold > .lbl .eye:hover { color: var(--ink); }
-  .part { display: flex; align-items: center; gap: 10px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel-2); cursor: grab; user-select: none; touch-action: pan-y; }
+  .part { display: flex; align-items: center; gap: 10px; padding: 6px 9px; border: 2px solid var(--line); border-radius: 5px; background: var(--panel-2); cursor: grab; user-select: none; touch-action: pan-y; }
   .part:hover { border-color: var(--line-2); }
   .part:active { cursor: grabbing; }
   .part .ico { width: 34px; display: flex; justify-content: center; color: var(--ink-2); }
@@ -157,6 +159,7 @@
   .stagebar select { height: 28px; }
   .devrow, .devrow .grp, .devrow .ctl { min-width: 0; max-width: 100%; box-sizing: border-box; } #dev { max-width: 100%; }   /* 幅 1200 以下で左が切れていた (2026-12-18) */
   select, input[type=text], input[type=number] { background: var(--panel-2); border: 2px solid var(--line-2); border-radius: 5px; padding: 4px 8px; color: var(--ink); }
+  input[type=text], input[type=number] { border-width: 1px; padding: 5px 9px; }   /* 入力欄は線 1px (押せるものは 2px)。余白を 1px 足して大きさは前のまま (画面見直し 1-4、2026-12-23) */
   select:focus, input:focus, textarea:focus, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   /* The dial is laid out at device px (454/390/…) but shown larger: #stage is scaled with a CSS
      transform and .stage-outer reserves the scaled size. Pointer maths use the on-screen rect, so the
@@ -202,12 +205,12 @@
   .dialrow { display: flex; align-items: stretch; gap: 28px; }   /* 騨置き場は文字盤と同じ高さで横に置いたまま。狭い時は幅だけ縮む (2026-09-28 ユーザー指示) */
   /* 騨置き場: 文字盤と同じ高さ。幅は上下の操作列からはみ出さない程度にとどめる。 */
   .tray { width: 336px; flex: 0 1 auto; min-width: 120px; display: flex;   /* 横に置いたまま幅だけ縮む。はみ出た部品は .traylist の overflow で隠れる (2026-09-28 ユーザー指示: 描き直さない) */ flex-direction: column; gap: 8px; padding: 10px;
-          border: 2px dashed var(--line-2); border-radius: 12px; background: var(--panel-2); box-sizing: border-box; }
+          border: 2px dashed var(--line-2); border-radius: 8px; background: var(--panel-2); box-sizing: border-box; }
   .tray.over { border-color: var(--accent); background: rgba(242, 180, 65, .08); }
   .trayhd { display: flex; align-items: center; gap: 8px; }
   .traylist { position: relative; overflow: hidden; flex: 1 1 auto; border-radius: 8px; }
   .trayitem { position: absolute; display: flex; align-items: center; justify-content: center;
-              padding: 2px; border-radius: 4px; cursor: grab; white-space: nowrap; }
+              padding: 2px; border-radius: 3px; cursor: grab; white-space: nowrap; }
   .trayitem:hover { outline: 1px dashed var(--line-2); outline-offset: 2px; }
   .trayitem:active { cursor: grabbing; }
   .trayitem:hover { border-color: var(--line-2); }
@@ -293,10 +296,10 @@
   .mts { display: flex; gap: 10px; flex-wrap: wrap; }
   .mts .mt { display: flex; align-items: center; gap: 4px; font: 12px var(--sans); color: var(--ink-3); }
   .mts .mt.off select, .mts .mt.off .pick { opacity: .35; }
-  .mts .mvb { min-width: 34px; height: 22px; padding: 0 5px; border: 1px solid var(--line); border-radius: 5px;
-              background: var(--bg-2); color: var(--ink-3); font: 12px var(--sans); cursor: pointer; }
+  .mts .mvb { min-width: 34px; height: 22px; padding: 0 4px; border: 2px solid var(--line); border-radius: 5px;
+              background: var(--panel-2); color: var(--ink-3); font: 12px var(--sans); cursor: pointer; }
   .mts .mvb.on { background: var(--sel); border-color: var(--sel); color: var(--sel-ink); }
-  .mts .mdb { width: 24px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 5px;
+  .mts .mdb { width: 24px; height: 22px; padding: 0; border: 2px solid var(--line); border-radius: 5px;
               background: var(--panel-2); color: var(--ink-2); font-size: 14px; line-height: 1; cursor: pointer; }
   .mts .mt.off .mdb { opacity: .35; }
   .mts select { height: 26px; font-size: 13px; }
@@ -323,7 +326,7 @@
   #stage.overdrop { outline: 2px dashed var(--accent); outline-offset: -4px; }
   #stage .marquee { position: absolute; pointer-events: none; border: 2px dashed var(--accent); background: rgba(242, 180, 65, .10); border-radius: 3px; }
   #stage.noimg .stageimg { display: none; }
-  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
+  .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
   .box[hidden] { display: none; }   /* display:flex が hidden 属性に勝ち、共有の箱が共有リンク無しでも空のまま出ていた (2026-10-06) */
   details.box > summary { list-style: none; }
   details.camdet { margin-top: 12px; padding: 12px 16px; gap: 10px; }
@@ -333,7 +336,7 @@
   textarea { width: 100%; min-height: 96px; background: var(--ground); border: 1px solid var(--line); border-radius: 5px; padding: 8px; font: 13px/1.5 var(--mono); color: var(--ink); resize: vertical; }
   .row { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; }
   .row[hidden], .opt[hidden], .grp[hidden] { display: none; }
-  .btn { background: var(--panel-2); border: 2px solid var(--ink-3); border-radius: 6px; padding: 6px 14px; cursor: pointer;
+  .btn { background: var(--panel-2); border: 2px solid var(--ink-3); border-radius: 5px; padding: 6px 14px; cursor: pointer;
          color: var(--ink); font: 500 14px var(--sans); line-height: 1.2; }
   .btn:hover { background: var(--line); border-color: var(--ink-2); }
   .btn:active { background: var(--line-2); }
@@ -391,7 +394,7 @@
   #insp .seg button, #insp .cb.units:not(.dpad):not(.step):not(.hrstep) button { padding: 3px 7px; }
   .swatches { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .swatches.off { opacity: .35; pointer-events: none; }   /* 全周でない円は塗れない */
-  #bgpick, #imgfill, .swatches .pick { width: 34px; height: 26px; padding: 0 2px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--panel-2); cursor: pointer; }
+  #bgpick, #imgfill, .swatches .pick { width: 34px; height: 26px; padding: 0 2px; border: 2px solid var(--line-2); border-radius: 5px; background: var(--panel-2); cursor: pointer; }
   #bgpick { margin-right: 6px; }
   .swatches.simple .pick { margin: 0 4px 0 0; }
   .swatches .pick { margin-left: 6px; }
@@ -399,7 +402,7 @@
   .stp { display: inline-flex; align-items: center; gap: 6px; }
   .stp .sml { font: 600 12px var(--sans); color: var(--ink-3); width: 30px; text-align: center; margin-right: 2px; }
   .pxs input, .stp input { width: 42px; height: 28px; padding: 0 2px; font: 14px var(--mono); text-align: center; -moz-appearance: textfield;
-               background: var(--panel-2); border: 2px solid var(--line-2); border-radius: 5px; color: var(--ink); }
+               background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 5px; color: var(--ink); }
   .pxs input::-webkit-outer-spin-button, .pxs input::-webkit-inner-spin-button, .stp input::-webkit-outer-spin-button, .stp input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   .pxs .step, .stp .step { width: 28px; height: 28px; padding: 0; line-height: 1; font: 600 16px var(--sans); border-radius: 5px; background: var(--panel-2); border: 2px solid var(--ink-3); color: var(--ink); cursor: pointer; }
   .pxs .step:hover, .stp .step:hover { background: var(--line); } .pxs .step:active, .stp .step:active { background: var(--line-2); }
@@ -483,7 +486,7 @@
   #qpanel .qhd { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
   #qpanel .cb.units button { height: 40px; padding: 0 14px; font-size: 16px; }
   .qpad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 56px); gap: 6px; margin: 4px 0 6px; }
-  .qpad button { font-size: 26px; border: 2px solid var(--line-2); border-radius: 10px; background: var(--panel-2); color: var(--ink); }
+  .qpad button { font-size: 26px; border: 2px solid var(--line-2); border-radius: 5px; background: var(--panel-2); color: var(--ink); }
   .qpad button:active { background: var(--line-2); }
   .qpad [data-d="up"] { grid-area: 1 / 2; } .qpad [data-d="left"] { grid-area: 2 / 1; } .qpad [data-d="right"] { grid-area: 2 / 3; } .qpad [data-d="down"] { grid-area: 3 / 2; }
   #qparts { display: flex; flex-direction: column; gap: 6px; }
@@ -491,7 +494,7 @@
   .qfold { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 0 10px 0 0; background: none; border: 0; color: var(--ink); cursor: pointer; }
   .qfold .arr { display: inline-block; width: 1em; font-size: 16px; transition: transform .15s; }
   .qfold[aria-expanded="false"] .arr { transform: rotate(-90deg); }
-  #qparts label { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 16px; }
+  #qparts label { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 9px; border: 2px solid var(--line); border-radius: 5px; font-size: 16px; }
   #qparts label.sel { border-color: var(--sel); background: var(--panel-2); }
   #qparts input { width: 22px; height: 22px; flex: 0 0 auto; }
   #qparts .nm { flex: 1 1 auto; }
@@ -577,7 +580,7 @@
   .pcnt { font-family: var(--mono); font-size: 12px; color: var(--ink-3); text-transform: none; letter-spacing: 0; white-space: nowrap; }
   .pcnt.full { color: var(--accent); font-weight: 700; }
   /* 確認と入力の小窓 (ブラウザ素の confirm / prompt の代わり、2026-12-23 画面見直し 1-11 案 B)。1 種類だけ */
-  #askbox { background: var(--panel); color: var(--ink); border: 1px solid var(--line-2); border-radius: 10px; padding: 20px 22px 16px; box-sizing: border-box;
+  #askbox { background: var(--panel); color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px; padding: 20px 22px 16px; box-sizing: border-box;
             width: min(480px, calc(100vw - 32px)); max-height: calc(100vh - 32px); overflow: auto; box-shadow: 0 18px 60px rgba(0, 0, 0, .6); font: 14px/1.55 var(--sans); }
   #askbox::backdrop { background: rgba(5, 7, 10, .62); }
   #askbox p { margin: 0 0 12px; white-space: pre-line; overflow-wrap: anywhere; }
@@ -586,20 +589,20 @@
   #askbox input, #askbox textarea { width: 100%; box-sizing: border-box; min-height: 0; height: auto; padding: 7px 9px; background: var(--ground); border: 1px solid var(--line-2); border-radius: 5px; color: var(--ink); font: 14px/1.4 var(--sans); resize: vertical; }
   #askbox .asktitle { font-weight: 600; font-size: 16px; }
   #askbox .askkeys { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; align-items: baseline; }
-  #askbox .askkeys kbd { font: 13px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 4px; padding: 2px 7px; white-space: nowrap; justify-self: start; }
+  #askbox .askkeys kbd { font: 13px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 5px; padding: 2px 7px; white-space: nowrap; justify-self: start; }
   #askbox .askerr { color: var(--danger); margin: 0 0 4px; }
   #askbox .askrow { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
   #askbox .askrow .btn { min-height: 32px; }
   @media (max-width: 760px) { #askbox input, #askbox textarea { font-size: 16px; } #askbox .askrow .btn { min-height: 44px; padding-left: 16px; padding-right: 16px; } }
   #limitToast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 9998; display: none; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
-                padding: 14px 18px; background: #3A1D22; color: #FFE3E3; border: 1px solid var(--danger); border-radius: 10px; font: 500 16px/1.5 var(--sans); box-shadow: 0 8px 28px rgba(0, 0, 0, .55); cursor: pointer; }
+                padding: 14px 18px; background: #3A1D22; color: #FFE3E3; border: 1px solid var(--danger); border-radius: 8px; font: 500 16px/1.5 var(--sans); box-shadow: 0 8px 28px rgba(0, 0, 0, .55); cursor: pointer; }
   #limitToast b { color: #fff; }
   #elcount.flash { animation: elflash .9s ease-out 2; }
   @keyframes elflash { 0%, 100% { background: transparent; } 40% { background: var(--danger); color: #fff; } }
   #elcount.over { color: var(--danger); font-weight: 700; }
   #elcount.heavy { color: var(--accent); }
   .list { display: flex; flex-direction: column; gap: 3px; }   /* grows with the dial: every element stays visible */
-  .li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 4px; cursor: pointer; font-size: 14px; }
+  .li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-size: 14px; }
   .li:hover { background: var(--panel-2); } .li.on { background: var(--panel-2); outline: 1px solid var(--line-2); }
   .li .xy { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
   .li.hd { cursor: default; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-bottom: 2px; border-bottom: 1px solid var(--line); border-radius: 0; }
@@ -636,7 +639,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 12:15</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 12:34</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>

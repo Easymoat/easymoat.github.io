@@ -397,6 +397,7 @@ window.FC_LANG.es = {
   "Signed out on this browser — to use the collection again, sign in with the Web code from the watch.": "Sesión cerrada en este navegador. Para volver a usar la colección, inicia sesión con el Web code del reloj.",
   "Send a dial to anyone with a link, list it in the Marketplace, or add a dial someone else made": "Envía una esfera a cualquiera con un enlace, publícala en el Marketplace o añade una esfera hecha por otra persona",
   "To share one of your dials: open Collection and press Share… (makes a link) or Market… (lists it in the Marketplace) on the dial.": "Para compartir una de tus esferas: abre Collection y pulsa Share… (crea un enlace) o Market… (la publica en el Marketplace) en la esfera.",
+  "Settings that only this kind of part has": "Ajustes que solo tiene este tipo de elemento",
   "No links yet — use Share… on an item in Collection.": "Aún no hay enlaces: usa Share… en un item de Collection.",
   "Link copied: {0}": "Enlace copiado: {0}",
   "Copy this link: {0}": "Copia este enlace: {0}",

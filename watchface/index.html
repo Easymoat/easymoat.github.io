@@ -171,6 +171,18 @@
   #insp .brk + .brk, #insp .group > .brk:first-child { display: none; }
   #insp .hint:empty { display: none; }   /* 空の注記は場所を取らない (高さの確保は lockInspHeight) */   /* Align と Duplicate / Remove を必ず同じ行に置く */
   #insp > div:first-child { display: inline-block; margin-right: 18px; }
+  /* 群の見出し (画面見直し 2-6 案 A、2026-12-24 ユーザー決定): 今の並びは動かさず、群の頭に小さな見出しを置く。使えない項目は今までどおり薄くして残す。
+     見出しは行と行の間の空きに浮かせる = 幅も高さも使わない。項目の横に入れる形は、幅によって 1 行増えて文字盤が 37px 下がった (1280・1680 で確認) のでやめた。
+     Position = X の上 (部品の名前を 6px 上げ、その下を 8 → 14px にして空きを作る。合計の高さは同じ) / Look = Show の上 (区切りの 20px) / Order・Actions = Front と Duplicate の上 (この行は Flip の十字で 57px あり、ボタンの上が 12px 空く) / This part = 種類ごとの項目の上 (区切りの 20px) */
+  #insp .ghd { position: absolute; left: 0; font-size: 12px; line-height: 12px; letter-spacing: .06em; text-transform: uppercase; font-weight: 600; color: var(--ink-2); white-space: nowrap; pointer-events: none; }
+  #insp .field.gh { position: relative; }
+  #insp .field.gh > .ghd { bottom: calc(100% + 1px); }
+  #insp .field.gh.gap > .ghd { bottom: calc(100% + 4px); }
+  #insp .gha { position: relative; align-self: flex-start; width: 0; height: 0; margin-right: -8px; }   /* 行の中の目印 (幅 0、項目の間隔 8px を打ち消す) */
+  #insp .gha > .ghd { top: -5px; }
+  #insp .brk.ghdline { position: relative; }
+  #insp .brk.ghdline > .ghd { top: -6px; pointer-events: auto; }
+  @media (max-width: 760px) { #insp .ghd { display: none; } }   /* 携帯は今までのまま */
   .group { display: flex; flex-direction: column; gap: 6px; }
   .parts { display: grid; grid-template-columns: 1fr; gap: 4px; }
   /* 左右の項目は畳める。開くたびに全部閉じた形から始め、見出しを押すと開く。左右それぞれ 1 つだけ開き、別の項目を開くと前の項目は閉じる
@@ -739,7 +751,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 06:51</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 07:07</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1080,7 +1092,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=041dfda5';
+  const src = (l) => 'lang/' + l + '.js?v=5f33fe33';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -4290,19 +4302,19 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const allRim = !none && all.every((x) => TYPES[x[0]] && TYPES[x[0]].dial);   // 縁 2026-09-21 / 針 2026-09-21
     const allAna = !none && all.every((x) => isAnalog(x[0]));   // アナログ時計: 大きさ (針の太さ) は使うが、そろえ方とアイコンは使わない
     box.innerHTML = `
-      <div style="font-weight:600;margin-bottom:8px">${none ? '<span class="muted" style="font-weight:400">No part selected — click one on the dial (Shift+click for several)</span>' : multi ? `${all.length} elements <span class="kbd">changes apply to all</span>` : `<span data-type="${e[0]}">${isSv(e[0]) ? svKind(e).nm : isBall(e[0]) ? ballName(e[0]) : def.name}</span>`}</div>
+      <div style="font-weight:600;margin:-6px 0 14px">${none ? '<span class="muted" style="font-weight:400">No part selected — click one on the dial (Shift+click for several)</span>' : multi ? `${all.length} elements <span class="kbd">changes apply to all</span>` : `<span data-type="${e[0]}">${isSv(e[0]) ? svKind(e).nm : isBall(e[0]) ? ballName(e[0]) : def.name}</span>`}</div>
       <div class="group">
-        ${`<div class="field"><span>X</span><input type="number" id="fx" min="0" max="1000" step="${st.grid}" value="${none || multi ? '' : e[1]}" ${multi ? 'disabled title="Several parts selected: drag or use the arrow keys to move them together"' : ''}></div>`}
+        ${`<div class="field gh"><span>X</span><input type="number" id="fx" min="0" max="1000" step="${st.grid}" value="${none || multi ? '' : e[1]}" ${multi ? 'disabled title="Several parts selected: drag or use the arrow keys to move them together"' : ''}><span class="ghd">Position</span></div>`}
         ${`<div class="field"><span>Y</span><input type="number" id="fy" min="0" max="1000" step="${st.grid}" value="${none || multi ? '' : e[2]}" ${multi ? 'disabled' : ''}></div>`}
         ${seg('Anchor', ['Center', 'Left', 'Right'], same(3) ? e[3] : -1, 3, 0, allCirc || allRect || allAna)}
         ${allGraph ? seg('Size', ['Small', 'Large'], same(4) ? e[4] : -9, 4)
           : seg('Size', SIZES, (shapeOnly && !allRim) ? -9 : (same(4) ? e[4] : -9), 4, 0, shapeOnly && !allRim)}
         ${seg('Icon size', ['Auto'].concat(SIZES), anyIcon && !shapeOnly && !allAna && !allCrew && !allGolfName ? (sameIs ? isOf(e) : -9) : -9, 7, -1, shapeOnly || allAna || allCrew || allGolfName || !anyIcon)}
         <div class="brk"></div>
-        <div class="field${shapeOnly || allAna ? ' off' : ''}" title="${anyIcon ? 'What this part draws' : 'This part has no icon'}"><span>Show</span><span class="cb units" id="fshow">${
+        <div class="field gh gap${shapeOnly || allAna ? ' off' : ''}" title="${anyIcon ? 'What this part draws' : 'This part has no icon'}"><span>Show</span><span class="cb units" id="fshow">${
           [['Icon + value', 1], ['Icon only', 3], ['Value only', 0]].map(([lbl, v]) =>
             `<button type="button" data-v="${v}" class="${all.every((x) => (isCrew(x[0]) ? crewShow(x) : isGolfName(x[0]) ? golfShow(x) : (x[6] & 3)) === v) ? 'on' : ''}" ${(!anyIcon && v !== 0) || none || shapeOnly || allAna ? 'disabled' : ''}>${lbl}</button>`).join('')
-        }</span></div>
+        }</span><span class="ghd">Look</span></div>
         <div class="field${allArr && !allAna ? '' : ' off'}" title="Where the icon sits relative to the value"><span>Arrange</span><span class="cb units" id="farr">${
           [['Icon left', 0], ['Icon right', 1], ['Icon above', 2], ['Icon below', 3]].map(([nm, v]) =>
             `<button type="button" data-v="${v}" class="${allArr && all.every((x) => arrOf(x) === v) ? 'on' : ''}" ${allArr && !allAna ? '' : 'disabled'}>${nm}</button>`).join('')
@@ -4318,12 +4330,12 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
           (same(5) && e[5] >= 0 && e[5] < PC_BASE ? [e[5]] : []).concat(shownColors(e[5]).reverse()).map((i) => `<button class="sw ${same(5) && i === e[5] ? 'on' : ''}" data-c="${i}" title="${colOf(i).toUpperCase()}" style="background:${colOf(i)}"></button>`).join('')
         }</span></div>
         <div class="field" title="Line the selected parts up on the one you clicked last (the highlighted row in the list). Rim and hands cannot move, so picking one of them lines everything up on the middle of the dial. With one part selected, the buttons put it on the middle of the dial instead."><span>Align</span><span class="cb units" id="falign"><button type="button" data-v="x" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center X' : 'Same X'} &#8597;</button><button type="button" data-v="y" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center Y' : 'Same Y'} &#8596;</button></span></div>${oneFree ? '' : '<span class="muted fnote" id="falignnote">on the part you clicked last</span>'}
-        <div class="field"><button class="btn" id="tofront" title="Draw this part over the others (last in the list)">Front</button><span class="cb units" id="zstep"><button type="button" data-z="1" title="One step toward the front">&#9650;</button><button type="button" data-z="-1" title="One step toward the back">&#9660;</button></span><button class="btn" id="toback" title="Draw this part under the others (first in the list)">Back</button><button class="btn" id="dup">Duplicate</button><span class="muted">Flip</span><span class="cb units dpad" id="flipdir" title="Mirror the selected shapes onto the next side: the copy lands beside what you picked, so Duplicate then Flip makes a symmetric pair. Diagonals swap direction and arcs mirror.">${
+        <div class="field"><span class="gha"><span class="ghd">Order</span></span><button class="btn" id="tofront" title="Draw this part over the others (last in the list)">Front</button><span class="cb units" id="zstep"><button type="button" data-z="1" title="One step toward the front">&#9650;</button><button type="button" data-z="-1" title="One step toward the back">&#9660;</button></span><button class="btn" id="toback" title="Draw this part under the others (first in the list)">Back</button><span class="gha"><span class="ghd">Actions</span></span><button class="btn" id="dup">Duplicate</button><span class="muted">Flip</span><span class="cb units dpad" id="flipdir" title="Mirror the selected shapes onto the next side: the copy lands beside what you picked, so Duplicate then Flip makes a symmetric pair. Diagonals swap direction and arcs mirror.">${
           ['up', 'left', 'down', 'right'].map((d, i) => `<button type="button" data-f="${d}" ${shapeSel ? '' : 'disabled'}>${['&#8593;', '&#8592;', '&#8595;', '&#8594;'][i]}</button>`).join('')
         }</span><button class="btn danger" id="del">Remove</button></div>
         ${/* 等間隔は Align の仲間だが、Align の行に入れると幅 1280 で Align の一言が入りきらず消える。すぐ下のこの行の右端の空きに置く (画面見直し 1-10、2026-12-23) */''}
         <div class="field spacef" title="Spread the selected parts out evenly: Space X across, Space Y down. The two parts at the ends stay where they are and the ones between them move. Select three or more parts. Rim and hands cannot move, so they do not count."><span class="cb units" id="fspace">${['x', 'y'].map((v) => `<button type="button" data-v="${v}" ${nFree >= 3 ? '' : 'disabled'}>Space ${v.toUpperCase()}</button>`).join('')}</span></div>
-        <div class="brk"></div>
+        ${((x) => (x.trim() ? '<div class="brk ghdline"><span class="ghd" title=""Settings that only this kind of part has">This part</span></div>' + x : '<div class="brk"></div>'))(`
         ${!none && all.some((x) => isImgText(x)) ? `<div class="field"><span>Picture</span><span class="muted" style="max-width:430px">This text is not plain ASCII, so it goes to the watch as a picture: it looks exactly like this, but it needs a watch that can show pictures (6 older models cannot), and a change takes a few minutes to appear. ${tiTrouble() ? '<b>' + tiTrouble() + '</b>' : ''}</span></div>` : ''}
         ${!none && all.every((x) => isText(x[0])) ? `<div class="field" title="What this part says, up to 20 characters. Plain letters, digits and symbols are drawn by the watch itself; anything else (Japanese, for example) is sent as a small picture — see the note above."><span>Text</span><input type="text" id="ftext" maxlength="${TT_LEN}" placeholder="TEXT" style="width:170px" value="${ttOf(e).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"></div>` : ''}
         ${!none && all.every((x) => isSvUser(x[0])) ? svFields(e) : ''}
@@ -4462,7 +4474,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         ${arcEl && msOf(arcEl).mt.includes(10) ? hrRows() : ''}
         ${arcEl ? `<div class="field" title="A line around each arc, like a framed gauge. The arc and its fill sit inside with a little space. Edge still touches the rim with the outline."><span>Outline</span><span class="cb units" id="frimol">${
           [[0, 'None'], [1, 'Thin'], [2, 'Thick']].map(([v, lb]) => `<button type="button" data-v="${v}" class="${rimOlW(arcEl) === v ? 'on' : ''}">${lb}</button>`).join('')
-        }</span>${rimOlW(arcEl) ? `<input type="color" class="pick" id="frimolc" value="${colOf(rimOlC(arcEl) >= 0 ? rimOlC(arcEl) : arcEl[5])}" title="Color of the outline — right-click to follow each arc's own color again">${rimOlC(arcEl) < 0 ? '<span class="muted fine">each arc\'s color</span>' : ''}` : ''}</div>` : ''}
+        }</span>${rimOlW(arcEl) ? `<input type="color" class="pick" id="frimolc" value="${colOf(rimOlC(arcEl) >= 0 ? rimOlC(arcEl) : arcEl[5])}" title="Color of the outline — right-click to follow each arc's own color again">${rimOlC(arcEl) < 0 ? '<span class="muted fine">each arc\'s color</span>' : ''}` : ''}</div>` : ''}`)}
       </div>
       <div class="muted hint">${COLOR_NOTE ? `<span class="status err">${COLOR_NOTE}</span> ` : ''}${none ? '' : multi ? `${all.length} parts selected — Anchor, Size, Icon size, Color and Icon apply to all of them.` : ''}</div>`;
     // 色の入力欄を触っている間は右の欄を作り直さない (作り直すとパネルごと消える)。

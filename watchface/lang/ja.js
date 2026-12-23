@@ -396,6 +396,7 @@ window.FC_LANG.ja = {
   "Signed out on this browser — to use the collection again, sign in with the Web code from the watch.": "このブラウザをサインアウトしました。もう一度 Collection を使うには、ウォッチの Web code でサインインしてください。",
   "Send a dial to anyone with a link, list it in the Marketplace, or add a dial someone else made": "リンクで誰にでも文字盤を渡せます。Marketplace に出すことも、ほかの人が作った文字盤を加えることもできます",
   "To share one of your dials: open Collection and press Share… (makes a link) or Market… (lists it in the Marketplace) on the dial.": "自分の文字盤を共有するには: Collection を開き、その品の「Share…」(リンクを作る) か「Market…」(Marketplace に出す) を押します。",
+  "Settings that only this kind of part has": "この種類の部品だけにある設定です",
   "No links yet — use Share… on an item in Collection.": "リンクはまだありません。Collection の品の「Share…」で作れます。",
   "Link copied: {0}": "リンクをコピーしました: {0}",
   "Copy this link: {0}": "このリンクをコピーしてください: {0}",

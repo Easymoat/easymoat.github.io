@@ -397,6 +397,7 @@ window.FC_LANG.zh = {
   "Signed out on this browser — to use the collection again, sign in with the Web code from the watch.": "已在此浏览器退出登录 — 如需再次使用收藏，请用手表上的 Web code 登录。",
   "Send a dial to anyone with a link, list it in the Marketplace, or add a dial someone else made": "用链接把表盘发给任何人，把它上架到 Marketplace，或添加别人制作的表盘",
   "To share one of your dials: open Collection and press Share… (makes a link) or Market… (lists it in the Marketplace) on the dial.": "要分享自己的表盘：打开 Collection，在该表盘上按 Share…（生成链接）或 Market…（上架到 Marketplace）。",
+  "Settings that only this kind of part has": "仅此类组件才有的设置",
   "No links yet — use Share… on an item in Collection.": "还没有链接 — 可在 Collection 的某一项上使用 Share…。",
   "Link copied: {0}": "链接已复制：{0}",
   "Copy this link: {0}": "请复制此链接：{0}",

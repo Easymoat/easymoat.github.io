@@ -162,6 +162,18 @@
   .part.tgl { cursor: pointer; }
   .part.tgl.on { background: var(--ok); border-color: var(--ok); color: var(--ok-ink); }
   .part.tgl.on .ico { color: var(--ok-ink); }
+  /* 部品の検索 (画面見直し 2-2 残り 案 A、ユーザー決定 2026-12-24): Parts の題の下の欄。字を打つと項目の見出しを消し、合う札だけを全部の項目から 1 列に並べる。
+     札は元の項目の中に置いたまま隠すだけ (置く・上限・付け外しの仕組みはそのまま)。欄を空にすると、開け閉めも含めて打つ前の形に戻る。 */
+  .pfind { display: flex; flex-direction: column; gap: 8px; margin-top: -8px; }
+  #pfind { width: 100%; box-sizing: border-box; background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 5px; padding: 5px 9px; color: var(--ink); font: inherit; font-size: 14px; -webkit-appearance: none; appearance: none; }
+  #pfind::placeholder { color: var(--ink-3); }
+  @media (max-width: 760px) { #pfind { height: 44px; font-size: 16px; } }   /* 携帯: 指で押せる高さ、16px 未満だと iPhone が欄を拡大する */
+  aside.left.finding .group.fold > .lbl, aside.left.finding .group.fold.nohit { display: none; }
+  aside.left.finding .group.fold.shut > .parts { display: grid; }
+  aside.left.finding .group.fold { margin-top: -14px; padding-bottom: 0; }   /* 項目の間を札の間 (4px) と同じにして 1 つの並びに見せる */
+  aside.left.finding .group.fold.first { margin-top: 0; }
+  aside.left.finding .parts { grid-template-columns: minmax(0, 1fr); }
+  aside.left.finding .part.nohit { display: none; }
   .stagewrap { display: flex; flex-direction: column; align-items: center; gap: 18px; padding: 18px 16px 40px; }
   .stagebar { display: flex; flex-wrap: wrap; gap: 22px 40px; align-items: flex-start; justify-content: center;
               width: 100%; max-width: 1040px; padding: 12px 0 0; }   /* no box: tier 1 reads as one area with the dial */
@@ -678,7 +690,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 21:47</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 00:05</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -728,6 +740,7 @@
   </div>
   <aside class="left">
     <div class="tier"><span class="name">Parts</span></div>
+    <div class="pfind"><input type="search" id="pfind" placeholder="Search parts" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search parts" title="Type a name or a word to find a part in any group. Clear the box to see the groups again."><span class="muted" id="pfindnone" hidden>No part matches.</span></div>
     <div class="group"><span class="lbl">Clock</span><div class="parts" id="parts-clock"></div></div>
     <div class="group"><span class="lbl">Hands</span><div class="parts" id="parts-hands"></div></div>
     <div class="group"><span class="lbl">Rim</span><div class="parts" id="parts-rim"></div></div>
@@ -1014,7 +1027,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=c71e897f';
+  const src = (l) => 'lang/' + l + '.js?v=e4b702c5';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -4998,6 +5011,31 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   //   閉じている項目の札は display:none なので Tab で飛ばされる。項目の見出しも同じキーで開け閉めする (見出しに届かないと札に届かないため)。
   //   フォーカスは札に残るので、続けて置ける。置いた部品は選ばれているので、そのまま矢印キーで動かせる。押しっぱなしの繰り返しは受けない。
   document.querySelectorAll('[id^="parts-"] > .part').forEach((p) => { p.tabIndex = 0; p.setAttribute('role', 'button'); });
+  // 部品の検索。合うかは 2 段: まず札の名前と項目の名前 (英語)。1 枚も無い時だけ、札の説明 (今の言語の訳と英語) を見る。
+  //   日本語などで打っても説明の言葉で見つかり、英語で名前を打った時は説明に同じ語がある札が混ざらない。全角の英数字は半角にして比べる。
+  function applyPartFind() {
+    const box = $('pfind'), side = box && box.closest('aside'); if (!side) return;
+    const q = box.value.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ');
+    const tiles = [...side.querySelectorAll('[id^="parts-"] > .part')];
+    side.classList.toggle('finding', !!q);
+    if (!q) { tiles.forEach((p) => p.classList.remove('nohit')); side.querySelectorAll('.group.fold').forEach((g) => g.classList.remove('nohit', 'first')); $('pfindnone').hidden = true; return; }
+    const grpName = (p) => { const l = p.closest('.group').querySelector(':scope > .lbl'); return l && l.firstChild ? String(l.firstChild.textContent || '') : ''; };
+    const low = (x) => String(x || '').toLowerCase();
+    const byName = (p) => low((p.querySelector('.nm') || {}).textContent).includes(q) || low(grpName(p)).includes(q);
+    const byTip = (p) => { const en = p.dataset.tip || p.title || ''; return !!en && (low(en).includes(q) || low(I18N.t(en)).includes(q)); };
+    let hit = tiles.filter(byName); if (!hit.length) hit = tiles.filter(byTip);
+    const on = new Set(hit); let first = true;
+    tiles.forEach((p) => p.classList.toggle('nohit', !on.has(p)));
+    side.querySelectorAll('.group.fold').forEach((g) => {
+      const any = !!g.querySelector('.part:not(.nohit)');
+      g.classList.toggle('nohit', !any); g.classList.toggle('first', any && first); if (any) first = false;
+    });
+    $('pfindnone').hidden = hit.length > 0;
+  }
+  { const box = $('pfind');
+    if (box) {
+      box.addEventListener('input', applyPartFind);
+      box.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && box.value) { ev.preventDefault(); ev.stopPropagation(); box.value = ''; applyPartFind(); } }); } }
   document.addEventListener('keydown', (ev) => {
     if ((ev.key !== 'Enter' && ev.key !== ' ') || ev.metaKey || ev.ctrlKey || ev.altKey) return;
     const t = ev.target; if (!t || !t.matches) return;

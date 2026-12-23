@@ -63,6 +63,33 @@
      入りきる間は今までと同じ 1 段で、欄は余った幅だけ広がる (最大 230px)。帯の高さが変わると左右の列は syncAsideTop が合わせる。 */
   @media (min-width: 761px) { header { flex-wrap: wrap; row-gap: 6px; } .hdev { flex: 1000 1 130px; max-width: max-content; } }
   body.adminonly .hdev, body.marketonly .hdev { display: none; }
+  /* 面の切り替え Design / Collection / Setup (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ。携帯は今までの Collection / Quick / Full のまま。
+     上の帯はいつも 2 段: 1 段目 = 題・機種・言葉・色・案内、2 段目 = 面の切り替え (左) とサインインの欄 (右)。
+     サインインの状態で段が増えたり減ったりしない (それまでは入りきらない時だけ 2 段になり、文字盤が 30px 上下した)。
+     Design = 左右の列 + Layout・Dial・Image / Collection = 保存した品と Marketplace / Setup = ウォッチ・天気の場所・カメラ。共有の箱 (#sharebox) はどの面にも出す。 */
+  #views { display: none; }
+  #hrow2 { display: contents; }   /* 携帯: 段を作らない (中のサインインの欄は携帯では出ない) */
+  @media (min-width: 761px) {
+    #hrow2 { display: flex; flex: 0 0 100%; align-items: flex-end; gap: 16px; min-width: 0; flex-wrap: wrap; }
+    body:not(.adminonly):not(.marketonly) header { padding-bottom: 0; }   /* 面の名前の下線を帯の下の線に重ねる (帯は 83px。1 段 57px → +26px、入りきらず 2 段だった時の 87px より低い) */
+    #views { display: flex; gap: 24px; }
+    #views a { font-size: 14px; line-height: 20px; font-weight: 600; letter-spacing: .02em; color: var(--ink-3); text-decoration: none; white-space: nowrap; padding: 4px 0 8px; margin-bottom: -1px; border-bottom: 2px solid transparent; }
+    header #hsign { align-self: flex-start; margin-top: 3px; margin-bottom: 6px; }
+    #views a:hover { color: var(--ink); }
+    #views a[aria-current] { color: var(--ink); border-bottom-color: var(--ink); }
+    #views .vcnt { margin-left: 6px; font-size: 12px; line-height: 1; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
+    body.adminonly #hrow2, body.marketonly #hrow2 { display: none; }
+    .v-collection main, .v-setup main { grid-template-columns: minmax(0, 1fr); }
+    .v-collection main > aside, .v-setup main > aside { display: none; }
+    :root:not(.v-collection):not(.v-setup) .stagewrap > .shelfbox { display: none; }
+    .v-collection .stagewrap > :not(.shelfbox):not(#sharebox), .v-collection .stagewrap > #watchbox { display: none !important; }
+    .v-setup .stagewrap > :not(#watchbox):not(#sharebox) { display: none !important; }
+    main #shelfcount:not(:empty)::after { content: ' \2192'; }   /* Save の隣の数: 押すと Collection の面へ (携帯は下へ送るので ↓ のまま) */
+    .stagewrap > .shelfbox.box { border-top: 0; padding-top: 0; }   /* 面の一番上に来るので、上の区切り線は要らない */
+    .stagewrap > .shelfbox > .tier .num { display: none; }          /* 4・5 の番号は面の名前になった (携帯は 1〜5 のまま) */
+    .v-collection .stagewrap, .v-setup .stagewrap { align-items: flex-start; padding-left: 20px; padding-right: 20px; }   /* 題は上の面の名前と同じ左端 (20px) から。面を替えても題の位置が動かない */
+    .v-collection .stagewrap > .shelfbox, .v-collection .stagewrap > .shelfbox > .tier { max-width: none; }   /* 左右の列が無いぶん、品を横に多く並べる (Setup は読む文なので 1040px のまま) */
+  }
   @media (max-width: 760px) { body.quick .hdev { display: none; } }   /* 携帯の Quick editor は今までも機種の欄を出していない */
   #lang, #theme { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
   /* 上の Help と The Face の入手先 (2026-12-22 画面見直し 1-7: 編集画面から案内へ行く道が無かった) */
@@ -695,18 +722,21 @@
   (function () { try { var t = localStorage.getItem('faceComposer.theme');
     if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     if (t === 'dim' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {} })();
+  // 開いている面 (#collection・#setup) も最初の描画の前に当てる (後から変えると一瞬 Design が見える)
+  (function () { var h = location.hash; if (h === '#collection' || h === '#setup') document.documentElement.classList.add('v-' + h.slice(1)); })();
 </script>
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 00:38</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 01:08</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <button type="button" class="hlink" id="hkeys" title="Show the keyboard shortcuts. The ? key opens the same list.">Keys</button>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
-  <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span>
+  <div id="hrow2"><nav id="views" aria-label="Screens"><a href="#design" data-v="design" aria-current="page" title="Build the dial: parts, sizes, colors">Design</a><a href="#collection" data-v="collection" title="Save the edited dial to the collection area, then upload it to your Garmin Watch.">Collection<span class="vcnt" id="viewcount"></span></a><a href="#setup" data-v="setup" title="Two settings you make once: which watch receives your dials, and where its weather comes from">Setup</a></nav>   <!-- 面の切り替え (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ -->
+  <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span></div>
 </header>
 <div id="adminpage" hidden>
   <div class="mphead"><h2>Marketplace — operator</h2>
@@ -775,7 +805,7 @@
     </div>
     <div class="dialbar top dialsec">
       <div class="grp"><div class="tier"><span class="num">2</span><span class="name">Dial</span><span class="what">Move the parts and the picture here</span><span class="what keynote">Undo does not restore the picture</span><span class="what keynote">Hide parts / Hide image: this view only</span></div>
-        <div class="ctl"><button class="btn" id="undo" disabled title="Undo the last change to the dial (⌘Z / Ctrl+Z). Parts, colors, sizes and the background — not the image.">Undo</button><button class="btn" id="redo" disabled title="Put back what Undo took away (⇧⌘Z / Ctrl+Y)">Redo</button><button class="btn danger" id="reset" title="Empty the dial: every part, the background and the text / icon sizes go back to the start. Units and the grid stay. Undo puts it back.">Clear dial</button><span class="vsep"></span><button class="btn" id="imgparts" title="Hide the parts on the dial while you frame the picture. Only this view — nothing is saved.">Hide parts</button><button class="btn" id="imghide" title="Hide the picture on the dial. Only this view — nothing is saved.">Hide image</button><span class="vsep"></span><span class="sub"><span class="muted">Grid</span><select id="grid" title="Also the step for the - / + buttons. Pick a fine grid to place thin double lines close together."><option value="5">200 × 200 (5)</option><option value="10">100 × 100 (10)</option><option value="25">40 × 40 (25)</option><option value="50" selected>20 × 20 (50)</option><option value="100">10 × 10 (100)</option></select><label><input type="checkbox" id="showgrid" checked> show</label><span class="cb units" id="gridcol" title="Grid color. Bright is easier to see on a black or dark dial."></span></span><span class="sub"><span class="muted">Background</span><input type="color" id="bgpick" title="Pick any background color (sent to the watch as bg)" value="#000000"><span class="swatches" id="bgsw" title="Recently used colors"></span></span><span class="sub"><span class="muted">Selected</span><span class="cb units" id="selcol" title="Color of the dashed frame around the part you picked. Bright is easier to see on a dark dial; Dim keeps it out of the way while you judge the design."></span></span><span class="sub" id="shelfsaverow" style="align-items:center;gap:10px"><input type="text" id="shelfname" placeholder="Name (optional)" style="width:150px"><button class="btn primary" id="shelfsave">Save to collection</button><button class="btn primary" id="dialsend" title="Make this the dial your watch shows" hidden>To watch</button><span class="muted" id="shelfcount" title="How many dials are saved. Click to go down to Collection."></span></span></div>
+        <div class="ctl"><button class="btn" id="undo" disabled title="Undo the last change to the dial (⌘Z / Ctrl+Z). Parts, colors, sizes and the background — not the image.">Undo</button><button class="btn" id="redo" disabled title="Put back what Undo took away (⇧⌘Z / Ctrl+Y)">Redo</button><button class="btn danger" id="reset" title="Empty the dial: every part, the background and the text / icon sizes go back to the start. Units and the grid stay. Undo puts it back.">Clear dial</button><span class="vsep"></span><button class="btn" id="imgparts" title="Hide the parts on the dial while you frame the picture. Only this view — nothing is saved.">Hide parts</button><button class="btn" id="imghide" title="Hide the picture on the dial. Only this view — nothing is saved.">Hide image</button><span class="vsep"></span><span class="sub"><span class="muted">Grid</span><select id="grid" title="Also the step for the - / + buttons. Pick a fine grid to place thin double lines close together."><option value="5">200 × 200 (5)</option><option value="10">100 × 100 (10)</option><option value="25">40 × 40 (25)</option><option value="50" selected>20 × 20 (50)</option><option value="100">10 × 10 (100)</option></select><label><input type="checkbox" id="showgrid" checked> show</label><span class="cb units" id="gridcol" title="Grid color. Bright is easier to see on a black or dark dial."></span></span><span class="sub"><span class="muted">Background</span><input type="color" id="bgpick" title="Pick any background color (sent to the watch as bg)" value="#000000"><span class="swatches" id="bgsw" title="Recently used colors"></span></span><span class="sub"><span class="muted">Selected</span><span class="cb units" id="selcol" title="Color of the dashed frame around the part you picked. Bright is easier to see on a dark dial; Dim keeps it out of the way while you judge the design."></span></span><span class="sub" id="shelfsaverow" style="align-items:center;gap:10px"><input type="text" id="shelfname" placeholder="Name (optional)" style="width:150px"><button class="btn primary" id="shelfsave">Save to collection</button><button class="btn primary" id="dialsend" title="Make this the dial your watch shows" hidden>To watch</button><span class="muted" id="shelfcount" title="How many dials are saved. Click to open Collection."></span></span></div>
         <div class="status" id="facestatus"></div>
         <div class="qonly" id="qsend"><div class="status" id="qstat"></div><div class="qsendrow" id="qsendrow" hidden><button class="btn primary" id="qtowatch">To watch</button><span class="muted" id="qsendwhat"></span></div></div>
       </div>
@@ -811,7 +841,7 @@
           <div class="ctl"><button class="btn" id="imgreset" title="Put the frame back to the middle at 100 % (the picture stays)">Reset frame</button><button class="btn danger" id="imgclear" title="Take the picture (or the color) out of this editor and start over. Nothing is deleted from the server or from the collection.">Reset image</button></div>
           <details class="box camdet" id="camgrp"><summary class="lbl" style="cursor:pointer">Camera</summary>
             <div class="ctl"><button class="btn toggle" id="camon">Camera: OFF</button><span class="status" id="camnote" style="flex:1 1 auto"></span></div>
-            <div class="ctl"><span class="muted" style="max-width:640px">Shows the latest picture from your camera. No PulseLink? Open <b>easymoat.com/camera</b> on a spare phone and sign in with this watch's Device ID and Web code (Pass holders). With PulseLink: the PulseLink Cam of the PulseLink you linked in 5 Setup → c · Camera (Link PulseLink). Dials show one camera only: if that PulseLink has several cameras, its first one. Cameras other people share with you in PulseLink do not appear on dials. A camera signed in with this watch's ID comes first. Nothing to type here.</span></div>
+            <div class="ctl"><span class="muted" style="max-width:640px">Shows the latest picture from your camera. No PulseLink? Open <b>easymoat.com/camera</b> on a spare phone and sign in with this watch's Device ID and Web code (Pass holders). With PulseLink: the PulseLink Cam of the PulseLink you linked in Setup → c · Camera (Link PulseLink). Dials show one camera only: if that PulseLink has several cameras, its first one. Cameras other people share with you in PulseLink do not appear on dials. A camera signed in with this watch's ID comes first. Nothing to type here.</span></div>
           </details>
         </div>
         <div class="opts">
@@ -1036,7 +1066,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=e4b702c5';
+  const src = (l) => 'lang/' + l + '.js?v=4abf5938';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3086,6 +3116,36 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (r.style.getPropertyValue('--asidetop') !== t + 'px') r.style.setProperty('--asidetop', t + 'px'); };
   syncAsideTop(); window.addEventListener('scroll', syncAsideTop, { passive: true }); window.addEventListener('resize', syncAsideTop);
   if (window.ResizeObserver) new ResizeObserver(syncAsideTop).observe(document.querySelector('header'));   // 帯の高さが変わった時 (言葉の切り替え・折り返し)
+  // ── 面の切り替え: Design / Collection / Setup (画面見直し 2-5 案 A、2026-12-24 ユーザー決定) ──
+  //   長い 1 本のページ (3,495px) を 3 つの面に分ける。幅 761px 以上だけで、携帯は今までのまま (CSS が幅で区切る。印は <html> の v-collection / v-setup)。
+  //   開いている面は URL の # に残る (#collection・#setup、Design は # なし)。ブラウザの「戻る」で前の面へ戻る。
+  //   面ごとに、離れた時のスクロール位置を覚えて戻す。隠れている間は部品の幅が 0 なので、Design へ戻ったら描き直す。
+  const VIEWS = ['design', 'collection', 'setup'], VIEW_Y = {};
+  const curView = () => { const c = document.documentElement.classList; return c.contains('v-collection') ? 'collection' : c.contains('v-setup') ? 'setup' : 'design'; };
+  const hashView = () => { const v = (location.hash || '').slice(1); return VIEWS.includes(v) ? v : 'design'; };
+  // 面が効いているか = 上の切り替えが出ているか。CSS の区切り (幅 761px 以上) をそのまま使う: 携帯で画面を引いて見ている時は innerWidth が 760 を超えることがあり、数で比べるとずれる
+  const viewsOn = () => { const n = document.getElementById('views'); return !!n && n.getClientRects().length > 0; };
+  const dialAway = () => viewsOn() && curView() !== 'design';   // 文字盤が見えていない面 (キーを文字盤に効かせない)
+  function showView(v, top) {
+    if (!VIEWS.includes(v)) v = 'design';
+    const was = curView(), c = document.documentElement.classList;
+    document.querySelectorAll('#views a').forEach((a) => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    if (v === was && !top) return;
+    if (v !== was) VIEW_Y[was] = window.scrollY;
+    c.toggle('v-collection', v === 'collection'); c.toggle('v-setup', v === 'setup');
+    if (v === 'design' && was !== 'design') { render(); if (typeof markDialSend === 'function') markDialSend(); }
+    syncAsideTop(); window.scrollTo(0, top ? 0 : (VIEW_Y[v] || 0));
+  }
+  function goView(v, top) {   // 押して移る時: URL の # も合わせる
+    const h = v === 'design' ? '' : '#' + v;
+    if ((location.hash || '') !== h) { try { history.pushState(null, '', h || (location.pathname + location.search)); } catch (e) {} }
+    showView(v, top);
+  }
+  document.querySelectorAll('#views a').forEach((a) => a.addEventListener('click', (ev) => {
+    if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;   // 別のタブで開く時はブラウザに任せる (# つきの URL で開く)
+    ev.preventDefault(); goView(a.dataset.v); }));
+  window.addEventListener('popstate', () => showView(hashView()));
+  window.addEventListener('hashchange', () => showView(hashView()));
   for (const [k, d] of Object.entries(DEVICES)) { const o = document.createElement('option'); o.value = k; o.textContent = d.name; $('dev').appendChild(o); }
   $('dev').value = st.dev; $('grid').value = String(st.grid); $('showgrid').checked = st.showGrid;
   let bgHist = [];
@@ -5204,6 +5264,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (ev.target.matches('input, textarea, select')) return;
     if ($('askbox') && $('askbox').open) return;   // 小窓が開いている間は、文字盤のキー (Delete・矢印・Esc) を効かせない
     if (ev.key === '?' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) { ev.preventDefault(); showKeys(); return; }
+    if (dialAway()) return;   // Collection・Setup の面では文字盤が見えない。見えない物を Delete や矢印・⌘Z で動かさない (2026-12-24)
     if ((ev.metaKey || ev.ctrlKey) && (ev.key === 'z' || ev.key === 'Z')) { ev.preventDefault(); if (ev.shiftKey) redo(); else undo(); return; }
     if ((ev.metaKey || ev.ctrlKey) && (ev.key === 'y' || ev.key === 'Y')) { ev.preventDefault(); redo(); return; }
     // ⌘A / ⌘C / ⌘V / ⌘D (2026-12-22 画面見直し 1-9: ほかのソフトで覚えた手がそのまま通じるように)。
@@ -5694,9 +5755,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   }
   async function loadShelf() {
     const wrap = $('shelf'); const id = devId();
-    if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) { wrap.innerHTML = '<span class="muted">Enter the Device ID to see your collection.</span>'; return; }
+    if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) { wrap.innerHTML = '<span class="muted">Enter the Device ID to see your collection.</span>'; $('viewcount').textContent = ''; return; }
     try { const r = await fetch($('api').value + '/shelf?device_id=' + encodeURIComponent(id), { headers: authHeaders() });
-      if (r.status === 401) { wrap.innerHTML = `<span class="status warn">${authMsg(await r.json().catch(() => null))}.</span>`; SHELF.items = []; $('shelfcount').textContent = $('shelfcount2').textContent = ''; return; }
+      if (r.status === 401) { wrap.innerHTML = `<span class="status warn">${authMsg(await r.json().catch(() => null))}.</span>`; SHELF.items = []; $('shelfcount').textContent = $('shelfcount2').textContent = $('viewcount').textContent = ''; return; }
       if (!r.ok) throw new Error(r.status); const j = await r.json();
       SHELF.items = j.items || []; SHELF.max = j.max || 30;
       SHELF.next = Number(j.next) || (SHELF.items.reduce((m, it) => Math.max(m, it.n), 0) + 1); } catch (e) { return; }
@@ -5704,13 +5765,14 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     wrap.innerHTML = '';
     // 数は Dial の Save の隣と 4 Collection の見出しの 2 か所 (見出しは 2026-12-06 ユーザー指示)
     { const full = SHELF.max > 0 && SHELF.items.length >= SHELF.max;   // 満杯は赤で知らせる (2026-11-22 ユーザー指示)
+      $('viewcount').textContent = SHELF.items.length ? String(SHELF.items.length) : '';   // 上の Collection の横に数だけ
       for (const c of [$('shelfcount'), $('shelfcount2')]) { c.textContent = `${SHELF.items.length} of ${SHELF.max} saved`;
         c.classList.toggle('full', full); c.title = full ? `Your collection is full (${SHELF.max}). Delete an item to save a new one.` : ''; } }
-    if (!SHELF.items.length) { wrap.innerHTML = '<span class="muted">Nothing saved yet — Save to collection keeps the dial above here.</span>'; return; }
+    if (!SHELF.items.length) { wrap.innerHTML = '<span class="muted">Nothing saved yet — Save to collection keeps your dial here.</span>'; return; }
     for (const it of SHELF.items) {
       const d = document.createElement('div'); d.className = 'item'; d.dataset.n = it.n;
       d.innerHTML = `<div class="mini"></div><span class="cap"><b>${(it.name || `Item ${it.n}`).replace(/</g, '&lt;')}</b></span><span class="cap">${it.kind === 'photo' ? 'photo' : it.kind === 'fill' ? 'color shape' : it.kind === 'camera' ? 'camera' : 'no image'} · ${fmtTime(it.ts * 1000)}</span>${it.from_by ? `<span class="cap">from ${String(it.from_by).replace(/</g, '&lt;')}${it.from_orig && it.from_orig !== it.from_by ? ' · originally by ' + String(it.from_orig).replace(/</g, '&lt;') : ''}${it.from_dev ? ' · made for ' + String(it.from_dev).replace(/</g, '&lt;') : ''}</span>` : ''}
-        <div class="row"><button class="btn" data-a="load" title="Put this item back into the editors above">Edit</button><button class="btn primary" data-a="send" title="Make this the dial your watch shows">To watch</button></div>
+        <div class="row"><button class="btn" data-a="load" title="Put this item back into the editors">Edit</button><button class="btn primary" data-a="send" title="Make this the dial your watch shows">To watch</button></div>
         <div class="row"><button class="btn" data-a="share" title="Make a link you can send to anyone — they can add this dial to their own collection">Share…</button><button class="btn" data-a="market" title="List this dial in the Marketplace — anyone can see it, and Pass holders can add it to their collection">Market…</button><button class="btn danger" data-a="del" title="Delete this item from the collection">Delete</button></div>
         <span class="cap onw"></span>`;
       // 携帯の Collection では Edit で読み込んだあと Quick editor を開く (2026-10-06 ユーザー指示)
@@ -5776,7 +5838,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   }
   // 保存の結果は Save ボタンのすぐ下 (#facestatus) にも出す。Collection の状態行は 1,200px 下で、押しても何も起きないように見えた (2026-12-22 画面見直し 1-1)
   const saySave = (msg, cls) => { setStatus('shelfstatus', msg, cls); setStatus('facestatus', msg, cls); };
-  $('shelfcount').addEventListener('click', () => { const t = $('shelfcount2'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  $('shelfcount').addEventListener('click', () => { if (viewsOn()) return goView('collection', true);   // PC は Collection の面へ
+    const t = $('shelfcount2'); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
   $('empty-lobby').addEventListener('click', () => $('preset-lobby').click());
   $('empty-min').addEventListener('click', () => $('preset-min').click());
   $('shelfsave').addEventListener('click', async () => {
@@ -5867,7 +5930,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // 401 の一言 (保存 / 読み込み共通)
   const authMsg = (j) => (j && j.error === 'bind_required') ? 'this watch has to be registered first — open The Face on the watch once (it registers by itself), then sign in with its Web code'
     : (j && j.error === 'contested') ? 'this Device ID is frozen because two watches claimed it — contact easymoat@gmail.com'
-    : 'sign in with the Web code from the watch (5 Setup → Web code)';
+    : 'sign in with the Web code from the watch (Setup → Web code)';
   // 認証付きで画像を取る: <img> にはヘッダを付けられないので、サインイン中は fetch + Blob。それ以外は今までどおりの URL
   const IMG_BLOBS = new Map();
   async function imgSrc(url) {
@@ -6177,8 +6240,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       if (j.error === 'login_required' || j.error === 'pass_required') { PASS.url = j.buy_url || PASS.url;
         const hasPass = PASS.st && PASS.st.pass && PASS.st.pass.active;
         throw new Error(j.error === 'pass_required' || !hasPass ? 'making links comes with the 1-Year Pass. Opening and adding links others send you works during the trial too'
-          : SIGN.bound ? 'sign in with the Web code from the watch (5 Setup) to make links on this browser'
-          : 'update The Face on the watch to the latest version, then sign in with its Web code (5 Setup). Links can be made after that'); }
+          : SIGN.bound ? 'sign in with the Web code from the watch (Setup) to make links on this browser'
+          : 'update The Face on the watch to the latest version, then sign in with its Web code (Setup). Links can be made after that'); }
       if (!r.ok || !j.ok) throw new Error(j.error === 'share_full' ? `you already have ${j.max} links — remove one first`
         : j.error === 'market_full' ? `you already have ${j.max} dials in the Marketplace — take one down first (Links you shared → Remove)`
         : j.error === 'no_urls' ? 'the name of the dial or "Shared as" has a web address in it — take it out and try again'
@@ -6205,9 +6268,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // 自分の PulseLink Cam (複数台なら最初の 1 台)。人に共有してもらったカメラは文字盤に出せない (2026-12-11 ユーザー: 共有されたカメラは文字盤には出せない・FC で出せるのは 1 台だけ)。
   //   昔の Crew の共有カメラはサーバにまだ残る (camera_src 'crew') ので、その時の言葉だけ「昔の Crew」として残す。
   // PulseLink が無くても、カメラのページに The Face の ID + Web code で入れば使える (2026-10-07 ユーザー決定)
-  const CAM_SETUP = 'open easymoat.com/camera on a spare phone and sign in with this watch\'s Device ID and Web code (Pass holders), or link a PulseLink that has a Cam (5 Setup → c · Camera (Link PulseLink))';
-  const CAM_HOW_SHORT = 'a camera of your own (easymoat.com/camera, signed in with this watch\'s Device ID — no PulseLink needed), or the PulseLink Cam of the PulseLink you link in 5 Setup → c · Camera (Link PulseLink).';
-  const CAM_HOW_SHARE = `<b>About the camera.</b> This dial shows a camera picture, but the sender's camera is not shared with you — your watch shows your own camera: <b>a camera signed in with your watch's Device ID</b> (easymoat.com/camera — no PulseLink needed), or <b>your own PulseLink Cam</b> (link that PulseLink once in 5 Setup → c · Camera (Link PulseLink); if it has several cameras, its first one). Then add this dial to your collection and press <b>To watch</b>. Cameras other people share with you in PulseLink do not appear on dials.`;
+  const CAM_SETUP = 'open easymoat.com/camera on a spare phone and sign in with this watch\'s Device ID and Web code (Pass holders), or link a PulseLink that has a Cam (Setup → c · Camera (Link PulseLink))';
+  const CAM_HOW_SHORT = 'a camera of your own (easymoat.com/camera, signed in with this watch\'s Device ID — no PulseLink needed), or the PulseLink Cam of the PulseLink you link in Setup → c · Camera (Link PulseLink).';
+  const CAM_HOW_SHARE = `<b>About the camera.</b> This dial shows a camera picture, but the sender's camera is not shared with you — your watch shows your own camera: <b>a camera signed in with your watch's Device ID</b> (easymoat.com/camera — no PulseLink needed), or <b>your own PulseLink Cam</b> (link that PulseLink once in Setup → c · Camera (Link PulseLink); if it has several cameras, its first one). Then add this dial to your collection and press <b>To watch</b>. Cameras other people share with you in PulseLink do not appear on dials.`;
   // ── Marketplace (2026-10-10) ── 誰でも見られる一覧。追加は有料ユーザーだけ、通報はサインイン不要
   const MARKET = { sort: 'new', page: 0, loaded: false, seq: 0 };
   function escH(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }   // 関数宣言 = 上の loadLinks からも使える
@@ -6390,7 +6453,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
           : k.error === 'too_many_tries' ? 'too many wrong secret words — try again in an hour'
           : k.error === 'market_paid_only' ? 'adding from the Marketplace comes with the 1-Year Pass'
           : (k.error || r.status));
-        setStatus('sharestatus', `Added to ${id} as item ${k.n}. Open it below with Edit, or send it To watch.`, 'ok'); stationNote($('sharestatus'), lay);
+        setStatus('sharestatus', `Added to ${id} as item ${k.n}. Open it in Collection with Edit, or send it To watch.`, 'ok'); stationNote($('sharestatus'), lay);
         $('devid').value = id; $('devid').dispatchEvent(new Event('change'));
       } catch (e) { setStatus('sharestatus', 'Could not add it: ' + e.message, 'err'); }
     });
@@ -6413,6 +6476,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       imgSrc(full.url + '&c=1').then((u) => { if (u.startsWith('blob:')) img.crossOrigin = null; img.src = u; });
     }
     setStatus('shelfstatus', `Loaded ${full.name || 'item ' + n} into the editors.`, 'ok');
+    // PC は Design の面へ移る (Collection の面では文字盤が見えない)。知らせは移った先の Dial の下にも出す (2026-12-24)
+    if (viewsOn()) { goView('design'); setStatus('facestatus', `Loaded ${full.name || 'item ' + n} into the editors.`, 'ok'); }
     // 一番上ではなく 1 Layout の見出しへ (上に共有の箱などが出ていることがある、2026-10-04 ユーザー指示)
     const lt = $('tier-layout'); if (lt) lt.scrollIntoView({ behavior: 'smooth', block: 'start' }); else window.scrollTo({ top: 0, behavior: 'smooth' });
     return true;

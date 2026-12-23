@@ -128,6 +128,9 @@
   .group.fold > .lbl .eye:hover { color: var(--ink); }
   .part { display: flex; align-items: center; gap: 10px; padding: 6px 9px; border: 2px solid var(--line); border-radius: 5px; background: var(--panel-2); cursor: grab; user-select: none; touch-action: pan-y; }
   .part:hover { border-color: var(--line-2); }
+  /* 札と項目の見出しはキーボードでも選べる (Tab で移り Enter / Space で押す、画面見直し 1-9 残り、2026-12-23)。輪はキーボードで移った時だけ出る */
+  .part:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .group.fold > .lbl:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .part:active { cursor: grabbing; }
   .part .ico { width: 34px; display: flex; justify-content: center; color: var(--ink-2); }
   .part .ico svg { max-height: 30px; }   /* 升目は箱 × 1.15 (mdiIcon) */
@@ -646,7 +649,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 19:30</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 20:49</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
@@ -2807,6 +2810,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       }
       gp.classList.add('shut');   // 開くたびに全部閉じた形から
       lbl.title = 'Click to open or close this group. Opening one closes the other on the same side.';
+      lbl.tabIndex = 0; lbl.setAttribute('role', 'button');   // キーボードでも開け閉めできる (Enter / Space は下の keydown)。開閉の状態は renderFoldCounts が aria-expanded に写す
       lbl.addEventListener('click', () => {
         const open = gp.classList.contains('shut'), side = gp.closest('aside');   // open = これから開く
         if (open && side) side.querySelectorAll('.group.fold:not(.shut)').forEach((o) => o.classList.add('shut'));   // 同じ側で開いていた項目は閉じる (左右は別々に 1 つずつ)
@@ -2830,6 +2834,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     document.querySelectorAll('aside.left .group.fold, aside.right .group.fold').forEach((gp) => {
       const n = gp.querySelectorAll('.part').length, cnt = gp.querySelector('.lbl .fcnt');
       if (cnt) { cnt.textContent = gp.classList.contains('shut') ? String(n) : ''; }
+      const lb = gp.querySelector(':scope > .lbl'); if (lb) lb.setAttribute('aria-expanded', gp.classList.contains('shut') ? 'false' : 'true');
     });
   }
   // Rim の札の絵 (26 角、太い線のデフォルメ、2026-10-04 ユーザー指示)。本体へ入れるのと同じ関数。
@@ -4887,7 +4892,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   }
   function renderDialToggles() {
     document.querySelectorAll('.part.tgl').forEach((p) => {
-      p.classList.toggle('on', st.el.some((e) => e[0] === +p.dataset.t));
+      const on = st.el.some((e) => e[0] === +p.dataset.t);
+      p.classList.toggle('on', on); p.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
   }
   let PAL_PEND = null;                 // 押したところ。動かすか離すまで部品は作らない
@@ -4949,6 +4955,20 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (wantLine && st.el.length - elCount(st.el) >= LINE_MAX) { limitNotice(`That is ${LINE_MAX} lines — enough for one dial.`); return; }
     PAL_PEND = { t, slotT: tg.t, x: ev.clientX, y: ev.clientY, id: ev.pointerId };
   }
+  // キーボードで札を置く (画面見直し 1-9 残り 案 A、ユーザー決定 2026-12-23): Tab で札へ移り、Enter / Space = クリックと同じ (文字盤の中央へ置く。縁・針は付け外し)。
+  //   閉じている項目の札は display:none なので Tab で飛ばされる。項目の見出しも同じキーで開け閉めする (見出しに届かないと札に届かないため)。
+  //   フォーカスは札に残るので、続けて置ける。置いた部品は選ばれているので、そのまま矢印キーで動かせる。押しっぱなしの繰り返しは受けない。
+  document.querySelectorAll('[id^="parts-"] > .part').forEach((p) => { p.tabIndex = 0; p.setAttribute('role', 'button'); });
+  document.addEventListener('keydown', (ev) => {
+    if ((ev.key !== 'Enter' && ev.key !== ' ') || ev.metaKey || ev.ctrlKey || ev.altKey) return;
+    const t = ev.target; if (!t || !t.matches) return;
+    const head = t.matches('.group.fold > .lbl'), tile = !head && t.matches('[id^="parts-"] > .part');
+    if (!head && !tile) return;
+    ev.preventDefault(); if (ev.repeat) return;   // Space でページを送らない
+    if (head || t.classList.contains('tgl')) { t.click(); return; }
+    startPaletteDrag({ clientX: 0, clientY: 0, pointerId: -1 }, +t.dataset.t);   // 上限などで置けない時は、クリックと同じ知らせが出て PAL_PEND は空のまま
+    if (PAL_PEND) palSpawn(null, true);
+  });
   // 指 / マウスが動いた = 運ぶ。動かずに離した = 中央に置く。どちらも「作る」のはここ。
   function palSpawn(ev, center) {
     let t = PAL_PEND.t; const slotT = PAL_PEND.slotT; PAL_PEND = null;

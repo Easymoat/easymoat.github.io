@@ -74,6 +74,7 @@
   .tier .what { font-size: 13px; color: var(--ink-3); }
   /* 知らないと困る一言は吹き出しの外にも出す (画面見直し 1-8、2026-12-23 ユーザー決定の 5 つ)。場所が無い時に行を増やして文字盤を下げない */
   .tier .what.keynote::before { content: "·"; margin-right: 10px; color: var(--ink-3); }
+  #insp .spacef { margin-left: auto; }   /* 行の右端 = Align の一言の真下。Remove から離す。折り返して 1 つだけの行になった時は左へ (JS) */
   #insp .fnote { flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; }   /* Align の行の残りに入る。入りきらない幅では出さない (JS) */
   @media (hover: none) { .shiftnote { display: none; } }   /* 指には Shift が無い */
   main { display: grid; grid-template-columns: 244px minmax(0, 1fr) 256px;   /* 左は 200 → 244 (2026-12-22): Markets と Sports が左へ来た。札 Next economic event (部品名は 1 行の決まり) と見出しの 0/2 stocks が収まる幅 */ gap: 0; min-height: calc(100vh - 52px); }
@@ -645,7 +646,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 17:17</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 19:30</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
@@ -979,7 +980,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=07d076ff';
+  const src = (l) => 'lang/' + l + '.js?v=7ddf9873';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3994,7 +3995,10 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // (縮むと下の文字盤プレビューが上下に動いて編集しづらい)
   let INSP_MIN = 0;
   // Align の横の一言: 行の残りに入りきらない幅では出さない (切れた字を見せない・行も増やさない)。訳に置き換わった後の幅で見るので次の描画で測る
-  function fitAlignNote() { requestAnimationFrame(() => { const n = $('falignnote'); if (n) n.style.visibility = n.scrollWidth > n.clientWidth + 1 ? 'hidden' : ''; }); }
+  function fitAlignNote() { requestAnimationFrame(() => { const n = $('falignnote'); if (n) n.style.visibility = n.scrollWidth > n.clientWidth + 1 ? 'hidden' : '';
+    // Space X / Space Y は Remove の行の右端。入りきらず次の行へ回った時は、ほかの行と同じ左端から始める
+    const sp = $('fspace') && $('fspace').parentElement, d = $('del');
+    if (sp && d) { sp.style.marginLeft = ''; if (sp.getBoundingClientRect().top > d.getBoundingClientRect().bottom - 4) sp.style.marginLeft = '0'; } }); }
   window.addEventListener('resize', fitAlignNote);
   function lockInspHeight() {
     const el = $('insp'); if (!el) return;
@@ -4079,6 +4083,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (none) { e = [11, 0, 0, 0, 1, -1, 0]; idx = []; }
     const all = none ? [e] : idx.map((i) => st.el[i]), multi = all.length > 1;
     const oneFree = !none && !multi && !(TYPES[all[0][0]] && TYPES[all[0][0]].dial);   // 動かせる部品を 1 つだけ選んでいる = Align は「文字盤の真ん中へ」になる
+    const nFree = none ? 0 : all.filter((x) => !(TYPES[x[0]] && TYPES[x[0]].dial)).length;   // 動かせる部品の数。3 つ以上で Space X / Space Y が押せる
     const def = TYPES[e[0]];
     const same = (k) => all.every((x) => x[k] === e[k]);   // highlight a value only when every selected element has it
     const seg = (label, vals, cur, key, base, off) => { base = base || 0; return `<div class="field${off ? ' off' : ''}"><span>${label}</span><span class="seg" data-key="${key}">${vals.map((v, i) => `<button class="${!off && i + base === cur ? 'on' : ''}" data-v="${i + base}" ${off ? 'disabled' : ''}>${v}</button>`).join('')}</span></div>`; };
@@ -4142,6 +4147,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         <div class="field"><button class="btn" id="tofront" title="Draw this part over the others (last in the list)">Front</button><span class="cb units" id="zstep"><button type="button" data-z="1" title="One step toward the front">&#9650;</button><button type="button" data-z="-1" title="One step toward the back">&#9660;</button></span><button class="btn" id="toback" title="Draw this part under the others (first in the list)">Back</button><button class="btn" id="dup">Duplicate</button><span class="muted">Flip</span><span class="cb units dpad" id="flipdir" title="Mirror the selected shapes onto the next side: the copy lands beside what you picked, so Duplicate then Flip makes a symmetric pair. Diagonals swap direction and arcs mirror.">${
           ['up', 'left', 'down', 'right'].map((d, i) => `<button type="button" data-f="${d}" ${shapeSel ? '' : 'disabled'}>${['&#8593;', '&#8592;', '&#8595;', '&#8594;'][i]}</button>`).join('')
         }</span><button class="btn danger" id="del">Remove</button></div>
+        ${/* 等間隔は Align の仲間だが、Align の行に入れると幅 1280 で Align の一言が入りきらず消える。すぐ下のこの行の右端の空きに置く (画面見直し 1-10、2026-12-23) */''}
+        <div class="field spacef" title="Spread the selected parts out evenly: Space X across, Space Y down. The two parts at the ends stay where they are and the ones between them move. Select three or more parts. Rim and hands cannot move, so they do not count."><span class="cb units" id="fspace">${['x', 'y'].map((v) => `<button type="button" data-v="${v}" ${nFree >= 3 ? '' : 'disabled'}>Space ${v.toUpperCase()}</button>`).join('')}</span></div>
         <div class="brk"></div>
         ${!none && all.some((x) => isImgText(x)) ? `<div class="field"><span>Picture</span><span class="muted" style="max-width:430px">This text is not plain ASCII, so it goes to the watch as a picture: it looks exactly like this, but it needs a watch that can show pictures (6 older models cannot), and a change takes a few minutes to appear. ${tiTrouble() ? '<b>' + tiTrouble() + '</b>' : ''}</span></div>` : ''}
         ${!none && all.every((x) => isText(x[0])) ? `<div class="field" title="What this part says, up to 20 characters. Plain letters, digits and symbols are drawn by the watch itself; anything else (Japanese, for example) is sent as a small picture — see the note above."><span>Text</span><input type="text" id="ftext" maxlength="${TT_LEN}" placeholder="TEXT" style="width:170px" value="${ttOf(e).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"></div>` : ''}
@@ -4371,10 +4378,28 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       }
       commit();                                   // 戻すのは上の Undo (盤面の編集全体)
     }));
+    // 等間隔 (Space X / Space Y、画面見直し 1-10 案 A、2026-12-23)。動かせる部品を 3 つ以上選んだ時、両端の 2 つは動かさず、間の部品を等間隔にする。
+    //   ならすのは時計が描く位置そのもの (x = Anchor の位置・y = 行の位置)。箱のすき間ではないので、時計で値の桁数が変わっても間隔は崩れない。
+    //   Anchor の種類が混ざっている時と線だけは、横を描いた箱の中心で測る (Same X と同じ考え方)。縁・針は動かせないので数えない。
+    const bindSpace = () => document.querySelectorAll('#fspace button').forEach((b) => b.addEventListener('click', () => {
+      const k = b.dataset.v === 'x' ? 1 : 2;
+      const move = selIdx().filter((i) => !(TYPES[st.el[i][0]] && TYPES[st.el[i][0]].dial));
+      if (move.length < 3) return;
+      const E = move.every((i) => edgeKind(i) === edgeKind(move[0])) ? edgeKind(move[0]) : 0;
+      const atX = (i) => { const x = st.el[i]; return isLine(x[0]) ? (x[3] === 0 && E === 0) : edgeKind(i) === E; };
+      const pos = (i) => (k === 2 || atX(i)) ? st.el[i][k] : edgeOf(i, E);
+      const a = move.map((i) => ({ i, p: pos(i) })).sort((p, q) => p.p - q.p || p.i - q.i);   // 先に全部測ってから動かす
+      const lo = a[0].p, hi = a[a.length - 1].p;
+      if (hi - lo < 1) return;                    // 全部が同じ位置: ならす幅が無い
+      a.forEach((o, j) => { if (j === 0 || j === a.length - 1) return;
+        const t = lo + (hi - lo) * j / (a.length - 1), x = st.el[o.i];
+        x[k] = (k === 2 || atX(o.i)) ? clamp(t) : clamp(x[1] + t - o.p); });
+      commit();                                   // 戻すのは上の Undo
+    }));
     COLOR_NOTE = '';
     if (none) {
       box.querySelectorAll('input, button').forEach((b) => { b.disabled = true; });
-      bindMeters(); bindAlign(); fitAlignNote(); bindPickers(); lockInspHeight(); return;
+      bindMeters(); bindAlign(); bindSpace(); fitAlignNote(); bindPickers(); lockInspHeight(); return;
     }
     const each = (fn) => { all.forEach(fn); commit(); };
     // 重なり順 = el の並び。選んだ部品を先頭 (奥) / 末尾 (手前) へ動かす。
@@ -4461,7 +4486,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     box.querySelectorAll('.sw[data-c]').forEach((b) => b.addEventListener('click', () => each((x) => { x[5] = +b.dataset.c; })));
     const fp = $('fpick');
     if (fp) fp.addEventListener('change', (ev) => { const i = pickColor(ev.target, ev.target.value); if (i >= 0) each((x) => { x[5] = i; }); else renderInspector(); });
-    bindMeters(); bindAlign(); fitAlignNote(); bindPickers();
+    bindMeters(); bindAlign(); bindSpace(); fitAlignNote(); bindPickers();
     box.querySelectorAll('#flevel button').forEach((b) => b.addEventListener('click', () => each((x) => { x[6] = (x[6] & ~F_LEVEL) | (+b.dataset.v); })));
     box.querySelectorAll('#fbold button').forEach((b) => b.addEventListener('click', () => each((x) => { boldGrow(x); x[11] = +b.dataset.v; })));
     box.querySelectorAll('#flevcol input').forEach((pk) => pk.addEventListener('change', () => {

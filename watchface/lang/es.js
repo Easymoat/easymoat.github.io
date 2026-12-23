@@ -21,6 +21,7 @@ window.FC_LANG.es = {
   "Undo does not restore the picture": "Undo no recupera la imagen",
   "Hide parts / Hide image: this view only": "Hide parts / Hide image: solo esta vista",
   "The stored photo does not change": "La foto guardada no cambia",
+  "Spread the selected parts out evenly: Space X across, Space Y down. The two parts at the ends stay where they are and the ones between them move. Select three or more parts. Rim and hands cannot move, so they do not count.": "Reparte los elementos seleccionados a distancias iguales: Space X en horizontal, Space Y en vertical. Los dos de los extremos se quedan donde están y se mueven los que hay entre ellos. Selecciona tres o más elementos. El borde y las agujas no se pueden mover, así que no cuentan.",
   "on the part you clicked last": "con el último elemento pulsado",
   "Shift+click: bigger step": "Shift+clic: paso mayor",
   "Move the parts and the picture here": "Mueve aquí los elementos y la imagen",

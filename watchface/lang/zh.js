@@ -21,6 +21,7 @@ window.FC_LANG.zh = {
   "Undo does not restore the picture": "Undo 不会恢复图片",
   "Hide parts / Hide image: this view only": "Hide parts / Hide image：仅影响此视图",
   "The stored photo does not change": "保存的照片不会改变",
+  "Spread the selected parts out evenly: Space X across, Space Y down. The two parts at the ends stay where they are and the ones between them move. Select three or more parts. Rim and hands cannot move, so they do not count.": "将所选组件等距排列：Space X 为横向，Space Y 为纵向。两端的两个组件保持不动，只移动中间的组件。需选中三个或更多组件。表圈和指针无法移动，因此不计入。",
   "on the part you clicked last": "对齐到最后点击的组件",
   "Shift+click: bigger step": "Shift+点击：移动更大一格",
   "Move the parts and the picture here": "在此移动组件和图片",

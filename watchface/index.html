@@ -310,9 +310,9 @@
   .imgstage .parts .anchor, .imgstage .parts .grid { display: none !important; }
   .imgstage .parts .el { outline: none !important; }
   .imgstage .parts[hidden] { display: none; }
-  .imgbox .cb { display: inline-flex; gap: 8px; flex-wrap: wrap; }
-  .imgbox .cb button { background: var(--panel-2); border: 2px solid var(--ink-3); border-radius: 5px; padding: 3px 9px; cursor: pointer; color: var(--ink); font: 13px var(--sans); }
-  .imgbox .cb button:hover { background: var(--line); border-color: var(--ink-2); }
+  .imgbox .cb { display: inline-flex; gap: 6px; flex-wrap: wrap; }   /* 枠の色・間・hover は .cb.units / .seg と同じ (1-4 案 A) */
+  .imgbox .cb button { background: var(--panel-2); border: 2px solid var(--line-2); border-radius: 5px; padding: 3px 9px; cursor: pointer; color: var(--ink); font: 13px var(--sans); }
+  .imgbox .cb button:hover { border-color: var(--ink-2); }
   .imgbox .cb button.on { background: var(--sel); color: var(--sel-ink); border-color: var(--sel); }
   .imgbox .cb button:disabled { opacity: .4; cursor: default; }
   .imgbox input[type=range] { width: 140px; vertical-align: middle; }
@@ -379,10 +379,16 @@
   #sharebody .status { white-space: normal; height: auto; line-height: 1.5; }   /* リンク切れの案内が 1 行で切れていた (2026-12-17) */
   #locbox .status { white-space: normal; height: auto; line-height: 1.5; font-size: 14px; }
   .field input[type=number] { width: 100%; font-family: var(--mono); }
-  .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 5px; overflow: hidden; }
-  .seg button { background: transparent; border: 0; padding: 5px 10px; cursor: pointer; color: var(--ink-2); border-right: 1px solid var(--line-2); }
-  .seg button:last-child { border-right: 0; }
-  .seg button.on { background: var(--sel); color: var(--sel-ink); font-weight: 600; }
+  /* 1 つ選ぶボタンの組は別々のボタン 1 種類 (画面見直し 1-4 案 A、2026-12-23)。Anchor / Size のつながった形はやめ、.cb.units と同じ形にした */
+  .seg { display: inline-flex; gap: 6px; }
+  .seg button { background: var(--panel-2); border: 2px solid var(--line-2); border-radius: 5px; padding: 3px 9px;
+                cursor: pointer; color: var(--ink); font: 13px var(--sans); white-space: nowrap; }
+  .seg button:hover { border-color: var(--ink-2); }
+  .seg button.on { background: var(--sel); border-color: var(--sel); color: var(--sel-ink); }
+  .seg button:disabled { cursor: default; }
+  /* Selected part の中は間と余白を少し詰める: つながった形より 1 個あたり 7px 広くなり、幅 1440 で 1 行増えたため (文字盤が 37px 下がる)。+/- と十字は別 */
+  #insp .seg, #insp .cb.units:not(.dpad):not(.step):not(.hrstep) { gap: 4px; }
+  #insp .seg button, #insp .cb.units:not(.dpad):not(.step):not(.hrstep) button { padding: 3px 7px; }
   .swatches { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   .swatches.off { opacity: .35; pointer-events: none; }   /* 全周でない円は塗れない */
   #bgpick, #imgfill, .swatches .pick { width: 34px; height: 26px; padding: 0 2px; border: 1px solid var(--line-2); border-radius: 5px; background: var(--panel-2); cursor: pointer; }
@@ -630,7 +636,7 @@
 <body>
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 10:09</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-23 12:15</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>

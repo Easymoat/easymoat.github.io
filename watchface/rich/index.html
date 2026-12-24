@@ -1023,6 +1023,46 @@ $('send').addEventListener('click', async () => {
 
 buildUI(); showAuth(); paint(true);
 setInterval(drawHands, 1000);
+// ── 色合わせ (確認用。住所に ?cal=1 を付けた時だけ動く): 見本を「時計の画面ではこう見える」色に変えるつまみ。
+//   実機と並べて合わせ、出た数字を控える。送る絵・設定・保存は変えない。つまみが全部標準なら見本は元の色のまま。
+//   鮮やかさ s: 0 = 今の見本 (sRGB)、100 = 同じ数値を Display P3 の色として出す、100 超はさらに広げる。色み t: 赤と青の強さ。濃さ g: 中間の明るさ。
+if (new URLSearchParams(location.search).get('cal') === '1') (() => {
+  const M = [0.8224621, 0.1775380, 0, 0.0331941, 0.9668058, 0, 0.0170827, 0.0723974, 0.9105199];        // sRGB → Display P3 (光の量)
+  const MI = [1.2249401, -0.2249404, 0, -0.0420569, 1.0420571, 0, -0.0196376, -0.0786361, 1.0982735];   // Display P3 → sRGB
+  const DEF = { s: 0, t: 0, g: 100 }, v = Object.assign({}, DEF), N = 908;
+  try { Object.assign(v, JSON.parse(localStorage.getItem('rf_cal') || '{}')); } catch (e) { /* 控えが無ければ標準 */ }
+  const box = document.createElement('div'); box.className = 'card'; box.style.cssText = 'margin:0 14px 8px;flex:none;padding:6px 14px';
+  box.innerHTML = '<details open style="border:0;padding:0"><summary>色合わせ (確認用)　<b id="calOut"></b></summary><div style="display:grid;gap:8px;padding:4px 0 8px"><p class="note">時計を横に並べ、見本が時計と同じ色に見えるまで動かしてください。送る絵は変わりません。</p>'
+    + [['s', '鮮やかさ', 0, 200], ['t', '色み (左 青白い・右 赤っぽい)', -100, 100], ['g', '濃さ (右ほど暗い)', 60, 160]].map(([k, l, a, b]) => `<label class="field">${l}<input type="range" data-k="${k}" min="${a}" max="${b}" step="5" value="${v[k]}" style="padding:0"></label>`).join('')
+    + '<p class="note" id="calNote"></p><button class="btn" type="button" id="calRst" style="min-height:36px;padding:6px 14px">標準に戻す</button></div></details>';
+  $('panes').before(box);
+  const cv = document.createElement('canvas'); cv.width = cv.height = N; $('hands').after(cv);
+  let cx = null, p3 = false;
+  try { cx = cv.getContext('2d', { colorSpace: 'display-p3' }); p3 = !!cx.getContextAttributes && cx.getContextAttributes().colorSpace === 'display-p3'; } catch (e) { cx = null; }
+  if (!cx) cx = cv.getContext('2d');
+  const wide = p3 && matchMedia('(color-gamut: p3)').matches;
+  const src = document.createElement('canvas'); src.width = src.height = N; const sx = src.getContext('2d', { willReadFrequently: true });
+  const enc = new Uint8Array(4097); for (let i = 0; i <= 4096; i++) { const x = i / 4096; enc[i] = Math.round(255 * (x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055)); }
+  const lin = new Float32Array(256), cl = (x) => (x < 0 ? 0 : x > 1 ? 4096 : (x * 4096 + 0.5) | 0);
+  function draw() {
+    if (document.hidden || !$('pic').width) return;
+    sx.clearRect(0, 0, N, N); sx.drawImage($('pic'), 0, 0, N, N); sx.drawImage($('hands'), 0, 0, N, N);
+    const im = sx.getImageData(0, 0, N, N), d = im.data, s = v.s / 100, t = v.t / 100, a = M.map((m, i) => (1 - s) * m + (i % 4 === 0 ? s : 0));
+    const tr = 1 + 0.2 * t, tb = 1 - 0.2 * t, k = 1 / Math.max(tr, tb), gr = tr * k, gb = tb * k;
+    for (let i = 0; i < 256; i++) { const x = i / 255; lin[i] = Math.pow(x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4), v.g / 100); }
+    for (let p = 0; p < d.length; p += 4) {
+      const r = lin[d[p]], g = lin[d[p + 1]], b = lin[d[p + 2]];
+      let R = (a[0] * r + a[1] * g + a[2] * b) * gr, G = (a[3] * r + a[4] * g + a[5] * b) * k, B = (a[6] * r + a[7] * g + a[8] * b) * gb;
+      if (!p3) { const x = MI[0] * R + MI[1] * G + MI[2] * B, y = MI[3] * R + MI[4] * G + MI[5] * B, z = MI[6] * R + MI[7] * G + MI[8] * B; R = x; G = y; B = z; }
+      d[p] = enc[cl(R)]; d[p + 1] = enc[cl(G)]; d[p + 2] = enc[cl(B)];
+    }
+    cx.putImageData(p3 ? new ImageData(d, N, N, { colorSpace: 'display-p3' }) : im, 0, 0);
+    $('calOut').textContent = `s${v.s} t${v.t} g${v.g}`; $('calNote').textContent = wide ? '' : 'この画面は広い色を出せないので、鮮やかさは途中で頭打ちになります'; $('calNote').hidden = wide;
+  }
+  box.addEventListener('input', (e) => { const k = e.target.dataset.k; if (!k) return; v[k] = parseInt(e.target.value, 10); localStorage.setItem('rf_cal', JSON.stringify(v)); draw(); });
+  $('calRst').addEventListener('click', () => { Object.assign(v, DEF); for (const i of box.querySelectorAll('input')) i.value = v[i.dataset.k]; localStorage.removeItem('rf_cal'); draw(); });
+  setInterval(draw, 500);
+})();
 </script>
 </body>
 </html>

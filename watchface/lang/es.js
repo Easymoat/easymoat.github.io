@@ -369,6 +369,8 @@ window.FC_LANG.es = {
   "Trial ended": "Prueba terminada",
   "Saving and To watch are off. Press to open Setup, where you can get the Pass.": "Guardar y To watch están desactivados. Pulsa para abrir Setup, donde puedes conseguir el Pass.",
   "Press to open Setup, where you can get or renew the Pass.": "Pulsa para abrir Setup, donde puedes conseguir o renovar el Pass.",
+  "No watch at hand? Try the editor with a sample dial. Saving and sending need the Device ID.": "¿No tienes el reloj a mano? Prueba el editor con una esfera de ejemplo. Para guardar y enviar hace falta el Device ID.",
+  "Saving needs your watch’s Device ID. Press Collection at the top and type it there. This dial stays here.": "Para guardar hace falta el Device ID de tu reloj. Pulsa Collection arriba y escríbelo allí. Esta esfera se queda aquí.",
   "signed in": "sesión iniciada",
   "not signed in": "sin iniciar sesión",
   "no sign-in needed": "no hace falta iniciar sesión",

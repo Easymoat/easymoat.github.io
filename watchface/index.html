@@ -546,6 +546,7 @@
   /* 携帯のサインイン: どの幅でも横にはみ出さない (412px で右が切れるという報告、2026-09-19) */
   .psign, .pon { max-width: 100%; box-sizing: border-box; min-width: 0; }
   .pnote { overflow-wrap: anywhere; }
+  .ptry { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); } .ptry .pnote { margin: 8px 0 0; }
   .prow .btn { flex: 0 0 auto; }
   #phonebar .status { white-space: normal; height: auto; line-height: 1.5; margin-top: 8px; font-size: 14px; }
   #watchseen { white-space: normal; height: auto; line-height: 1.5; max-width: 520px; font-size: 14px; }
@@ -608,6 +609,7 @@
   #qsend .qsendrow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
   #qsend .qsendrow[hidden] { display: none; }
   body.quick #dialsend { display: none !important; }   /* Quick は下の To watch (#qtowatch) を使う */
+  body.quick #facestatus { display: none !important; }   /* Quick は保存と送信の結果をすぐ下の #qstat に全文で出す。両方出すと同じ文が 2 回並ぶ (2026-12-24) */
   #qsend .btn { min-height: 44px; padding: 0 18px; font-size: 16px; }
   @media (max-width: 760px) {
     body.quick .qonly { display: block; }
@@ -756,7 +758,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 22:37</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 22:53</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -792,6 +794,7 @@
         <button class="btn primary" id="psignin">Sign in</button>
       </div>
       <div class="status" id="psignerr"></div>
+      <div class="ptry"><div class="prow"><button class="btn" id="ptry">Try the editor</button></div><p class="pnote">No watch at hand? Try the editor with a sample dial. Saving and sending need the Device ID.</p></div>   <!-- 携帯でサインインせずに試す入口 (画面見直し 2-7 案 A、2026-12-24 ユーザー決定) -->
     </div>
     <div class="pon" id="pon" hidden>
       <div class="prow">
@@ -1097,7 +1100,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=ca058dc4';
+  const src = (l) => 'lang/' + l + '.js?v=ce660eb1';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -5884,7 +5887,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   $('empty-lobby').addEventListener('click', () => $('preset-lobby').click());
   $('empty-min').addEventListener('click', () => $('preset-min').click());
   $('shelfsave').addEventListener('click', async () => {
-    const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return saySave('Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
+    const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return saySave(document.body.classList.contains('quick') ? 'Saving needs your watch\u2019s Device ID. Press Collection at the top and type it there. This dial stays here.' : 'Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
     if (loadOf(st.el) > LOAD_MAX) return saySave(`Too much for the watch: load ${fmtLoad(loadOf(st.el))} of ${LOAD_MAX}. Remove parts worth ${fmtLoad(loadOf(st.el) - LOAD_MAX)} and save again (lines and shapes cost almost nothing).`, 'err');
     const hasImg = !!(IMG.show && hasSource() && IMG.masked);
     // 絵のない品はウォッチでも絵なしになる。意図しない「絵なし」で保存してしまうのを防ぐ。
@@ -7449,6 +7452,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     $('toquick').addEventListener('click', () => phoneMode('quick'));
     $('pnavswap').addEventListener('click', () => { setPhoneMode(curMode() === 'quick' ? 'full' : 'quick'); window.scrollTo(0, 0); });
     $('pnavback').addEventListener('click', () => { setPhoneMode('col'); window.scrollTo(0, 0); });
+    // サインインせずに試す (2-7 案 A): 今の下書きのまま Quick editor を開く。初めての人は同梱の文字盤 (写真つき) が入っている。下書きが空の時だけ同梱の文字盤を入れる
+    $('ptry')?.addEventListener('click', () => { if (!st.el.length) $('preset-lobby').click(); setPhoneMode('quick'); window.scrollTo(0, 0); });
     // 携帯は開いた時 Dial が隠れている (display:none) ので、部品の大きさが 0 のまま位置を決めていた。
     // Editor を押して見えるようになっても位置がそのままで、大きくずれた (もう一度押すと直った、2026-10-03)。
     // 見えるようになった (幅が 0 から正になった) 時に描き直す。横向きにして広い画面になった時も同じ。

@@ -369,6 +369,8 @@ window.FC_LANG.zh = {
   "Trial ended": "试用已结束",
   "Saving and To watch are off. Press to open Setup, where you can get the Pass.": "保存和 To watch 已停用。点按可打开 Setup，在那里获取 Pass。",
   "Press to open Setup, where you can get or renew the Pass.": "点按可打开 Setup，在那里获取或续期 Pass。",
+  "No watch at hand? Try the editor with a sample dial. Saving and sending need the Device ID.": "手表不在身边？可以用示例表盘试用编辑器。保存和发送需要 Device ID。",
+  "Saving needs your watch’s Device ID. Press Collection at the top and type it there. This dial stays here.": "保存需要手表的 Device ID。请点按上方的 Collection 并在那里输入。这个表盘会保留在这里。",
   "signed in": "已登录",
   "not signed in": "未登录",
   "no sign-in needed": "无需登录",

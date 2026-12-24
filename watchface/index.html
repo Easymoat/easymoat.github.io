@@ -123,6 +123,11 @@
   #hsign .hdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--ink-3); margin-right: 6px; }
   #hsign .hdot.on { background: var(--ok); } #hsign .hdot.off { background: var(--accent); }
   #hsign #hstat { max-width: 200px; height: auto; }
+  /* Pass の残り (画面見直し 2-4 の残り 案 A、2026-12-24): 手を打つ時だけ出す。押すと Setup へ。帯の高さは変えない */
+  #hsign #hpass { font-size: 13px; color: var(--accent); text-decoration: none; margin-right: 8px; cursor: pointer; }
+  #hsign #hpass.err { color: var(--danger); }
+  #hsign #hpass:hover { text-decoration: underline; }
+  :lang(ja) #hsign #hpass, :lang(zh) #hsign #hpass { font-size: 14px; }
   @media (max-width: 760px) { #hsign { display: none; } }   /* 携帯は下のバー (#phonebar) で */
   body.adminonly #hsign, body.marketonly #hsign { display: none; }
   .lbl { font-size: 12px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); font-weight: 500; }
@@ -751,7 +756,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 07:07</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 22:37</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -759,7 +764,7 @@
   <button type="button" class="hlink" id="hkeys" title="Show the keyboard shortcuts. The ? key opens the same list.">Keys</button>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
   <div id="hrow2"><nav id="views" aria-label="Screens"><a href="#design" data-v="design" aria-current="page" title="Build the dial: parts, sizes, colors">Design</a><a href="#collection" data-v="collection" title="Save the edited dial to the collection area, then upload it to your Garmin Watch.">Collection<span class="vcnt" id="viewcount"></span></a><a href="#share" data-v="share" title="Send a dial to anyone with a link, list it in the Marketplace, or add a dial someone else made">Share</a><a href="#setup" data-v="setup" title="Two settings you make once: which watch receives your dials, and where its weather comes from">Setup</a></nav>   <!-- 面の切り替え (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ -->
-  <span id="hsign"><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span></div>
+  <span id="hsign"><a id="hpass" href="#setup" hidden></a><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span></div>
 </header>
 <div id="adminpage" hidden>
   <div class="mphead"><h2>Marketplace — operator</h2>
@@ -1092,7 +1097,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=5f33fe33';
+  const src = (l) => 'lang/' + l + '.js?v=ca058dc4';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -6019,7 +6024,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) { note.textContent = 'Enter the Device ID first.'; renderHead(); return; }
     try {
       const r = await fetch($('api').value + '/access?device_id=' + encodeURIComponent(id), { headers: authHeaders() });
-      const j = await r.json(); PASS.st = j; PASS.url = j.buy_url || null;
+      const j = await r.json(); PASS.st = j; PASS.of = id; PASS.url = j.buy_url || null;
       SIGN.bound = !!j.bound; SIGN.signed = !!j.logged_in; SIGN.kind = j.signin || null; SIGN.legacy = j.legacy_active !== false;
       const signRow = $('wfsignrow'), signNote = $('wfsignnote'), signRow2 = $('wfsignrow2');
       if (signRow) signRow.hidden = !needSignIn(); if (signNote) signNote.hidden = !needSignIn(); if (signRow2) signRow2.hidden = !needSignIn();
@@ -6057,6 +6062,15 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // ── 上のバーのサインイン (2026-11-22 ユーザー指示): 今の状態と、ID・Web code を入れる細い欄 ──
   //   ID の正は下の Setup の #devid (ここはその入口)。Web code のサインインは Setup と同じ webSignIn。
   let HEAD_EDIT = false;
+  // Pass の残りの短い知らせ (2-4 の残り 案 A): 境目は Setup の Pass の行が注意の色になる所と同じ (試用 3 日以下・Pass 14 日以下・期限切れ)。問題が無い時は null
+  function passBrief() {
+    const j = PASS.st; if (!j || PASS.of !== devId() || j.exempt || needSignIn()) return null;
+    const p = j.pass, days = (t) => Math.max(0, Math.ceil((t - Date.now()) / 86400000)), d = (n) => `${n} day${n === 1 ? '' : 's'} left`;
+    if (p && p.active) { if (!p.expires_at) return null; const left = days(Date.parse(p.expires_at)); return left <= 14 ? { t: 'Pass: ' + d(left), cls: 'warn' } : null; }
+    if (p) return { t: 'Pass expired', cls: 'err' };
+    if (j.enforced && j.trial_ends) { const left = days(j.trial_ends * 1000); return left <= 0 ? { t: 'Trial ended', cls: 'err' } : left <= 3 ? { t: 'Trial: ' + d(left), cls: 'warn' } : null; }
+    return null;
+  }
   function renderHead() {
     const box = $('hsign'); if (!box) return;
     const id = devId(), okId = /^[0-9a-zA-Z-]{4,40}$/.test(id), signed = okId && !!tokenFor(id), need = okId && needSignIn();
@@ -6067,8 +6081,12 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const t = signed ? tokenEntry(id) : null, left = t ? Math.max(0, Math.ceil((Date.parse(t.exp) - Date.now()) / 86400000)) : 0;
     $('hwho').innerHTML = !okId ? '' : `<span class="hdot ${signed ? 'on' : need ? 'off' : ''}"></span><b>${escH(id)}</b> ${signed ? 'signed in' : need ? 'not signed in' : 'no sign-in needed'}`;
     $('hwho').title = signed ? `Signed in on this browser. It stays signed in while you keep using it (it ends after ${left} days without a visit).` : need ? 'This watch is registered: type the 6-digit Web code the watch shows now.' : 'This watch is not registered yet, so no sign-in is needed.';
+    const hp = $('hpass'), pb = edit ? null : passBrief();
+    if (hp) { hp.hidden = !pb; hp.textContent = pb ? pb.t : ''; hp.className = pb ? pb.cls : '';
+      hp.title = !pb ? '' : pb.cls === 'err' ? 'Saving and To watch are off. Press to open Setup, where you can get the Pass.' : 'Press to open Setup, where you can get or renew the Pass.'; }
     markDialSend();   // 主ボタンは 1 つ: 上に Sign in が出ている間は Save を標準の型に
   }
+  $('hpass')?.addEventListener('click', (ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return; ev.preventDefault(); goView('setup', true); });
   async function headSignIn() {
     const edit = !$('hdid').hidden, v = edit ? normIdIn($('hdid').value) : devId();
     if (!/^[0-9a-zA-Z-]{4,40}$/.test(v)) { setStatus('hstat', 'Type the Device ID (like a1b2-3456).', 'err'); $('hdid').focus(); return; }

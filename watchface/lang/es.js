@@ -371,6 +371,8 @@ window.FC_LANG.es = {
   "Press to open Setup, where you can get or renew the Pass.": "Pulsa para abrir Setup, donde puedes conseguir o renovar el Pass.",
   "No watch at hand? Try the editor with a sample dial. Saving and sending need the Device ID.": "¿No tienes el reloj a mano? Prueba el editor con una esfera de ejemplo. Para guardar y enviar hace falta el Device ID.",
   "Saving needs your watch’s Device ID. Press Collection at the top and type it there. This dial stays here.": "Para guardar hace falta el Device ID de tu reloj. Pulsa Collection arriba y escríbelo allí. Esta esfera se queda aquí.",
+  "No parts yet. Press Parts beside the dial to add one.": "Aún no hay elementos. Pulsa Parts junto a la esfera para añadir uno.",
+  "Saving needs your watch’s Device ID. Open Collection at the bottom and type it there. This dial stays here.": "Para guardar hace falta el Device ID de tu reloj. Abre Collection abajo y escríbelo allí. Esta esfera se queda aquí.",
   "signed in": "sesión iniciada",
   "not signed in": "sin iniciar sesión",
   "no sign-in needed": "no hace falta iniciar sesión",

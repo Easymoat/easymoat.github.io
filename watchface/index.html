@@ -56,7 +56,7 @@
   .hdev #dev { height: 24px; font-size: 13px; padding: 0 4px; width: 230px; max-width: 100%; min-width: 0; flex: 0 1 auto; }
   @media (min-width: 761px) { header h1, header #pubstamp { white-space: nowrap; flex-shrink: 0; } }   /* 行が詰まったら機種の欄が先に縮む (題が 2 行に折れて行が高くならないように) */
   @media (max-width: 1099px) { header #pubstamp { display: none; } }   /* 幅 1100 未満は公開時刻を畳んで機種の欄に場所を譲る (1024 で欄が 93px まで縮んだ) */
-  @media (max-width: 760px) { header { flex-wrap: wrap; row-gap: 6px; } body:not(.full) .hdev { display: none; } }   /* 携帯: ロビーは編集の欄を出さない。Full editor は折り返して全部見せる */
+  @media (max-width: 760px) { header { flex-wrap: wrap; row-gap: 6px; } html:not(.m2) body:not(.full) .hdev { display: none; } }   /* 携帯: ロビーは編集の欄を出さない。Full editor は折り返して全部見せる */
   .hdev { flex: 0 1 auto; }
   /* 上の行に入りきらない時は、最後のサインインの欄だけ 2 段目へ送る (2026-12-24)。それまでは機種の欄がどこまでも縮み、ID を入れた幅 1024 や、
      サインインの知らせが出た幅 1280 で欄が 12px になり、行が画面の外へはみ出した。機種の欄が約 80px を割る所で折り返す (130px = Device の字 + 欄)。
@@ -101,7 +101,7 @@
     .v-collection .stagewrap, .v-share .stagewrap, .v-setup .stagewrap { align-items: flex-start; padding-left: 20px; padding-right: 20px; }   /* 題は上の面の名前と同じ左端 (20px) から。面を替えても題の位置が動かない */
     .v-collection .stagewrap > .shelfbox, .v-collection .stagewrap > .shelfbox > .tier, .v-share .stagewrap > .shelfbox { max-width: none; }   /* 左右の列が無いぶん、品を横に多く並べる (Setup は読む文なので 1040px のまま) */
   }
-  @media (max-width: 760px) { body.quick .hdev { display: none; } }   /* 携帯の Quick editor は今までも機種の欄を出していない */
+  @media (max-width: 760px) { html:not(.m2) body.quick .hdev { display: none; } }   /* 携帯の Quick editor は今までも機種の欄を出していない */
   #lang, #theme { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
   /* 上の Help と The Face の入手先 (2026-12-22 画面見直し 1-7: 編集画面から案内へ行く道が無かった) */
   header .hlink { color: var(--ink-2); font-size: 13px; align-self: center; text-decoration: none; white-space: nowrap; }
@@ -613,15 +613,17 @@
   #qsend .btn { min-height: 44px; padding: 0 18px; font-size: 16px; }
   @media (max-width: 760px) {
     body.quick .qonly { display: block; }
-    body.quick aside.left, body.quick aside.right, body.quick .tray, body.quick .drawer, body.quick .shelfbox, body.quick #watchbox,
-    body.quick .stagewrap > .tier, body.quick .stagebar .devrow, body.quick #fixednote,
-    body.quick #reset, body.quick #imgparts, body.quick #imghide, body.quick .dialbar .sub:has(#selcol),
-    body.quick .dialbar .tier .what,
-    body.quick #imgstage, body.quick #imgdragrow, body.quick .imgbox .ctl:has(#imgreset), body.quick #camgrp, body.quick #shapeselrow,
-    body.quick .imgbox .ctl:has(#rotl), body.quick .imgbox .grp:has(#imgbg), body.quick #imgbgrow,
-    body.quick .imgbox .lblnote, body.quick .imgbox .tier .what { display: none !important; }
+    body.quick .tray, body.quick .shelfbox, body.quick #watchbox,
+    body.quick .stagewrap > .tier, body.quick .stagebar .devrow,
+    body.quick .dialbar .tier .what, body.quick .imgbox .tier .what { display: none !important; }
+    /* ここから下は Quick editor だけが隠す物。携帯の新しい画面 (html.m2) は Quick の形を土台に、全部出す (2026-12-24) */
+    html:not(.m2) body.quick aside.left, html:not(.m2) body.quick aside.right, html:not(.m2) body.quick .drawer, html:not(.m2) body.quick #fixednote,
+    html:not(.m2) body.quick #reset, html:not(.m2) body.quick #imgparts, html:not(.m2) body.quick #imghide, html:not(.m2) body.quick .dialbar .sub:has(#selcol),
+    html:not(.m2) body.quick #imgstage, html:not(.m2) body.quick #imgdragrow, html:not(.m2) body.quick .imgbox .ctl:has(#imgreset), html:not(.m2) body.quick #camgrp, html:not(.m2) body.quick #shapeselrow,
+    html:not(.m2) body.quick .imgbox .ctl:has(#rotl), html:not(.m2) body.quick .imgbox .grp:has(#imgbg), html:not(.m2) body.quick #imgbgrow,
+    html:not(.m2) body.quick .imgbox .lblnote { display: none !important; }
     /* Selected part は大きさ・色・銘柄 / チーム / 選手・文字だけ (qk の印は renderInspector が付ける) */
-    body.quick #insp .field:not(.qk), body.quick #insp .brk, body.quick #insp .fnote { display: none !important; }   /* Align は Quick に無いので、その一言も出さない */
+    html:not(.m2) body.quick #insp .field:not(.qk), html:not(.m2) body.quick #insp .brk, html:not(.m2) body.quick #insp .fnote { display: none !important; }   /* Align は Quick に無いので、その一言も出さない */
     /* PC の「選ぶ部品で枠が縮まない」高さ固定 (lockInspHeight) は、文字盤が上にある Quick では要らず、
        隠した項目ぶんの空白が文字盤の下に残った (2026-10-06 ユーザー報告) */
     body.quick #insp { min-height: 0 !important; }
@@ -677,6 +679,79 @@
     body.quick .stagebar, body.quick #insp, body.quick .dialbar, body.quick .imgbox { min-width: 0; max-width: 100%; box-sizing: border-box; }
     body.quick .imgbox .cb, body.quick #insp .seg, body.quick #insp .swatches { flex-wrap: wrap; }
     body.quick .stage-row, body.quick .stage-col, body.quick .dialrow { width: 100%; justify-content: center; }
+  }
+  /* ── 携帯の新しい画面 (html.m2、2026-12-24 ユーザー指示・決定) ──
+     下のタブ 5 つ (Layout / Image / Collection / Share / Setup)・左の Parts と右の Settings は引き出し (取っ手とスワイプ)・文字盤は上に固定して、下へ進んだら小さく。
+     Layout と Image は Quick editor の形 (body.full.quick) を土台に全部の機能を出し、Collection / Share / Setup は今までの携帯の入口の形 (body に full なし) を面で分ける。
+     面の印は PC と同じ html の v-image / v-collection / v-share / v-setup。 */
+  #pviews, #pscrim, .dh, .dclose, #dialmore { display: none; }
+  @media (max-width: 760px) {
+    .m2 body { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); overflow-anchor: none; }
+    .m2 #pviews { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: 52px; padding-bottom: env(safe-area-inset-bottom, 0px);
+                  background: var(--panel); border-top: 1px solid var(--line); }
+    .m2 #pviews a { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--ink-3);
+                    text-decoration: none; border-top: 2px solid transparent; margin-top: -1px; -webkit-tap-highlight-color: transparent; }
+    .m2 #pviews a[aria-current] { color: var(--ink); border-top-color: var(--ink); }
+    .m2 body.typing #pviews { display: none; }   /* 字を打っている間はキーボードの上に乗るので隠す */
+    .m2 #pnav, .m2 #ptabs, .m2 .ptry, .m2 #toquick, .m2 #tofulled { display: none !important; }   /* 編集画面の切り替えと「試す」入口は下のタブが代わり */
+    .m2 .hdev { display: inline-flex; flex: 1 1 100%; } .m2 .hdev #dev { flex: 1 1 auto; width: auto; height: 32px; font-size: 14px; }
+    /* Layout と Image: 文字盤より下だけが替わる */
+    .m2:not(.v-image) body.quick .imgbox { display: none !important; }
+    .m2.v-image body.quick .stagebar, .m2.v-image body.quick #qpanel, .m2.v-image body.quick #empty, .m2.v-image body.quick .drawer, .m2.v-image .dh { display: none !important; }
+    .m2 body.quick #empty { order: 3; } .m2 body.quick .drawer { order: 7; }
+    .m2 body.quick .stagewrap { padding-bottom: 24px; }
+    /* Collection / Share / Setup */
+    .m2.v-collection #linksbox, .m2.v-collection #marketbox { display: none !important; }
+    .m2.v-share #phonebar, .m2.v-setup #phonebar, .m2.v-setup .shelfbox:not(#watchbox) { display: none !important; }
+    .m2.v-share .shelfbox:not(#watchbox) > :not(#sharehead):not(#linksbox):not(#marketbox) { display: none !important; }
+    .m2.v-share #sharehead { display: block; } .m2.v-share #sharehow { margin: 0 0 4px; font-size: 14px; }
+    .m2.v-share body:not(.full) #marketbox { display: block; margin-top: 14px; }
+    .m2.v-share #linksbox > summary, .m2.v-share #marketbox > summary { pointer-events: none; list-style: none; }
+    .m2.v-share #linksbox > summary::-webkit-details-marker, .m2.v-share #marketbox > summary::-webkit-details-marker { display: none; }
+    .m2.v-setup body:not(.full) #watchbox { display: block; width: 100%; box-sizing: border-box; min-width: 0; }
+    .m2 main { grid-template-columns: minmax(0, 1fr); } .m2 .stagewrap { min-width: 0; max-width: 100%; box-sizing: border-box; }   /* 1fr だと中身の最小幅まで広がる */
+    .m2.v-setup #watchbox .status { white-space: normal; height: auto; min-height: 0; line-height: 1.5; }
+    .m2.v-setup #watchbox .status:empty { display: none; }
+    .m2.v-setup #watchbox input[type=text], .m2.v-setup #watchbox select { height: 44px; font-size: 16px; box-sizing: border-box; max-width: 100%; }
+    .m2.v-setup #watchbox .btn { min-height: 44px; } .m2.v-setup #watchbox .opt > .btn { min-width: 0; flex: 1 1 100%; }
+    .m2.v-setup #watchbox .opt .muted { flex: 1 1 100%; } .m2.v-setup #watchbox .ctl { flex-wrap: wrap; min-width: 0; }
+    .m2.v-setup #watchbox * { min-width: 0; overflow-wrap: anywhere; }
+    /* 引き出し */
+    .m2 body.quick aside.left, .m2 body.quick aside.right { display: flex !important; position: fixed; top: 0; bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+        width: min(86vw, 340px); max-height: none; z-index: 70; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; border: 0; padding: 14px 14px 28px;
+        visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; box-shadow: 0 0 24px var(--shadow); }
+    .m2 body.quick aside.left { left: 0; transform: translateX(-105%); border-right: 1px solid var(--line); }
+    .m2 body.quick aside.right { right: 0; transform: translateX(105%); border-left: 1px solid var(--line); }
+    .m2.dl body.quick aside.left, .m2.dr body.quick aside.right { transform: none; visibility: visible; transition: transform .2s ease; }
+    .m2.dl #pscrim, .m2.dr #pscrim { display: block; position: fixed; left: 0; right: 0; top: 0; bottom: calc(52px + env(safe-area-inset-bottom, 0px)); z-index: 65; background: var(--shadow); }
+    .m2.dl body, .m2.dr body { overflow: hidden; }
+    .m2 body.quick aside .dclose { display: inline-flex; position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; align-items: center; justify-content: center;
+        font-size: 24px; line-height: 1; background: none; border: 0; color: var(--ink-2); cursor: pointer; }
+    .m2 body.quick aside .dclose::before { content: '\00d7'; }   /* 字は CSS で出す (題の文字に混ざらないように) */
+    .m2 body.quick aside .part { min-height: 44px; box-sizing: border-box; font-size: 14px; }
+    /* 取っ手: 丸い文字盤の上の両隅 (丸の外の空き)。四角い画面の機種は文字盤を下げて場所を作る (.sq は render が付ける) */
+    .m2 body.quick .dh { display: inline-flex; position: absolute; top: 4px; z-index: 2; height: 36px; padding: 0 9px; align-items: center; font: 600 13px var(--sans);
+        color: var(--ink); background: var(--panel-2); border: 2px solid var(--line-2); border-radius: 5px; cursor: pointer; }
+    .m2 body.quick #dhl { left: 0; } .m2 body.quick #dhr { right: 0; }
+    .m2 body.quick .stage-row.sq { padding-top: 48px; }
+    .m2 body.quick .stage-row { transition: none; }
+    .m2 body.small main { padding-bottom: var(--dialgap, 0px); }   /* 文字盤を小さくした分だけ下を足す: ページの長さが変わらず、一番下でも小さくした瞬間に位置が跳ねない */
+    /* Selected part: 全部の項目を指の大きさで。数値の欄は 16px (iPhone が欄を拡大しない) */
+    .m2 body.quick #insp input[type=number], .m2 body.quick #insp input[type=text], .m2 body.quick #insp select { height: 40px; font-size: 16px; box-sizing: border-box; }
+    .m2 body.quick #insp .btn, .m2 body.quick .dialbar .btn { min-height: 40px; }
+    .m2 body.quick aside.right input, .m2 body.quick aside.right select { font-size: 16px; }
+    .m2 body.quick #selgrp { flex: 1 1 100%; min-width: 0; max-width: 100%; }
+    .m2 body.quick #insp .field { flex-wrap: wrap; min-width: 0; max-width: 100%; row-gap: 6px; }
+    .m2 body.quick #insp .swatches { max-width: 100%; }
+    .m2 body.quick #insp > div:first-child { display: block; margin: 0 0 8px; white-space: normal; }
+    .m2 body.quick #insp .spacef { margin-left: 0; }
+    .m2 body.quick #insp .field > *, .m2 body.quick #insp .cb.units { min-width: 0; max-width: 100%; } .m2 body.quick #insp .cb.units { flex-wrap: wrap; }
+    /* Dial の段は Quick editor と同じ 3 行 (Undo / Redo / Background → Grid → 名前と保存) のまま: 文字盤が下がらない。
+       Hide parts / Hide image・Selected・Clear dial は文字盤の下の More へ (携帯の段が置き換える)。Layout でも Image でも出す */
+    .m2 body.quick .dialbar .sub { flex-wrap: wrap; max-width: 100%; min-width: 0; row-gap: 6px; }   /* 幅 320 で Grid の行がはみ出した */
+    .m2 body.quick #dialmore { display: block; order: 6; width: 100%; box-sizing: border-box; padding: 10px 12px; }
+    .m2 body.quick #dialmorectl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+    .m2 body.quick #dialmore .qhd { margin-bottom: 6px; } .m2 body.quick #dialmore .btn { min-height: 40px; }
   }
   /* 吹き出し (data-tip): ブラウザの title は小さすぎて読めないので、説明が長い所だけ自前で大きく出す (2026-10-04 ユーザー指摘) */
   #tip { position: fixed; z-index: 9999; display: none; max-width: min(380px, calc(100vw - 16px)); padding: 12px 16px; box-sizing: border-box;
@@ -753,12 +828,14 @@
     if (t === 'auto') t = window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     if (t === 'dim' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {} })();
   // 開いている面 (#collection・#setup) も最初の描画の前に当てる (後から変えると一瞬 Design が見える)
-  (function () { var h = location.hash; if (h === '#collection' || h === '#share' || h === '#setup') document.documentElement.classList.add('v-' + h.slice(1)); })();
+  // 携帯の新しい画面 (下のタブ・引き出し) は ?m2=1 の時だけ (実機で確かめてもらってから、いつもの画面にする。2026-12-24)
+  (function () { var r = document.documentElement, m2 = /[?&]m2=1(&|$)/.test(location.search); if (m2) r.classList.add('m2');
+    var h = location.hash; if (h === '#collection' || h === '#share' || h === '#setup' || (m2 && h === '#image')) r.classList.add('v-' + h.slice(1)); })();
 </script>
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 22:53</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-24 23:43</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -808,8 +885,8 @@
       <div class="prow" id="wfsignrow2" hidden><input type="text" id="wfcode2" inputmode="numeric" placeholder="Web code (6 digits)" maxlength="8" autocomplete="off" style="width:170px"><button class="btn primary" id="wfsignin2">Sign in</button><span class="status" id="wfsignst2"></span></div>
     </div>
   </div>
-  <aside class="left">
-    <div class="tier"><span class="name">Parts</span></div>
+  <aside class="left" id="pdl">
+    <div class="tier"><span class="name">Parts</span><button type="button" class="dclose" aria-label="Close"></button></div>
     <div class="pfind"><input type="search" id="pfind" placeholder="Search parts" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Search parts" title="Type a name or a word to find a part in any group. Clear the box to see the groups again."><span class="muted" id="pfindnone" hidden>No part matches.</span></div>
     <div class="group"><span class="lbl">Clock</span><div class="parts" id="parts-clock"></div></div>
     <div class="group"><span class="lbl">Hands</span><div class="parts" id="parts-hands"></div></div>
@@ -842,6 +919,7 @@
       </div>
     </div>
     <div class="qonly" id="qmark"></div><div class="stage-row">
+      <button type="button" class="dh" id="dhl" aria-controls="pdl">Parts</button><button type="button" class="dh" id="dhr" aria-controls="pdr">Settings</button>   <!-- 携帯の引き出しの取っ手 (html.m2) -->
       <div class="stage-col">
         <div class="dialrow">
           <div class="stage-outer"><div id="stage"></div></div>
@@ -859,6 +937,7 @@
       <div class="qhd qpartshd"><button type="button" class="qfold" id="qpartsfold" aria-expanded="true"><span class="arr">&#9662;</span> <span class="lbl">Parts on the dial</span></button><span class="muted" id="qpartsnote">Off = taken off the dial, kept for later</span></div>
       <div id="qparts"></div>
     </div>
+    <div class="box" id="dialmore"><div class="qhd"><span class="lbl">More</span></div><div class="ctl" id="dialmorectl"></div></div>   <!-- 携帯の新しい画面: Dial の段のうち、たまに使う物を文字盤の下へ (下の携帯の段が出し入れする) -->
     <div class="empty" id="empty" hidden>Empty dial. Drag a part from the left, or start from one of these:<div><button class="btn" id="empty-lobby">Start from Lobby</button><button class="btn" id="empty-min">Start from Minimal</button></div></div>
     <div class="imgbox box">
       <div class="tier"><span class="num">3</span><span class="name">Image</span><span class="what">Pick a photo and frame it for the dial</span></div>
@@ -969,8 +1048,8 @@
     </div>
   </section>
 
-  <aside class="right">
-    <div class="tier"><span class="name">Settings</span></div>
+  <aside class="right" id="pdr">
+    <div class="tier"><span class="name">Settings</span><button type="button" class="dclose" aria-label="Close"></button></div>
     <div class="group" id="stylegrp" title="Faux bold: the watch has no bold Roboto, so the text is drawn again with a small offset. Bold 2 is heavier."><span class="lbl">Style</span><div class="ctl">Font weight <span class="cb units" id="bold"></span></div>
       <div class="ctl" title="Which color means a rising price. Green up is the US habit, red up the Japanese one.">Price up color <span class="cb units" id="upcol"></span></div>
       <div class="ctl" title="Unit for the Wind part. The same choice as MarketWatch and PulseLink; m/s is their default too.">Wind speed unit <span class="cb units" id="windunit"></span></div>
@@ -986,6 +1065,8 @@
     <div class="group"><span class="lbl"><span id="elcount" class="cnt"></span></span><div class="list" id="list"></div></div>
   </aside>
 </main>
+<nav id="pviews" aria-label="Screens"><a id="pv-design" href="#design" data-v="design" aria-current="page">Layout</a><a id="pv-image" href="#image" data-v="image">Image</a><a id="pv-collection" href="#collection" data-v="collection">Collection</a><a id="pv-share" href="#share" data-v="share">Share</a><a id="pv-setup" href="#setup" data-v="setup">Setup</a></nav>   <!-- 携帯の下のタブ (html.m2) -->
+<div id="pscrim"></div>
 <div id="limitToast" role="alert"></div>
 <footer class="credits">Icons: Material Design Icons by Pictogrammers and Material Symbols by Google (Apache 2.0) · Weather &amp; air quality: Open-Meteo.com, CC BY 4.0 · Tide data: Japan Meteorological Agency (出典: 気象庁) / NOAA CO-OPS</footer>
 
@@ -1100,7 +1181,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=ce660eb1';
+  const src = (l) => 'lang/' + l + '.js?v=5019737c';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3154,21 +3235,27 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   //   長い 1 本のページ (3,495px) を 3 つの面に分ける。幅 761px 以上だけで、携帯は今までのまま (CSS が幅で区切る。印は <html> の v-collection / v-setup)。
   //   開いている面は URL の # に残る (#collection・#setup、Design は # なし)。ブラウザの「戻る」で前の面へ戻る。
   //   面ごとに、離れた時のスクロール位置を覚えて戻す。隠れている間は部品の幅が 0 なので、Design へ戻ったら描き直す。
-  const VIEWS = ['design', 'collection', 'share', 'setup'], VIEW_Y = {};
-  const curView = () => { const c = document.documentElement.classList; return c.contains('v-collection') ? 'collection' : c.contains('v-share') ? 'share' : c.contains('v-setup') ? 'setup' : 'design'; };
-  const hashView = () => { const v = (location.hash || '').slice(1); return VIEWS.includes(v) ? v : 'design'; };
+  //   携帯の新しい画面 (html.m2) は下のタブ #pviews が同じ仕組みを使う。面は 1 つ多い: Design が Layout (design) と Image (image) に分かれる。
+  const VIEWS = ['design', 'image', 'collection', 'share', 'setup'], VIEW_Y = {};
+  const navOn = (id) => { const n = document.getElementById(id); return !!n && n.getClientRects().length > 0; };
+  const phoneViews = () => navOn('pviews');   // 携帯の下のタブが出ている
+  const dialView = (v) => v === 'design' || v === 'image';   // 文字盤が見えている面
+  let PHONE_VIEW = null;   // 携帯の面ごとの形 (下の携帯の段が入れる)
+  const curView = () => { const c = document.documentElement.classList; return c.contains('v-collection') ? 'collection' : c.contains('v-share') ? 'share' : c.contains('v-setup') ? 'setup' : c.contains('v-image') ? 'image' : 'design'; };
+  const hashView = () => { const v = (location.hash || '').slice(1); return VIEWS.includes(v) && (v !== 'image' || phoneViews()) ? v : 'design'; };
   // 面が効いているか = 上の切り替えが出ているか。CSS の区切り (幅 761px 以上) をそのまま使う: 携帯で画面を引いて見ている時は innerWidth が 760 を超えることがあり、数で比べるとずれる
-  const viewsOn = () => { const n = document.getElementById('views'); return !!n && n.getClientRects().length > 0; };
-  const dialAway = () => viewsOn() && curView() !== 'design';   // 文字盤が見えていない面 (キーを文字盤に効かせない)
+  const viewsOn = () => navOn('views') || phoneViews();
+  const dialAway = () => viewsOn() && !dialView(curView());   // 文字盤が見えていない面 (キーを文字盤に効かせない)
   function showView(v, top) {
-    if (!VIEWS.includes(v)) v = 'design';
+    if (!VIEWS.includes(v) || (v === 'image' && !phoneViews())) v = 'design';   // Image の面は携帯だけ (PC は Design の中)
     const was = curView(), c = document.documentElement.classList;
-    document.querySelectorAll('#views a').forEach((a) => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    document.querySelectorAll('#views a, #pviews a').forEach((a) => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (v === 'share' && viewsOn()) for (const id of ['linksbox', 'marketbox']) { const d = document.getElementById(id); if (d && !d.open) d.open = true; }   // Share の面は開いた形 (Marketplace は開いた時に初回だけ読み込む)
     if (v === was && !top) return;
     if (v !== was) VIEW_Y[was] = window.scrollY;
-    c.toggle('v-collection', v === 'collection'); c.toggle('v-share', v === 'share'); c.toggle('v-setup', v === 'setup');
-    if (v === 'design' && was !== 'design') { render(); if (typeof markDialSend === 'function') markDialSend(); }
+    c.toggle('v-collection', v === 'collection'); c.toggle('v-share', v === 'share'); c.toggle('v-setup', v === 'setup'); c.toggle('v-image', v === 'image');
+    if (PHONE_VIEW) PHONE_VIEW(v);
+    if (dialView(v) && !dialView(was)) { render(); if (typeof markDialSend === 'function') markDialSend(); }
     syncAsideTop(); window.scrollTo(0, top ? 0 : (VIEW_Y[v] || 0));
   }
   function goView(v, top) {   // 押して移る時: URL の # も合わせる
@@ -3176,7 +3263,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if ((location.hash || '') !== h) { try { history.pushState(null, '', h || (location.pathname + location.search)); } catch (e) {} }
     showView(v, top);
   }
-  document.querySelectorAll('#views a').forEach((a) => a.addEventListener('click', (ev) => {
+  document.querySelectorAll('#views a, #pviews a').forEach((a) => a.addEventListener('click', (ev) => {
     if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return;   // 別のタブで開く時はブラウザに任せる (# つきの URL で開く)
     ev.preventDefault(); goView(a.dataset.v); }));
   window.addEventListener('popstate', () => showView(hashView()));
@@ -3265,6 +3352,22 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   $('iodn').addEventListener('click', () => setIo(st.io - 1));
   $('ioup').addEventListener('click', () => setIo(st.io + 1));
 
+  // 文字盤を画面に合わせる (見た目の拡大縮小だけ。中身は機種の画素のまま)。render から呼ぶ。
+  //   携帯の新しい画面が文字盤を小さくする時は、これだけを呼ぶ (render し直すと、打っている途中の欄が作り直されてキーボードが閉じる)。
+  function stageFit(d) {
+    const outer = stage.parentElement;
+    let room = DIAL_PX;
+    if (document.body.classList.contains('full') && window.innerWidth <= 760) {
+      outer.style.width = '0px'; outer.style.height = '0px';
+      const W = document.documentElement.clientWidth || window.innerWidth;
+      room = Math.max(200, Math.min(DIAL_PX, W - 48));
+      if (document.body.classList.contains('small')) room = Math.round(room * 0.6);   // 携帯の新しい画面: 下へ進んだら小さく (下の携帯の段)
+    }
+    { const row = stage.closest('.stage-row'); if (row) row.classList.toggle('sq', !d.round); }   // 四角い画面の機種は取っ手の場所を上に作る (html.m2)
+    const vs = room / Math.max(d.w, d.h);   // visual scale only
+    stage.style.transform = `scale(${vs})`;
+    outer.style.width = Math.round(d.w * vs) + 'px'; outer.style.height = Math.round(d.h * vs) + 'px';
+  }
   // ── Render ─────────────────────────────────────────────────────────────────
   function render() {
     document.body.classList.toggle('fcond', isCond());
@@ -3276,16 +3379,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     //   幅は innerWidth で測らない: 携帯ではページのはみ出し (直前の大きい文字盤など) や拡大縮小で innerWidth が動き、
     //   部品のオン/オフのたびに文字盤の大きさが変わって下に空白が残った (2026-10-06 ユーザー報告)。
     //   文字盤を一度たたんでから、レイアウトの幅 (clientWidth) を測る。
-    const outer = stage.parentElement;
-    let room = DIAL_PX;
-    if (document.body.classList.contains('full') && window.innerWidth <= 760) {
-      outer.style.width = '0px'; outer.style.height = '0px';
-      const W = document.documentElement.clientWidth || window.innerWidth;
-      room = Math.max(200, Math.min(DIAL_PX, W - 48));
-    }
-    const vs = room / Math.max(d.w, d.h);   // visual scale only
-    stage.style.transform = `scale(${vs})`;
-    outer.style.width = Math.round(d.w * vs) + 'px'; outer.style.height = Math.round(d.h * vs) + 'px';
+    stageFit(d);
     stage.classList.toggle('round', d.round);
     stage.style.background = hex(st.bg);
     stage.innerHTML = '';
@@ -3920,7 +4014,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       const opts = swapOpts(r.x);
       return lb + `<div class="qswap"><span class="muted">${opts.length ? 'Swap for:' : 'Nothing to swap this part for.'}</span>`
         + opts.map((o, j) => `<button type="button" class="btn" data-j="${j}">${esc(o.lb)}</button>`).join('') + '</div>';
-    }).join('') || '<span class="muted">No parts yet. Use the Full editor to add parts.</span>';
+    }).join('') || `<span class="muted">${document.documentElement.classList.contains('m2') ? 'No parts yet. Press Parts beside the dial to add one.' : 'No parts yet. Use the Full editor to add parts.'}</span>`;
     box.querySelectorAll('label').forEach((lb) => {
       const r = rows[+lb.dataset.k];
       lb.querySelector('input').addEventListener('change', (ev) => {
@@ -5887,7 +5981,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   $('empty-lobby').addEventListener('click', () => $('preset-lobby').click());
   $('empty-min').addEventListener('click', () => $('preset-min').click());
   $('shelfsave').addEventListener('click', async () => {
-    const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return saySave(document.body.classList.contains('quick') ? 'Saving needs your watch\u2019s Device ID. Press Collection at the top and type it there. This dial stays here.' : 'Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
+    const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return saySave(document.documentElement.classList.contains('m2') && document.body.classList.contains('quick') ? 'Saving needs your watch\u2019s Device ID. Open Collection at the bottom and type it there. This dial stays here.' : document.body.classList.contains('quick') ? 'Saving needs your watch\u2019s Device ID. Press Collection at the top and type it there. This dial stays here.' : 'Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
     if (loadOf(st.el) > LOAD_MAX) return saySave(`Too much for the watch: load ${fmtLoad(loadOf(st.el))} of ${LOAD_MAX}. Remove parts worth ${fmtLoad(loadOf(st.el) - LOAD_MAX)} and save again (lines and shapes cost almost nothing).`, 'err');
     const hasImg = !!(IMG.show && hasSource() && IMG.masked);
     // 絵のない品はウォッチでも絵なしになる。意図しない「絵なし」で保存してしまうのを防ぐ。
@@ -7460,6 +7554,75 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (window.ResizeObserver && typeof stage !== 'undefined' && stage) {
       let lastW = stage.offsetWidth;
       new ResizeObserver(() => { const w = stage.offsetWidth; if (w && !lastW) render(); lastW = w; }).observe(stage);
+    }
+    // ── 携帯の新しい画面 (html.m2、2026-12-24 ユーザー指示・決定) ──
+    //   下のタブが面を決め、面が編集の形を決める: Layout / Image = Quick editor の形に全部の機能、Collection / Share / Setup = 入口の形 (body に full なし)。
+    //   幅が 760px を超えたら (横向き・PC で ?m2=1) 下のタブは CSS で消え、形も PC に戻す。
+    const R = document.documentElement;
+    if (R.classList.contains('m2')) {
+      const closeDrawers = () => R.classList.remove('dl', 'dr');
+      const drawerOpen = () => R.classList.contains('dl') || R.classList.contains('dr');
+      const openDrawer = (side) => { if (!phoneViews() || curView() !== 'design') return; closeDrawers(); R.classList.add(side === 'l' ? 'dl' : 'dr'); };
+      // 文字盤は上に固定 (Quick editor と同じ)。下へ進んだら 6 割にして、設定の場所を空ける。戻ったら元の大きさ。
+      //   小さくした分だけ main の下を足す (ページの長さを変えない): 一番下で小さくなった瞬間に位置が引き戻されて、大小をくり返すのを防ぐ。
+      let small = false;
+      const stickY = () => { const m = $('qmark'); return m && m.getClientRects().length ? Math.round(m.getBoundingClientRect().top + window.scrollY - 10) : -1; };
+      const setSmall = (on) => { if (small === on) return; small = on;
+        const outer = stage.parentElement, h0 = outer.offsetHeight;
+        document.body.classList.toggle('small', on); stageFit(dev());
+        document.querySelector('main').style.setProperty('--dialgap', (on ? Math.max(0, h0 - outer.offsetHeight) : 0) + 'px'); };
+      addEventListener('scroll', () => {
+        if (!phoneViews() || !dialView(curView()) || drawerOpen()) return;
+        const T = stickY(); if (T < 0) return;
+        const y = window.scrollY; if (!small && y > T + 36) setSmall(true); else if (small && y < T + 8) setSmall(false);
+      }, { passive: true });
+      // Dial の段のうち、たまに使う物 (Hide parts / Hide image・Selected・Clear dial) は文字盤の下の More へ。幅が広がったら元の場所へ戻す
+      const EXTRA = [$('imgparts'), $('imghide'), $('selcol').closest('.sub'), $('reset')], MARKS = EXTRA.map((n) => { const c = document.createComment('more'); n.before(c); return c; });
+      const placeExtras = (phone) => { const box = $('dialmorectl'); EXTRA.forEach((n, i) => { if (phone) { if (n.parentElement !== box) box.appendChild(n); } else if (n.parentElement === box) MARKS[i].after(n); }); };
+      PHONE_VIEW = (v) => {
+        closeDrawers(); placeExtras(phoneViews());
+        if (!phoneViews()) { if (small) setSmall(false); if (curMode() !== 'col') setPhoneMode('col'); return; }
+        if (small) { document.body.classList.remove('small'); small = false; document.querySelector('main').style.setProperty('--dialgap', '0px'); }
+        const m = dialView(v) ? 'quick' : 'col'; if (curMode() !== m) setPhoneMode(m); else if (m === 'quick') render();
+      };
+      PHONE_EDIT = () => { if (phoneViews()) goView('design', true); };   // Collection の Edit → Layout の面
+      PHONE_VIEW(curView());
+      // 幅が境 (760px) をまたいだら形を入れ替える (携帯を横にした時など)。知らせが 2 通り来ても 1 回だけ
+      { let was = phoneViews();
+        const on = () => { const p = phoneViews(); if (p === was) return; was = p; if (!p && curView() === 'image') showView('design'); else PHONE_VIEW(curView()); render(); };
+        if (window.matchMedia) { const mq = matchMedia('(max-width: 760px)'); if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on); }
+        addEventListener('resize', on); }
+      // 引き出し: 取っ手・× ・外側を押す・Esc。札を押して部品を置いたら閉じる (置いた所が見えるように)
+      $('dhl').addEventListener('click', () => openDrawer('l')); $('dhr').addEventListener('click', () => openDrawer('r'));
+      $('pscrim').addEventListener('click', closeDrawers);
+      document.querySelectorAll('aside .dclose').forEach((b) => b.addEventListener('click', closeDrawers));
+      document.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && drawerOpen()) closeDrawers(); });
+      document.querySelector('aside.left').addEventListener('click', (ev) => { if (drawerOpen() && ev.target.closest && ev.target.closest('[id^="parts-"] > .part')) closeDrawers(); });
+      // スワイプ: 右へ = 左の Parts、左へ = 右の Settings。開いている時は逆向きで閉じる。
+      //   取らない所: 画面の端 24px (ブラウザの「戻る」)・文字盤 (部品を指で動かす)・スライダーや字の欄・横に送れる所。縦の動きが混ざったらスクロールに任せる。
+      { let t0 = null;
+        const noSwipe = 'input, select, textarea, [contenteditable], #stage, .imgstage, .qpad, #pviews';
+        const scrollsX = (n) => { for (; n && n !== document.body; n = n.parentElement) { if (n.scrollWidth > n.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(n).overflowX)) return true; } return false; };
+        addEventListener('touchstart', (ev) => { t0 = null;
+          if (!phoneViews() || ev.touches.length !== 1) return;
+          const t = ev.touches[0], open = drawerOpen();
+          if (!open && (curView() !== 'design' || t.clientX < 24 || t.clientX > innerWidth - 24)) return;
+          if (ev.target.closest && (ev.target.closest(noSwipe) || scrollsX(ev.target))) return;
+          t0 = { x: t.clientX, y: t.clientY, at: performance.now(), open: R.classList.contains('dl') ? 'l' : R.classList.contains('dr') ? 'r' : '' };
+        }, { passive: true });
+        addEventListener('touchmove', (ev) => { if (!t0) return; const t = ev.touches[0];
+          if (Math.abs(t.clientY - t0.y) > 28 && Math.abs(t.clientY - t0.y) > Math.abs(t.clientX - t0.x)) t0 = null; }, { passive: true });
+        addEventListener('touchend', (ev) => { const s = t0; t0 = null; if (!s) return;
+          const t = ev.changedTouches[0], dx = t.clientX - s.x, dy = t.clientY - s.y;
+          if (Math.abs(dx) < 56 || Math.abs(dx) < 2 * Math.abs(dy) || performance.now() - s.at > 700) return;
+          if (s.open) { if ((s.open === 'l' && dx < 0) || (s.open === 'r' && dx > 0)) closeDrawers(); }
+          else openDrawer(dx > 0 ? 'l' : 'r');
+        }, { passive: true });
+        addEventListener('touchcancel', () => { t0 = null; }, { passive: true }); }
+      // 字を打っている間は下のタブを隠す (キーボードの上に乗って欄を隠すため)
+      const typed = 'input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]):not([type=file]):not([type=button]), textarea, [contenteditable]';
+      document.addEventListener('focusin', (ev) => { if (ev.target.matches && ev.target.matches(typed)) document.body.classList.add('typing'); });
+      document.addEventListener('focusout', () => setTimeout(() => { const a = document.activeElement; if (!(a && a.matches && a.matches(typed))) document.body.classList.remove('typing'); }, 0));
     }
   })();
   // 吹き出し (data-tip): 大きな文字で説明を出す。画面からはみ出さないよう、要素の下か上に置く。

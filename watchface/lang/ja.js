@@ -370,6 +370,8 @@ window.FC_LANG.ja = {
   "Press to open Setup, where you can get or renew the Pass.": "押すと Setup が開き、Pass の購入・更新ができます。",
   "No watch at hand? Try the editor with a sample dial. Saving and sending need the Device ID.": "ウォッチが手元になくても、見本の文字盤で編集を試せます。保存と送信には Device ID が必要です。",
   "Saving needs your watch’s Device ID. Press Collection at the top and type it there. This dial stays here.": "保存にはウォッチの Device ID が必要です。上の「Collection」を押して入れてください。この文字盤はここに残ります。",
+  "No parts yet. Press Parts beside the dial to add one.": "まだ部品がありません。文字盤の横の「Parts」を押して足してください。",
+  "Saving needs your watch’s Device ID. Open Collection at the bottom and type it there. This dial stays here.": "保存にはウォッチの Device ID が必要です。下の「Collection」を開いて入れてください。この文字盤はここに残ります。",
   "signed in": "サインイン済み",
   "not signed in": "サインインしていません",
   "no sign-in needed": "サインイン不要",

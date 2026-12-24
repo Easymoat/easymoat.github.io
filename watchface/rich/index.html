@@ -556,6 +556,22 @@ const pfSize = (px, day) => Math.min(day ? 26 : 33, Math.max(day ? 20 : 26, Math
 const PCODE = { none: 'n', day: 'w', pr: 'p', sSec: 's', sBat: 'b', sHr: 'h', sStp: 't', sTz: 'z', date: 'd', moon: 'm', dd: 'c', prB: 'a', prS: 'r', sBB: 'y', prP: 'e', sBar: 'o' };   // a・r・y = ボディバッテリー / ストレス (2026-12-22、時計 b1222b から)。e・o = 気圧計 (同じ)。 c = 曜日・日付窓 (2026-12-21、時計 b1222a から)
 const ICODE = { same: '=', steel: 's', gold: 'g', rose: 'r', blue: 'u', black: 'k', white: 'w' };
 // セカンドタイムがある時だけ、後ろに時差 (15 分単位、符号つき。例 東京 "+36"、ニューヨーク "-20")
+// 常時表示: 文字盤 (絵 + 部品の見本) と針 (10:09 の形) の明るさを画面の円の中で平均し、合計が AOD_TARGET % になる文字盤の倍率 (%) を返す
+const AOD_TARGET = 8;
+function aodPct() {
+  const S = baked.size, mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
+  const luma = (c) => { const d = c.getContext('2d').getImageData(0, 0, S, S).data, h = S / 2; let s = 0, n = 0;
+    for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { if ((x - h + 0.5) ** 2 + (y - h + 0.5) ** 2 > h * h) continue; const p = (y * S + x) * 4; s += d[p + 3] / 255 * (0.2126 * d[p] + 0.7152 * d[p + 1] + 0.0722 * d[p + 2]) / 255; n++; }
+    return 100 * s / n; };
+  const layer = (fn) => { const c = mk(), ctx = c.getContext('2d'); ctx.setTransform(S / 2, 0, 0, S / 2, S / 2, S / 2); fn(ctx); return c; };
+  const dial = mk(), dx = dial.getContext('2d'); dx.putImageData(new ImageData(new Uint8ClampedArray(baked.rgba), S, S), 0, 0);
+  dx.drawImage(layer((ctx) => partsLive(ctx, curRi / 227, new Date())), 0, 0);
+  const [, dark, light] = HCOL[state.hc];
+  const hands = layer((ctx) => { drawHand(ctx, banded(SHAPES[state.hand]('h'), 0.52), 304.5, dark, light); drawHand(ctx, banded(SHAPES[state.hand]('m'), 0.78), 54, dark, light);
+    ctx.fillStyle = tone(dark, light, 0.55); ctx.beginPath(); ctx.arc(0, 0, 0.043, 0, 7); ctx.fill(); });
+  const L = luma(dial), Lh = luma(hands);
+  return Math.max(3, Math.min(100, Math.floor((AOD_TARGET - Lh) / Math.max(L, 0.01) * 100)));
+}
 const partsCode = () => { const sl = [state.s12, state.s3, state.s6, state.s9], q = sl.includes('sTz') ? tzQ() : null;
   return sl.map((v) => PCODE[v] || 'n').join('') + (ICODE[state.ic] || '=') + (q === null ? '' : (q < 0 ? '-' : '+') + Math.abs(q)); };
 // 月の窓 (時計と同じ数字): A = 窓の半径、y0 = 窓の底、mr = 月の半径、rho = 月の回る半径、sw = 縁の太さ (どれも A に対する割合)。
@@ -986,12 +1002,15 @@ $('send').addEventListener('click', async () => {
   const pid = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
   // 部品 (2026-12-21): rich2 は pid の前、rich1 は後ろに部品と地の見える半径。b1210d の時計は足した欄を読まない (位置で読むので壊れない)
   const name = baked.two ? ['rich2', state.hand, state.hc, state.sec, state.rim === 'R0' ? 'N' : state.comp, baked.rc, partsCode(), pid].join('|') : ['rich1', state.hand, state.hc, state.sec, partsCode(), curRi].join('|');
+  // 設定の欄 cfg = 名前と同じ並びに常時表示の明るさを足したもの (rich2 は合言葉が最後のまま)
+  const aod = 'a' + aodPct(), nf = name.split('|');
+  const cfg = (baked.two ? nf.slice(0, -1).concat(aod, nf[nf.length - 1]) : nf.concat(aod)).join('|');
   const post = async (body) => {
     const r = await fetch(API + '/watch', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth.token }, body: JSON.stringify(body) });
     return { r, j: await r.json().catch(() => ({})) };
   };
   try {
-    let { r, j } = await post({ device_id: auth.id, slot: 1, layout: { bg: 0, el: [] }, image: baked.png.url, palette: baked.pal, colors: baked.ncol, name, cfg: name, kind: 'photo', activate: true, only: true });
+    let { r, j } = await post({ device_id: auth.id, slot: 1, layout: { bg: 0, el: [] }, image: baked.png.url, palette: baked.pal, colors: baked.ncol, name, cfg, kind: 'photo', activate: true, only: true });
     if (r.ok && j.ok && baked.out) ({ r, j } = await post({ device_id: auth.id, slot: 3, layout: { bg: 0, el: [] }, image: baked.out.png.url, palette: baked.out.pal, colors: baked.ncol, name: 'out|' + baked.out.q + '|' + pid, kind: 'photo' }));
     if (r.ok && j.ok && baked.two) ({ r, j } = await post({ device_id: auth.id, slot: 2, layout: { bg: 0, el: [] }, image: baked.rim.png.url, palette: baked.rim.pal, colors: baked.ncol, name: 'rim|' + pid, kind: 'photo' }));
     if (r.ok && j.ok) setStatus('sendStatus', `送りました (${new Date().toLocaleTimeString()}、${baked.out ? '3 枚' : baked.two ? '2 枚' : '1 枚'})。時計には 5 分以内に届きます。`, 'ok');

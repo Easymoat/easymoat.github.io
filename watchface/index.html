@@ -687,12 +687,16 @@
      面の印は PC と同じ html の v-image / v-collection / v-share / v-setup。 */
   #pviews, #pscrim, .dh, .dclose, #dialmore, #prefbox, .moredev { display: none; }
   @media (max-width: 760px) {
-    .m2 body { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); overflow-anchor: none; }
-    .m2 #pviews { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: 52px; padding-bottom: env(safe-area-inset-bottom, 0px);
-                  background: var(--panel); border-top: 1px solid var(--line); }
-    .m2 #pviews a { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; color: var(--ink-3);
-                    text-decoration: none; border-top: 2px solid transparent; margin-top: -1px; -webkit-tap-highlight-color: transparent; }
-    .m2 #pviews a[aria-current] { color: var(--ink); border-top-color: var(--ink); }
+    .m2 { --tabh: 62px; }   /* 下のタブの高さ。引き出し・幕・ページの下の余白が同じ値を使う */
+    .m2 body { padding-bottom: calc(var(--tabh) + env(safe-area-inset-bottom, 0px)); overflow-anchor: none; }
+    /* 下のタブは「ここで画面を選ぶ」と分かる姿に (ユーザー指摘 2026-12-26): 絵 + 名前、地は画面より明るく上に影、選んだ面は絵の後ろに明るい塗り (選択中の色 --sel) */
+    .m2 #pviews { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: var(--tabh); padding-bottom: env(safe-area-inset-bottom, 0px);
+                  background: var(--panel-2); border-top: 1px solid var(--line-2); box-shadow: 0 -6px 18px var(--shadow); }
+    .m2 #pviews a { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; font-weight: 600; color: var(--ink-2);
+                    text-decoration: none; -webkit-tap-highlight-color: transparent; }
+    .m2 #pviews a .ti { width: 52px; height: 28px; padding: 3px 15px; box-sizing: border-box; border-radius: 5px; flex: none; }
+    .m2 #pviews a[aria-current] { color: var(--ink); }
+    .m2 #pviews a[aria-current] .ti { background: var(--sel); color: var(--sel-ink); }
     .m2 body.typing #pviews { display: none; }   /* 字を打っている間はキーボードの上に乗るので隠す */
     .m2 #pnav, .m2 #ptabs, .m2 .ptry, .m2 #toquick, .m2 #tofulled { display: none !important; }   /* 編集画面の切り替えと「試す」入口は下のタブが代わり */
     /* Device・言語・画面の色は Setup へ (ユーザー決定 2026-12-26)。文字盤の下の More に今の機種名を出し、押すと Setup へ */
@@ -734,13 +738,13 @@
     .m2.v-setup #watchbox .opt .muted { flex: 1 1 100%; } .m2.v-setup #watchbox .ctl { flex-wrap: wrap; min-width: 0; }
     .m2.v-setup #watchbox * { min-width: 0; overflow-wrap: anywhere; }
     /* 引き出し */
-    .m2 body.quick aside.left, .m2 body.quick aside.right { display: flex !important; position: fixed; top: 0; bottom: calc(52px + env(safe-area-inset-bottom, 0px));
+    .m2 body.quick aside.left, .m2 body.quick aside.right { display: flex !important; position: fixed; top: 0; bottom: calc(var(--tabh) + env(safe-area-inset-bottom, 0px));
         width: min(86vw, 340px); max-height: none; z-index: 70; overflow-y: auto; overscroll-behavior: contain; box-sizing: border-box; border: 0; padding: 14px 14px 28px;
         visibility: hidden; transition: transform .2s ease, visibility 0s linear .2s; box-shadow: 0 0 24px var(--shadow); }
     .m2 body.quick aside.left { left: 0; transform: translateX(-105%); border-right: 1px solid var(--line); }
     .m2 body.quick aside.right { right: 0; transform: translateX(105%); border-left: 1px solid var(--line); }
     .m2.dl body.quick aside.left, .m2.dr body.quick aside.right { transform: none; visibility: visible; transition: transform .2s ease; }
-    .m2.dl #pscrim, .m2.dr #pscrim { display: block; position: fixed; left: 0; right: 0; top: 0; bottom: calc(52px + env(safe-area-inset-bottom, 0px)); z-index: 65; background: var(--shadow); }
+    .m2.dl #pscrim, .m2.dr #pscrim { display: block; position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--tabh) + env(safe-area-inset-bottom, 0px)); z-index: 65; background: var(--shadow); }
     .m2.dl body, .m2.dr body { overflow: hidden; }
     .m2 body.quick aside .dclose { display: inline-flex; position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; align-items: center; justify-content: center;
         font-size: 24px; line-height: 1; background: none; border: 0; color: var(--ink-2); cursor: pointer; }
@@ -852,7 +856,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 07:42</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 08:30</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1088,7 +1092,7 @@
     <div class="group"><span class="lbl"><span id="elcount" class="cnt"></span></span><div class="list" id="list"></div></div>
   </aside>
 </main>
-<nav id="pviews" aria-label="Screens"><a id="pv-design" href="#design" data-v="design" aria-current="page">Layout</a><a id="pv-image" href="#image" data-v="image">Image</a><a id="pv-collection" href="#collection" data-v="collection">Collection</a><a id="pv-share" href="#share" data-v="share">Share</a><a id="pv-setup" href="#setup" data-v="setup">Setup</a></nav>   <!-- 携帯の下のタブ (html.m2) -->
+<nav id="pviews" aria-label="Screens"><a id="pv-design" href="#design" data-v="design" aria-current="page"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 11.5h8M10 15h4"/></svg><span>Layout</span></a><a id="pv-image" href="#image" data-v="image"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.6" cy="10" r="1.4"/><path d="M4.5 17.5l4.6-4.6 3.6 3.6 2.6-2.6 4.2 4.2"/></svg><span>Image</span></a><a id="pv-collection" href="#collection" data-v="collection"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="3.4"/><circle cx="16.5" cy="7.5" r="3.4"/><circle cx="7.5" cy="16.5" r="3.4"/><circle cx="16.5" cy="16.5" r="3.4"/></svg><span>Collection</span></a><a id="pv-share" href="#share" data-v="share"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="6" r="2.4"/><circle cx="7" cy="12" r="2.4"/><circle cx="17" cy="18" r="2.4"/><path d="M9.1 10.8l5.8-3.6M9.1 13.2l5.8 3.6"/></svg><span>Share</span></a><a id="pv-setup" href="#setup" data-v="setup"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.9" fill="currentColor"/><circle cx="15.5" cy="12" r="1.9" fill="currentColor"/><circle cx="8" cy="17" r="1.9" fill="currentColor"/></svg><span>Setup</span></a></nav>   <!-- 携帯の下のタブ (html.m2) -->
 <div id="pscrim"></div>
 <div id="limitToast" role="alert"></div>
 <footer class="credits">Icons: Material Design Icons by Pictogrammers and Material Symbols by Google (Apache 2.0) · Weather &amp; air quality: Open-Meteo.com, CC BY 4.0 · Tide data: Japan Meteorological Agency (出典: 気象庁) / NOAA CO-OPS</footer>

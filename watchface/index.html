@@ -685,7 +685,7 @@
      下のタブ 5 つ (Layout / Image / Collection / Share / Setup)・左の Parts と右の Settings は引き出し (取っ手とスワイプ)・文字盤は上に固定して、下へ進んだら小さく。
      Layout と Image は Quick editor の形 (body.full.quick) を土台に全部の機能を出し、Collection / Share / Setup は今までの携帯の入口の形 (body に full なし) を面で分ける。
      面の印は PC と同じ html の v-image / v-collection / v-share / v-setup。 */
-  #pviews, #pscrim, .dh, .dclose, #dialmore { display: none; }
+  #pviews, #pscrim, .dh, .dclose, #dialmore, #prefbox, .moredev { display: none; }
   @media (max-width: 760px) {
     .m2 body { padding-bottom: calc(52px + env(safe-area-inset-bottom, 0px)); overflow-anchor: none; }
     .m2 #pviews { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; height: 52px; padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -695,7 +695,14 @@
     .m2 #pviews a[aria-current] { color: var(--ink); border-top-color: var(--ink); }
     .m2 body.typing #pviews { display: none; }   /* 字を打っている間はキーボードの上に乗るので隠す */
     .m2 #pnav, .m2 #ptabs, .m2 .ptry, .m2 #toquick, .m2 #tofulled { display: none !important; }   /* 編集画面の切り替えと「試す」入口は下のタブが代わり */
-    .m2 .hdev { display: inline-flex; flex: 1 1 100%; } .m2 .hdev #dev { flex: 1 1 auto; width: auto; height: 32px; font-size: 14px; }
+    /* Device・言語・画面の色は Setup へ (ユーザー決定 2026-12-26)。文字盤の下の More に今の機種名を出し、押すと Setup へ */
+    .m2 #prefbox { display: flex; padding: 10px 14px; }   /* 下の a・b・c の組と同じ字下げ */
+    .m2 #prefbox .hdev { display: flex; flex: 1 1 100%; gap: 14px; font-size: 14px; white-space: normal; max-width: none; }
+    .m2 #prefbox .ctl > span, .m2 #prefbox .hdev > span { flex: 0 0 96px; }
+    .m2 #prefbox select { flex: 1 1 0; width: auto; }
+    .m2 body.quick .moredev { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 6px; font-size: 13px; color: var(--ink-3); }
+    .m2 body.quick .moredev a { color: var(--ink-2); text-decoration: underline; min-width: 0; overflow-wrap: anywhere; }
+    .m2 .tier .num { display: none; }   /* 番号は下のタブで画面が分かれたので要らない (ユーザー決定 2026-12-26)。PC は手順の順番なので残す */
     /* Layout と Image: 文字盤より下だけが替わる */
     .m2:not(.v-image) body.quick .imgbox { display: none !important; }
     .m2.v-image body.quick .stagebar, .m2.v-image body.quick #qpanel, .m2.v-image body.quick #empty, .m2.v-image body.quick .drawer, .m2.v-image .dh { display: none !important; }
@@ -836,7 +843,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 00:01</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 00:27</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -938,7 +945,7 @@
       <div class="qhd qpartshd"><button type="button" class="qfold" id="qpartsfold" aria-expanded="true"><span class="arr">&#9662;</span> <span class="lbl">Parts on the dial</span></button><span class="muted" id="qpartsnote">Off = taken off the dial, kept for later</span></div>
       <div id="qparts"></div>
     </div>
-    <div class="box" id="dialmore"><div class="qhd"><span class="lbl">More</span></div><div class="ctl" id="dialmorectl"></div></div>   <!-- 携帯の新しい画面: Dial の段のうち、たまに使う物を文字盤の下へ (下の携帯の段が出し入れする) -->
+    <div class="box" id="dialmore"><div class="qhd"><span class="lbl">More</span></div><div class="ctl" id="dialmorectl"></div><div class="moredev"><span>Device</span><a id="moredev" href="#setup"></a></div></div>   <!-- 携帯の新しい画面: Dial の段のうち、たまに使う物を文字盤の下へ (下の携帯の段が出し入れする) -->
     <div class="empty" id="empty" hidden>Empty dial. Drag a part from the left, or start from one of these:<div><button class="btn" id="empty-lobby">Start from Lobby</button><button class="btn" id="empty-min">Start from Minimal</button></div></div>
     <div class="imgbox box">
       <div class="tier"><span class="num">3</span><span class="name">Image</span><span class="what">Pick a photo and frame it for the dial</span></div>
@@ -999,6 +1006,12 @@
     </div>
     <div class="shelfbox box" id="watchbox">
       <div class="tier"><span class="num">5</span><span class="name">Setup</span><span class="what">Two settings you make once: which watch receives your dials, and where its weather comes from</span></div>
+      <div class="grp" id="prefbox">   <!-- 携帯の新しい画面 (html.m2) だけ: 上の行の Device・言語・画面の色をここへ移す (ユーザー決定 2026-12-26)。中身は JS が運ぶ -->
+          <span class="lbl">Watch model, language and screen colors</span>
+          <div class="ctl" id="prefdev"></div>
+          <div class="ctl" id="preflang"><span>Language</span></div>
+          <div class="ctl" id="preftheme"><span>Screen colors</span></div>
+      </div>
       <div class="grp" id="syncbox">
           <span class="lbl">a · Which watch</span>
           <div class="ctl"><span>Device ID</span><input type="text" id="devid" placeholder="XXXX-XXXX" style="width:140px"><span class="muted">On the watch: settings → Watch Face → Customize → Device ID. Everything you send from Collection goes to this watch. It is kept on this computer — there is nothing to sign up for.</span></div>
@@ -3366,6 +3379,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       if (document.body.classList.contains('small')) room = Math.round(room * 0.6);   // 携帯の新しい画面: 下へ進んだら小さく (下の携帯の段)
     }
     { const row = stage.closest('.stage-row'); if (row) row.classList.toggle('sq', !d.round); }   // 四角い画面の機種は取っ手の場所を上に作る (html.m2)
+    { const md = $('moredev'), o = md && $('dev').selectedOptions[0], t = o ? o.textContent : ''; if (md && md.textContent !== t) md.textContent = t; }   // 文字盤の下の More に今の機種名 (html.m2)
     const vs = room / Math.max(d.w, d.h);   // visual scale only
     stage.style.transform = `scale(${vs})`;
     outer.style.width = Math.round(d.w * vs) + 'px'; outer.style.height = Math.round(d.h * vs) + 'px';
@@ -7581,8 +7595,11 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       // Dial の段のうち、たまに使う物 (Hide parts / Hide image・Selected・Clear dial) は文字盤の下の More へ。幅が広がったら元の場所へ戻す
       const EXTRA = [$('imgparts'), $('imghide'), $('selcol').closest('.sub'), $('reset')], MARKS = EXTRA.map((n) => { const c = document.createComment('more'); n.before(c); return c; });
       const placeExtras = (phone) => { const box = $('dialmorectl'); EXTRA.forEach((n, i) => { if (phone) { if (n.parentElement !== box) box.appendChild(n); } else if (n.parentElement === box) MARKS[i].after(n); }); };
+      // 上の行の Device・言語・画面の色は Setup の先頭へ (ユーザー決定 2026-12-26)。幅が広がったら上の行の元の場所へ戻す
+      const PREF = [[document.querySelector('.hdev'), $('prefdev')], [$('lang'), $('preflang')], [$('theme'), $('preftheme')]], PMARKS = PREF.map(([n]) => { const c = document.createComment('pref'); n.before(c); return c; });
+      const placePrefs = (phone) => PREF.forEach(([n, box], i) => { if (phone) { if (n.parentElement !== box) box.appendChild(n); } else if (n.parentElement === box) PMARKS[i].after(n); });
       PHONE_VIEW = (v) => {
-        closeDrawers(); placeExtras(phoneViews());
+        closeDrawers(); placeExtras(phoneViews()); placePrefs(phoneViews());
         if (!phoneViews()) { if (small) setSmall(false); if (curMode() !== 'col') setPhoneMode('col'); return; }
         if (small) { document.body.classList.remove('small'); small = false; document.querySelector('main').style.setProperty('--dialgap', '0px'); }
         const m = dialView(v) ? 'quick' : 'col'; if (curMode() !== m) setPhoneMode(m); else if (m === 'quick') render();

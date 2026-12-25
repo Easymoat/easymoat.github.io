@@ -703,6 +703,15 @@
     .m2 body.quick .moredev { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 6px; font-size: 13px; color: var(--ink-3); }
     .m2 body.quick .moredev a { color: var(--ink-2); text-decoration: underline; min-width: 0; overflow-wrap: anywhere; }
     .m2 .tier .num { display: none; }   /* 番号は下のタブで画面が分かれたので要らない (ユーザー決定 2026-12-26)。PC は手順の順番なので残す */
+    /* 題の行の下の線は 1 本だけ・面の上の空きを詰める (ユーザー指摘 2026-12-26)。題の行はどのタブでも同じ高さ */
+    .m2 header { padding: 8px 14px; }
+    .m2 body.quick .dialbar.top { border-top: 0; }
+    .m2.v-collection .stage-row, .m2.v-share .stage-row, .m2.v-setup .stage-row { display: none; }
+    .m2.v-collection .stagewrap, .m2.v-share .stagewrap, .m2.v-setup .stagewrap { padding-top: 8px; }
+    .m2 .stagewrap > .shelfbox.box { border-top: 0; padding-top: 0; }
+    .m2.v-share #marketbox > .ctl:has(> #marketmore[hidden]) { display: none; }   /* 押す物が無い行は場所を取らない */
+    .m2.v-share #linksbox, .m2.v-share body:not(.full) #marketbox { margin-top: 0 !important; }   /* 箱の間は親の gap だけ。知らせの行 (#linkstatus) は出た時に下が動かないよう場所を残し、その分を下の空きに重ねる */
+    .m2.v-share #linkstatus { margin-bottom: -8px; }
     /* Layout と Image: 文字盤より下だけが替わる */
     .m2:not(.v-image) body.quick .imgbox { display: none !important; }
     .m2.v-image body.quick .stagebar, .m2.v-image body.quick #qpanel, .m2.v-image body.quick #empty, .m2.v-image body.quick .drawer, .m2.v-image .dh { display: none !important; }
@@ -713,7 +722,7 @@
     .m2.v-share #phonebar, .m2.v-setup #phonebar, .m2.v-setup .shelfbox:not(#watchbox) { display: none !important; }
     .m2.v-share .shelfbox:not(#watchbox) > :not(#sharehead):not(#linksbox):not(#marketbox) { display: none !important; }
     .m2.v-share #sharehead { display: block; } .m2.v-share #sharehow { margin: 0 0 4px; font-size: 14px; }
-    .m2.v-share body:not(.full) #marketbox { display: block; margin-top: 14px; }
+    .m2.v-share body:not(.full) #marketbox { display: block; }
     .m2.v-share #linksbox > summary, .m2.v-share #marketbox > summary { pointer-events: none; list-style: none; }
     .m2.v-share #linksbox > summary::-webkit-details-marker, .m2.v-share #marketbox > summary::-webkit-details-marker { display: none; }
     .m2.v-setup body:not(.full) #watchbox { display: block; width: 100%; box-sizing: border-box; min-width: 0; }
@@ -843,7 +852,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 00:27</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 07:42</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>

@@ -84,10 +84,15 @@ details .pane{padding:8px 0 0}
 .soon{display:grid;gap:6px;margin:0;padding:0;list-style:none}
 .soon li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--fg2)}
 .soon li small{display:block;color:var(--muted);font-size:12px}
-.tabs{flex:none;display:grid;grid-template-columns:repeat(6,1fr);border-top:1px solid var(--line);background:var(--panel);padding-bottom:var(--sb)}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(7,1fr);border-top:1px solid var(--line);background:var(--panel);padding-bottom:var(--sb)}
 .tabs button{background:none;border:0;padding:7px 0 9px;color:var(--muted);font-size:11.5px;display:grid;justify-items:center;gap:1px;cursor:pointer;min-height:52px}
 .tabs svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-selected="true"]{color:var(--gold)}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 10px}
+.gal button{background:none;border:0;padding:0;cursor:pointer;display:grid;gap:5px;justify-items:center;align-content:start;color:var(--fg2);font-size:11.5px;line-height:1.3;text-align:center;word-break:keep-all}
+.gal i{display:block;width:100%;aspect-ratio:1;border-radius:50%;background:#000 url(samples.jpg) 0 0/600% 500% no-repeat;box-shadow:0 4px 10px rgba(0,0,0,.5)}
+.gal button[aria-pressed="true"]{color:var(--gold)}
+.gal button[aria-pressed="true"] i{outline:2px solid var(--gold);outline-offset:2px}
 @media (min-width:700px){body{background:#08070a}#app{left:50%;right:auto;width:430px;transform:translateX(-50%);border-left:1px solid #222;border-right:1px solid #222;background:var(--bg)}.d{width:min(390px,44dvh)}}
 @media (prefers-reduced-motion:reduce){.d .busy{transition:none}}
 </style>
@@ -97,12 +102,13 @@ details .pane{padding:8px 0 0}
   <div class="bar"><div class="brand">FACE COMPOSER RICH</div><button class="conn" type="button" id="conn"><i></i><span id="connT">時計: 未接続</span></button></div>
   <div class="stage"><span class="d" id="dial"><canvas id="pic"></canvas><canvas id="hands" width="908" height="908"></canvas><span class="spots" id="spots"></span><span class="busy">絵を作っています…</span></span></div>
   <div class="panes" id="panes">
+    <div class="pane" id="p-samples" role="tabpanel" hidden></div>
     <div class="pane" id="p-dial" role="tabpanel"></div>
     <div class="pane" id="p-idx" role="tabpanel" hidden></div>
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">見本の 12・3・6・9 時の場所をタップして選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1222b より前だと、ボディバッテリー・ストレス・気圧計は別の部品が描かれます。b1222c より前だと、12 時の扇形の針が少し下にずれます。気圧計は白い針が今、金の針が 3 時間前の気圧 (海面の高さに直した値) で、金の針は時計が 3 時間ほど記録すると出ます。ここの数字は見本 (電池 82 %・ボディバッテリー 65・ストレス 34・心拍 72・歩数 6420)。</p>
+      <p class="note">見本の 12・3・6・9 時の場所をタップして選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1222b より前だと、ボディバッテリー・ストレス・気圧計は別の部品が描かれます。b1222c より前だと、12 時の扇形の針が少し下にずれます。b1226a より前だと、ムーンフェイズの月が窓から下にずれ、シャンパンゴールドの針と目盛はスチールの色で描かれます。気圧計は白い針が今、金の針が 3 時間前の気圧 (海面の高さに直した値) で、金の針は時計が 3 時間ほど記録すると出ます。ここの数字は見本 (電池 82 %・ボディバッテリー 65・ストレス 34・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -125,15 +131,20 @@ details .pane{padding:8px 0 0}
 </div>
 <script>
 const API = 'https://mlbwatch-server.onrender.com/api/wf';
-const PATTERNS = [['M1', 'マット'], ['M2', 'サンレイ'], ['M3', '放射ギョーシェ'], ['M4', 'クル・ド・パリ'], ['M5', 'ローズエンジンの波'], ['M6', 'ヘアライン (横)'], ['M7', 'ヘアライン (縦)'], ['M8', 'ギョーシェの波線']];
+const PATTERNS = [['M1', 'マット'], ['M2', 'サンレイ'], ['M3', '放射ギョーシェ'], ['M4', 'クル・ド・パリ'], ['M5', 'ローズエンジンの波'], ['M6', 'ヘアライン (横)'], ['M7', 'ヘアライン (縦)'], ['M8', 'ギョーシェの波線'],
+  ['M9', 'ラッカー'], ['M10', 'タペストリー'], ['M11', 'ストライプ'], ['M12', '縦の溝'], ['M13', 'ハニカム'], ['M14', 'うろこ'], ['M15', 'カーボン'], ['M16', 'メテオライト'], ['M17', '星空']];
 const COLORS = [['C01', 'ブラック', [30, 30, 33]], ['C02', 'アンスラサイト', [74, 78, 86]], ['C03', 'シルバー', [188, 191, 196]], ['C04', 'シャンパン', [198, 168, 112]],
   ['C05', 'サーモン', [214, 140, 112]], ['C06', 'ブラウン', [104, 62, 36]], ['C07', 'バーガンディ', [118, 24, 40]], ['C08', 'パープル', [78, 44, 112]],
-  ['C09', 'ネイビー', [26, 56, 122]], ['C10', 'アイスブルー', [138, 186, 212]], ['C11', 'ターコイズ', [72, 178, 172]], ['C12', 'グリーン', [18, 88, 62]]];
+  ['C09', 'ネイビー', [26, 56, 122]], ['C10', 'アイスブルー', [138, 186, 212]], ['C11', 'ターコイズ', [72, 178, 172]], ['C12', 'グリーン', [18, 88, 62]],
+  ['C13', 'ホワイト', [232, 232, 228]], ['C14', 'アイボリー', [226, 214, 186]], ['C15', 'スレート', [98, 112, 128]], ['C16', 'ミッドナイト', [16, 24, 56]],
+  ['C17', 'スカイブルー', [88, 150, 214]], ['C18', 'ミント', [150, 208, 184]], ['C19', 'オリーブ', [92, 96, 48]], ['C20', 'イエロー', [222, 178, 40]],
+  ['C21', 'オレンジ', [222, 110, 30]], ['C22', 'レッド', [176, 28, 28]], ['C23', 'ピンク', [226, 150, 170]], ['C24', 'ラベンダー', [160, 140, 200]]];
 const FINS = [['U', '均一'], ['F', 'フュメ']];
-const RIMS = [['R0', 'なし'], ['R1', 'ポリッシュ'], ['R2', 'フルーテッド'], ['R3', '分目盛の見返し'], ['R4', 'タキメーター'], ['R5', 'ダイバー']];
-const METALS = [['steel', 'スチール'], ['gold', 'イエローゴールド'], ['rose', 'ローズゴールド'], ['black', 'ブラック']];
+const RIMS = [['R0', 'なし'], ['R1', 'ポリッシュ'], ['R2', 'フルーテッド'], ['R3', '分目盛の見返し'], ['R4', 'タキメーター'], ['R5', 'ダイバー'],
+  ['R6', 'スリム'], ['R7', 'ステップ'], ['R8', 'コインエッジ'], ['R9', 'ジェムセット'], ['R10', 'GMT (24 時間)'], ['R11', 'コンパス']];
+const METALS = [['steel', 'スチール'], ['gold', 'イエローゴールド'], ['champ', 'シャンパンゴールド'], ['rose', 'ローズゴールド'], ['black', 'ブラック']];
 const HANDS = [['H1', 'ドーフィン'], ['H2', 'ソード'], ['H3', 'バトン'], ['H4', 'リーフ'], ['H5', 'ブレゲ']];
-const HCOL = { steel: ['スチール', '#7e858e', '#f4f6f8'], gold: ['ゴールド', '#96702c', '#f5dfa0'], rose: ['ローズゴールド', '#985c44', '#f7d0bc'],
+const HCOL = { steel: ['スチール', '#7e858e', '#f4f6f8'], gold: ['ゴールド', '#96702c', '#f5dfa0'], champ: ['シャンパンゴールド', '#916740', '#f2d8b5'], rose: ['ローズゴールド', '#985c44', '#f7d0bc'],
   blue: ['ブルースチール', '#142c68', '#5c8ce0'], black: ['ブラック', '#0a0a0c', '#565a62'], white: ['ホワイト', '#b4b8be', '#ffffff'] };
 const SECS = [['red', 'レッド'], ['same', '針と同色']];
 const SIZES = [['454', '454 (等倍)'], ['320', '320 (時計が引き伸ばす)']];
@@ -142,11 +153,12 @@ const DITH = [['on', 'あり'], ['off', 'なし']];
 const IMGS = [['2', '2 枚 (地 32 色 + リム 32 色)'], ['1', '1 枚 (地とリムで 32 色)']];
 const COMP = [['A', '自動'], ['T', '模様塗り'], ['R', '行ごと']];
 const TIERS = [['one', '一段'], ['two', '二段 (中央の円と外の帯)']];
-const IDXS = [['I0', 'なし'], ['I1', '立体のバー'], ['I4', '細いバー'], ['I2', 'ローマ数字の帯'], ['I3', '数字 12・3・6・9']];
-const TRKS = [['T0', 'なし'], ['T1', '線'], ['T2', '点']];
+const IDXS = [['I0', 'なし'], ['I1', '立体のバー'], ['I4', '細いバー'], ['I2', 'ローマ数字の帯'], ['I3', '数字 12・3・6・9'],
+  ['I5', '数字 1〜12'], ['I6', 'ローマ数字 XII・III・VI・IX'], ['I9', 'カリフォルニア'], ['I10', 'パイロット'], ['I11', 'セクター'], ['I7', 'ドット'], ['I8', 'くさび'], ['I12', 'ダイヤ']];
+const TRKS = [['T0', 'なし'], ['T1', '線'], ['T2', '点'], ['T3', 'レイルウェイ'], ['T4', '5 分ごとの数字']];
 const LUME = '#e6f0da', RED = '#d6362c';
 
-const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', patO: 'M1', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S', slot: 's12', subRing: 'line' };
+const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', patO: 'M1', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S', slot: 's12', subRing: 'line', ins: 'black' };
 try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; if (!HCOL[state.hc]) state.hc = 'steel'; } catch (e) {}
 const $ = (id) => document.getElementById(id);
 function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
@@ -158,7 +170,7 @@ function renderDial(pat, base, fume, out, T = 0, patO = 'M1') {   // T = 二段�
   const SS = 2, n = out * SS, PX = 1 / 160, TAU = Math.PI * 2;
   let L = [-0.55, -0.55, 0.63]; const ln = Math.hypot(...L); L = L.map((v) => v / ln);
   let H = [L[0], L[1], L[2] + 1]; const hn = Math.hypot(...H); H = H.map((v) => v / hn);
-  const isRel = (q) => q === 'M3' || q === 'M4' || q === 'M5', both = T ? [pat, patO] : [pat];   // both = この絵に出てくる模様 (二段なら中央と外の帯)
+  const isRel = (q) => ['M3', 'M4', 'M5', 'M10', 'M12', 'M13', 'M14'].includes(q), both = T ? [pat, patO] : [pat];   // both = この絵に出てくる模様 (二段なら中央と外の帯)
   const f = new Float32Array(n * n);            // relief: 高さ / それ以外: 明るさの倍率
   const rnd = rng(7);
   let hair = null;
@@ -166,6 +178,11 @@ function renderDial(pat, base, fume, out, T = 0, patO = 'M1') {   // T = 二段�
   const wl = both.includes('M8') ? new Float32Array(n * n) : null;   // M8: 波線の覆い (0〜1)
   let row = null;   // ヘアライン: 筋のむら (横は行ごと、縦は列ごとに使う)
   if (both.includes('M6') || both.includes('M7')) { const z = new Float32Array(n); for (let j = 0; j < n; j++) z[j] = gauss(rnd); row = new Float32Array(n); for (let j = 0; j < n; j++) row[j] = (z[Math.max(0, j - 1)] + 2 * z[j] + z[Math.min(n - 1, j + 1)]) / 4; }
+  const mt = both.includes('M16') ? [0, 1, 2].map(() => Float32Array.from({ length: 256 }, () => gauss(rnd))) : null;   // メテオライト: 帯ごとの明るさ
+  let st = null;                                 // 星空: 光る粒の覆い (0〜1)
+  if (both.includes('M17')) { st = new Float32Array(n * n); const r2 = rng(11);
+    for (let q = 0; q < 520; q++) { const a = r2() * TAU, rr = Math.sqrt(r2()), cx = (rr * Math.cos(a) + 1) / 2 * n, cy = (rr * Math.sin(a) + 1) / 2 * n, u = r2(), sg = (0.55 + 1.5 * u * u * u) * n / 908, amp = 0.35 + 0.65 * r2(), m = Math.ceil(sg * 3);
+      for (let jj = Math.max(0, Math.floor(cy - m)); jj <= Math.min(n - 1, Math.ceil(cy + m)); jj++) for (let ii = Math.max(0, Math.floor(cx - m)); ii <= Math.min(n - 1, Math.ceil(cx + m)); ii++) { const g2 = amp * Math.exp(-((ii + 0.5 - cx) ** 2 + (jj + 0.5 - cy) ** 2) / (2 * sg * sg)); if (g2 > st[jj * n + ii]) st[jj * n + ii] = g2; } } }
   const frac = (v) => v - Math.floor(v), clip01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
   for (let j = 0; j < n; j++) {
     const y = (j + 0.5) / n * 2 - 1;
@@ -182,6 +199,20 @@ function renderDial(pat, base, fume, out, T = 0, patO = 'M1') {   // T = 二段�
         for (let q = j0 - 1; q <= j0 + 1; q++) { if (q < 0) continue; const Rj = 6 + q * st; d = Math.min(d, Math.abs(rp - (Rj + 1.7 * Math.sin(16 * th + Rj * 0.21)))); }
         wl[j * n + i] = rp < 4 ? 0 : clip01((hw + ps / 2 - d) / ps);
       }
+      else if (pp === 'M9') v = 1.02 - 0.16 * r * r + 0.16 * Math.exp(-(Math.pow(x + 0.38, 2) + Math.pow(y + 0.42, 2)) / 0.16);   // ラッカー: むらのない艶、左上に映り込み
+      else if (pp === 'M10') { const p = 11 * PX, a = Math.abs(2 * frac(x / p) - 1), b = Math.abs(2 * frac(y / p) - 1); v = (p / 2) * 0.42 * Math.min(1, (1 - Math.max(a, b)) * 3.4); }   // タペストリー: 平らな四角を溝で区切る
+      else if (pp === 'M11') { const u = frac((x * 0.94 + y * 0.34) / 0.21 + 0.5); v = 0.86 + 0.26 * Math.pow(u, 0.85) + 0.008 * gauss(rnd); }   // ストライプ: 幅の広い帯ごとに明るさが流れる
+      else if (pp === 'M12') { const p = 0.17, a = Math.abs(2 * frac(x / p + 0.5) - 1); v = -(p * 0.16) * clip01(1 - a / 0.16); }   // 縦の溝
+      else if (pp === 'M13') { const ap = 6.5 * PX, RR = ap / 0.866, hx = (cx, cy) => { const dx = Math.abs(x - cx), dy = Math.abs(y - cy); return Math.max(dx, dx * 0.5 + dy * 0.866); };   // ハニカム
+        const ma = hx(Math.round(x / (2 * ap)) * 2 * ap, Math.round(y / (3 * RR)) * 3 * RR), mb = hx((Math.round(x / (2 * ap) - 0.5) + 0.5) * 2 * ap, (Math.floor(y / (3 * RR)) + 0.5) * 3 * RR);
+        v = ap * 0.40 * Math.min(1, (1 - Math.min(ma, mb) / ap) * 3.2); }
+      else if (pp === 'M14') { const w = 15 * PX, sr = w / 2, rho = w * 0.58, q0 = Math.floor(y / sr); v = 0;   // うろこ: 半円を互い違いに重ねる
+        for (let q = q0; q >= q0 - 2; q--) { const off = (q & 1) * w / 2, cx = Math.round((x - off) / w) * w + off, dd = Math.hypot(x - cx, y - q * sr); if (dd <= rho) { v = 0.030 * dd / rho; break; } } }
+      else if (pp === 'M15') { const c = 6.5 * PX, ix = Math.floor(x / c), iy = Math.floor(y / c), fx = frac(x / c), fy = frac(y / c), k4 = ((ix + iy) % 4 + 4) % 4;   // カーボン: 2×2 の綾織り
+        v = k4 < 2 ? (0.58 + 0.80 * Math.sin(Math.PI * (k4 + fy) / 2)) * (0.90 + 0.10 * Math.sin(Math.PI * fx)) : 0.42 + 0.46 * Math.sin(Math.PI * (k4 - 2 + fx) / 2); }
+      else if (pp === 'M16') { const u1 = x * 0.966 + y * 0.259, u2 = x * 0.342 - y * 0.940, u3 = x * -0.643 - y * 0.766;   // メテオライト: 3 方向の帯が交わる
+        v = 0.97 + 0.055 * mt[0][Math.floor(u1 / 0.034) + 128 & 255] + 0.045 * mt[1][Math.floor(u2 / 0.052) + 128 & 255] + 0.035 * mt[2][Math.floor(u3 / 0.023) + 128 & 255] + 0.05 * (-(x + y) / 2); }
+      else if (pp === 'M17') v = 0.93 + 0.10 * (-(x + y) / 2);   // 星空: なめらかな地に光る粒 (粒は下で重ねる)
       else if (pp === 'M1') v = 1 + 0.07 * (-(x + y) / 2) + 0.012 * gauss(rnd);
       else if (pp === 'M2') { const c = Math.cos(th + Math.PI * 0.75), c2 = c * c; v = 0.88125 + 0.31 * c2 * c2 + 0.05 * c2 + 0.045 * clip01(r / 0.2) * hair[Math.floor((th + Math.PI) / TAU * 1440) % 1440]; }   // 2026-12-21 ユーザー: リムと同じく左上・右下の光を半分に (平均の明るさは同じ)
       else if (pp === 'M3') { const nn = 72, tri = Math.abs(2 * frac(th * nn / TAU) - 1); v = (TAU * r / nn / 2) * 0.30 * tri * clip01((r - 0.03) / 0.08); }
@@ -215,6 +246,7 @@ function renderDial(pat, base, fume, out, T = 0, patO = 'M1') {   // T = 二段�
         m0 = base[0] * k; m1 = base[1] * k; m2 = base[2] * k;
         if (wl && pp === 'M8') { const a = wl[j * n + i] * (lum > 0.55 ? -0.16 : 0.17), t = a > 0 ? 255 * (1.03 - 0.14 * r * r) : 0, aa = Math.abs(a);   // 暗い地は白い線、明るい地は暗い線
           m0 += (t - m0) * aa; m1 += (t - m1) * aa; m2 += (t - m2) * aa; }
+        if (st && pp === 'M17') { const a = st[j * n + i]; m0 += (255 - m0) * a; m1 += (250 - m1) * a; m2 += (232 - m2) * a; }
       }
       if (fume) { const g = fumeAt(r); m0 *= g; m1 *= g; m2 *= g; }
       const knee = (c) => (c > 205 ? 205 + 50 * (1 - Math.exp(-(c - 205) / 50)) : c);
@@ -227,11 +259,29 @@ function renderDial(pat, base, fume, out, T = 0, patO = 'M1') {   // T = 二段�
   return img;
 }
 
-// ── リムの絵 (金属 4 色を横に並べた透過 PNG、1 コマ 454px) ─────────────────────────
+// ── リムの絵 (金属 5 色を横に並べた透過 PNG、1 コマ 454px) ─────────────────────────
 const rimImgs = {};
 function rimImage(k) {
-  if (!rimImgs[k]) rimImgs[k] = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('リムの絵を読めません: ' + k)); im.src = k + '.png'; });
+  if (!rimImgs[k]) rimImgs[k] = new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => rej(new Error('リムの絵を読めません: ' + k)); im.src = k + '-5.png'; });
   return rimImgs[k];
+}
+
+// インサート (黒い輪) の色。Rk-ins.png = 輪の色がどれだけ乗っているかの重み (0〜2 を 0〜255 に)。新しい色 = 今の色 + (色 - 黒) × 重み
+const INS = [['black', 'ブラック', [17, 17, 20]], ['navy', 'ネイビー', [18, 40, 96]], ['green', 'グリーン', [14, 72, 50]], ['burg', 'バーガンディ', [104, 18, 32]], ['brown', 'ブラウン', [84, 50, 26]], ['grey', 'グレー', [92, 96, 104]],
+  ['nr', 'ネイビー × レッド', [18, 40, 96], [150, 22, 30]], ['kb', 'ブラック × ブルー', [17, 17, 20], [22, 60, 150]], ['kr', 'ブラック × レッド', [17, 17, 20], [150, 22, 30]]];
+const INS_RIMS = ['R3', 'R4', 'R5', 'R10', 'R11'], insImgs = {};
+async function rimTint(im, sx, fw) {                  // 色を差し替えたリム (454px)。差し替えない時は null
+  const it = INS.find((q) => q[0] === state.ins), k = state.rim;
+  if (!it || state.ins === 'black' || !INS_RIMS.includes(k)) return null;
+  if (!insImgs[k]) insImgs[k] = new Promise((res, rej) => { const w = new Image(); w.onload = () => res(w); w.onerror = () => rej(new Error('リムの絵を読めません: ' + k)); w.src = k + '-ins.png'; });
+  const wi = await insImgs[k], n = 454, mk = () => { const c = document.createElement('canvas'); c.width = c.height = n; return c; };
+  const c = mk(), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(im, sx, 0, fw, im.height, 0, 0, n, n);
+  const wc = mk(), wx = wc.getContext('2d', { willReadFrequently: true }); wx.drawImage(wi, 0, 0, n, n);
+  const wd = wx.getImageData(0, 0, n, n).data, d = x.getImageData(0, 0, n, n), a = d.data, o = n / 2 - 0.5;
+  for (let p = 0; p < n * n; p++) { const w = wd[p * 4] / 127.5; if (!w) continue; const xx = p % n - o, yy = (p / n | 0) - o;
+    const cc = it[3] && (k === 'R10' ? yy < 0 : k === 'R5' ? xx > 0 && yy < 0 : false) ? it[3] : it[2];   // 2 色: GMT は上半分、ダイバーは 0〜15 分が 2 つめの色
+    a[p * 4] += (cc[0] - 17) * w; a[p * 4 + 1] += (cc[1] - 17) * w; a[p * 4 + 2] += (cc[2] - 20) * w; }
+  x.putImageData(d, 0, 0); return c;
 }
 
 // リムの内側の縁の半径 (454px の絵で)。縁より内側は影だけなので地の絵に入れる。
@@ -239,7 +289,7 @@ const rimR = {};
 async function rimInner(k) {
   if (rimR[k]) return rimR[k];
   const im = await rimImage(k), n = 454, c = document.createElement('canvas'); c.width = c.height = n;
-  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, im.width / 4, im.height, 0, 0, n, n);
+  const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, im.width / METALS.length, im.height, 0, 0, n, n);
   const a = x.getImageData(0, 0, n, n).data, sum = new Float64Array(232), cnt = new Uint32Array(232), o = n / 2 - 0.5;
   for (let yy = 0; yy < n; yy++) for (let xx = 0; xx < n; xx++) { const r = Math.round(Math.hypot(xx - o, yy - o)); if (r < 232) { sum[r] += a[(yy * n + xx) * 4 + 3]; cnt[r]++; } }
   let rc = 200; for (let r = 100; r < 228; r++) if (cnt[r] && sum[r] / cnt[r] >= 128) { rc = r; break; }
@@ -331,9 +381,10 @@ async function bake() {
   ctx.putImageData(renderDial(state.pat, base, state.fin === 'F', size, state.tier === 'two' ? ri * 0.70 / 227 : 0, state.patO), 0, 0);
   await decor(ctx, size, ri);
   if (state.rim !== 'R0') {
-    const im = await rimImage(state.rim), fw = im.width / 4, mi = METALS.findIndex((m) => m[0] === state.metal);
+    const im = await rimImage(state.rim), fw = im.width / METALS.length, mi = METALS.findIndex((m) => m[0] === state.metal);
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(im, mi * fw, 0, fw, im.height, 0, 0, size, size);
+    const tc = await rimTint(im, mi * fw, fw);
+    if (tc) ctx.drawImage(tc, 0, 0, size, size); else ctx.drawImage(im, mi * fw, 0, fw, im.height, 0, 0, size, size);
   }
   const src = ctx.getImageData(0, 0, size, size).data;
   const two = state.imgs === '2' && size === 454;      // 320 は 1 枚。リムなしも 2 枚 (内と外に分ける。1 枚は大きく実機が受け取れなかった 2026-12-21)
@@ -554,7 +605,7 @@ const SAMPLE = { bat: 0.82, bb: 0.65, str: 0.34, p: 1016, p3: 1011, hr: 72, step
 const pfSize = (px, day) => Math.min(day ? 26 : 33, Math.max(day ? 20 : 26, Math.round(px)));
 // 時計へは面の名前で運ぶ (サーバーは名前を 40 字まで保存): 12・3・6・9 時の 4 文字 + 目盛の色 1 文字。時計の RfParts.mc と同じ表。
 const PCODE = { none: 'n', day: 'w', pr: 'p', sSec: 's', sBat: 'b', sHr: 'h', sStp: 't', sTz: 'z', date: 'd', moon: 'm', dd: 'c', prB: 'a', prS: 'r', sBB: 'y', prP: 'e', sBar: 'o' };   // a・r・y = ボディバッテリー / ストレス (2026-12-22、時計 b1222b から)。e・o = 気圧計 (同じ)。 c = 曜日・日付窓 (2026-12-21、時計 b1222a から)
-const ICODE = { same: '=', steel: 's', gold: 'g', rose: 'r', blue: 'u', black: 'k', white: 'w' };
+const ICODE = { same: '=', steel: 's', gold: 'g', champ: 'c', rose: 'r', blue: 'u', black: 'k', white: 'w' };
 // セカンドタイムがある時だけ、後ろに時差 (15 分単位、符号つき。例 東京 "+36"、ニューヨーク "-20")
 // 常時表示: 文字盤 (絵 + 部品の見本) と針 (10:09 の形) の明るさを画面の円の中で平均し、合計が AOD_TARGET % になる文字盤の倍率 (%) を返す
 const AOD_TARGET = 8;
@@ -579,7 +630,8 @@ const partsCode = () => { const sl = [state.s12, state.s3, state.s6, state.s9], 
 //   時計は月を描いた後、ふくらみ (縁を含む) の所だけ送られた絵を貼り直す。ページは同じ形で切り抜く (moonClip)。
 //   2026-12-21 ユーザー「質感が落ちてる」: 月は見本 (ref/luxury_parts_study.html) のグラデーションとクレーター、縁は金属のグラデーションに戻した。
 // 2026-12-21 ユーザー「中央に来た時ちゃんと満月に」: 月 0.34 → 0.28、回る半径 0.63 → 0.665。中央 (月齢 14.8) でふくらみに掛からず、新月の前後はふくらみに隠れきる。
-const MOON = { A: 0.30, y0: 0.62, mr: 0.28, rho: 0.665, sw: 0.05 };
+// 2026-12-26 ユーザー「6 時の月の位置はもう少し上」→ 見本から「13 px 上」を選択: 窓の底 0.62 → 0.55 (時計は b1226a から同じ数字。それより前の時計では月が窓から下にずれる)
+const MOON = { A: 0.30, y0: 0.55, mr: 0.28, rho: 0.665, sw: 0.05 };
 // 月そのもの (中心 x, y、半径 r)。時計の月の絵 (moon31〜38.png) もこれで作る。
 function moonDraw(ctx, x, y, r) {
   const g = ctx.createRadialGradient(x - 0.24 * r, y - 0.32 * r, 0, x - 0.24 * r, y - 0.32 * r, 1.44 * r);
@@ -796,7 +848,9 @@ async function decor(ctx, size, ri) {
   const ick = state.ic === 'same' ? state.hc : state.ic, [, dk, lt] = HCOL[ick] || HCOL.steel;
   const font = async (f, txt) => { try { await document.fonts.load(f, txt); } catch (e) {} };
   if (state.idx === 'I2') await font('600 40px Cinzel', 'XIV');
-  if (state.idx === 'I3') await font('600 60px "Cormorant Infant"', '12369');
+  if (['I3', 'I5', 'I9'].includes(state.idx)) await font('600 60px "Cormorant Infant"', '0123456789');
+  if (['I6', 'I9'].includes(state.idx)) await font('600 40px Cinzel', 'XIV');
+  if (['I10', 'I11'].includes(state.idx) || state.trk === 'T4') await font('700 20px "Roboto Condensed"', '0123456789');
   if (state.mei) await font('600 30px Cinzel, "Zen Kaku Gothic New"', state.mei);
   const shadow = (fn, k = 1) => { ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.55)'; ctx.shadowOffsetX = 1.1 * s * k; ctx.shadowOffsetY = 2.0 * s * k; ctx.shadowBlur = 1.8 * s * k; fn(); ctx.restore(); };
   const ring = (r, col, w) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.arc(0, 0, r, 0, 7); ctx.stroke(); };
@@ -822,6 +876,14 @@ async function decor(ctx, size, ri) {
   } else if (state.trk === 'T2') {
     ctx.fillStyle = mix(lt, dk, 0.25);
     for (let i = 0; i < 60; i++) { const a = i * 6 * D, r = R * 0.968; ctx.beginPath(); ctx.arc(Math.sin(a) * r, -Math.cos(a) * r, (i % 5 ? 1.1 : 2.1) * s, 0, 7); ctx.fill(); }
+  } else if (state.trk === 'T3') {                             // レイルウェイ: 2 本の輪の間に目盛
+    const c1 = mix(lt, dk, 0.25); ring(R * 0.945, c1, 0.9 * s); ring(R * 0.985, c1, 0.9 * s); ctx.strokeStyle = c1; ctx.lineCap = 'butt';
+    for (let i = 0; i < 60; i++) { const a = i * 6 * D; ctx.lineWidth = (i % 5 ? 0.9 : 2.4) * s; ctx.beginPath(); ctx.moveTo(Math.sin(a) * R * 0.945, -Math.cos(a) * R * 0.945); ctx.lineTo(Math.sin(a) * R * 0.985, -Math.cos(a) * R * 0.985); ctx.stroke(); }
+  } else if (state.trk === 'T4') {                             // 5 分ごとに数字
+    ctx.strokeStyle = ctx.fillStyle = mix(lt, dk, 0.25); ctx.lineCap = 'butt'; ctx.lineWidth = 0.9 * s; ctx.font = `700 ${Math.round(R * 0.058)}px "Roboto Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i = 0; i < 60; i++) { const a = i * 6 * D;
+      if (i % 5) { ctx.beginPath(); ctx.moveTo(Math.sin(a) * R * 0.942, -Math.cos(a) * R * 0.942); ctx.lineTo(Math.sin(a) * R * 0.982, -Math.cos(a) * R * 0.982); ctx.stroke(); }
+      else { ctx.save(); ctx.rotate(a); ctx.fillText(String(i || 60).padStart(2, '0'), 0, -R * 0.960); ctx.restore(); } }
   }
   const tw = R * 0.05, gap = tw * 0.78 / (R * 0.8) * 180 / Math.PI;
   if (state.idx === 'I1') shadow(() => hours((a, h) => { if (h === 0) { bar(-gap, R * 0.70, R * 0.90, tw); bar(gap, R * 0.70, R * 0.90, tw); } else bar(a, R * 0.70, R * 0.90, tw); }, skipBar));
@@ -837,6 +899,44 @@ async function decor(ctx, size, ri) {
       [[0, '12'], [3, '3'], [6, '6'], [9, '9']].forEach(([h, t]) => { const a = h * 30 * D, r = R * (skipBar.length ? 0.838 : h % 6 === 0 && busyH.includes(h) ? 0.79 : 0.77);   /* 窓がある時は 4 つとも窓の外側 (0.742R) と分目盛 (0.935R) の間へ、部品がある 12・6 は縁から離す */ ctx.fillText(t, Math.sin(a) * r, -Math.cos(a) * r + nh); });
     });
   }
+  else if (state.idx === 'I5' || state.idx === 'I10') {      // 数字 1〜12 (I5 セリフ / I10 パイロット: サンセリフ、12 時は三角と 2 つの点)
+    const pil = state.idx === 'I10', cf = mix(lt, dk, 0.1);
+    shadow(() => { ctx.fillStyle = cf; ctx.font = pil ? `700 ${Math.round(R * 0.135)}px "Roboto Condensed", sans-serif` : `600 ${Math.round(R * 0.17)}px "Cormorant Infant", "Times New Roman", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; const nh = ctx.measureText('2').actualBoundingBoxAscent / 2;
+      hours((a, h) => { const A = a * D, rr = R * 0.80;
+        if (pil && h === 0) { poly([[-R * 0.06, -R * 0.875], [R * 0.06, -R * 0.875], [0, -R * 0.765]], cf); [-1, 1].forEach((q) => { ctx.beginPath(); ctx.arc(q * R * 0.095, -R * 0.855, R * 0.016, 0, 7); ctx.fill(); }); }
+        else ctx.fillText(String(h || 12), Math.sin(A) * rr, -Math.cos(A) * rr + nh); }, skipBar); }, 0.8);
+  } else if (state.idx === 'I6') {                             // ローマ数字 XII・III・VI・IX とバー
+    shadow(() => { hours((a) => bar(a, R * 0.72, R * 0.90, tw * 0.7), [0, 3, 6, 9]);
+      ctx.fillStyle = mix(lt, dk, 0.1); ctx.font = `600 ${Math.round(R * 0.17)}px Cinzel, "Times New Roman", serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      [[0, 'XII'], [3, 'III'], [6, 'VI'], [9, 'IX']].forEach(([h, t]) => { if (skipBar.includes(h)) return; ctx.save(); ctx.rotate(h * 30 * D); ctx.fillText(t, 0, -R * 0.81); ctx.restore(); }); });
+  } else if (state.idx === 'I7') {                             // ドット: 丸い夜光、12 時は三角、3・6・9 時は太いバー
+    const sh = (h, k) => { ctx.beginPath(); if (h === 0) { const c = -0.845; ctx.moveTo(-0.07 * k * R, (c - 0.05 * k) * R); ctx.lineTo(0.07 * k * R, (c - 0.05 * k) * R); ctx.lineTo(0, (c + 0.10 * k) * R); ctx.closePath(); }
+      else if (h % 3 === 0) ctx.rect(-0.027 * k * R, (-0.82 - 0.085 * k) * R, 0.054 * k * R, 0.17 * k * R); else ctx.arc(0, -0.83 * R, 0.047 * k * R, 0, 7); };
+    shadow(() => hours((a, h) => { ctx.save(); ctx.rotate(a * D); ctx.fillStyle = mix(dk, lt, 0.6); sh(h, 1); ctx.fill(); ctx.restore(); }, skipBar));
+    hours((a, h) => { ctx.save(); ctx.rotate(a * D); ctx.fillStyle = LUME; sh(h, h === 0 ? 0.66 : 0.72); ctx.fill(); ctx.restore(); }, skipBar);
+  } else if (state.idx === 'I8') {                             // くさび: 外が広く中央へとがる
+    shadow(() => hours((a, h) => { if (h === 0) { bar(-gap * 1.15, R * 0.70, R * 0.90, tw * 1.25, 0.12); bar(gap * 1.15, R * 0.70, R * 0.90, tw * 1.25, 0.12); } else bar(a, R * 0.70, R * 0.90, tw * 1.5, 0.12); }, skipBar));
+  } else if (state.idx === 'I9') {                             // カリフォルニア: 上はローマ数字、下はアラビア数字、12 時は三角、3・6・9 時はバー
+    shadow(() => { const cf = mix(lt, dk, 0.1); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      hours((a, h) => { if (h === 3 || h === 6 || h === 9) { bar(a, R * 0.74, R * 0.90, tw); return; }
+        ctx.save(); ctx.rotate(a * D); ctx.fillStyle = cf;
+        if (h === 0) poly([[-R * 0.065, -R * 0.885], [R * 0.065, -R * 0.885], [0, -R * 0.755]], cf);
+        else if (h > 9 || h < 3) { ctx.font = `600 ${Math.round(R * 0.15)}px Cinzel, "Times New Roman", serif`; ctx.fillText(ROMAN[h], 0, -R * 0.81); }
+        else { ctx.rotate(Math.PI); ctx.font = `600 ${Math.round(R * 0.19)}px "Cormorant Infant", "Times New Roman", serif`; ctx.fillText(String(h), 0, R * 0.81); }
+        ctx.restore(); }, skipBar); });
+  } else if (state.idx === 'I11') {                            // セクター: 2 本の輪と時の線、偶数の時に数字
+    const c1 = mix(lt, dk, 0.25); ring(R * 0.705, c1, 1.1 * s); ring(R * 0.915, c1, 1.1 * s); ctx.strokeStyle = c1; ctx.lineCap = 'butt'; ctx.lineWidth = 2.2 * s;
+    hours((a, h) => { const A = a * D, r1 = R * (h % 2 ? 0.705 : 0.868); ctx.beginPath(); ctx.moveTo(Math.sin(A) * r1, -Math.cos(A) * r1); ctx.lineTo(Math.sin(A) * R * 0.915, -Math.cos(A) * R * 0.915); ctx.stroke(); }, skipBar);
+    shadow(() => { ctx.fillStyle = mix(lt, dk, 0.1); ctx.font = `700 ${Math.round(R * 0.125)}px "Roboto Condensed", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; const nh = ctx.measureText('2').actualBoundingBoxAscent / 2;
+      hours((a, h) => { if (h % 2) return; const A = a * D; ctx.fillText(String(h || 12), Math.sin(A) * R * 0.787, -Math.cos(A) * R * 0.787 + nh); }, skipBar); }, 0.6);
+  } else if (state.idx === 'I12') {                            // ダイヤ: 角を立てた石、12・3・6・9 時はバゲット (12 時は 2 本)
+    const gem = (a, big, dx) => { ctx.save(); ctx.rotate(a * D); ctx.translate(dx, -R * 0.82);
+      const w = R * (big ? 0.028 : 0.036), l = R * (big ? 0.085 : 0.036); if (!big) ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = mix(dk, lt, 0.55); ctx.fillRect(-w - 1.6 * s, -l - 1.6 * s, 2 * w + 3.2 * s, 2 * l + 3.2 * s);
+      [['#ffffff', [[-w, -l], [w, -l], [0, 0]]], ['#c3d0e2', [[w, -l], [w, l], [0, 0]]], ['#8c9db6', [[w, l], [-w, l], [0, 0]]], ['#e2ebf7', [[-w, l], [-w, -l], [0, 0]]]].forEach(([c, p]) => poly(p, c));
+      ctx.fillStyle = '#f3f7ff'; ctx.fillRect(-w * 0.45, -(l - w * 0.55), w * 0.9, 2 * (l - w * 0.55)); ctx.restore(); };
+    shadow(() => hours((a, h) => { if (h === 0) { gem(a, true, -R * 0.040); gem(a, true, R * 0.040); } else gem(a, h % 3 === 0, 0); }, skipBar));
+  }
   partsStatic(ctx, R, dk, lt);
   const my = meiY();
   if (state.mei && my !== null) shadow(() => {
@@ -851,8 +951,44 @@ async function decor(ctx, size, ri) {
   ctx.restore();
 }
 
-// ── 画面 (下のタブ 6 つ: 地・目盛・リム・針・部品・送る) ─────────────────────────────
+// ── 完成見本 (2026-12-26): 選ぶと地・目盛・リム・針・部品がまとめて切り替わる。絵 samples.jpg は 6 列 × 5 行で、この並びの順 (並びを変えたら tools/variety_mock.js の sampleSprite で作り直す)
+const LOOK0 = { pat: 'M1', col: 'C09', fin: 'U', tier: 'one', patO: 'M1', idx: 'I1', ic: 'same', trk: 'T1', rim: 'R1', metal: 'steel', ins: 'black', hand: 'H1', hc: 'steel', sec: 'red', s12: 'none', s3: 'none', s6: 'none', s9: 'none', subRing: 'line' };
+const SAMPLES = [
+  ['クラシック', {pat:'M2', col:'C03', rim:'R6', metal:'steel', idx:'I1', trk:'T1', hand:'H1', hc:'blue', ic:'steel', sec:'same', s3:'date'}],
+  ['ドレス ローズ', {pat:'M9', col:'C14', rim:'R7', metal:'rose', idx:'I6', trk:'T3', hand:'H4', hc:'rose', sec:'same', s6:'sSec'}],
+  ['ミニマル ホワイト', {pat:'M9', col:'C13', rim:'R6', metal:'black', idx:'I4', trk:'T0', hand:'H3', hc:'black', sec:'red'}],
+  ['ムーンフェイズ ネイビー', {pat:'M8', col:'C09', tier:'two', patO:'M3', rim:'R8', metal:'steel', idx:'I2', trk:'T2', hand:'H5', hc:'steel', sec:'same', s6:'moon', s3:'date'}],
+  ['カレンダー シャンパン', {pat:'M2', col:'C04', rim:'R2', metal:'gold', idx:'I1', hand:'H1', hc:'gold', sec:'same', s12:'day', s3:'date'}],
+  ['パワーリザーブ ブラウン', {pat:'M1', col:'C06', tier:'two', patO:'M3', rim:'R2', metal:'champ', idx:'I3', hand:'H1', hc:'champ', s12:'pr', s3:'dd', s6:'moon', s9:'sHr', subRing:'dash'}],
+  ['ダイバー ブラック', {pat:'M1', col:'C01', rim:'R5', metal:'steel', idx:'I7', hand:'H2', hc:'steel', s3:'date'}],
+  ['ダイバー ネイビー', {pat:'M2', col:'C09', rim:'R5', ins:'navy', metal:'steel', idx:'I7', hand:'H2', hc:'steel', s3:'date'}],
+  ['ダイバー グリーン', {pat:'M2', col:'C12', rim:'R5', ins:'green', metal:'gold', idx:'I7', hand:'H2', hc:'gold', s3:'date'}],
+  ['ダイバー オレンジ', {pat:'M13', col:'C21', rim:'R5', metal:'black', idx:'I7', ic:'white', hand:'H2', hc:'white', sec:'same', s3:'date'}],
+  ['GMT ツートン', {pat:'M1', col:'C01', rim:'R10', ins:'nr', metal:'steel', idx:'I7', hand:'H2', hc:'steel', s3:'date', s9:'sTz', tz:'NYC'}],
+  ['GMT ブラック × ブルー', {pat:'M1', col:'C01', rim:'R10', ins:'kb', metal:'steel', idx:'I7', hand:'H2', hc:'steel', s3:'date'}],
+  ['クロノグラフ ホワイト', {pat:'M1', col:'C13', rim:'R4', metal:'steel', idx:'I4', ic:'black', hand:'H3', hc:'black', s3:'sBat', s6:'sHr', s9:'sSec'}],
+  ['クロノグラフ ゴールド', {pat:'M2', col:'C01', rim:'R4', metal:'gold', idx:'I1', hand:'H1', hc:'gold', s3:'sBat', s6:'sHr', s9:'sSec', subRing:'dash'}],
+  ['クロノグラフ カーボン', {pat:'M15', col:'C02', rim:'R4', ins:'grey', metal:'black', idx:'I1', ic:'white', hand:'H3', hc:'white', s3:'sBB', s6:'sStp', s9:'sSec'}],
+  ['パイロット', {pat:'M1', col:'C01', rim:'R8', metal:'steel', idx:'I10', ic:'white', trk:'T1', hand:'H2', hc:'white', sec:'same', s3:'date'}],
+  ['フィールド', {pat:'M1', col:'C19', rim:'R11', metal:'black', idx:'I5', ic:'white', trk:'T4', hand:'H3', hc:'white', sec:'red'}],
+  ['セクター サーモン', {pat:'M6', col:'C05', rim:'R6', metal:'steel', idx:'I11', ic:'black', trk:'T3', hand:'H4', hc:'blue', sec:'same', s6:'sSec'}],
+  ['カリフォルニア', {pat:'M1', col:'C01', fin:'F', rim:'R7', metal:'steel', idx:'I9', ic:'champ', trk:'T1', hand:'H2', hc:'champ', sec:'same'}],
+  ['タペストリー ブルー', {pat:'M10', col:'C09', rim:'R1', metal:'steel', idx:'I1', hand:'H3', hc:'steel', sec:'same', s3:'date'}],
+  ['アイスブルー', {pat:'M2', col:'C10', rim:'R2', metal:'steel', idx:'I6', hand:'H1', hc:'steel', sec:'same', s3:'date'}],
+  ['ジェムセット', {pat:'M17', col:'C16', rim:'R9', metal:'steel', idx:'I12', trk:'T0', hand:'H1', hc:'steel', sec:'same', s6:'moon'}],
+  ['メテオライト', {pat:'M16', col:'C03', rim:'R1', metal:'steel', idx:'I8', ic:'black', hand:'H1', hc:'black', sec:'same', s3:'date'}],
+  ['バーガンディ フュメ', {pat:'M4', col:'C07', fin:'F', rim:'R7', metal:'rose', idx:'I8', hand:'H1', hc:'rose', sec:'same', s6:'pr'}],
+  ['グリーン ギョーシェ', {pat:'M5', col:'C12', rim:'R2', metal:'gold', idx:'I3', hand:'H5', hc:'gold', sec:'same'}],
+  ['ターコイズ ラッカー', {pat:'M9', col:'C11', rim:'R1', metal:'steel', idx:'I1', trk:'T0', hand:'H3', hc:'steel', sec:'same'}],
+  ['うろこ パープル', {pat:'M14', col:'C08', rim:'R6', metal:'gold', idx:'I4', hand:'H4', hc:'gold', sec:'same'}],
+  ['ミント', {pat:'M12', col:'C18', rim:'R1', metal:'steel', idx:'I4', ic:'black', hand:'H3', hc:'black', sec:'red', s3:'date'}],
+  ['スカイ ストライプ', {pat:'M11', col:'C17', rim:'R8', metal:'steel', idx:'I5', ic:'white', hand:'H4', hc:'white', sec:'same'}],
+  ['ピンク ダイヤ', {pat:'M2', col:'C23', rim:'R9', metal:'rose', idx:'I12', trk:'T0', hand:'H4', hc:'rose', sec:'same'}],
+];
+const sampleOn = (v) => Object.entries(Object.assign({}, LOOK0, v)).every(([k, x]) => state[k] === x);
+// ── 画面 (下のタブ 7 つ: 見本・地・目盛・リム・針・部品・送る) ─────────────────────────────
 const TABS = [
+  ['samples', '見本', '<rect x="4" y="4" width="7" height="7" rx="3.5"/><rect x="13" y="4" width="7" height="7" rx="3.5"/><rect x="4" y="13" width="7" height="7" rx="3.5"/><rect x="13" y="13" width="7" height="7" rx="3.5"/>'],
   ['dial', '地', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v17M3.5 12h17" opacity=".45"/>'],
   ['idx', '目盛', '<circle cx="12" cy="12" r="8.5" opacity=".45"/><path d="M12 5v3M12 16v3M5 12h3M16 12h3"/>'],
   ['rim', 'リム', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/>'],
@@ -864,12 +1000,12 @@ const HCOLS = Object.entries(HCOL).map(([k, v]) => [k, v[0]]);
 const PANES = {
   dial: [['pat', '地の模様', PATTERNS], ['col', '地の色', COLORS, true], ['fin', '地の仕上げ', FINS], ['tier', '地の段', TIERS], ['patO', '外の帯の模様', PATTERNS]],
   idx: [['idx', 'インデックス', IDXS], ['ic', '目盛と銘の色', [['same', '針と同じ']].concat(HCOLS)], ['trk', '分目盛', TRKS], 'mei', ['meiSz', '銘の大きさ', MEISZ]],
-  rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS]],
+  rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS], ['ins', '輪の色 (目盛の入った輪)', INS.map(([k, l]) => [k, l])]],
   hand: [['hand', '針', HANDS], ['hc', '針の色', HCOLS], ['sec', '秒針', SECS]],
   parts: [['subRing', 'インダイヤルの縁 (全部に共通)', SUBRINGS]].concat(SLOTS.map(([k, l, , list]) => [k, l + 'の部品', list]), [['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])], 'presets']),   // 選んだ場所の選択肢を見本のすぐ下に
   more: [['size', '絵の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
 };
-const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'patO', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'subRing', 'rim', 'metal', 'size', 'ncol', 'dith', 'imgs'];
+const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'patO', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'subRing', 'rim', 'metal', 'ins', 'size', 'ncol', 'dith', 'imgs'];
 const save = () => { try { localStorage.setItem('faceRich.state', JSON.stringify(state)); } catch (e) {} };
 function setKey(key, v) { state[key] = v; save(); paint(PIC_KEYS.includes(key) || (key === 'hc' && state.ic === 'same')); }
 function buildUI() {
@@ -909,6 +1045,11 @@ function buildUI() {
     b.innerHTML = '<svg viewBox="0 0 100 100" aria-hidden="true">' + ['sh', ''].map((c) => cor.map(([i, d]) => `<path class="${c}${i}" d="${d}"/>`).join('')).join('') + '</svg>';
     b.addEventListener('click', () => { state.slot = k; save(); paint(false); }); $('spots').appendChild(b);
   }
+  { const root = $('p-samples'), g = document.createElement('div'); g.className = 'gal'; g.id = 'gal';   // 完成見本
+    SAMPLES.forEach(([t, v], i) => { const b = document.createElement('button'); b.type = 'button'; b.innerHTML = '<i></i><span></span>'; b.lastChild.textContent = t;
+      b.firstChild.style.backgroundPosition = `${(i % 6) * 20}% ${Math.floor(i / 6) * 25}%`;
+      b.addEventListener('click', () => { Object.assign(state, LOOK0, v); save(); paint(true); }); g.appendChild(b); });
+    root.appendChild(g); root.insertAdjacentHTML('beforeend', '<p class="note">見本を選ぶと、地・目盛・リム・針・部品がまとめて切り替わります (銘はそのまま)。そのあと、ほかのタブで好きなように変えられます。</p>'); }
   const pn = document.querySelector('#p-parts > .note'); if (pn) $('p-parts').appendChild(pn);   // 説明は部品タブの最後に
   $('tabs').innerHTML = TABS.map(([k, t, svg]) => `<button type="button" role="tab" data-tab="${k}" aria-controls="p-${k}"><svg viewBox="0 0 24 24" aria-hidden="true">${svg}</svg>${t}</button>`).join('');
   for (const b of $('tabs').children) b.addEventListener('click', () => showTab(b.dataset.tab));
@@ -926,6 +1067,7 @@ function showTab(k) {
 let bakeSeq = 0;
 async function paint(pic) {
   for (const c of document.querySelectorAll('.chips[data-key]')) for (const b of c.children) b.setAttribute('aria-pressed', String(state[c.dataset.key] === b.dataset.v));
+  if ($('gal')) [...$('gal').children].forEach((b, i) => b.setAttribute('aria-pressed', String(sampleOn(SAMPLES[i][1]))));
   drawHands();
   for (const b of $('spots').children) b.setAttribute('aria-pressed', String(b.dataset.slot === state.slot));
   for (const [k] of SLOTS) { const c = document.querySelector(`.chips[data-key="${k}"]`); if (c) c.parentElement.hidden = k !== state.slot; }   // 選んだ場所の選択肢だけ
@@ -935,6 +1077,7 @@ async function paint(pic) {
   if (tzRow) { tzRow.parentElement.hidden = ![state.s12, state.s3, state.s6, state.s9].includes('sTz'); const q = tzQ(), hm = Math.abs(q) * 15; tzRow.parentElement.querySelector('b').textContent = `セカンドタイムの都市 (今は UTC${q < 0 ? '−' : '+'}${Math.floor(hm / 60)}:${String(hm % 60).padStart(2, '0')}。夏時間が切り替わったら送り直してください)`; }
   const poRow = document.querySelector('.chips[data-key="patO"]');   // 外の帯の模様は二段の時だけ出す。その時「地の模様」は中央の円の模様
   if (poRow) { poRow.parentElement.hidden = state.tier !== 'two'; document.querySelector('.chips[data-key="pat"]').parentElement.querySelector('b').textContent = state.tier === 'two' ? '地の模様 (中央の円)' : '地の模様'; }
+  const insRow = document.querySelector('.chips[data-key="ins"]'); if (insRow) insRow.parentElement.hidden = !INS_RIMS.includes(state.rim);   // 輪の色は輪のあるリムの時だけ
   const srRow = document.querySelector('.chips[data-key="subRing"]');   // 縁の行はインダイヤルを置いた時だけ
   if (srRow) srRow.parentElement.hidden = !slotsUsed().some(([, v]) => SUBS.some(([k]) => k === v));
   if (!pic) return;

@@ -593,6 +593,7 @@
   .qpad { display: grid; grid-template-columns: repeat(3, 64px); grid-template-rows: repeat(3, 56px); gap: 6px; margin: 4px 0 6px; }
   .qpad button { font-size: 26px; border: 2px solid var(--line-2); border-radius: 5px; background: var(--panel-2); color: var(--ink); }
   .qpad button:active { background: var(--line-2); }
+  .qpad button { touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }   /* 押し続けて動かす: 指が少しずれてもページのスクロールに取られない・長押しのメニューを出さない */
   .qpad [data-d="up"] { grid-area: 1 / 2; } .qpad [data-d="left"] { grid-area: 2 / 1; } .qpad [data-d="right"] { grid-area: 2 / 3; } .qpad [data-d="down"] { grid-area: 3 / 2; }
   #qparts { display: flex; flex-direction: column; gap: 6px; }
   #qparts[hidden], #qpartsnote[hidden] { display: none; }
@@ -866,7 +867,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 13:38</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 14:06</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -4156,13 +4157,40 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   }
   function syncQWhat() { document.querySelectorAll('#qwhat button').forEach((b) => b.classList.toggle('on', b.dataset.v === QWHAT)); }
   document.querySelectorAll('#qwhat button').forEach((b) => b.addEventListener('click', () => { QWHAT = b.dataset.v; syncQWhat(); renderQuick(); }));
-  document.querySelectorAll('#qpad button').forEach((b) => b.addEventListener('click', () => {
-    const d = b.dataset.d, dx = d === 'left' ? -1 : d === 'right' ? 1 : 0, dy = d === 'up' ? -1 : d === 'down' ? 1 : 0;
-    if (QWHAT === 'photo') { nudgeImg(dx * 4, dy * 4); return; }   // 絵は 320 の台紙で 4px ずつ
-    const all = selIdx().map((i) => st.el[i]); if (!all.length) return;
-    all.forEach((x) => { if (TYPES[x[0]] && TYPES[x[0]].dial) return; x[1] = clamp(x[1] + dx * st.grid); x[2] = clamp(x[2] + dy * st.grid); });
-    commit();
-  }));
+  // Move の矢印: 短く押すと 1 目盛り。押し続けると続けて動く (ユーザー提案 2026-12-26)。
+  //   押し続けている間は描き直すだけで、離した時に 1 回だけ commit (取り消しは 1 回で押し続ける前に戻る。ドラッグと同じ)。
+  const qMove = (d) => {   // 1 目盛り動かす。部品が動いたら true (絵は nudgeImg が自分で描き直すので false)
+    const dx = d === 'left' ? -1 : d === 'right' ? 1 : 0, dy = d === 'up' ? -1 : d === 'down' ? 1 : 0;
+    if (QWHAT === 'photo') { nudgeImg(dx * 4, dy * 4); return false; }   // 絵は 320 の台紙で 4px ずつ
+    let moved = false;
+    selIdx().map((i) => st.el[i]).forEach((x) => { if (TYPES[x[0]] && TYPES[x[0]].dial) return;
+      const nx = clamp(x[1] + dx * st.grid), ny = clamp(x[2] + dy * st.grid); if (nx !== x[1] || ny !== x[2]) moved = true; x[1] = nx; x[2] = ny; });
+    return moved;
+  };
+  const QHOLD_WAIT = 400, QHOLD_EVERY = 90, QHOLD_FAST = 45, QHOLD_FAST_AFTER = 10;   // 押してから始まるまで・くり返しの間・速くなった後の間 (ms)・速くなるまでの回数
+  let QHOLD = null, QHOLD_END = 0;   // { b, id, x, y, n, moved, held, t }
+  const qHoldEnd = () => { const h = QHOLD; if (!h) return; QHOLD = null; clearTimeout(h.t);
+    if (h.held) { QHOLD_END = performance.now(); if (h.moved) commit(); } };   // 離した後に来る click は数えない (下)
+  document.querySelectorAll('#qpad button').forEach((b) => {
+    b.addEventListener('click', () => {
+      if (performance.now() - QHOLD_END < 500) return;   // 押し続けた後の click
+      if (QWHAT !== 'photo' && !selIdx().length) return;
+      qMove(b.dataset.d); if (QWHAT !== 'photo') commit();
+    });
+    b.addEventListener('pointerdown', (ev) => {
+      if (ev.button) return; qHoldEnd();
+      const h = QHOLD = { b, id: ev.pointerId, x: ev.clientX, y: ev.clientY, n: 0, moved: false, held: false, t: 0 };
+      const tick = () => { if (QHOLD !== h) return; h.held = true; h.n++;
+        if (qMove(b.dataset.d)) { h.moved = true; render(); }
+        h.t = setTimeout(tick, h.n > QHOLD_FAST_AFTER ? QHOLD_FAST : QHOLD_EVERY); };
+      h.t = setTimeout(tick, QHOLD_WAIT);
+    });
+    b.addEventListener('pointerleave', (ev) => { if (QHOLD && QHOLD.id === ev.pointerId) qHoldEnd(); });
+    b.addEventListener('contextmenu', (ev) => ev.preventDefault());   // 長押しのメニュー (Android)
+  });
+  ['pointerup', 'pointercancel'].forEach((n) => window.addEventListener(n, (ev) => { if (QHOLD && QHOLD.id === ev.pointerId) qHoldEnd(); }));
+  window.addEventListener('pointermove', (ev) => { if (QHOLD && QHOLD.id === ev.pointerId && !QHOLD.held && Math.hypot(ev.clientX - QHOLD.x, ev.clientY - QHOLD.y) > 12) qHoldEnd(); });   // 始まる前に指が動いたら押し続けと見なさない
+  window.addEventListener('blur', qHoldEnd);
   function renderTray() {
     const l = $('traylist'), c = $('traycount'); if (!l) return;
     const n = (st.park || []).length;

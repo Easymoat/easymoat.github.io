@@ -673,10 +673,15 @@ function moonPath(ctx, R) {                         // 6 時の月の窓 (下に
 // 2026-12-21 ユーザー「パワーリザーブを 6 時にも、曜日窓を 4 か所全部に」。時計の RfParts.mc と同じ数字。
 function winBox(item, h, R) {                       // 日付窓・曜日窓の中心と大きさ
   // 曜日・日付窓 (2026-12-21 ユーザーの写真「曜日と日にちをくっつけた」): 3・9 時だけ。0.50R × 0.15R、中心は横 0.47R。左 dw = 0.30R が曜日、右が日付
-  if (item === 'dd') return { x: DIR[h][0] * 0.47 * R, y: 0, w: 0.50 * R, h: 0.15 * R, dw: 0.30 * R };
-  if (item === 'day') { const [dx, dy] = DIR[h]; return { x: dx * 0.55 * R, y: dy * 0.58 * R, w: 0.34 * R, h: 0.13 * R }; }
-  const [dx, dy] = DIR[h]; return { x: dx * 0.60 * R, y: dy * 0.60 * R, w: 0.22 * R, h: 0.15 * R };
+  // 3 時だけ左へ寄せる (2026-12-26 ユーザー「3 時の目盛が消える問題を解消」): 窓の右の端 (枠 0.022R を含む) が 0.672R。目盛の内の端 0.70R とのすき間は 12・6 時の曜日窓 (0.667R) とほぼ同じ。時計の RfParts.winX と同じ数字
+  if (item === 'dd') return { x: DIR[h][0] * (h === 3 ? WINX.dd : 0.47) * R, y: 0, w: 0.50 * R, h: 0.15 * R, dw: 0.30 * R };
+  if (item === 'day') { const [dx, dy] = DIR[h]; return { x: dx * (h === 3 ? WINX.day : 0.55) * R, y: dy * 0.58 * R, w: 0.34 * R, h: 0.13 * R }; }
+  const [dx, dy] = DIR[h]; return { x: dx * (h === 3 ? WINX.date : 0.60) * R, y: dy * 0.60 * R, w: 0.22 * R, h: 0.15 * R };
 }
+const WINX = { date: 0.54, day: 0.48, dd: 0.40 }, IDX_IN = 0.69;
+// 窓の外の端 (枠を含む、半径 1 で)。これが IDX_IN を越える時だけ、その時の目盛を抜く。
+//   今までの決まりと同じ結果: 日付窓 6 時 0.697・曜日窓 9 時 0.742・曜日・日付窓 9 時 0.742 は抜く、曜日窓 12・6 時 0.667 は抜かない。3 時は寄せたので 0.672 = 抜かない
+const winOut = (v, h) => { const b = winBox(v, h, 1); return (h % 6 === 3 ? Math.abs(b.x) + b.w / 2 : Math.abs(b.y) + b.h / 2) + 0.022; };
 // パワーリザーブの軸 (扇はどちらも上に開く): 12 時 (0, -0.216R)、6 時 (0, 0.596R)。12 時は 2026-12-22 に 8 px 上げて -0.16R → -0.20R。時計の RfParts と同じ数字
 // 扇の針の根元 (2026-12-23 ユーザー「針の根元は扇の中に」「根元の中心に時計の針の中心と同じ丸い軸」、形は B 案 = 扇を下へのばす):
 //   扇の下の頂点を軸より 0.06R 下げる。軸は文字盤の中心の軸を 0.7 倍にした形 (縁 = 目盛の金属、芯 = 針の色)。時計の RfParts.fanHub と同じ数字
@@ -865,7 +870,7 @@ async function decor(ctx, size, ri) {
     ctx.restore();
   };
   const hours = (fn, skip = []) => { for (let h = 0; h < 12; h++) if (!skip.includes(h)) fn(h * 30, h); };
-  const used = slotsUsed(), busyH = used.map(([h]) => h), skipBar = used.filter(([h, v]) => v === 'date' || v === 'dd' || (v === 'day' && (h === 3 || h === 9))).map(([h]) => h);   // 日付窓・曜日・日付窓と 3・9 時の曜日窓の時はその時のバーを抜く
+  const used = slotsUsed(), busyH = used.map(([h]) => h), skipBar = used.filter(([h, v]) => (v === 'date' || v === 'dd' || v === 'day') && winOut(v, h) > IDX_IN).map(([h]) => h);   // 窓が目盛に掛かる時だけ、その時の目盛を抜く (3 時は窓を寄せたので抜かない)
   if (used.length) { await font('600 20px Cinzel', 'SECBATPMRVODYHGNIF'); await font('700 20px "Roboto Condensed"', 'ABCDEFGHIKLMNOPRSTUXY0123456789'); await font('500 20px "Zen Kaku Gothic New"', '0123456789'); await font('600 20px "Playfair Display"', 'SUNMOTEWDHFRIA0123456789'); await font('700 20px "Roboto Condensed"', '0123456789-'); }
   ctx.save(); ctx.translate(size / 2, size / 2);
   if (state.tier === 'two') { ring(R * 0.70 + 0.9 * s, 'rgba(0,0,0,.45)', 1.6 * s); ring(R * 0.70 - 0.7 * s, 'rgba(255,255,255,.22)', 1 * s); }

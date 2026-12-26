@@ -28,6 +28,8 @@
   .seg { display:flex; gap:8px; margin:12px 0; }
   .seg button.iss.on { border-color:var(--iss); color:var(--iss); }
   .seg button.css.on { border-color:var(--css); color:var(--css); }
+  .seg button.com.on { border-color:var(--yes); color:var(--yes); }
+  .cname { font-size:19px; font-weight:600; color:var(--yes); }
   .note { color:var(--dim); font-size:13px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; margin:10px 0; }
   .now { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; text-align:center; }
@@ -64,6 +66,7 @@
 <div class="seg">
   <button class="iss on" data-s="iss">ISS</button>
   <button class="css" data-s="css" id="cssBtn">天宮</button>
+  <button class="com" data-s="com" id="comBtn" style="display:none">彗星</button>
 </div>
 
 <div id="where" class="card">
@@ -122,6 +125,11 @@ const T = JA ? {
   helpNo:'コンパスを使うと、向いている方角が地図の上になり、ずれを「右へ・上へ」で出します。使わない時は北が上です。',
   foot:'時刻と方角はこの iPhone の位置からの計算です (軌道の要素: CelesTrak、計算: satellite.js)。「肉眼で見える」は、空が暗く (太陽が地平線の 6° より下)、ステーションに日が当たり、高さ 10° 以上を 1 分以上通る時です。',
   elems:t=>`軌道の要素 ${t}`, noElems:'軌道の要素を読めませんでした', vis:(a,b)=>`見える ${a}〜${b}`, eyeShort:'肉眼',
+  com:'彗星', subCom:'宇宙ステーションと彗星を探す', comWhat:'日が沈んだ後か、日の出の前の空に見えます。双眼鏡があると見つけやすくなります。', comDays:'これから見える時間', comNone:'今の場所では、しばらく見えません', comNow:'見える時間です', evening:'夕方', dawn:'明け方', until:a=>`${a} まで`, comIn:s=>`見え始めるまで ${s}`, comOver:'この回は終わりました', comAt:a=>`${a} の空`, comWin:'見える時間', guide:'目印',
+  planets:['水星','金星','火星','木星','土星'], moon:'月', ways:['上','右上','右','右下','下','左下','左','左上'], from:(n,w,d)=>`${n}の${w} ${d}°`, near:n=>`${n}のすぐそば`,
+  comHelp:'iPhone の背中を空へ向けると、絵がその方の空に変わります。方角は数度ずれることがあるので、絵の星や惑星と見比べて探してください。尾の長さは目安です。磁石の近くや車の中では方角がずれます。',
+  comHelpNo:'彗星のある方の空です。コンパスを使うと、向いている方の空に変わり、ずれを「右へ・上へ」で出します。尾の長さは目安です。',
+  comFoot:'彗星の位置は NASA/JPL Horizons、見える時間はこの iPhone の位置からの計算です。空が暗く (太陽が地平線の 6° より下)、彗星が高さ 5° より上にある時間を出します。雲・月明かり・彗星の明るさは入っていません。星: Wikidata (CC0)。',
 } : {
   sub:'Find the space stations', iss:'ISS', css:'Tiangong', loc:'Locate', manual:'Enter by hand', use:'Use', where:'Uses your location', priv:'Your location stays on this iPhone',
   here:(a,b)=>`${a.toFixed(2)}°, ${b.toFixed(2)}°`, noLoc:'No location yet. Tap Locate or enter it by hand', locFail:'Could not get the location. Try again or enter it by hand', locDenied:'Location is not allowed. Allow it for Safari in iPhone Settings → Privacy & Security → Location Services, or enter it by hand', locating:'Finding your location…', locSlow:'No location yet. If you were asked, allow it and tap again. Otherwise check iPhone Settings → Privacy & Security → Location Services → Safari, or enter it by hand', ns:['N','S'], ew:['E','W'], ex:v=>`e.g. ${v}`, badPos:'Enter numbers: latitude 0–90, longitude 0–180', used:'Calculated for this position',
@@ -134,10 +142,15 @@ const T = JA ? {
   helpNo:'With the compass on, the map turns to where you face and tells you which way to move. Without it, north is up.',
   foot:'Times and directions are computed for this iPhone\'s position (elements: CelesTrak, maths: satellite.js). "Naked eye" means a dark sky (sun 6° below the horizon), the station in sunlight and above 10° for at least a minute.',
   elems:t=>`Elements ${t}`, noElems:'Could not read the orbit elements', vis:(a,b)=>`visible ${a}–${b}`, eyeShort:'eye',
+  com:'Comet', subCom:'Find the space stations and comets', comWhat:'Look after sunset or before sunrise. Binoculars make it easier to find.', comDays:'When you can see it', comNone:'Not visible from here for now', comNow:'Up now', evening:'Evening', dawn:'Before dawn', until:a=>`until ${a}`, comIn:s=>`in ${s}`, comOver:'This time is over', comAt:a=>`Sky at ${a}`, comWin:'Visible', guide:'Look near',
+  planets:['Mercury','Venus','Mars','Jupiter','Saturn'], moon:'Moon', ways:['above','upper right of','right of','lower right of','below','lower left of','left of','upper left of'], from:(n,w,d)=>`${d}° ${w} ${n}`, near:n=>`Right next to ${n}`,
+  comHelp:'Point the back of the iPhone at the sky and the picture follows. The compass can be off by a few degrees, so compare with the stars and planets in the picture. The tail length is a rough guide. Magnets and cars upset the compass.',
+  comHelpNo:'This is the sky where the comet is. With the compass on, the picture follows where you point and tells you which way to move. The tail length is a rough guide.',
+  comFoot:'Comet positions: NASA/JPL Horizons. Times are computed for this iPhone\'s position: a dark sky (sun 6° below the horizon) and the comet above 5°. Clouds, moonlight and the brightness of the comet are not included. Stars: Wikidata (CC0).',
 };
 
 // ---- 状態 ----
-const st = { sat:'iss', me:null, el:null, rec:{}, passes:{}, pass:null, heading:null, aim:null, compass:false, beep:false, beeped:null, offset:null, abs:false };
+const st = { sat:'iss', me:null, el:null, rec:{}, passes:{}, pass:null, heading:null, aim:null, compass:false, beep:false, beeped:null, offset:null, abs:false, hold:0, com:[], nights:{} };
 const $ = id => document.getElementById(id);
 const D = Math.PI / 180, RE = 6371;
 const norm = a => ((a % 360) + 360) % 360;
@@ -185,10 +198,155 @@ function findPasses(rec, t0) {
   return out;
 }
 
+// ---- 彗星 (ほうき星)。位置 (赤経・赤緯) は 1 日 1 点をサーバーから。見える時間・方角・高さはここで計算 (時計の Comet.mc と同じ決まり) ----
+const DUSK = -6, LOW = 5, DAY = 86400, sn = d => Math.sin(d * D), cs = d => Math.cos(d * D);
+const STARS = [561,323,39,441,-89,39,279,-103,37,64,-773,28,425,273,36,309,724,39,33,152,28,210,-82,36,636,-625,34,228,-491,39,608,60,39,518,97,38,657,175,38,446,-403,32,290,-516,37,645,-338,36,244,-572,5,380,893,20,21,291,21,174,356,20,310,423,21,98,309,33,470,410,21,101,565,22,109,-180,20,456,41,25,318,235,20,287,208,26,569,241,29,573,241,36,562,241,37,565,244,39,142,607,24,23,591,23,215,602,27,286,637,34,123,578,34,511,499,18,585,319,28,462,535,29,595,400,29,229,153,36,66,-423,24,480,-290,40,480,-290,40,480,-290,40,480,-290,40,171,-102,34,408,32,35,260,-159,35,49,-88,36,595,-135,29,532,-95,37,245,486,36,558,-98,35,142,385,39,602,125,34,297,-616,28,473,496,26,473,496,29,473,496,31,473,496,37,473,496,39,283,296,34,635,-423,39,324,350,30,427,559,38,649,156,36,463,388,34,474,449,38,221,-433,34,165,-467,33,568,-742,33,92,539,37,512,90,36,563,426,38,557,478,30,435,-499,39,436,528,40,499,-218,37,560,-648,38,24,-457,39,66,-437,39,341,-515,36,426,383,32,426,383,34,426,383,35,868,-511,39,830,-3,24,832,-178,26,756,411,38,877,-358,31,834,-625,38,821,-208,28,867,-148,35,992,-193,39,1025,-325,39,891,-142,37,1160,-290,39,671,160,38,672,159,34,852,-19,37,852,-19,19,957,225,29,838,99,35,888,74,4,786,-82,1,690,165,9,960,-527,-7,792,460,1,1163,280,11,1148,52,4,813,63,16,841,-12,17,899,449,19,755,438,30,742,332,27,899,372,26,766,412,32,770,-51,28,1071,-264,18,1047,-290,15,957,-180,20,1110,-293,24,951,-301,30,1118,83,29,816,286,16,869,-97,21,839,-59,28,1093,-371,29,1025,-506,29,725,70,32,811,-24,34,794,-68,36,728,56,37,847,-26,38,994,164,19,849,-341,26,844,211,30,695,-143,39,672,192,35,1013,129,34,1060,206,38,937,225,33,1100,220,35,1035,-242,39,1173,-249,33,1032,340,36,1123,-433,32,861,-224,36,1010,251,30,1153,-96,39,736,24,37,955,-334,38,689,-306,38,1087,-268,38,899,543,37,994,-432,32,937,-63,40,685,-550,33,1161,244,36,764,-224,32,1095,165,36,1114,278,38,1054,-279,35,1058,-238,30,1020,-619,32,1072,-705,37,898,-428,40,782,-162,33,879,391,40,1092,-680,40,1155,-726,39,1181,-406,37,1163,-380,36,828,-355,39,691,-34,39,660,-340,40,878,-209,38,1137,319,30,1136,319,19,1013,-167,-15,1100,220,35,1095,165,36,937,225,33,1378,-623,39,1492,-546,34,1453,99,35,1429,631,37,1429,631,37,1429,631,37,1429,631,37,1580,-617,33,1671,-590,38,1839,570,33,1450,-11,39,1276,607,34,1821,-507,25,1543,-613,34,1696,331,35,1468,-651,30,1617,-494,27,1617,-494,27,1617,-494,27,1617,-494,27,1617,-494,27,1617,-494,27,1617,-494,27,1617,-494,27,1556,415,30,1550,198,22,1550,198,34,1739,-630,31,1764,-667,36,1300,-353,40,1264,-39,39,1521,120,14,1773,146,21,1659,618,18,1655,564,24,1785,537,24,1383,-697,17,1209,-400,22,1419,-87,20,1241,92,35,1219,-243,28,1777,18,36,1550,198,20,1685,205,25,1465,238,30,1686,154,34,1542,234,34,1518,168,34,1309,-332,37,1224,-473,18,1370,-434,22,1393,-593,23,1393,-593,23,1393,-593,23,1393,-593,23,1256,-595,19,1405,-550,25,1840,-175,26,1825,-226,30,1312,182,39,1633,342,38,1403,344,31,1838,-587,28,1526,-124,36,1565,-168,38,1317,64,34,1624,-162,31,1733,-319,35,1338,59,31,1386,23,35,1386,23,38,1386,23,39,1386,23,39,1386,23,39,1312,-547,17,1312,-547,18,1312,-547,18,1593,-482,38,1765,478,37,1482,260,39,1607,-644,28,1674,445,30,1432,517,32,1729,693,38,1543,429,34,1348,480,31,1359,472,36,1537,-421,38,1315,-460,39,1302,-466,38,1264,-661,38,1356,-664,40,1534,-700,33,1397,368,38,1698,-148,36,1360,-471,38,1570,-587,38,1634,-589,38,1192,-530,34,1427,-405,36,1301,-529,36,1428,-570,31,1338,-606,38,1377,-590,34,1703,-545,39,1829,-524,40,1477,590,38,1463,-625,38,1352,418,40,1582,93,39,2399,259,20,1870,-502,39,2312,590,33,2320,291,37,2365,154,37,2388,-634,28,2220,-790,38,2116,-267,33,1893,-691,26,2280,-487,37,2305,-363,35,1866,-631,13,1867,-631,16,2414,-198,26,2074,-425,34,2074,-425,34,2074,-425,34,2074,-425,34,1904,-14,27,2010,549,39,2227,-160,28,2097,-448,39,1884,698,39,2377,-336,39,2357,263,36,2357,263,37,2357,263,37,1904,-14,35,2139,192,0,2013,-112,10,2293,-94,26,2010,549,22,1935,560,18,2069,493,19,1919,-597,12,2110,-604,6,1940,383,29,2212,271,24,2212,271,24,2212,271,24,2212,271,24,2212,271,24,2212,271,24,2212,271,24,2212,271,24,2339,-148,39,2087,184,27,2180,383,30,2289,333,35,2255,404,35,2337,267,22,2227,742,21,2302,718,30,1904,-14,34,1955,110,28,2037,-6,34,1939,34,34,2208,-57,39,2117,-364,20,1904,-490,22,2050,-535,23,2189,-422,23,2205,-474,23,2246,-431,27,1878,-571,16,2401,-226,23,1886,-234,26,1875,-165,29,2111,644,37,2260,-253,32,2343,-281,36,2392,-292,39,2216,19,37,2296,-479,38,2281,-521,34,2303,-406,32,2149,-461,35,2307,-447,34,2338,-412,28,1850,-7,39,2089,-473,26,2347,-298,36,2199,-608,13,2374,-34,35,2391,157,38,2361,64,26,1853,-604,36,2206,-650,32,2297,-687,29,2199,-608,0,2248,-421,31,1916,-681,21,1916,-681,35,1916,-681,35,1916,-681,36,2074,-417,34,2001,-367,27,2397,-261,29,2180,304,36,1894,-485,39,2096,-421,38,1997,-232,30,2028,-394,39,2400,-384,34,1881,-721,39,1956,-715,36,2377,45,37,2643,-430,18,2449,463,39,2436,-37,28,2576,-157,24,2530,-380,30,2910,-406,39,2914,31,34,2767,-460,35,2862,-217,38,2531,-380,35,2904,-178,39,2698,-98,33,2587,144,34,2792,388,0,2474,-264,9,2927,280,31,2634,-371,16,2966,106,27,2864,139,30,2476,215,28,2503,316,28,2588,248,31,2825,334,34,2637,126,21,2760,-344,18,2838,-263,21,2857,-299,26,2752,-298,27,2770,-254,28,2874,-210,29,2643,-430,19,2522,-690,19,2692,515,22,2525,-343,23,2656,-390,24,2572,657,32,2788,-82,38,2718,96,37,2702,29,39,2580,-432,33,2627,-373,26,2881,677,31,2453,-256,29,2453,-256,29,2453,-256,29,2453,-256,29,2659,46,28,2493,-106,26,2666,277,34,2613,-555,28,2753,727,36,2626,523,28,2613,-564,33,2847,327,32,2446,-47,32,2866,-49,34,2490,-282,28,2477,20,39,2684,569,38,2630,-499,30,2628,-607,36,2547,-560,31,2670,27,38,2524,-590,37,2717,-501,37,2734,-211,38,2544,94,32,2744,-368,31,2484,-789,39,2588,368,32,2675,-370,32,2669,-401,30,2460,615,27,2844,-211,35,2455,192,38,2605,-250,33,2551,309,39,2507,389,35,2753,-29,32,2694,292,37,2867,-277,33,2814,-270,31,2449,463,39,2439,-637,38,2644,-154,35,2893,534,38,2536,-424,36,2664,-647,36,2719,288,38,2649,460,38,2691,373,39,2759,218,38,2924,517,38,2715,-304,30,2417,-207,40,3045,-125,36,3404,108,34,3022,-662,36,3544,465,38,3325,62,36,3321,-470,17,3425,246,35,2962,451,29,3444,-296,12,3053,-148,31,2991,351,39,3143,412,39,3373,-435,40,2968,185,38,3104,453,12,2977,89,8,3373,584,38,3229,-56,29,3314,-3,29,3437,-158,33,3196,626,25,3222,706,32,3548,776,32,3056,403,22,3116,340,25,3094,146,36,3099,159,38,3327,582,34,3493,33,37,3064,-567,19,3407,-469,21,3260,99,24,3459,281,24,3462,152,25,3190,52,39,3028,-8,32,3378,503,38,3346,-603,28,2988,64,37,3424,662,35,3268,-161,28,2981,10,38,3354,-14,38,2970,703,38,3455,423,36,3318,253,38,3408,302,30,3285,-374,30,3119,-95,38,3250,-167,37,3162,439,37,3113,618,34,3474,-212,36,3217,-224,37,3432,-76,38,3507,-201,40,3424,-136,40,3039,477,40,3254,-774,37,3598,69,31,3598,69,33,3598,69,35,3598,69,38,3598,69,39,3494,-582,40,3182,302,32,3094,-473,31,3421,-513,35,3112,-662,34,2997,195,35,3187,380,38,3187,380,38,3187,380,38,3187,380,38,3338,570,35,3338,570,37,3338,570,38,3416,236,39,3001,-729,39,3476,-452,39,3034,467,38,3137,-585,36];      // [赤経, 赤緯, 等級] x 10、4 等より明るい星 (Wikidata、CC0)
+const NAMED = [[213.92,19.18,"アークトゥルス","Arcturus"],[279.23,38.78,"ベガ","Vega"],[297.7,8.87,"アルタイル","Altair"],[310.36,45.28,"デネブ","Deneb"],[201.3,-11.16,"スピカ","Spica"],[247.35,-26.43,"アンタレス","Antares"],[152.09,11.97,"レグルス","Regulus"],[101.29,-16.72,"シリウス","Sirius"],[114.83,5.22,"プロキオン","Procyon"],[88.79,7.41,"ベテルギウス","Betelgeuse"],[78.63,-8.2,"リゲル","Rigel"],[68.98,16.51,"アルデバラン","Aldebaran"],[79.17,46.0,"カペラ","Capella"],[116.33,28.03,"ポルックス","Pollux"],[344.41,-29.62,"フォーマルハウト","Fomalhaut"],[95.99,-52.7,"カノープス","Canopus"],[24.43,-57.24,"アケルナル","Achernar"],[219.9,-60.83,"ケンタウルス座アルファ星","Alpha Centauri"],[191.93,-59.69,"ミモザ","Mimosa"],[37.95,89.26,"北極星","Polaris"]];
+const PLANETS = [[0.387099,0.205636,7.00498,252.25032,149472.67411,77.4578,48.33077],[0.723336,0.006777,3.39468,181.9791,58517.81539,131.60247,76.67984],[1.52371,0.093394,1.84969,-4.55343,19140.30268,-23.94363,49.55954],[5.202887,0.048386,1.3044,34.39644,3034.74613,14.72848,100.47391],[9.536676,0.053862,2.48599,49.95424,1222.49362,92.59888,113.66242]];      // 水星・金星・火星・木星・土星 (JPL の近似の軌道の値)
+const comPos = (c, t) => { const x = (t - c.t0) / DAY, n = c.p.length / 2; let i = Math.floor(x); if (x < 0 || x > n - 1 || n < 2) return null; if (i === n - 1) i--; const f = x - i, d = sdiff((c.p[2 * i + 2] - c.p[2 * i]) / 100); return [c.p[2 * i] / 100 + d * f, (c.p[2 * i + 1] + (c.p[2 * i + 3] - c.p[2 * i + 1]) * f) / 100]; };
+const sunPos = t => { const s = sun(t); return [s.ra / D, s.dec / D]; };
+const hour = (ra, t) => sdiff(280.46062 + 360.98564737 * (t - 946728000) / DAY + st.me[1] - ra);
+// [方位, 高さ]
+function altaz(q, t) { const h = hour(q[0], t), la = st.me[0], s = sn(la) * sn(q[1]) + cs(la) * cs(q[1]) * cs(h); return [norm(Math.atan2(-cs(q[1]) * sn(h), sn(q[1]) * cs(la) - cs(q[1]) * cs(h) * sn(la)) / D), Math.asin(Math.max(-1, Math.min(1, s))) / D]; }
+const noon = t => t - Math.round(hour(sunPos(t)[0], t) / 360.98564737 * DAY);
+function sunAt(n, side, a) {
+  let t = n + side * 21600;
+  for (let i = 0; i < 4; i++) { const q = sunPos(t), c = (sn(a) - sn(st.me[0]) * sn(q[1])) / (cs(st.me[0]) * cs(q[1])); if (c > 1 || c < -1) return null; t += Math.round(sdiff(side * Math.acos(c) / D - hour(q[0], t)) / 360.98564737 * DAY); }
+  return t;
+}
+// 1 回の夕方 (side 1) か明け方 (-1)。見えなければ null
+function comWindow(c, n, side) {
+  let a = sunAt(n, side, DUSK), b = null; if (a === null) return null; a = side > 0 ? Math.ceil(a / 300) * 300 : Math.floor(a / 300) * 300;
+  for (let t = a; Math.abs(t - n) <= DAY / 2; t += side * 300) { const q = comPos(c, t); if (!q || altaz(q, t)[1] < LOW) break; b = t; }
+  if (b === null || Math.abs(b - a) < 900) return null;
+  return { com:c, side, rise:side > 0 ? a : b, set:side > 0 ? b : a, dark:a };
+}
+function comNights(c, now) {
+  const out = [], n = noon(now); for (let j = -1; j < 14; j++) for (const s of [-1, 1]) { const w = comWindow(c, n + j * DAY, s); if (w && w.set > now && w.dark >= c.a && w.dark < c.b) out.push(w); }
+  return out.sort((x, y) => x.rise - y.rise).slice(0, 8);
+}
+const comName = c => JA ? c.ja : c.en;
+// 惑星と月の赤経・赤緯 (0.1〜0.5 度ほどの近似)
+function helio(e, T_) {
+  const M = norm(e[3] + e[4] * T_ - e[5]); let E = M; for (let i = 0; i < 6; i++) E -= (E - e[1] / D * sn(E) - M) / (1 - e[1] * cs(E));
+  const x = e[0] * (cs(E) - e[1]), y = e[0] * Math.sqrt(1 - e[1] * e[1]) * sn(E), w = e[5] - e[6], N = e[6], I = e[2];
+  return [(cs(w) * cs(N) - sn(w) * sn(N) * cs(I)) * x - (sn(w) * cs(N) + cs(w) * sn(N) * cs(I)) * y, (cs(w) * sn(N) + sn(w) * cs(N) * cs(I)) * x + (cs(w) * cs(N) * cs(I) - sn(w) * sn(N)) * y, sn(w) * sn(I) * x + cs(w) * sn(I) * y];
+}
+const eq = (lo, la) => [norm(Math.atan2(sn(lo) * cs(23.4393) - Math.tan(la * D) * sn(23.4393), cs(lo)) / D), Math.asin(sn(la) * cs(23.4393) + cs(la) * sn(23.4393) * sn(lo)) / D];
+function planet(i, t) { const c = (t - 946728000) / DAY / 36525, p = helio(PLANETS[i], c), e = helio([1.000003, 0.016711, 0, 100.46457, 35999.37245, 102.93768, 0], c), v = p.map((a, j) => a - e[j]); return eq(Math.atan2(v[1], v[0]) / D + 1.397 * c, Math.atan2(v[2], Math.hypot(v[0], v[1])) / D); }
+function moon(t) {      // 月の中心。低く見える分 (視差) は altaz の後で引く
+  const c = (t - 946728000) / DAY / 36525, l = 218.316 + 481267.881 * c, e = 297.850 + 445267.111 * c, s = 357.529 + 35999.050 * c, m = 134.963 + 477198.868 * c, f = 93.272 + 483202.018 * c;
+  return eq(l + 6.289 * sn(m) + 1.274 * sn(2 * e - m) + 0.658 * sn(2 * e) + 0.214 * sn(2 * m) - 0.185 * sn(s) - 0.114 * sn(2 * f), 5.128 * sn(f) + 0.281 * sn(m + f) + 0.278 * sn(m - f) + 0.173 * sn(2 * e - f));
+}
+const precess = (ra, de, t) => { const y = (t - 946728000) / DAY / 365.25; return [ra + (0.012812 + 0.005567 * sn(ra) * Math.tan(de * D)) * y, de + 0.005567 * cs(ra) * y]; };
+// 名前を出す星と惑星 [名前, 方位, 高さ, 月か, 明るい惑星か]。惑星が先
+function marks(t) {
+  const out = []; T.planets.forEach((n, i) => { const a = altaz(planet(i, t), t); out.push([n, a[0], a[1], false, i !== 0]); });
+  const m = altaz(moon(t), t); out.push([T.moon, m[0], m[1] - 0.95 * cs(m[1]), true, true]);
+  for (const s of NAMED) { const a = altaz(precess(s[0], s[1], t), t); out.push([JA ? s[2] : s[3], a[0], a[1], false, false]); }
+  return out;
+}
+const apart = (a, b) => Math.acos(Math.max(-1, Math.min(1, sn(a[1]) * sn(b[1]) + cs(a[1]) * cs(b[1]) * cs(a[0] - b[0])))) / D;
+// 目印: 近くの明るい星か惑星から見て、どちらへ何度か (2 つまで)
+function guide(L, t) {
+  return marks(t).filter(m => m[2] > 3 && m[0] !== T.planets[0]).map(m => [apart(L, [m[1], m[2]]), m]).filter(x => x[0] < 45).sort((a, b) => a[0] - b[0]).slice(0, 2).map(([d, m]) => {
+    if (d < 3) return T.near(m[0]);
+    const x = sdiff(L[0] - m[1]) * cs((L[1] + m[2]) / 2), y = L[1] - m[2], k = Math.floor(norm(Math.atan2(x, y) / D + 22.5) / 45); return T.from(m[0], T.ways[k], Math.round(d));
+  });
+}
+// いつの空を出すか: 見える時間の前なら始まりの時刻、間なら今
+const comTime = (p, now) => Math.max(p.rise, Math.min(p.set, now));
+function comLook(p, t) { const q = comPos(p.com, t); return q ? altaz(q, t) : null; }
+function renderComets(now) {
+  let h = '';
+  for (const c of st.com) {
+    const ps = st.nights[c.id] || []; h += `<div class="card"><div class="cname">${esc(comName(c))}</div><div class="note">${T.comWhat}</div></div>`;
+    if (!ps.length) h += `<div class="card note">${T.comNone}</div>`; else h += `<p class="note" style="margin:14px 2px 0">${T.comDays}</p>`;
+    ps.forEach((p, i) => {
+      const L = comLook(p, p.dark); if (!L) return; const when = p.set <= now ? T.over : p.rise <= now ? T.comNow : i === 0 && p.rise - now < DAY ? T.inT(left(p.rise - now)) : '';
+      h += `<div class="card pass" data-c="${esc(c.id)}" data-i="${i}"><div class="t">${md(p.dark)} ${hm(p.rise)}〜${hm(p.set)}</div><div class="eye${when ? ' yes' : ''}"${when ? '' : ' style="display:none"'}>${when}</div>`
+        + `<div class="d">${p.side > 0 ? T.evening : T.dawn} ・ ${hm(p.dark)} ${dir8(L[0])} (${Math.round(L[0])}°) ${T.el} ${Math.round(L[1])}°</div></div>`;
+    });
+  }
+  return h;
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+// 向いた方の空の絵 (平射図法)。真ん中 = iPhone の向き。コンパスを使わない時は彗星の方角
+const FOV = 84;
+function drawComet(p, t, L) {
+  const c = $('sky'), x = c.getContext('2d'), W = c.width, red = document.body.classList.contains('red'), css = n => getComputedStyle(document.body).getPropertyValue(n).trim(), fg = css('--fg'), dim = css('--dim'), yes = css('--yes');
+  const aim = st.compass && st.aim ? st.aim : [L[0], Math.max(L[1], 22)], k = W / 4 / Math.tan(FOV / 4 * D);
+  const pj = (az, el) => { const d = az - aim[0], z = 1 + sn(aim[1]) * sn(el) + cs(aim[1]) * cs(el) * cs(d); if (z < 0.25) return null; return [W / 2 + 2 * k * cs(el) * sn(d) / z, W / 2 - 2 * k * (cs(aim[1]) * sn(el) - sn(aim[1]) * cs(el) * cs(d)) / z]; };
+  const inside = (q, m = 0) => q && q[0] > -m && q[0] < W + m && q[1] > -m && q[1] < W + m, deg = W / FOV;
+  // 空と地面
+  const s = altaz(sunPos(t), t), hz = pj(aim[0], 0), hy = hz ? hz[1] : W * 3, dark = Math.max(0, Math.min(1, (-s[1] - 4) / 12));
+  const mix = (a, b, f) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * f)).join()})`;
+  if (red) { x.fillStyle = '#000'; x.fillRect(0, 0, W, W); }
+  else { const g = x.createLinearGradient(0, hy, 0, hy - 60 * deg); g.addColorStop(0, mix([190, 120, 70], [24, 26, 44], dark)); g.addColorStop(.3, mix([70, 80, 130], [12, 16, 36], dark)); g.addColorStop(1, mix([18, 28, 66], [5, 7, 18], dark)); x.fillStyle = g; x.fillRect(0, 0, W, W); }
+  // 高さの線 (used = 字を置いた所。重なる名前は出さない)
+  const used = [];
+  x.lineWidth = 1.5; x.font = `${W * 0.03}px -apple-system, sans-serif`; x.textAlign = 'left'; x.textBaseline = 'middle';
+  for (const e of [10, 20, 30, 45, 60, 75]) { x.strokeStyle = red ? css('--line') : 'rgba(255,255,255,.14)'; x.beginPath(); let on = false; for (let a = -90; a <= 90; a += 3) { const q = pj(aim[0] + a, e); if (!q) { on = false; continue; } on ? x.lineTo(...q) : x.moveTo(...q); on = true; } x.stroke(); const q = pj(aim[0] - (FOV / 2 - 2) / Math.max(.3, cs(e)), e); if (inside(q)) { x.fillStyle = dim; const lx = Math.max(8, q[0]), ly = q[1] - W * 0.02; x.fillText(e + '°', lx, ly); used.push([lx, ly - W * .015, lx + W * .05, ly + W * .015]); } }
+  // 星
+  x.fillStyle = red ? fg : '#fff';
+  for (let i = 0; i < STARS.length; i += 3) { const a = altaz(precess(STARS[i] / 10, STARS[i + 1] / 10, t), t); if (a[1] < 0) continue; const q = pj(...a); if (!inside(q)) continue; const m = STARS[i + 2] / 10; x.globalAlpha = Math.max(.3, 1 - m * .18); x.beginPath(); x.arc(q[0], q[1], Math.max(1.8, 6 - m * 1.1), 0, 7); x.fill(); }
+  x.globalAlpha = 1;
+  // 地面と方角
+  x.fillStyle = red ? '#0c0302' : '#0a0a0a'; x.beginPath(); let first = true;
+  for (let a = -100; a <= 100; a += 4) { const q = pj(aim[0] + a, 0); if (!q) continue; first ? x.moveTo(q[0], Math.min(q[1], W * 4)) : x.lineTo(q[0], Math.min(q[1], W * 4)); first = false; }
+  x.strokeStyle = dim; x.lineWidth = 2; if (!first) { x.stroke(); x.lineTo(W * 6, W * 6); x.lineTo(-W * 6, W * 6); x.fill(); }
+  // 彗星: 尾は太陽と反対の向き
+  const cq = pj(...L);
+  const free = (a, b, w) => { const r = [a - w / 2, b - W * 0.022, a + w / 2, b + W * 0.022]; if (r[0] < 4 || r[2] > W - 4 || r[1] < 4 || r[3] > W - 4 || used.some(u => r[0] < u[2] && r[2] > u[0] && r[1] < u[3] && r[3] > u[1])) return false; used.push(r); return true; };
+  if (st.compass && st.aim) used.push([W / 2 - W * .07, W / 2 - W * .07, W / 2 + W * .07, W / 2 + W * .07]);
+  x.textAlign = 'center';
+  if (inside(cq, 200)) {
+    const h = sdiff(s[0] - L[0]), an = Math.atan2(cs(s[1]) * sn(h), cs(L[1]) * sn(s[1]) - sn(L[1]) * cs(s[1]) * cs(h)) + Math.PI, up = pj(L[0], L[1] + 1), a = Math.atan2(up[0] - cq[0], cq[1] - up[1]) + an, len = p.com.tl * deg;
+    x.save(); x.translate(cq[0], cq[1]); x.rotate(a); const g = x.createLinearGradient(0, 0, 0, -len), col = red ? '255,90,77' : '255,240,205'; g.addColorStop(0, `rgba(${col},.8)`); g.addColorStop(1, `rgba(${col},0)`); x.fillStyle = g; x.beginPath(); x.moveTo(-4, 0); x.lineTo(-len * .12, -len); x.lineTo(len * .12, -len); x.lineTo(4, 0); x.fill(); x.restore();
+    x.fillStyle = yes; x.beginPath(); x.arc(cq[0], cq[1], 8, 0, 7); x.fill(); x.font = `600 ${W * 0.038}px -apple-system, "Hiragino Sans", sans-serif`; const w = x.measureText(T.com).width + 8;
+    used.push([cq[0] - 10, cq[1] - 10, cq[0] + 10, cq[1] + 10]);
+    for (const [dx, dy] of [[0, 34], [w / 2 + 18, 8], [-w / 2 - 18, 8], [0, -34]]) if (free(cq[0] + dx, cq[1] + dy, w)) { x.fillText(T.com, cq[0] + dx, cq[1] + dy); break; }
+  }
+  // 方角と、名前のある星・惑星
+  x.font = `${W * 0.036}px -apple-system, "Hiragino Sans", sans-serif`;
+  T.dirs.forEach((n, i) => { const q = pj(i * 45, 0); if (inside(q) && free(q[0], q[1] + W * 0.035, x.measureText(n).width + 8)) { x.fillStyle = i === 0 ? '#ff5a4d' : (red ? dim : '#ddd'); x.fillText(n, q[0], q[1] + W * 0.035); } });
+  x.font = `${W * 0.032}px -apple-system, "Hiragino Sans", sans-serif`;
+  for (const m of marks(t)) {
+    if (m[2] < 0) continue; const q = pj(m[1], m[2]); if (!inside(q)) continue; x.fillStyle = red ? fg : '#fff'; const r = m[3] ? 13 : m[4] ? 8 : 6; x.beginPath(); x.arc(q[0], q[1], r, 0, 7); x.fill(); const w = x.measureText(m[0]).width + 8, tx = Math.max(w / 2 + 5, Math.min(W - w / 2 - 5, q[0]));
+    for (const dy of [-26, 28]) if (free(tx, q[1] + dy, w)) { x.fillText(m[0], tx, q[1] + dy); break; }
+  }
+  if (st.compass && st.aim) { x.strokeStyle = fg; x.lineWidth = 3; const a = W / 2, r = W * .04; x.beginPath(); x.arc(a, a, r, 0, 7); x.moveTo(a - r * 1.6, a); x.lineTo(a + r * 1.6, a); x.moveTo(a, a - r * 1.6); x.lineTo(a, a + r * 1.6); x.stroke(); }
+}
+function tickComet(p, now) {
+  const t = comTime(p, now), L = comLook(p, t); if (!L) return closeFinder(); drawComet(p, t, L);
+  $('fCount').textContent = `${comName(p.com)} ・ ` + (now < p.rise ? (p.rise - now < DAY ? T.comIn(left(p.rise - now)) : `${md(p.dark)} ${hm(p.rise)}〜${hm(p.set)}`) : now <= p.set ? T.until(hm(p.set)) : T.comOver);
+  showAim(L, now < p.rise ? T.comAt(`${md(t)} ${hm(t)}`) : '');
+  const g = guide(L, t);
+  $('fInfo').innerHTML = `<span>${now >= p.rise && now <= p.set ? T.now : md(t)} ${hm(t)}</span><div>${dir8(L[0])} ${Math.round(L[0])}° ・ ${T.el} ${Math.round(L[1])}°</div><span>${T.comWin}</span><div>${md(p.dark)} ${hm(p.rise)}〜${hm(p.set)}</div>` + (g.length ? `<span>${T.guide}</span><div>${g.join('<br>')}</div>` : '');
+  $('fHelp').textContent = st.compass ? T.comHelp : T.comHelpNo;
+}
+// ずれを「右へ・上へ」で。コンパスなしなら方角と高さ
+function showAim(tg, wait) {
+  let big = '', sub = '', hit = false;
+  if (!tg) big = '';
+  else if (st.compass && st.offset === null) sub = T.tilt;
+  else if (st.compass && st.aim) {
+    const da = Math.round(sdiff(tg[0] - st.aim[0])), de = Math.round(tg[1] - st.aim[1]);
+    hit = Math.abs(da) <= 4 && Math.abs(de) <= 4;
+    big = hit ? T.there : [da > 4 ? T.right(da) : da < -4 ? T.left(-da) : '', de > 4 ? T.up(de) : de < -4 ? T.down(-de) : ''].filter(Boolean).join('  ');
+    sub = wait;
+  } else { big = `${dir8(tg[0])} ${Math.round(tg[0])}° ・ ${T.el} ${Math.round(tg[1])}°`; sub = wait; }
+  if (hit && navigator.vibrate) navigator.vibrate(30);
+  $('fBig').textContent = big; $('fBig').classList.toggle('hit', hit); $('fSub').textContent = sub;
+}
+
 // ---- 一覧 ----
 function renderList() {
+  if (performance.now() < st.hold) return;      // 押している間は作り直さない (押したことが消えるため。2026-12-26)
   const now = Date.now() / 1000, rec = st.rec[st.sat];
   if (!st.me) { $('nowCard').innerHTML = `<div style="grid-column:1/4" class="note">${T.noLoc}</div>`; $('passes').innerHTML = ''; return; }
+  $('nowCard').style.display = st.sat === 'com' ? 'none' : ''; foot();
+  if (st.sat === 'com') { $('passes').innerHTML = renderComets(now); $('passes').querySelectorAll('.pass').forEach(e => e.onclick = () => openFinder(st.nights[e.dataset.c][+e.dataset.i])); return; }
   if (!rec) { $('nowCard').innerHTML = `<div style="grid-column:1/4" class="note">${T.noElems}</div>`; return; }
   const L = look(rec, now);
   $('nowCard').innerHTML = L ? `<div><span>${T.now} ${T.az}</span><b>${Math.round(L[0])}°</b><span>${dir8(L[0])}</span></div>`
@@ -210,16 +368,17 @@ function compute() {
   if (!st.me) return renderList();
   const now = Date.now() / 1000;
   for (const k of ['iss', 'css']) if (st.rec[k]) st.passes[k] = findPasses(st.rec[k], now);
+  for (const c of st.com) st.nights[c.id] = comNights(c, now);
   renderList();
 }
 
 // ---- 探す画面 ----
 function openFinder(p) {
-  st.pass = p; st.beeped = null; $('list').classList.add('hide'); $('where').classList.add('hide'); $('finder').classList.add('open');
+  st.pass = p; st.beeped = null; $('beepBtn').style.display = p.com ? 'none' : ''; $('list').classList.add('hide'); $('where').classList.add('hide'); $('finder').classList.add('open');
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => st.lock = w).catch(() => {}); } catch (e) {}
   tick();
 }
-function closeFinder() { st.pass = null; $('finder').classList.remove('open'); $('list').classList.remove('hide'); $('where').classList.remove('hide'); try { st.lock && st.lock.release(); } catch (e) {} renderList(); }
+function closeFinder() { st.pass = null; st.hold = 0; $('finder').classList.remove('open'); $('list').classList.remove('hide'); $('where').classList.remove('hide'); try { st.lock && st.lock.release(); } catch (e) {} renderList(); }
 
 // 向いている所 (iPhone の背中の向き)。W3C の向き: R = Rz(α) Rx(β) Ry(γ)、地面は x 東・y 北・z 上
 function orient(e) {
@@ -282,22 +441,13 @@ function target(p, now, L) {
 }
 function tick() {
   if (!st.pass) return;
-  const p = st.pass, now = Date.now() / 1000, L = look(st.rec[st.sat], now);
+  const p = st.pass, now = Date.now() / 1000; if (p.com) return tickComet(p, now);
+  const L = look(st.rec[st.sat], now);
   drawSky(p, now, L);
   const tg = target(p, now, L), name = st.sat === 'iss' ? T.iss : T.css;
   $('fCount').innerHTML = now < p.rise ? `${name} ${T.rise} ${T.inT(left(p.rise - now))} ・ ${T.max} ${hms(p.max)}` : now <= p.set ? `${name} ${T.during} ・ ${T.set} ${T.inT(left(p.set - now))}` : T.over;
   if (st.beep && now >= p.rise - 1 && st.beeped !== p.rise) { st.beeped = p.rise; beep(); }
-  let big = '', sub = '', hit = false;
-  if (!tg) big = '';
-  else if (st.compass && st.offset === null) sub = T.tilt;
-  else if (st.compass && st.aim) {
-    const da = Math.round(sdiff(tg[0] - st.aim[0])), de = Math.round(tg[1] - st.aim[1]);
-    hit = Math.abs(da) <= 4 && Math.abs(de) <= 4;
-    big = hit ? T.there : [da > 4 ? T.right(da) : da < -4 ? T.left(-da) : '', de > 4 ? T.up(de) : de < -4 ? T.down(-de) : ''].filter(Boolean).join('  ');
-    sub = now < p.rise ? T.wait : '';
-  } else { big = `${dir8(tg[0])} ${Math.round(tg[0])}° ・ ${T.el} ${Math.round(tg[1])}°`; sub = now < p.rise ? T.wait : ''; }
-  if (hit && navigator.vibrate) navigator.vibrate(30);
-  $('fBig').textContent = big; $('fBig').classList.toggle('hit', hit); $('fSub').textContent = sub;
+  showAim(tg, now < p.rise ? T.wait : '');
   $('fInfo').innerHTML = `<span>${T.rise}</span><div>${hms(p.rise)} ${dir8(p.raz)} ${Math.round(p.raz)}°</div>`
     + `<span>${T.max}</span><div>${hms(p.max)} ${dir8(p.maz)} ${Math.round(p.maz)}° ・ ${Math.round(p.mel)}°</div>`
     + `<span>${T.set}</span><div>${hms(p.set)} ${dir8(p.saz)} ${Math.round(p.saz)}°</div>`
@@ -322,12 +472,14 @@ function locate() {
   clearTimeout(st.locT); st.locT = setTimeout(() => { $('whereTxt').textContent = T.locSlow; }, 18000);      // 許可の返事が来ないと、Safari の timeout は働かない (Sim で確認 2026-12-22)
   navigator.geolocation.getCurrentPosition(p => { clearTimeout(st.locT); setMe(p.coords.latitude, p.coords.longitude); }, e => { clearTimeout(st.locT); $('whereTxt').textContent = e.code === 1 ? T.locDenied : T.locFail; }, { enableHighAccuracy:false, timeout:15000, maximumAge:600000 });
 }
+function foot() { if (st.el) $('foot').textContent = st.sat === 'com' ? T.comFoot : T.foot + ' ' + T.elems(new Date((st.el.t || 0) * 1000).toLocaleString(JA ? 'ja-JP' : 'en-GB')); }
 async function loadElements() {
   for (const u of ELEMENTS) {
     try {
       const r = await fetch(u, { cache:'no-cache' }); if (!r.ok) continue; const j = await r.json();
       for (const k of ['iss', 'css']) if (j[k]) st.rec[k] = satellite.json2satrec(j[k]);
-      st.el = j; $('foot').textContent = T.foot + ' ' + T.elems(new Date((j.t || 0) * 1000).toLocaleString(JA ? 'ja-JP' : 'en-GB'));
+      st.el = j; st.com = (Array.isArray(j.com) ? j.com : []).filter(c => c && Array.isArray(c.p) && c.b > Date.now() / 1000);
+      $('comBtn').style.display = st.com.length ? '' : 'none'; $('sub1').textContent = st.com.length ? T.subCom : T.sub; foot();      // 登録した彗星が無い間はボタンを出さない
       return;
     } catch (e) {}
   }
@@ -336,10 +488,11 @@ async function loadElements() {
 
 // ---- つなぐ ----
 $('sub1').textContent = T.sub; $('locBtn').textContent = T.loc; $('manualSum').textContent = T.manual; $('manualBtn').textContent = T.use; $('whereTxt').textContent = T.where; $('whereNote').textContent = T.priv;
-$('cssBtn').textContent = T.css; $('backBtn').textContent = T.back; $('compassBtn').textContent = T.compass; $('beepBtn').textContent = T.beep;
-document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { st.sat = b.dataset.s; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); if (st.pass) closeFinder(); else renderList(); });
+$('cssBtn').textContent = T.css; $('comBtn').textContent = T.com; $('backBtn').textContent = T.back; $('compassBtn').textContent = T.compass; $('beepBtn').textContent = T.beep;
+document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { st.sat = b.dataset.s; st.hold = 0; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); if (st.pass) closeFinder(); else renderList(); });
 $('locBtn').onclick = locate;
 $('manualBtn').onclick = useManual; for (const [id, o] of [['ns', T.ns], ['ew', T.ew]]) o.forEach((x, i) => $(id).add(new Option(x, i))); $('mLat').placeholder = T.ex('35.68'); $('mLon').placeholder = T.ex('139.77');
+$('list').addEventListener('pointerdown', () => { st.hold = performance.now() + 3000; }); for (const n of ['pointerup', 'pointercancel']) window.addEventListener(n, () => { if (st.hold) st.hold = performance.now() + 400; });
 $('backBtn').onclick = closeFinder; $('compassBtn').onclick = useCompass;
 $('beepBtn').onclick = () => { st.beep = !st.beep; $('beepBtn').textContent = st.beep ? T.beepOn : T.beep; $('beepBtn').classList.toggle('on', st.beep); if (st.beep) beep(); };
 $('redBtn').onclick = () => { document.body.classList.toggle('red'); try { localStorage.setItem('red', document.body.classList.contains('red') ? 1 : 0); } catch (e) {} renderList(); };

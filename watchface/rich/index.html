@@ -683,7 +683,11 @@ function winBox(item, h, R) {                       // 日付窓・曜日窓の�
   if (item === 'day') { const [dx, dy] = DIR[h]; return { x: dx * (h === 3 ? WINX.day : 0.55) * R, y: dy * 0.58 * R, w: 0.34 * R, h: 0.13 * R }; }
   const [dx, dy] = DIR[h]; return { x: dx * (h === 3 ? WINX.date : 0.60) * R, y: dy * 0.60 * R, w: 0.22 * R, h: 0.15 * R };
 }
-const WINX = { date: 0.54, day: 0.48, dd: 0.40 }, IDX_IN = 0.69;
+// 時計の合わせの番号 (lv): 時計とページで同じでないと崩れる数字の組。時計 (RfService.LAYOUT) が一覧取得の時に伝え、ページはその番号の行で絵を作る。
+//   数字を変える時は LAYS に新しい番号の行を足し (古い行は消さない)、LV をその番号にする。番号の分からない時計は LV の行。
+const LV = 1, LAYS = { 1: { win3: { date: 0.54, day: 0.48, dd: 0.40 } } };
+const WINX = { ...LAYS[LV].win3 }, IDX_IN = 0.69;
+function useLay(lv) { Object.assign(WINX, (LAYS[lv] || LAYS[LV]).win3); }
 // 窓の外の端 (枠を含む、半径 1 で)。これが IDX_IN を越える時だけ、その時の目盛を抜く。
 //   今までの決まりと同じ結果: 日付窓 6 時 0.697・曜日窓 9 時 0.742・曜日・日付窓 9 時 0.742 は抜く、曜日窓 12・6 時 0.667 は抜かない。3 時は寄せたので 0.672 = 抜かない
 const winOut = (v, h) => { const b = winBox(v, h, 1); return (h % 6 === 3 ? Math.abs(b.x) + b.w / 2 : Math.abs(b.y) + b.h / 2) + 0.022; };
@@ -1114,19 +1118,23 @@ async function paint(pic) {
 
 // ── サインイン (Device ID + 時計に出る Web code) ───────────────────────────────
 const half = (s) => String(s || '').replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[ー―‐−]/g, '-').trim();
-const auth = { id: '', token: '', sw: '' };
+const auth = { id: '', token: '', sw: '', lv: 0 };
 try { auth.id = localStorage.getItem('faceRich.devid') || ''; auth.token = localStorage.getItem('faceRich.token') || '';
-  const [sid, sw] = (localStorage.getItem('faceRich.sw') || '').split(':'); if (auth.token && sid === auth.id && SIZES.some(([k]) => k === sw)) { auth.sw = sw; state.size = sw; } } catch (e) {}
+  const [sid, sw] = (localStorage.getItem('faceRich.sw') || '').split(':'); if (auth.token && sid === auth.id && SIZES.some(([k]) => k === sw)) { auth.sw = sw; state.size = sw; }
+  const [lid, lv] = (localStorage.getItem('faceRich.lv') || '').split(':'); if (auth.token && lid === auth.id && LAYS[lv]) { auth.lv = +lv; useLay(auth.lv); } } catch (e) {}
 // 時計の画面の大きさ (2026-12-26 ユーザー「自動で」): 時計が伝えた幅 sw を読み、分かればその大きさで絵を作る。まだ伝わっていなければ今の選択のまま
 async function syncScreen() {
   if (!auth.id || !auth.token) return;
+  let redo = false;
   try {
     const r = await fetch(API + '/watch?device_id=' + encodeURIComponent(auth.id), { headers: { Authorization: 'Bearer ' + auth.token } });
     const j = await r.json().catch(() => ({})), sw = String(j.sw || '');
     if (r.ok && SIZES.some(([k]) => k === sw)) { auth.sw = sw; try { localStorage.setItem('faceRich.sw', auth.id + ':' + sw); } catch (e) {} }
+    if (r.ok) { const lv = LAYS[j.lv] ? +j.lv : 0; if (lv !== auth.lv) { auth.lv = lv; useLay(lv); redo = true; }
+      try { if (lv) localStorage.setItem('faceRich.lv', auth.id + ':' + lv); else localStorage.removeItem('faceRich.lv'); } catch (e) {} }
   } catch (e) {}
   showAuth();
-  if (auth.sw && state.size !== auth.sw) { state.size = auth.sw; save(); await paint(true); } else await paint(false);
+  if (auth.sw && state.size !== auth.sw) { state.size = auth.sw; save(); await paint(true); } else await paint(redo);
 }
 function showAuth() {
   const on = !!(auth.id && auth.token);
@@ -1152,13 +1160,14 @@ $('signinBtn').addEventListener('click', async () => {
   } catch (e) { setStatus('authStatus', 'サーバーに届きませんでした: ' + e.message, 'err'); }
 });
 $('signoutBtn').addEventListener('click', () => {
-  auth.token = ''; auth.sw = ''; try { localStorage.removeItem('faceRich.token'); localStorage.removeItem('faceRich.sw'); } catch (e) {}
-  showAuth(); setStatus('authStatus', 'サインアウトしました。'); paint(false);
+  const hadLv = auth.lv; auth.token = ''; auth.sw = ''; auth.lv = 0; useLay(0); try { localStorage.removeItem('faceRich.token'); localStorage.removeItem('faceRich.sw'); localStorage.removeItem('faceRich.lv'); } catch (e) {}
+  showAuth(); setStatus('authStatus', 'サインアウトしました。'); paint(!!hadLv && hadLv !== LV);
 });
 
 // ── 時計へ送る ────────────────────────────────────────────────────────────
 $('send').addEventListener('click', async () => {
   if (!auth.id || !auth.token) return setStatus('sendStatus', '先に「時計とつなぐ」でサインインしてください。', 'err');
+  $('send').disabled = true; try { await syncScreen(); } finally { $('send').disabled = false; }   // 時計の画面の大きさと合わせの番号を読み直してから送る
   if (!baked) return setStatus('sendStatus', '絵がまだできていません。', 'err');
   const big = Math.max(baked.png.bytes, baked.rim ? baked.rim.png.bytes : 0, baked.out ? baked.out.png.bytes : 0);
   if (big > 300 * 1024) return setStatus('sendStatus', `絵が大きすぎます (${(big / 1024).toFixed(0)} KB、上限 300 KB)。色数を減らしてください。`, 'err');

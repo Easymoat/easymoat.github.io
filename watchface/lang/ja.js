@@ -372,6 +372,7 @@ window.FC_LANG.ja = {
   "Saving needs your watch’s Device ID. Press Collection at the top and type it there. This dial stays here.": "保存にはウォッチの Device ID が必要です。上の「Collection」を押して入れてください。この文字盤はここに残ります。",
   "No parts yet. Press Parts beside the dial to add one.": "まだ部品がありません。文字盤の横の「Parts」を押して足してください。",
   "Saving needs your watch’s Device ID. Open Collection at the bottom and type it there. This dial stays here.": "保存にはウォッチの Device ID が必要です。下の「Collection」を開いて入れてください。この文字盤はここに残ります。",
+  "Make the dial smaller or larger. The size stays as you set it.": "文字盤を小さく、または大きくします。大きさは変えるまでそのままです。",
   "signed in": "サインイン済み",
   "not signed in": "サインインしていません",
   "no sign-in needed": "サインイン不要",

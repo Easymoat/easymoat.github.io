@@ -686,6 +686,7 @@
      Layout と Image は Quick editor の形 (body.full.quick) を土台に全部の機能を出し、Collection / Share / Setup は今までの携帯の入口の形 (body に full なし) を面で分ける。
      面の印は PC と同じ html の v-image / v-collection / v-share / v-setup。 */
   #pviews, #pscrim, .dh, .dclose, #dialmore, #prefbox, .moredev { display: none; }
+  #falign button, .dpad button { font-variant-emoji: text; }   /* 矢印は絵文字にしない (iPhone で Same X だけ絵文字になった) */
   @media (max-width: 760px) {
     .m2 { --tabh: 62px; }   /* 下のタブの高さ。引き出し・幕・ページの下の余白が同じ値を使う */
     .m2 body { padding-bottom: calc(var(--tabh) + env(safe-area-inset-bottom, 0px)); overflow-anchor: none; }
@@ -756,7 +757,15 @@
     .m2 body.quick #dhl { left: 0; } .m2 body.quick #dhr { right: 0; }
     .m2 body.quick .stage-row.sq { padding-top: 48px; }
     .m2 body.quick .stage-row { transition: none; }
-    .m2 body.small main { padding-bottom: var(--dialgap, 0px); }   /* 文字盤を小さくした分だけ下を足す: ページの長さが変わらず、一番下でも小さくした瞬間に位置が跳ねない */
+    /* 文字盤の大きさは自分で切り替える (ユーザー決定 2026-12-26: スクロールで勝手に縮むのは目に負担)。ボタンは丸い文字盤の右下の隅、四角い画面の機種は上の取っ手の間 */
+    .m2 body.quick #dsize { top: auto; bottom: 4px; right: 0; width: 44px; height: 40px; padding: 0; justify-content: center; }
+    .m2 body.quick #dsize svg { width: 20px; height: 20px; }
+    .m2 body.quick #dsize .tolarge, .m2 body.small #dsize .tosmall { display: none; }
+    .m2 body.small #dsize .tolarge { display: inline; }
+    .m2 body.quick .stage-row.sq #dsize { top: 4px; bottom: auto; right: 50%; transform: translateX(50%); height: 36px; }
+    /* 矢印 4 つの組 (Flip・Nudge): 携帯ではボタンが 44px になるので、マスも同じ幅にする (30px のままだと隣とその先の Remove に重なった。ユーザー指摘 2026-12-26) */
+    .m2 body.quick .cb.units.dpad { grid-template-columns: repeat(3, 44px); gap: 4px; flex: none; max-width: none; }
+    .m2 body.quick .cb.units.dpad button { min-width: 44px; width: 44px; min-height: 40px; padding: 0; font-size: 16px; }
     /* Selected part: 全部の項目を指の大きさで。数値の欄は 16px (iPhone が欄を拡大しない) */
     .m2 body.quick #insp input[type=number], .m2 body.quick #insp input[type=text], .m2 body.quick #insp select { height: 40px; font-size: 16px; box-sizing: border-box; }
     .m2 body.quick #insp .btn, .m2 body.quick .dialbar .btn { min-height: 40px; }
@@ -856,7 +865,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 08:30</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 13:17</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -940,7 +949,7 @@
       </div>
     </div>
     <div class="qonly" id="qmark"></div><div class="stage-row">
-      <button type="button" class="dh" id="dhl" aria-controls="pdl">Parts</button><button type="button" class="dh" id="dhr" aria-controls="pdr">Settings</button>   <!-- 携帯の引き出しの取っ手 (html.m2) -->
+      <button type="button" class="dh" id="dhl" aria-controls="pdl">Parts</button><button type="button" class="dh" id="dsize" aria-pressed="false" aria-label="Dial size" title="Make the dial smaller or larger. The size stays as you set it."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="tosmall" d="M4 9.5h5.5V4M20 14.5h-5.5V20M9.5 9.5L3.5 3.5M14.5 14.5l6 6"/><path class="tolarge" d="M3.5 9V3.5H9M20.5 15v5.5H15M3.5 3.5l6 6M20.5 20.5l-6-6"/></svg></button><button type="button" class="dh" id="dhr" aria-controls="pdr">Settings</button>   <!-- 携帯の引き出しの取っ手 (html.m2) -->
       <div class="stage-col">
         <div class="dialrow">
           <div class="stage-outer"><div id="stage"></div></div>
@@ -1208,7 +1217,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=5019737c';
+  const src = (l) => 'lang/' + l + '.js?v=f2f546c1';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3389,7 +3398,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       outer.style.width = '0px'; outer.style.height = '0px';
       const W = document.documentElement.clientWidth || window.innerWidth;
       room = Math.max(200, Math.min(DIAL_PX, W - 48));
-      if (document.body.classList.contains('small')) room = Math.round(room * 0.6);   // 携帯の新しい画面: 下へ進んだら小さく (下の携帯の段)
+      if (document.body.classList.contains('small')) room = Math.round(room * 0.6);   // 携帯の新しい画面: 右下のボタンで小さくした時 (下の携帯の段)
     }
     { const row = stage.closest('.stage-row'); if (row) row.classList.toggle('sq', !d.round); }   // 四角い画面の機種は取っ手の場所を上に作る (html.m2)
     { const md = $('moredev'), o = md && $('dev').selectedOptions[0], t = o ? o.textContent : ''; if (md && md.textContent !== t) md.textContent = t; }   // 文字盤の下の More に今の機種名 (html.m2)
@@ -4460,7 +4469,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         <div class="field"><span>Color</span><span class="swatches simple"><input type="color" class="pick" id="fpick" value="${colOf(e[5])}" title="Pick any color — recent ones stay next to it">${
           (same(5) && e[5] >= 0 && e[5] < PC_BASE ? [e[5]] : []).concat(shownColors(e[5]).reverse()).map((i) => `<button class="sw ${same(5) && i === e[5] ? 'on' : ''}" data-c="${i}" title="${colOf(i).toUpperCase()}" style="background:${colOf(i)}"></button>`).join('')
         }</span></div>
-        <div class="field" title="Line the selected parts up on the one you clicked last (the highlighted row in the list). Rim and hands cannot move, so picking one of them lines everything up on the middle of the dial. With one part selected, the buttons put it on the middle of the dial instead."><span>Align</span><span class="cb units" id="falign"><button type="button" data-v="x" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center X' : 'Same X'} &#8597;</button><button type="button" data-v="y" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center Y' : 'Same Y'} &#8596;</button></span></div>${oneFree ? '' : '<span class="muted fnote" id="falignnote">on the part you clicked last</span>'}
+        <div class="field" title="Line the selected parts up on the one you clicked last (the highlighted row in the list). Rim and hands cannot move, so picking one of them lines everything up on the middle of the dial. With one part selected, the buttons put it on the middle of the dial instead."><span>Align</span><span class="cb units" id="falign"><button type="button" data-v="x" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center X' : 'Same X'} &#8597;&#xFE0E;</button><button type="button" data-v="y" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center Y' : 'Same Y'} &#8596;&#xFE0E;</button></span></div>${oneFree ? '' : '<span class="muted fnote" id="falignnote">on the part you clicked last</span>'}
         <div class="field"><span class="gha"><span class="ghd">Order</span></span><button class="btn" id="tofront" title="Draw this part over the others (last in the list)">Front</button><span class="cb units" id="zstep"><button type="button" data-z="1" title="One step toward the front">&#9650;</button><button type="button" data-z="-1" title="One step toward the back">&#9660;</button></span><button class="btn" id="toback" title="Draw this part under the others (first in the list)">Back</button><span class="gha"><span class="ghd">Actions</span></span><button class="btn" id="dup">Duplicate</button><span class="muted">Flip</span><span class="cb units dpad" id="flipdir" title="Mirror the selected shapes onto the next side: the copy lands beside what you picked, so Duplicate then Flip makes a symmetric pair. Diagonals swap direction and arcs mirror.">${
           ['up', 'left', 'down', 'right'].map((d, i) => `<button type="button" data-f="${d}" ${shapeSel ? '' : 'disabled'}>${['&#8593;', '&#8592;', '&#8595;', '&#8594;'][i]}</button>`).join('')
         }</span><button class="btn danger" id="del">Remove</button></div>
@@ -7592,19 +7601,13 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       const closeDrawers = () => R.classList.remove('dl', 'dr');
       const drawerOpen = () => R.classList.contains('dl') || R.classList.contains('dr');
       const openDrawer = (side) => { if (!phoneViews() || curView() !== 'design') return; closeDrawers(); R.classList.add(side === 'l' ? 'dl' : 'dr'); };
-      // 文字盤は上に固定 (Quick editor と同じ)。下へ進んだら 6 割にして、設定の場所を空ける。戻ったら元の大きさ。
-      //   小さくした分だけ main の下を足す (ページの長さを変えない): 一番下で小さくなった瞬間に位置が引き戻されて、大小をくり返すのを防ぐ。
-      let small = false;
-      const stickY = () => { const m = $('qmark'); return m && m.getClientRects().length ? Math.round(m.getBoundingClientRect().top + window.scrollY - 10) : -1; };
-      const setSmall = (on) => { if (small === on) return; small = on;
-        const outer = stage.parentElement, h0 = outer.offsetHeight;
-        document.body.classList.toggle('small', on); stageFit(dev());
-        document.querySelector('main').style.setProperty('--dialgap', (on ? Math.max(0, h0 - outer.offsetHeight) : 0) + 'px'); };
-      addEventListener('scroll', () => {
-        if (!phoneViews() || !dialView(curView()) || drawerOpen()) return;
-        const T = stickY(); if (T < 0) return;
-        const y = window.scrollY; if (!small && y > T + 36) setSmall(true); else if (small && y < T + 8) setSmall(false);
-      }, { passive: true });
+      // 文字盤は上に固定 (Quick editor と同じ)。大きさは 2 段階 (幅いっぱい / 6 割) を右下のボタンで切り替え、この携帯に覚える。
+      //   スクロールでは変えない (2026-12-26 ユーザー決定: 見ている文字盤が勝手に大きく・小さくなるのは目に負担)。
+      const SIZE_KEY = 'faceComposer.dialSmall';
+      let small = false, wantSmall = false;
+      try { wantSmall = localStorage.getItem(SIZE_KEY) === '1'; } catch (e) { swallow('dsize')(e); }
+      const setSmall = (on) => { small = on; document.body.classList.toggle('small', on); $('dsize').setAttribute('aria-pressed', on ? 'true' : 'false'); stageFit(dev()); };
+      $('dsize').addEventListener('click', () => { wantSmall = !small; try { localStorage.setItem(SIZE_KEY, wantSmall ? '1' : '0'); } catch (e) { swallow('dsize')(e); } setSmall(wantSmall); });
       // Dial の段のうち、たまに使う物 (Hide parts / Hide image・Selected・Clear dial) は文字盤の下の More へ。幅が広がったら元の場所へ戻す
       const EXTRA = [$('imgparts'), $('imghide'), $('selcol').closest('.sub'), $('reset')], MARKS = EXTRA.map((n) => { const c = document.createComment('more'); n.before(c); return c; });
       const placeExtras = (phone) => { const box = $('dialmorectl'); EXTRA.forEach((n, i) => { if (phone) { if (n.parentElement !== box) box.appendChild(n); } else if (n.parentElement === box) MARKS[i].after(n); }); };
@@ -7614,7 +7617,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       PHONE_VIEW = (v) => {
         closeDrawers(); placeExtras(phoneViews()); placePrefs(phoneViews());
         if (!phoneViews()) { if (small) setSmall(false); if (curMode() !== 'col') setPhoneMode('col'); return; }
-        if (small) { document.body.classList.remove('small'); small = false; document.querySelector('main').style.setProperty('--dialgap', '0px'); }
+        if (small !== wantSmall) { small = wantSmall; document.body.classList.toggle('small', small); $('dsize').setAttribute('aria-pressed', small ? 'true' : 'false'); }   // 下で render が大きさを合わせる
         const m = dialView(v) ? 'quick' : 'col'; if (curMode() !== m) setPhoneMode(m); else if (m === 'quick') render();
       };
       PHONE_EDIT = () => { if (phoneViews()) goView('design', true); };   // Collection の Edit → Layout の面

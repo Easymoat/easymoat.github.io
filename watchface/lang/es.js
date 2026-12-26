@@ -373,6 +373,7 @@ window.FC_LANG.es = {
   "Saving needs your watch’s Device ID. Press Collection at the top and type it there. This dial stays here.": "Para guardar hace falta el Device ID de tu reloj. Pulsa Collection arriba y escríbelo allí. Esta esfera se queda aquí.",
   "No parts yet. Press Parts beside the dial to add one.": "Aún no hay elementos. Pulsa Parts junto a la esfera para añadir uno.",
   "Saving needs your watch’s Device ID. Open Collection at the bottom and type it there. This dial stays here.": "Para guardar hace falta el Device ID de tu reloj. Abre Collection abajo y escríbelo allí. Esta esfera se queda aquí.",
+  "Make the dial smaller or larger. The size stays as you set it.": "Hace la esfera más pequeña o más grande. El tamaño se queda como lo dejes.",
   "signed in": "sesión iniciada",
   "not signed in": "sin iniciar sesión",
   "no sign-in needed": "no hace falta iniciar sesión",

@@ -373,6 +373,7 @@ window.FC_LANG.zh = {
   "Saving needs your watch’s Device ID. Press Collection at the top and type it there. This dial stays here.": "保存需要手表的 Device ID。请点按上方的 Collection 并在那里输入。这个表盘会保留在这里。",
   "No parts yet. Press Parts beside the dial to add one.": "还没有组件。请点按表盘旁的 Parts 添加。",
   "Saving needs your watch’s Device ID. Open Collection at the bottom and type it there. This dial stays here.": "保存需要手表的 Device ID。请打开下方的 Collection 并在那里输入。这个表盘会保留在这里。",
+  "Make the dial smaller or larger. The size stays as you set it.": "把表盘缩小或放大。大小会保持你设定的样子。",
   "signed in": "已登录",
   "not signed in": "未登录",
   "no sign-in needed": "无需登录",

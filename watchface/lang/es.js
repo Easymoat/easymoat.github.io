@@ -374,6 +374,7 @@ window.FC_LANG.es = {
   "No parts yet. Press Parts beside the dial to add one.": "Aún no hay elementos. Pulsa Parts junto a la esfera para añadir uno.",
   "Saving needs your watch’s Device ID. Open Collection at the bottom and type it there. This dial stays here.": "Para guardar hace falta el Device ID de tu reloj. Abre Collection abajo y escríbelo allí. Esta esfera se queda aquí.",
   "Make the dial smaller or larger. The size stays as you set it.": "Hace la esfera más pequeña o más grande. El tamaño se queda como lo dejes.",
+  "No part selected — tap one on the dial (double-tap another part to add it)": "Ningún elemento seleccionado: toca uno de la esfera (doble toque en otro para añadirlo)",
   "signed in": "sesión iniciada",
   "not signed in": "sin iniciar sesión",
   "no sign-in needed": "no hace falta iniciar sesión",

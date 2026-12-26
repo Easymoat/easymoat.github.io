@@ -686,7 +686,8 @@
      Layout と Image は Quick editor の形 (body.full.quick) を土台に全部の機能を出し、Collection / Share / Setup は今までの携帯の入口の形 (body に full なし) を面で分ける。
      面の印は PC と同じ html の v-image / v-collection / v-share / v-setup。 */
   #pviews, #pscrim, .dh, .dclose, #dialmore, #prefbox, .moredev { display: none; }
-  #falign button, .dpad button { font-variant-emoji: text; }   /* 矢印は絵文字にしない (iPhone で Same X だけ絵文字になった) */
+  .dpad button { font-variant-emoji: text; }   /* 矢印は絵文字にしない */
+  #falign button .ar { width: 1.15em; height: 1.15em; margin-left: .4em; vertical-align: -.22em; flex: none; }   /* Align の矢印は自前の線画: 字だと iPhone で片方だけ絵文字になり、字の形にすると小さい (ユーザー指摘 2026-12-26)。大きさはボタンの字に合わせる */
   @media (max-width: 760px) {
     .m2 { --tabh: 62px; }   /* 下のタブの高さ。引き出し・幕・ページの下の余白が同じ値を使う */
     .m2 body { padding-bottom: calc(var(--tabh) + env(safe-area-inset-bottom, 0px)); overflow-anchor: none; }
@@ -865,7 +866,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 13:17</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 13:38</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1217,7 +1218,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=f2f546c1';
+  const src = (l) => 'lang/' + l + '.js?v=ffbb513b';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -4442,7 +4443,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const allRim = !none && all.every((x) => TYPES[x[0]] && TYPES[x[0]].dial);   // 縁 2026-09-21 / 針 2026-09-21
     const allAna = !none && all.every((x) => isAnalog(x[0]));   // アナログ時計: 大きさ (針の太さ) は使うが、そろえ方とアイコンは使わない
     box.innerHTML = `
-      <div style="font-weight:600;margin:-6px 0 14px">${none ? '<span class="muted" style="font-weight:400">No part selected — click one on the dial (Shift+click for several)</span>' : multi ? `${all.length} elements <span class="kbd">changes apply to all</span>` : `<span data-type="${e[0]}">${isSv(e[0]) ? svKind(e).nm : isBall(e[0]) ? ballName(e[0]) : def.name}</span>`}</div>
+      <div style="font-weight:600;margin:-6px 0 14px">${none ? `<span class="muted" style="font-weight:400">${phoneViews() ? 'No part selected — tap one on the dial (double-tap another part to add it)' : 'No part selected — click one on the dial (Shift+click for several)'}</span>` : multi ? `${all.length} elements <span class="kbd">changes apply to all</span>` : `<span data-type="${e[0]}">${isSv(e[0]) ? svKind(e).nm : isBall(e[0]) ? ballName(e[0]) : def.name}</span>`}</div>
       <div class="group">
         ${`<div class="field gh"><span>X</span><input type="number" id="fx" min="0" max="1000" step="${st.grid}" value="${none || multi ? '' : e[1]}" ${multi ? 'disabled title="Several parts selected: drag or use the arrow keys to move them together"' : ''}><span class="ghd">Position</span></div>`}
         ${`<div class="field"><span>Y</span><input type="number" id="fy" min="0" max="1000" step="${st.grid}" value="${none || multi ? '' : e[2]}" ${multi ? 'disabled' : ''}></div>`}
@@ -4469,7 +4470,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         <div class="field"><span>Color</span><span class="swatches simple"><input type="color" class="pick" id="fpick" value="${colOf(e[5])}" title="Pick any color — recent ones stay next to it">${
           (same(5) && e[5] >= 0 && e[5] < PC_BASE ? [e[5]] : []).concat(shownColors(e[5]).reverse()).map((i) => `<button class="sw ${same(5) && i === e[5] ? 'on' : ''}" data-c="${i}" title="${colOf(i).toUpperCase()}" style="background:${colOf(i)}"></button>`).join('')
         }</span></div>
-        <div class="field" title="Line the selected parts up on the one you clicked last (the highlighted row in the list). Rim and hands cannot move, so picking one of them lines everything up on the middle of the dial. With one part selected, the buttons put it on the middle of the dial instead."><span>Align</span><span class="cb units" id="falign"><button type="button" data-v="x" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center X' : 'Same X'} &#8597;&#xFE0E;</button><button type="button" data-v="y" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center Y' : 'Same Y'} &#8596;&#xFE0E;</button></span></div>${oneFree ? '' : '<span class="muted fnote" id="falignnote">on the part you clicked last</span>'}
+        <div class="field" title="Line the selected parts up on the one you clicked last (the highlighted row in the list). Rim and hands cannot move, so picking one of them lines everything up on the middle of the dial. With one part selected, the buttons put it on the middle of the dial instead."><span>Align</span><span class="cb units" id="falign"><button type="button" data-v="x" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center X' : 'Same X'}<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 8l5-5 5 5M7 16l5 5 5-5"/></svg></button><button type="button" data-v="y" ${(multi || oneFree) ? '' : 'disabled'}>${oneFree ? 'Center Y' : 'Same Y'}<svg class="ar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h18M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></button></span></div>${oneFree ? '' : '<span class="muted fnote" id="falignnote">on the part you clicked last</span>'}
         <div class="field"><span class="gha"><span class="ghd">Order</span></span><button class="btn" id="tofront" title="Draw this part over the others (last in the list)">Front</button><span class="cb units" id="zstep"><button type="button" data-z="1" title="One step toward the front">&#9650;</button><button type="button" data-z="-1" title="One step toward the back">&#9660;</button></span><button class="btn" id="toback" title="Draw this part under the others (first in the list)">Back</button><span class="gha"><span class="ghd">Actions</span></span><button class="btn" id="dup">Duplicate</button><span class="muted">Flip</span><span class="cb units dpad" id="flipdir" title="Mirror the selected shapes onto the next side: the copy lands beside what you picked, so Duplicate then Flip makes a symmetric pair. Diagonals swap direction and arcs mirror.">${
           ['up', 'left', 'down', 'right'].map((d, i) => `<button type="button" data-f="${d}" ${shapeSel ? '' : 'disabled'}>${['&#8593;', '&#8592;', '&#8595;', '&#8594;'][i]}</button>`).join('')
         }</span><button class="btn danger" id="del">Remove</button></div>
@@ -5177,10 +5178,23 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const endResize = (ev) => { if (!RESIZE || ev.pointerId !== RESIZE.id) return; RESIZE = null; commit(); };
   window.addEventListener('pointerup', endResize);
   window.addEventListener('pointercancel', endResize);
+  let TAP2 = null;   // 指で触った直前の部品 { i, t, x, y, before: 触る前の選択 }。動かしたら消す
   function startMove(ev, i) {
     ev.preventDefault(); ev.stopPropagation();
     const dial = TYPES[st.el[i] && st.el[i][0]] && TYPES[st.el[i][0]].dial;
     try { const g = window.getSelection(); if (g && !g.isCollapsed) g.removeAllRanges(); } catch (e) { swallow('clearTextSel')(e); }   // 部品を押したら画面の文字の選択は外す (残っていると ⌘C が文字のコピーになり、部品をコピーできない)
+    // 指 (とペン) は Shift が無いので、同じ部品を 2 回続けて触ると選択に足す / 外す (ユーザー指示 2026-12-26: 込み入った文字盤では囲んで選びにくい)。
+    //   1 回目で選択がその部品 1 つに変わるので、変わる前の選択を覚えておいて 2 回目で戻してから足す。
+    if (ev.pointerType && ev.pointerType !== 'mouse' && !addKey(ev)) {
+      const now = performance.now(), t = TAP2; TAP2 = null;
+      if (t && t.i === i && now - t.t < 450 && Math.hypot(ev.clientX - t.x, ev.clientY - t.y) < 30) {
+        const before = t.before.filter((k) => st.el[k]);
+        selSet.clear(); before.forEach((k) => selSet.add(k));
+        if (before.length > 1 && before.includes(i)) { selSet.delete(i); sel = [...selSet].pop(); } else { selSet.add(i); sel = i; }   // 1 つだけの時は外さない
+        render(); return;
+      }
+      TAP2 = { i, t: now, x: ev.clientX, y: ev.clientY, before: selIdx() };
+    }
     if (dial) { setSel(i, addKey(ev)); render(); return; }   // whole-dial parts stay centred
     if (addKey(ev)) { setSel(i, true); render(); return; }   // add / remove from the selection, no drag
     if (!isSel(i)) setSel(i, false); else sel = i;           // clicking a selected element keeps the group
@@ -5362,7 +5376,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   window.addEventListener('pointermove', (ev) => {
     if (!drag) return;
     const p = stagePoint(ev); if (!st.el[drag.i]) return;
-    drag.items.forEach((it) => { const x = st.el[it.i]; if (x) { const sn = (isLine(x[0]) || isRect(x[0])) ? snapGrid : clamp; x[1] = sn(p.x + it.dx); x[2] = sn(p.y + it.dy); } }); drag.moved = true;
+    drag.items.forEach((it) => { const x = st.el[it.i]; if (x) { const sn = (isLine(x[0]) || isRect(x[0])) ? snapGrid : clamp; x[1] = sn(p.x + it.dx); x[2] = sn(p.y + it.dy); } }); drag.moved = true; TAP2 = null;
     // 線を動かしている間は接点を計算し直す。古い接点のままだと、離れた先でも端を戻したままになり、
     // 短い線は長さが 0 になって消える (2026-09-15 の不具合)。全体の描き直しは重いので線だけ。
     if (drag.items.some((it) => st.el[it.i] && isLine(st.el[it.i][0]))) refreshLines();

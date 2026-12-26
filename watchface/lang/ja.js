@@ -373,6 +373,7 @@ window.FC_LANG.ja = {
   "No parts yet. Press Parts beside the dial to add one.": "まだ部品がありません。文字盤の横の「Parts」を押して足してください。",
   "Saving needs your watch’s Device ID. Open Collection at the bottom and type it there. This dial stays here.": "保存にはウォッチの Device ID が必要です。下の「Collection」を開いて入れてください。この文字盤はここに残ります。",
   "Make the dial smaller or larger. The size stays as you set it.": "文字盤を小さく、または大きくします。大きさは変えるまでそのままです。",
+  "No part selected — tap one on the dial (double-tap another part to add it)": "部品が選ばれていません。文字盤の部品をタップしてください (別の部品をダブルタップすると選択に足せます)",
   "signed in": "サインイン済み",
   "not signed in": "サインインしていません",
   "no sign-in needed": "サインイン不要",

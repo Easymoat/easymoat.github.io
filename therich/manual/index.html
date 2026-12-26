@@ -57,6 +57,8 @@
   figure.shot img { max-width: 300px; width: 100%; border-radius: 16px; border: 1px solid var(--border); }
   figure.shot figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
 
+  .devlist { columns: 2 260px; column-gap: 24px; margin: 8px 0 16px 20px; font-size: 14px; }
+  .devlist li { break-inside: avoid; margin: 2px 0; }
   .callout { border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 14px; background: var(--accent-light); border-left: 3px solid var(--accent); color: var(--accent-dark); }
   .callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); color: var(--warn-text); }
 
@@ -91,8 +93,9 @@
       <li><a href="#send" data-en="Send to Your Watch" data-ja="時計へ送る">Send to Your Watch</a></li>
       <li><a href="#always-on" data-en="Always-On Display" data-ja="常時表示">Always-On Display</a></li>
       <li><a href="#menu" data-en="Watch Menu" data-ja="時計のメニュー">Watch Menu</a></li>
-      <li><a href="#pricing" data-en="Pricing" data-ja="料金">Pricing</a></li>
+      <li><a href="#devices" data-en="Supported Watches" data-ja="対応機種">Supported Watches</a></li>
       <li><a href="#troubleshooting" data-en="Troubleshooting" data-ja="トラブルシューティング">Troubleshooting</a></li>
+      <li><a href="#credits" data-en="Fonts" data-ja="書体">Fonts</a></li>
     </ol>
   </aside>
 
@@ -108,6 +111,7 @@
         <li data-en="On the watch, choose The Rich as your watch face." data-ja="時計で、ウォッチフェイスに The Rich を選びます。">On the watch, choose The Rich as your watch face.</li>
         <li data-en="Open Face Composer Rich: easymoat.com/watchface/rich/" data-ja="Face Composer Rich を開きます: easymoat.com/watchface/rich/">Open Face Composer Rich: easymoat.com/watchface/rich/</li>
       </ol>
+      <div class="callout" data-en="Until your first dial arrives, the watch shows its Device ID on the screen." data-ja="最初の文字盤が届くまで、時計の画面には Device ID が出ます。">Until your first dial arrives, the watch shows its Device ID on the screen.</div>
       <div class="callout" data-en="The watch shows one dial at a time. Sending a new dial replaces the one on the watch." data-ja="時計に置ける文字盤は 1 つです。新しい文字盤を送ると、時計の文字盤が置き換わります。">The watch shows one dial at a time. Sending a new dial replaces the one on the watch.</div>
     </section>
 
@@ -136,7 +140,6 @@
         <tr><td data-en="Complications (部品)" data-ja="部品">Complications (部品)</td><td data-en="What sits at 12, 3, 6 and 9 o&#x27;clock" data-ja="12・3・6・9 時に置くもの">What sits at 12, 3, 6 and 9 o&#x27;clock</td></tr>
         <tr><td data-en="Send (送る)" data-ja="送る">Send (送る)</td><td data-en="Sign in and send the dial to your watch" data-ja="サインインと、時計へ送る">Sign in and send the dial to your watch</td></tr>
       </table>
-      <div class="callout" data-en="Face Composer Rich is in Japanese for now. In this manual, each name is given in English with the label on the page in brackets." data-ja="Face Composer Rich の表示は、今は日本語だけです。">Face Composer Rich is in Japanese for now. In this manual, each name is given in English with the label on the page in brackets.</div>
     </section>
 
     <section class="chapter" id="dial">
@@ -190,11 +193,13 @@
       <p data-en="A fan-shaped gauge: power reserve for battery, Body Battery or stress, or a barometer." data-ja="扇の形の計器です。電池・ボディバッテリー・ストレスのパワーリザーブ、または気圧計。">A fan-shaped gauge: power reserve for battery, Body Battery or stress, or a barometer.</p>
       <h3 data-en="Subdials" data-ja="インダイヤル">Subdials</h3>
       <p data-en="Seconds, battery, Body Battery, heart rate, steps, second time zone or barometer. The edge of a subdial is a line, or a line with dots." data-ja="秒、電池、ボディバッテリー、心拍、歩数、セカンドタイム、気圧計。インダイヤルの縁は、線か、線と点々です。">Seconds, battery, Body Battery, heart rate, steps, second time zone or barometer. The edge of a subdial is a line, or a line with dots.</p>
+      <p data-en="With a seconds subdial, the center seconds hand is not shown, as on a watch with small seconds. Body Battery, stress and other data appear only on watches that record them." data-ja="秒のインダイヤルを置いた文字盤では、中央の秒針は出ません (スモールセコンドの時計と同じです)。ボディバッテリーやストレスなどは、そのデータを持つ機種でだけ出ます。">With a seconds subdial, the center seconds hand is not shown, as on a watch with small seconds. Body Battery, stress and other data appear only on watches that record them.</p>
       <h3 data-en="Second time zone" data-ja="セカンドタイム">Second time zone</h3>
       <p data-en="12 cities: Honolulu, Los Angeles, New York, UTC, London, Paris, Dubai, Delhi, Singapore, Hong Kong, Tokyo and Sydney." data-ja="12 の都市: ホノルル、ロサンゼルス、ニューヨーク、UTC、ロンドン、パリ、ドバイ、デリー、シンガポール、香港、東京、シドニー。">12 cities: Honolulu, Los Angeles, New York, UTC, London, Paris, Dubai, Delhi, Singapore, Hong Kong, Tokyo and Sydney.</p>
       <div class="callout warn" data-en="The second time zone keeps the time difference from when you sent the dial. When daylight saving time starts or ends, send the dial again." data-ja="セカンドタイムは、送った時の時差で動きます。夏時間が始まる時と終わる時は、もう一度送ってください。">The second time zone keeps the time difference from when you sent the dial. When daylight saving time starts or ends, send the dial again.</div>
       <h3 data-en="Barometer" data-ja="気圧計">Barometer</h3>
       <p data-en="Sea-level pressure from 980 to 1040 hPa. The white hand is now; the gold hand is 3 hours ago." data-ja="海面気圧を 980〜1040 hPa で示します。白い針が今、金の針が 3 時間前です。">Sea-level pressure from 980 to 1040 hPa. The white hand is now; the gold hand is 3 hours ago.</p>
+      <p data-en="The gold hand appears once the watch has recorded the pressure for about 3 hours." data-ja="金の針は、時計が気圧を 3 時間ほど記録すると出ます。">The gold hand appears once the watch has recorded the pressure for about 3 hours.</p>
     </section>
 
     <section class="chapter" id="send">
@@ -222,9 +227,59 @@
       </table>
     </section>
 
-    <section class="chapter" id="pricing">
-      <h2 data-en="12. Pricing" data-ja="12. 料金">12. Pricing</h2>
-      <p data-en="The Rich is $7.99, one purchase. It is not a subscription. If you have a paid The Face, The Rich is free." data-ja="The Rich は $7.99 の買い切りです。サブスクではありません。The Face を購入済みの方は無料です。">The Rich is $7.99, one purchase. It is not a subscription. If you have a paid The Face, The Rich is free.</p>
+    <section class="chapter" id="devices">
+      <h2 data-en="12. Supported Watches" data-ja="12. 対応機種">12. Supported Watches</h2>
+      <p data-en="The Rich runs on 47 Garmin watches with a round AMOLED screen. The dial is made to fit your watch&#x27;s screen; there is nothing to choose." data-ja="The Rich は、丸い有機 EL の画面を持つ Garmin の 47 機種で動きます。文字盤は時計の画面の大きさに合わせて作られるので、選ぶ必要はありません。">The Rich runs on 47 Garmin watches with a round AMOLED screen. The dial is made to fit your watch&#x27;s screen; there is nothing to choose.</p>
+      <ul class="devlist">
+        <li>Approach S50</li>
+        <li>Approach S70 42mm</li>
+        <li>Approach S70 47mm</li>
+        <li>Approach S72 43mm</li>
+        <li>Approach S72 47mm</li>
+        <li>D2 Mach 1</li>
+        <li>D2 Mach 2</li>
+        <li>D2 Mach 2 Pro</li>
+        <li>Descent G2</li>
+        <li>Descent Mk3 43mm / Mk3i 43mm</li>
+        <li>Descent Mk3i 51mm</li>
+        <li>epix (Gen 2) / quatix 7 Sapphire</li>
+        <li>epix Pro (Gen 2) 42mm</li>
+        <li>epix Pro (Gen 2) 47mm / quatix 7 Pro</li>
+        <li>epix Pro (Gen 2) 51mm / D2 Mach 1 Pro / tactix 7 – AMOLED Edition</li>
+        <li>Forerunner 165</li>
+        <li>Forerunner 165 Music</li>
+        <li>Forerunner 170</li>
+        <li>Forerunner 170 Music</li>
+        <li>Forerunner 265</li>
+        <li>Forerunner 265s</li>
+        <li>Forerunner 570 42mm</li>
+        <li>Forerunner 570 47mm</li>
+        <li>Forerunner 70</li>
+        <li>Forerunner 965</li>
+        <li>Forerunner 970</li>
+        <li>fēnix 8 43mm</li>
+        <li>fēnix 8 47mm / 51mm / tactix 8 47mm / 51mm / quatix 8 47mm / 51mm</li>
+        <li>fēnix 8 Pro 47mm / 51mm / MicroLED / quatix 8 Pro 47mm / 51mm</li>
+        <li>fēnix 9 43mm</li>
+        <li>fēnix 9 47mm / 51mm</li>
+        <li>fēnix 9 Pro 43mm</li>
+        <li>fēnix 9 Pro 47mm</li>
+        <li>fēnix 9 Pro 51mm</li>
+        <li>fēnix E</li>
+        <li>Instinct 3 AMOLED 45mm</li>
+        <li>Instinct 3 AMOLED 50mm</li>
+        <li>Instinct Crossover AMOLED</li>
+        <li>MARQ (Gen 2) Athlete / Adventurer / Captain / Golfer / Carbon Edition / Commander - Carbon Edition</li>
+        <li>MARQ (Gen 2) Aviator</li>
+        <li>MARQ (Gen 3) Athlete / Adventurer / Aviator / Commander / Golfer / Diver</li>
+        <li>Venu 3</li>
+        <li>Venu 3S</li>
+        <li>Venu 4 41mm</li>
+        <li>Venu 4 45mm / D2 Air X15</li>
+        <li>vívoactive 5</li>
+        <li>vívoactive 6</li>
+      </ul>
+      <div class="callout" data-en="Instinct Crossover AMOLED has real hour and minute hands, so The Rich does not draw its own hour and minute hands on it. The seconds hand and the hands of the complications are drawn." data-ja="Instinct Crossover AMOLED は本物の時針と分針を持つ機種なので、The Rich は画面に時針と分針を描きません。秒針と部品の針は描きます。">Instinct Crossover AMOLED has real hour and minute hands, so The Rich does not draw its own hour and minute hands on it. The seconds hand and the hands of the complications are drawn.</div>
     </section>
 
     <section class="chapter" id="troubleshooting">
@@ -236,6 +291,11 @@
       <h4 data-en="The second time zone is one hour off" data-ja="セカンドタイムが 1 時間ずれる">The second time zone is one hour off</h4>
       <p data-en="Daylight saving time has started or ended. Send the dial again." data-ja="夏時間が始まったか、終わりました。もう一度送ってください。">Daylight saving time has started or ended. Send the dial again.</p>
       <p data-en="Anything else: easymoat@gmail.com. Please include your Device ID and your watch model." data-ja="その他のお問い合わせ: easymoat@gmail.com。Device ID と機種名を添えてください。">Anything else: easymoat@gmail.com. Please include your Device ID and your watch model.</p>
+    </section>
+
+    <section class="chapter" id="credits">
+      <h2 data-en="14. Fonts" data-ja="14. 書体">14. Fonts</h2>
+      <p data-en="Playfair Display, Cinzel, Cormorant Infant and Zen Kaku Gothic New are used under the SIL Open Font License 1.1, and Roboto Condensed under the Apache License 2.0." data-ja="Playfair Display、Cinzel、Cormorant Infant、Zen Kaku Gothic New は SIL Open Font License 1.1、Roboto Condensed は Apache License 2.0 のもとで使っています。">Playfair Display, Cinzel, Cormorant Infant and Zen Kaku Gothic New are used under the SIL Open Font License 1.1, and Roboto Condensed under the Apache License 2.0.</p>
     </section>
 
   </article>

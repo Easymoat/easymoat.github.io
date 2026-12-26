@@ -124,7 +124,7 @@ details .pane{padding:8px 0 0}
       <div class="info" id="info"></div>
       <button class="btn main" type="button" id="send">時計へ送る</button>
       <div class="status" id="sendStatus"></div>
-      <details><summary>詳細 (絵の大きさ・色数・重ね方)</summary><div class="pane" id="p-more"></div></details>
+      <details><summary>詳細 (画面の大きさ・色数・重ね方)</summary><div class="pane" id="p-more"></div></details>
     </div>
   </div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -147,7 +147,9 @@ const HANDS = [['H1', 'ドーフィン'], ['H2', 'ソード'], ['H3', 'バトン
 const HCOL = { steel: ['スチール', '#7e858e', '#f4f6f8'], gold: ['ゴールド', '#96702c', '#f5dfa0'], champ: ['シャンパンゴールド', '#916740', '#f2d8b5'], rose: ['ローズゴールド', '#985c44', '#f7d0bc'],
   blue: ['ブルースチール', '#142c68', '#5c8ce0'], black: ['ブラック', '#0a0a0c', '#565a62'], white: ['ホワイト', '#b4b8be', '#ffffff'] };
 const SECS = [['red', 'レッド'], ['same', '針と同色']];
-const SIZES = [['454', '454 (等倍)'], ['320', '320 (時計が引き伸ばす)']];
+const SIZES = [['360', '360 px'], ['390', '390 px'], ['416', '416 px'], ['454', '454 px'], ['466', '466 px']];   // 対応機種の画面 (丸、5 通り)。時計が伝えた大きさが分かれば自動 (auth.sw)、まだなら 454 のまま (詳細で選べる)
+// 時計が地の絵を貼る円の半径 (絵の画素で)。時計の RfView.drawPair と同じ式: 454 は rc - 1、ほかは floor((rc - 0.5) * 幅 / 454 + 0.65)
+const cutR = (rc, size) => (size === 454 ? rc - 1 : Math.floor((rc - 0.5) * size / 454 + 0.65));
 const NCOL = [['32', '32 色'], ['16', '16 色']];
 const DITH = [['on', 'あり'], ['off', 'なし']];
 const IMGS = [['2', '2 枚 (地 32 色 + リム 32 色)'], ['1', '1 枚 (地とリムで 32 色)']];
@@ -159,7 +161,7 @@ const TRKS = [['T0', 'なし'], ['T1', '線'], ['T2', '点'], ['T3', 'レイル�
 const LUME = '#e6f0da', RED = '#d6362c';
 
 const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', patO: 'M1', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S', slot: 's12', subRing: 'line', ins: 'black' };
-try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; if (!HCOL[state.hc]) state.hc = 'steel'; } catch (e) {}
+try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; if (!HCOL[state.hc]) state.hc = 'steel'; if (!SIZES.some(([k]) => k === state.size)) state.size = '454'; } catch (e) {}
 const $ = (id) => document.getElementById(id);
 function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
 
@@ -336,7 +338,7 @@ function toIndexed(src, size, pl, keep, dith) {
   const n = size * size, idx = new Uint8Array(n), buf = new Float32Array(n * 3), k = pl.length;
   for (let p = 0; p < n; p++) { buf[p * 3] = src[p * 4]; buf[p * 3 + 1] = src[p * 4 + 1]; buf[p * 3 + 2] = src[p * 4 + 2]; }
   const pr = Float32Array.from(pl, (c) => c[0]), pg = Float32Array.from(pl, (c) => c[1]), pb = Float32Array.from(pl, (c) => c[2]);
-  const cl = (v) => (v < 0 ? 0 : v > 255 ? 255 : v), dO = new Float32Array(k);
+  const cl = (v) => (v < 0 ? 0 : v > 255 ? 255 : v), dO = new Float32Array(k), pc = Float32Array.from(pl, (c) => c[0] - Math.max(c[1], c[2]));
   for (let y = 0; y < size; y++) {
     const s = y % 2 === 0 ? 1 : -1;
     for (let t = 0; t < size; t++) {
@@ -345,10 +347,10 @@ function toIndexed(src, size, pl, keep, dith) {
       const r = cl(buf[p * 3]), g = cl(buf[p * 3 + 1]), b = cl(buf[p * 3 + 2]);
       let bi = 0, bd = Infinity;
       if (dith) {                                   // 元の色から遠い色は選ばない (たまった誤差で遠い色の点が出るのを防ぐ)
-        const o0 = src[p * 4], o1 = src[p * 4 + 1], o2 = src[p * 4 + 2]; let dn = Infinity;
-        for (let c = 0; c < k; c++) { const d = (o0 - pr[c]) ** 2 + (o1 - pg[c]) ** 2 + (o2 - pb[c]) ** 2; dO[c] = d; if (d < dn) dn = d; }
+        const o0 = src[p * 4], o1 = src[p * 4 + 1], o2 = src[p * 4 + 2], oc = o0 - Math.max(o1, o2) + 50; let dn = Infinity, cn = 0;
+        for (let c = 0; c < k; c++) { const d = (o0 - pr[c]) ** 2 + (o1 - pg[c]) ** 2 + (o2 - pb[c]) ** 2; dO[c] = d; if (d < dn) { dn = d; cn = c; } }
         const lim = Math.max(576, 9 * dn);   // 距離 24 まで、またはいちばん近い色の 3 倍まで
-        for (let c = 0; c < k; c++) { if (dO[c] > lim) continue; const d = (r - pr[c]) ** 2 + (g - pg[c]) ** 2 + (b - pb[c]) ** 2; if (d < bd) { bd = d; bi = c; } }
+        for (let c = 0; c < k; c++) { if (dO[c] > lim || (c !== cn && pc[c] > 40 && pc[c] > oc)) continue; const d = (r - pr[c]) ** 2 + (g - pg[c]) ** 2 + (b - pb[c]) ** 2; if (d < bd) { bd = d; bi = c; } }
       } else for (let c = 0; c < k; c++) { const d = (r - pr[c]) ** 2 + (g - pg[c]) ** 2 + (b - pb[c]) ** 2; if (d < bd) { bd = d; bi = c; } }
       idx[p] = bi;
       if (!dith) continue;
@@ -387,12 +389,12 @@ async function bake() {
     if (tc) ctx.drawImage(tc, 0, 0, size, size); else ctx.drawImage(im, mi * fw, 0, fw, im.height, 0, 0, size, size);
   }
   const src = ctx.getImageData(0, 0, size, size).data;
-  const two = state.imgs === '2' && size === 454;      // 320 は 1 枚。リムなしも 2 枚 (内と外に分ける。1 枚は大きく実機が受け取れなかった 2026-12-21)
+  const two = state.imgs === '2';      // リムなしも 2 枚 (内と外に分ける。1 枚は大きく実機が受け取れなかった 2026-12-21)
   if (!two) { const a = await quantOne(src, size, ncol, null, redPins()); return { size, ncol, two: false, rc: 0, pal: a.pal, png: a.png, rim: null, rgba: a.rgba }; }
   // 時計は「リムの絵を敷き、半径 rc-1 の円を地の絵で塗る」。円のふちが 1〜2 点ずれても破れないよう、境目の帯は両方の絵に入れる。
-  const rc = state.rim === 'R0' ? SPLIT_R0 : await rimInner(state.rim), o = size / 2 - 0.5, n = size * size;
+  const rc = state.rim === 'R0' ? SPLIT_R0 : await rimInner(state.rim), o = size / 2 - 0.5, n = size * size, rw = cutR(rc, size);
   const inD = new Uint8Array(n), inR = new Uint8Array(n), dial = new Uint8Array(n);
-  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const r = Math.hypot(x - o, y - o), p = y * size + x; inD[p] = r < rc + 2 ? 1 : 0; inR[p] = r >= rc - 3 ? 1 : 0; dial[p] = r < rc - 0.5 ? 1 : 0; }
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const r = Math.hypot(x - o, y - o), p = y * size + x; inD[p] = r < rw + 3 ? 1 : 0; inR[p] = r >= rw - 2 ? 1 : 0; dial[p] = r < rw + 0.5 ? 1 : 0; }
   const d = await quantOne(src, size, ncol, inD, redPins()), r = await quantOne(src, size, ncol, inR);
   const rgba = new Uint8ClampedArray(n * 4);                                  // 見本 = 時計が重ねた結果
   for (let p = 0; p < n; p++) { const s4 = dial[p] ? d.rgba : r.rgba; rgba[p * 4] = s4[p * 4]; rgba[p * 4 + 1] = s4[p * 4 + 1]; rgba[p * 4 + 2] = s4[p * 4 + 2]; rgba[p * 4 + 3] = 255; }
@@ -514,8 +516,9 @@ function drawHands() {
   const [, dark, light] = HCOL[state.hc];
   drawHand(ctx, banded(SHAPES[state.hand]('h'), 0.52), HA, dark, light);
   drawHand(ctx, banded(SHAPES[state.hand]('m'), 0.78), MA, dark, light);
-  const sc = state.sec === 'red' ? RED : mix(dark, light, 0.7);
-  drawHand(ctx, [{ p: [[-0.006, 0.20], [-0.006, -0.80], [0.006, -0.80], [0.006, 0.20]], s: 0 }, { p: [[-0.016, 0.20], [-0.016, 0.09], [0.016, 0.09], [0.016, 0.20]], s: 0 }], SA, sc, sc);
+  const subSec = slotsUsed().some(([, v]) => v === 'sSec');   // 秒のインダイヤルがある時は中央の秒針を出さない (2026-12-26。時計の RfView.drawHands と同じ)
+  const sc = state.sec === 'red' && !subSec ? RED : mix(dark, light, 0.7);
+  if (!subSec) drawHand(ctx, [{ p: [[-0.006, 0.20], [-0.006, -0.80], [0.006, -0.80], [0.006, 0.20]], s: 0 }, { p: [[-0.016, 0.20], [-0.016, 0.09], [0.016, 0.09], [0.016, 0.20]], s: 0 }], SA, sc, sc);
   // 中心の軸: 右下に暗い縁、左上に明るい縁、その上に本体 → ふくらんで見える
   const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
   dot(0.004, 0.005, 0.043, tone(dark, light, 0.02));
@@ -587,7 +590,8 @@ async function cutPiece(d, size, tries, lo, hi) {
   let best = null;                      // 大きい方が一番小さくなる分け目を選ぶ
   for (const q of tries) {
     if (q < lo + 20 || q > hi - 20) continue;
-    const inn = await piece((r) => r < q + 6), out = await piece((r) => r >= q - 6), m = Math.max(inn.bytes, out.bytes);
+    const qs = q * size / 454;                                   // 分け目 q は 454 の数字のまま運び、帯は絵の画素で ±6
+    const inn = await piece((r) => r < qs + 6), out = await piece((r) => r >= qs - 6), m = Math.max(inn.bytes, out.bytes);
     if (!best || m < best.m) best = { m, q, inn, out };
   }
   return best;
@@ -602,7 +606,8 @@ const LAB = { f: 'Cinzel, serif', w: 600, col: '#e4e7ed', sSec: [0.30, 0.575, 0.
 function labFit(ctx, s, q, mw) { ctx.font = `${LAB.w} 100px ${LAB.f}`; const w = ctx.measureText(s).width / 100 * q, k = Math.min(1, Math.max(0.85, mw / w)); return [q * Math.min(1, mw / (w * k)), k]; }   // [大きさ, 横の詰め]
 const SAMPLE = { bat: 0.82, bb: 0.65, str: 0.34, p: 1016, p3: 1011, hr: 72, steps: 6420 };
 // 曜日・日付の字の大きさ: 時計の書体の絵は 曜日 20〜26px・日付 26〜33px だけなので、四捨五入して範囲に収める (時計の pfText と同じ)
-const pfSize = (px, day) => Math.min(day ? 26 : 33, Math.max(day ? 20 : 26, Math.round(px)));
+const scrK = () => parseInt(state.size, 10) / 454;
+const pfSize = (px, day) => { const k = scrK(), cl = (v) => Math.min(day ? 27 : 34, Math.max(day ? 16 : 21, Math.round(v))); return Math.min(cl((day ? 26 : 33) * k), Math.max(cl((day ? 20 : 26) * k), Math.round(px))); };
 // 時計へは面の名前で運ぶ (サーバーは名前を 40 字まで保存): 12・3・6・9 時の 4 文字 + 目盛の色 1 文字。時計の RfParts.mc と同じ表。
 const PCODE = { none: 'n', day: 'w', pr: 'p', sSec: 's', sBat: 'b', sHr: 'h', sStp: 't', sTz: 'z', date: 'd', moon: 'm', dd: 'c', prB: 'a', prS: 'r', sBB: 'y', prP: 'e', sBar: 'o' };   // a・r・y = ボディバッテリー / ストレス (2026-12-22、時計 b1222b から)。e・o = 気圧計 (同じ)。 c = 曜日・日付窓 (2026-12-21、時計 b1222a から)
 const ICODE = { same: '=', steel: 's', gold: 'g', champ: 'c', rose: 'r', blue: 'u', black: 'k', white: 'w' };
@@ -780,7 +785,7 @@ function partsStatic(ctx, R, dk, lt) {
 
 // Playfair の字を時計の画素 (半径 1 = 227px) の大きさで描く。y は字の基準 (英字 H・数字 0) の高さの真ん中。hh = 窓の高さ × 割合 (半径 1 の座標)
 function pfPut(ctx, s, x, y, hh, day) {
-  const P = 227, px = pfSize(hh * P, day);
+  const P = 227 * scrK(), px = pfSize(hh * P, day);
   ctx.save(); ctx.scale(1 / P, 1 / P);
   ctx.font = `600 ${px}px "Playfair Display", serif`; ctx.fontKerning = 'none';
   const ref = Math.round(ctx.measureText(day ? 'H' : '0').actualBoundingBoxAscent);
@@ -804,7 +809,7 @@ function partsLive(ctx, R, now) {
       // 2026-12-21 ユーザー「高級感がない」→ Playfair Display 600 (C)。時計はこの書体を焼いた字の絵 (pfd/pfn) で描く。
       //   大きさは時計と同じく四捨五入して範囲に収め、基準の字 (英字 H・数字 0) の高さの真ん中を窓の中心に置く
       // 2026-12-21 直し: 字の大きさは時計の画素 (半径 1 = 227px) で決める。半径 1 の座標のまま 20〜33 を使うと字が画面より大きくなり、暗い扇形に見えた
-      const P = 227, day = item === 'day', px = pfSize(b.h * P * (day ? 0.85 : 0.95), day), s = day ? DAYS[now.getDay()] : String(now.getDate());
+      const P = 227 * scrK(), day = item === 'day', px = pfSize(b.h * P * (day ? 0.85 : 0.95), day), s = day ? DAYS[now.getDay()] : String(now.getDate());
       ctx.save(); ctx.scale(1 / P, 1 / P);
       ctx.font = `600 ${px}px "Playfair Display", serif`; ctx.fontKerning = 'none';
       const ref = Math.round(ctx.measureText(day ? 'H' : '0').actualBoundingBoxAscent);
@@ -1008,7 +1013,7 @@ const PANES = {
   rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS], ['ins', '輪の色 (目盛の入った輪)', INS.map(([k, l]) => [k, l])]],
   hand: [['hand', '針', HANDS], ['hc', '針の色', HCOLS], ['sec', '秒針', SECS]],
   parts: [['subRing', 'インダイヤルの縁 (全部に共通)', SUBRINGS]].concat(SLOTS.map(([k, l, , list]) => [k, l + 'の部品', list]), [['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])], 'presets']),   // 選んだ場所の選択肢を見本のすぐ下に
-  more: [['size', '絵の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
+  more: [['size', '時計の画面の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
 };
 const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'patO', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'subRing', 'rim', 'metal', 'ins', 'size', 'ncol', 'dith', 'imgs'];
 const save = () => { try { localStorage.setItem('faceRich.state', JSON.stringify(state)); } catch (e) {} };
@@ -1083,6 +1088,8 @@ async function paint(pic) {
   const poRow = document.querySelector('.chips[data-key="patO"]');   // 外の帯の模様は二段の時だけ出す。その時「地の模様」は中央の円の模様
   if (poRow) { poRow.parentElement.hidden = state.tier !== 'two'; document.querySelector('.chips[data-key="pat"]').parentElement.querySelector('b').textContent = state.tier === 'two' ? '地の模様 (中央の円)' : '地の模様'; }
   const insRow = document.querySelector('.chips[data-key="ins"]'); if (insRow) insRow.parentElement.hidden = !INS_RIMS.includes(state.rim);   // 輪の色は輪のあるリムの時だけ
+  const secRow = document.querySelector('.chips[data-key="sec"]'); if (secRow) secRow.parentElement.hidden = slotsUsed().some(([, v]) => v === 'sSec');   // 秒針の色は中央の秒針がある時だけ
+  const szRow = document.querySelector('.chips[data-key="size"]'); if (szRow) szRow.parentElement.hidden = !!auth.sw;   // 画面の大きさは、時計が伝えていれば自動
   const srRow = document.querySelector('.chips[data-key="subRing"]');   // 縁の行はインダイヤルを置いた時だけ
   if (srRow) srRow.parentElement.hidden = !slotsUsed().some(([, v]) => SUBS.some(([k]) => k === v));
   if (!pic) return;
@@ -1099,7 +1106,7 @@ async function paint(pic) {
     const kb = (x) => (x / 1024).toFixed(1) + ' KB';
     $('info').textContent = b.two && b.out ? `時計へ送る絵: ${b.size}×${b.size}px・3 枚 (` + (state.rim === 'R0' ? `内 ${kb(b.png.bytes)} + 外を 2 つに分けて ${kb(b.out.png.bytes)} と ${kb(b.rim.png.bytes)}` : `地を 2 つに分けて ${kb(b.png.bytes)} と ${kb(b.out.png.bytes)} + リム ${kb(b.rim.png.bytes)}`) + `、どれも ${b.pal.length} 色)。3 枚の絵は時計のアプリが Build b1223a 以降で出ます`
       : b.two ? `時計へ送る絵: ${b.size}×${b.size}px・2 枚 (地 ${b.pal.length} 色 ${kb(b.png.bytes)} + リム ${b.rim.pal.length} 色 ${kb(b.rim.png.bytes)})`
-      : `時計へ送る絵: ${b.size}×${b.size}px・1 枚 (${b.pal.length} 色 ${kb(b.png.bytes)})` + (state.imgs === '2' ? '。320 は 1 枚で送ります' : '');
+      : `時計へ送る絵: ${b.size}×${b.size}px・1 枚 (${b.pal.length} 色 ${kb(b.png.bytes)})`;
     $('send').disabled = false;
   } catch (e) { baked = null; $('info').textContent = '絵を作れませんでした: ' + e.message; }
   if (seq === bakeSeq) $('dial').classList.remove('busy');
@@ -1107,13 +1114,25 @@ async function paint(pic) {
 
 // ── サインイン (Device ID + 時計に出る Web code) ───────────────────────────────
 const half = (s) => String(s || '').replace(/[！-～]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/[ー―‐−]/g, '-').trim();
-const auth = { id: '', token: '' };
-try { auth.id = localStorage.getItem('faceRich.devid') || ''; auth.token = localStorage.getItem('faceRich.token') || ''; } catch (e) {}
+const auth = { id: '', token: '', sw: '' };
+try { auth.id = localStorage.getItem('faceRich.devid') || ''; auth.token = localStorage.getItem('faceRich.token') || '';
+  const [sid, sw] = (localStorage.getItem('faceRich.sw') || '').split(':'); if (auth.token && sid === auth.id && SIZES.some(([k]) => k === sw)) { auth.sw = sw; state.size = sw; } } catch (e) {}
+// 時計の画面の大きさ (2026-12-26 ユーザー「自動で」): 時計が伝えた幅 sw を読み、分かればその大きさで絵を作る。まだ伝わっていなければ今の選択のまま
+async function syncScreen() {
+  if (!auth.id || !auth.token) return;
+  try {
+    const r = await fetch(API + '/watch?device_id=' + encodeURIComponent(auth.id), { headers: { Authorization: 'Bearer ' + auth.token } });
+    const j = await r.json().catch(() => ({})), sw = String(j.sw || '');
+    if (r.ok && SIZES.some(([k]) => k === sw)) { auth.sw = sw; try { localStorage.setItem('faceRich.sw', auth.id + ':' + sw); } catch (e) {} }
+  } catch (e) {}
+  showAuth();
+  if (auth.sw && state.size !== auth.sw) { state.size = auth.sw; save(); await paint(true); } else await paint(false);
+}
 function showAuth() {
   const on = !!(auth.id && auth.token);
   $('devid').value = auth.id; $('devid').disabled = on; $('codeF').hidden = on;
   $('conn').classList.toggle('on', on); $('p-send').classList.toggle('signed', on); $('connT').textContent = on ? '時計: ' + auth.id : '時計: 未接続'; $('signinBtn').hidden = on; $('signoutBtn').hidden = !on;
-  if (on) setStatus('authStatus', `サインイン中: ${auth.id}`, 'ok');
+  if (on) setStatus('authStatus', `サインイン中: ${auth.id}` + (auth.sw ? ` (画面 ${auth.sw} px)` : ''), 'ok');
 }
 $('signinBtn').addEventListener('click', async () => {
   const id = half($('devid').value).toLowerCase(), code = half($('webcode').value).replace(/\D/g, '');
@@ -1129,12 +1148,12 @@ $('signinBtn').addEventListener('click', async () => {
     }
     auth.id = id; auth.token = j.token;
     try { localStorage.setItem('faceRich.devid', id); localStorage.setItem('faceRich.token', j.token); } catch (e) {}
-    $('webcode').value = ''; showAuth();
+    $('webcode').value = ''; showAuth(); syncScreen();
   } catch (e) { setStatus('authStatus', 'サーバーに届きませんでした: ' + e.message, 'err'); }
 });
 $('signoutBtn').addEventListener('click', () => {
-  auth.token = ''; try { localStorage.removeItem('faceRich.token'); } catch (e) {}
-  showAuth(); setStatus('authStatus', 'サインアウトしました。');
+  auth.token = ''; auth.sw = ''; try { localStorage.removeItem('faceRich.token'); localStorage.removeItem('faceRich.sw'); } catch (e) {}
+  showAuth(); setStatus('authStatus', 'サインアウトしました。'); paint(false);
 });
 
 // ── 時計へ送る ────────────────────────────────────────────────────────────
@@ -1142,8 +1161,8 @@ $('send').addEventListener('click', async () => {
   if (!auth.id || !auth.token) return setStatus('sendStatus', '先に「時計とつなぐ」でサインインしてください。', 'err');
   if (!baked) return setStatus('sendStatus', '絵がまだできていません。', 'err');
   const big = Math.max(baked.png.bytes, baked.rim ? baked.rim.png.bytes : 0, baked.out ? baked.out.png.bytes : 0);
-  if (big > 300 * 1024) return setStatus('sendStatus', `絵が大きすぎます (${(big / 1024).toFixed(0)} KB、上限 300 KB)。色数を減らすか 320 にしてください。`, 'err');
-  if (!baked.two && baked.size === 454 && baked.png.bytes > ONE_MAX) return setStatus('sendStatus', `1 枚の絵が ${(baked.png.bytes / 1024).toFixed(0)} KB あり、時計が受け取れない大きさです。「絵の分け方」を 2 枚にしてください。`, 'err');
+  if (big > 300 * 1024) return setStatus('sendStatus', `絵が大きすぎます (${(big / 1024).toFixed(0)} KB、上限 300 KB)。色数を減らしてください。`, 'err');
+  if (!baked.two && baked.png.bytes > ONE_MAX) return setStatus('sendStatus', `1 枚の絵が ${(baked.png.bytes / 1024).toFixed(0)} KB あり、時計が受け取れない大きさです。「絵の分け方」を 2 枚にしてください。`, 'err');
   if (baked.two && big > PIECE_HARD) return setStatus('sendStatus', `絵の 1 枚が ${(big / 1024).toFixed(0)} KB あり、時計が受け取れない大きさです (上限 ${PIECE_HARD / 1024} KB)。色数を減らすか、地の模様を変えてください。`, 'err');
   $('send').disabled = true; setStatus('sendStatus', '送っています…');
   // 針の設定は面の名前で運ぶ (β だけの近道)。2 枚のときは 面 1 = 地の絵、面 2 = リムの絵。同じ合言葉 (pid) の対だけを時計が重ねる。
@@ -1169,7 +1188,7 @@ $('send').addEventListener('click', async () => {
   $('send').disabled = false;
 });
 
-buildUI(); showAuth(); paint(true);
+buildUI(); showAuth(); paint(true).then(syncScreen);
 setInterval(drawHands, 1000);
 // ── 色合わせ (確認用。住所に ?cal=1 を付けた時だけ動く): 見本を「時計の画面ではこう見える」色に変えるつまみ。
 //   実機と並べて合わせ、出た数字を控える。送る絵・設定・保存は変えない。つまみが全部標準なら見本は元の色のまま。

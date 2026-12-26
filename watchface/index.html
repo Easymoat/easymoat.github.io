@@ -63,7 +63,7 @@
      入りきる間は今までと同じ 1 段で、欄は余った幅だけ広がる (最大 230px)。帯の高さが変わると左右の列は syncAsideTop が合わせる。 */
   @media (min-width: 761px) { header { flex-wrap: wrap; row-gap: 6px; } .hdev { flex: 1000 1 130px; max-width: max-content; } }
   body.adminonly .hdev, body.marketonly .hdev { display: none; }
-  /* 面の切り替え Design / Collection / Setup (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ。携帯は今までの Collection / Quick / Full のまま。
+  /* 面の切り替え Layout / Image / Collection / Share / Setup (画面見直し 2-5 案 A、2026-12-24 ユーザー決定。2026-12-26 に Design を Layout と Image に分けた)。幅 761px 以上だけ。携帯は下のタブ (#pviews)。
      上の帯はいつも 2 段: 1 段目 = 題・機種・言葉・色・案内、2 段目 = 面の切り替え (左) とサインインの欄 (右)。
      サインインの状態で段が増えたり減ったりしない (それまでは入りきらない時だけ 2 段になり、文字盤が 30px 上下した)。
      Design = 左右の列 + Layout・Dial・Image / Collection = 保存した品 / Share = 出したリンクと Marketplace / Setup = ウォッチ・天気の場所・カメラ。共有の箱 (#sharebox) はどの面にも出す。
@@ -97,8 +97,27 @@
     .v-setup .stagewrap > :not(#watchbox):not(#sharebox) { display: none !important; }
     main #shelfcount:not(:empty)::after { content: ' \2192'; }   /* Save の隣の数: 押すと Collection の面へ (携帯は下へ送るので ↓ のまま) */
     .stagewrap > .shelfbox.box { border-top: 0; padding-top: 0; }   /* 面の一番上に来るので、上の区切り線は要らない */
-    .stagewrap > .shelfbox > .tier .num { display: none; }          /* 4・5 の番号は面の名前になった (携帯は 1〜5 のまま) */
     .v-collection .stagewrap, .v-share .stagewrap, .v-setup .stagewrap { align-items: flex-start; padding-left: 20px; padding-right: 20px; }   /* 題は上の面の名前と同じ左端 (20px) から。面を替えても題の位置が動かない */
+    /* 文字盤を上に固定し、Layout と Image を別の面に (2026-12-26 ユーザー指示: 携帯と同じ作り)。
+       それまでは Selected part → Dial の段 → 文字盤 → Image の順で、高さ 800 の窓では文字盤 (y=871) が開いた時に見えなかった。
+       並び: Dial の段 → 文字盤 (上に貼り付く) → その面の編集欄。文字盤の大きさは窓の高さに合わせる (stageFit)、右下のボタンで元の 520px にもできる。 */
+    .stagewrap > .dialbar { order: 1; } .stagewrap > .stage-row { order: 2; } .stagewrap > #empty { order: 3; }
+    .stagewrap > .stagebar, .stagewrap > .imgbox { order: 5; } .stagewrap > .drawer { order: 6; }
+    .stagewrap > .stage-row { position: sticky; top: 0; z-index: 30; background: var(--ground); padding: 14px 0; margin: -14px 0; }
+    .stagewrap > .dialbar.dialsec { border-top: 0; padding-top: 0; }
+    .stagewrap > #tier-layout, .stagewrap > .imgbox > .tier, .stagewrap > .dialbar .tier .name, .stagewrap > .dialbar .tier .what:not(.keynote) { display: none; }   /* 題は出さない (面の名前は上の切り替え、同じ説明は切り替えの説明にある)。文字盤と編集欄を少しでも上へ */
+    .stagewrap > .dialbar .tier { order: 2; margin: -2px 0 0; } .stagewrap > .dialbar .grp > .status, .stagewrap > .dialbar .grp > .qonly { order: 3; }   /* 知らないと困る 2 つの一言 (画面見直し 1-8) は、ボタンの下の 1 行に残す */
+    .stagewrap > .dialbar .tier .what:not(.keynote) + .keynote::before { display: none; }
+    .stagewrap > .imgbox.box { border-top: 0; padding-top: 0; }
+    :root:not(.v-image) .stagewrap > .imgbox { display: none; }
+    .v-image .stagewrap > .stagebar, .v-image .stagewrap > #empty, .v-image .stagewrap > .drawer { display: none !important; }
+    /* 文字盤の大きさのボタン: 窓が低くて文字盤を小さくしている時だけ出る (body.dcan)。丸い文字盤は右下の隅 (丸の外の空き)、四角い画面の機種は文字盤の下 */
+    body.dcan .stage-row > #dsize { display: inline-flex; position: absolute; left: calc(var(--dialw, 520px) - 32px); bottom: 14px; z-index: 2; width: 32px; height: 32px; padding: 0;
+      align-items: center; justify-content: center; border: 2px solid var(--line-2); border-radius: 5px; background: var(--panel-2); color: var(--ink); cursor: pointer; }
+    #dsize svg { width: 18px; height: 18px; } #dsize .tosmall { display: none; }
+    body.dbig #dsize .tosmall { display: inline; } body.dbig #dsize .tolarge { display: none; }
+    #dsize:hover { border-color: var(--ink-3); } #dsize:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+    body.dcan .stage-row.sq { padding-bottom: 54px; } body.dcan .stage-row.sq > #dsize { bottom: 12px; }
     .v-collection .stagewrap > .shelfbox, .v-collection .stagewrap > .shelfbox > .tier, .v-share .stagewrap > .shelfbox { max-width: none; }   /* 左右の列が無いぶん、品を横に多く並べる (Setup は読む文なので 1040px のまま) */
   }
   #lang, #theme { height: 24px; font-size: 13px; padding: 0 4px; align-self: center; }
@@ -136,7 +155,6 @@
   .imgbox.box, .shelfbox.box { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 22px 0 0; }
   .box > .tier { margin: 0 0 2px; }
   aside > .tier { margin: 0; }   /* 左の Parts の題は中央の Layout / Dial と同じ字 (番号なし、2026-12-22 ユーザー指示) */
-  .tier .num { font: 600 14px var(--sans); color: var(--accent); }
   .tier .name { font-size: 16px; font-weight: 600; color: var(--ink); letter-spacing: .02em; }
   .tier .what { font-size: 13px; color: var(--ink-3); }
   /* 知らないと困る一言は吹き出しの外にも出す (画面見直し 1-8、2026-12-23 ユーザー決定の 5 つ)。場所が無い時に行を増やして文字盤を下げない */
@@ -684,7 +702,6 @@
     .m2 #prefbox select { flex: 1 1 0; width: auto; }
     .m2 body.quick .moredev { display: flex; align-items: center; gap: 10px; min-height: 40px; margin-top: 6px; font-size: 13px; color: var(--ink-3); }
     .m2 body.quick .moredev a { color: var(--ink-2); text-decoration: underline; min-width: 0; overflow-wrap: anywhere; }
-    .m2 .tier .num { display: none; }   /* 番号は下のタブで画面が分かれたので要らない (ユーザー決定 2026-12-26)。PC は手順の順番なので残す */
     /* 題の行の下の線は 1 本だけ・面の上の空きを詰める (ユーザー指摘 2026-12-26)。題の行はどのタブでも同じ高さ */
     .m2 header { padding: 8px 14px; }
     .m2 body.quick .dialbar.top { border-top: 0; }
@@ -843,14 +860,14 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 14:33</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 15:10</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <button type="button" class="hlink" id="hkeys" title="Show the keyboard shortcuts. The ? key opens the same list.">Keys</button>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
-  <div id="hrow2"><nav id="views" aria-label="Screens"><a href="#design" data-v="design" aria-current="page" title="Build the dial: parts, sizes, colors">Design</a><a href="#collection" data-v="collection" title="Save the edited dial to the collection area, then upload it to your Garmin Watch.">Collection<span class="vcnt" id="viewcount"></span></a><a href="#share" data-v="share" title="Send a dial to anyone with a link, list it in the Marketplace, or add a dial someone else made">Share</a><a href="#setup" data-v="setup" title="Two settings you make once: which watch receives your dials, and where its weather comes from">Setup</a></nav>   <!-- 面の切り替え (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ -->
+  <div id="hrow2"><nav id="views" aria-label="Screens"><a href="#design" data-v="design" aria-current="page" title="Build the dial: parts, sizes, colors">Layout</a><a id="viewimage" href="#image" data-v="image" title="Pick a photo and frame it for the dial">Image</a><a href="#collection" data-v="collection" title="Save the edited dial to the collection area, then upload it to your Garmin Watch.">Collection<span class="vcnt" id="viewcount"></span></a><a href="#share" data-v="share" title="Send a dial to anyone with a link, list it in the Marketplace, or add a dial someone else made">Share</a><a href="#setup" data-v="setup" title="Two settings you make once: which watch receives your dials, and where its weather comes from">Setup</a></nav>   <!-- 面の切り替え (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ -->
   <span id="hsign"><a id="hpass" href="#setup" hidden></a><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span></div>
 </header>
 <div id="adminpage" hidden>
@@ -910,13 +927,13 @@
       <div class="tier"><span class="name">A dial was shared with you</span><span class="what">Add it to your collection, then send it to your watch when you like it</span></div>
       <div id="sharebody"></div>
     </div>
-    <div class="tier" id="tier-layout"><span class="num">1</span><span class="name">Layout</span><span class="what">Build the dial: parts, sizes, colors</span></div>
+    <div class="tier" id="tier-layout"><span class="name">Layout</span><span class="what">Build the dial: parts, sizes, colors</span></div>
     <div class="stagebar">
       <div class="grp" id="selgrp"><span class="lbl">Selected part</span><div id="insp"><span class="muted">Click an element on the dial.</span></div></div>
       <div class="grp" id="fixednote" hidden style="flex-basis:100%"><div class="ctl"><span class="muted" id="fixednotetxt"></span></div></div>
     </div>
     <div class="dialbar top dialsec">
-      <div class="grp"><div class="tier"><span class="num">2</span><span class="name">Dial</span><span class="what">Move the parts and the picture here</span><span class="what keynote">Undo does not restore the picture</span><span class="what keynote">Hide parts / Hide image: this view only</span></div>
+      <div class="grp"><div class="tier"><span class="name">Dial</span><span class="what">Move the parts and the picture here</span><span class="what keynote">Undo does not restore the picture</span><span class="what keynote">Hide parts / Hide image: this view only</span></div>
         <div class="ctl"><button class="btn" id="undo" disabled title="Undo the last change to the dial (⌘Z / Ctrl+Z). Parts, colors, sizes and the background — not the image.">Undo</button><button class="btn" id="redo" disabled title="Put back what Undo took away (⇧⌘Z / Ctrl+Y)">Redo</button><button class="btn danger" id="reset" title="Empty the dial: every part, the background and the text / icon sizes go back to the start. Units and the grid stay. Undo puts it back.">Clear dial</button><span class="vsep"></span><button class="btn" id="imgparts" title="Hide the parts on the dial while you frame the picture. Only this view — nothing is saved.">Hide parts</button><button class="btn" id="imghide" title="Hide the picture on the dial. Only this view — nothing is saved.">Hide image</button><span class="vsep"></span><span class="sub"><span class="muted">Grid</span><select id="grid" title="Also the step for the - / + buttons. Pick a fine grid to place thin double lines close together."><option value="5">200 × 200 (5)</option><option value="10">100 × 100 (10)</option><option value="25">40 × 40 (25)</option><option value="50" selected>20 × 20 (50)</option><option value="100">10 × 10 (100)</option></select><label><input type="checkbox" id="showgrid" checked> show</label><span class="cb units" id="gridcol" title="Grid color. Bright is easier to see on a black or dark dial."></span></span><span class="sub"><span class="muted">Background</span><input type="color" id="bgpick" title="Pick any background color (sent to the watch as bg)" value="#000000"><span class="swatches" id="bgsw" title="Recently used colors"></span></span><span class="sub"><span class="muted">Selected</span><span class="cb units" id="selcol" title="Color of the dashed frame around the part you picked. Bright is easier to see on a dark dial; Dim keeps it out of the way while you judge the design."></span></span><span class="sub" id="shelfsaverow" style="align-items:center;gap:10px"><input type="text" id="shelfname" placeholder="Name (optional)" style="width:150px"><button class="btn primary" id="shelfsave">Save to collection</button><button class="btn primary" id="dialsend" title="Make this the dial your watch shows" hidden>To watch</button><span class="muted" id="shelfcount" title="How many dials are saved. Click to open Collection."></span></span></div>
         <div class="status" id="facestatus"></div>
         <div class="qonly" id="qsend"><div class="status" id="qstat"></div><div class="qsendrow" id="qsendrow" hidden><button class="btn primary" id="qtowatch">To watch</button><span class="muted" id="qsendwhat"></span></div></div>
@@ -944,7 +961,7 @@
     <div class="box" id="dialmore"><div class="qhd"><span class="lbl">More</span></div><div class="ctl" id="dialmorectl"></div><div class="moredev"><span>Device</span><a id="moredev" href="#setup"></a></div></div>   <!-- 携帯の新しい画面: Dial の段のうち、たまに使う物を文字盤の下へ (下の携帯の段が出し入れする) -->
     <div class="empty" id="empty" hidden>Empty dial. Drag a part from the left, or start from one of these:<div><button class="btn" id="empty-lobby">Start from Lobby</button><button class="btn" id="empty-min">Start from Minimal</button></div></div>
     <div class="imgbox box">
-      <div class="tier"><span class="num">3</span><span class="name">Image</span><span class="what">Pick a photo and frame it for the dial</span></div>
+      <div class="tier"><span class="name">Image</span><span class="what">Pick a photo and frame it for the dial</span></div>
       <div class="cols">
         <div class="grp"><span class="lbl">Frame</span>
           <div class="imgstage master" id="imgstage"><canvas id="imgCanvas" width="320" height="320"></canvas><canvas id="imgQ" width="320" height="320"></canvas></div>
@@ -975,7 +992,7 @@
       </div>
     </div>
     <div class="shelfbox box">
-      <div class="tier"><span class="num">4</span><span class="name">Collection</span><span class="muted" id="shelfcount2"></span><span class="what">Save the edited dial to the collection area, then upload it to your Garmin Watch.</span></div>
+      <div class="tier"><span class="name">Collection</span><span class="muted" id="shelfcount2"></span><span class="what">Save the edited dial to the collection area, then upload it to your Garmin Watch.</span></div>
       <div id="sharehead"><div class="tier"><span class="name">Share</span><span class="what">Send a dial to anyone with a link, list it in the Marketplace, or add a dial someone else made</span></div>
         <div class="muted" id="sharehow">To share one of your dials: open Collection and press Share… (makes a link) or Market… (lists it in the Marketplace) on the dial.</div>
         <div class="status" id="linkstatus"></div></div>
@@ -1001,7 +1018,7 @@
       </details>
     </div>
     <div class="shelfbox box" id="watchbox">
-      <div class="tier"><span class="num">5</span><span class="name">Setup</span><span class="what">Two settings you make once: which watch receives your dials, and where its weather comes from</span></div>
+      <div class="tier"><span class="name">Setup</span><span class="what">Two settings you make once: which watch receives your dials, and where its weather comes from</span></div>
       <div class="grp" id="prefbox">   <!-- 携帯の新しい画面 (html.m2) だけ: 上の行の Device・言語・画面の色をここへ移す (ユーザー決定 2026-12-26)。中身は JS が運ぶ -->
           <span class="lbl">Watch model, language and screen colors</span>
           <div class="ctl" id="prefdev"></div>
@@ -1535,6 +1552,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // balanced on devices where the text falls back to the fixed S/M/L system fonts. ICON_ART = the
   // artwork's own box height (WfIcons coordinates); must match WfLayout.mc.
   const DIAL_PX = 520;   // on-screen size of the big dial (the layout itself stays in device px)
+  // PC: 文字盤は上に貼り付くので、窓の高さに合わせて小さくする (下に編集欄が DIAL_REST px 見える大きさ、DIAL_MIN〜DIAL_PX)。右下のボタンで DIAL_PX にもできる (このブラウザに覚える)
+  const DIAL_MIN = 280, DIAL_REST = 440, BIG_KEY = 'faceComposer.dialBig';
+  let DIAL_BIG = false; try { DIAL_BIG = localStorage.getItem(BIG_KEY) === '1'; } catch (e) {}
   // 4 size steps S/M/L/XL (3 → 4 on 2026-09-06); older 3-entry tables are padded with the XL default.
   const SIZES = ['S', 'M', 'L', 'XL'], SIZE_MAX = 3;
   // 部品の上限は「重さの合計」(2026-09-27、実機 fr965 のメモリ実測)。数 (40) だと上限内でも落ちる面があった。
@@ -3253,12 +3273,12 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const dialView = (v) => v === 'design' || v === 'image';   // 文字盤が見えている面
   let PHONE_VIEW = null;   // 携帯の面ごとの形 (下の携帯の段が入れる)
   const curView = () => { const c = document.documentElement.classList; return c.contains('v-collection') ? 'collection' : c.contains('v-share') ? 'share' : c.contains('v-setup') ? 'setup' : c.contains('v-image') ? 'image' : 'design'; };
-  const hashView = () => { const v = (location.hash || '').slice(1); return VIEWS.includes(v) && (v !== 'image' || phoneViews()) ? v : 'design'; };
+  const hashView = () => { const v = (location.hash || '').slice(1); return VIEWS.includes(v) ? v : 'design'; };
   // 面が効いているか = 上の切り替えが出ているか。CSS の区切り (幅 761px 以上) をそのまま使う: 携帯で画面を引いて見ている時は innerWidth が 760 を超えることがあり、数で比べるとずれる
   const viewsOn = () => navOn('views') || phoneViews();
   const dialAway = () => viewsOn() && !dialView(curView());   // 文字盤が見えていない面 (キーを文字盤に効かせない)
   function showView(v, top) {
-    if (!VIEWS.includes(v) || (v === 'image' && !phoneViews())) v = 'design';   // Image の面は携帯だけ (PC は Design の中)
+    if (!VIEWS.includes(v)) v = 'design';
     const was = curView(), c = document.documentElement.classList;
     document.querySelectorAll('#views a, #pviews a').forEach((a) => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (v === 'share' && viewsOn()) for (const id of ['linksbox', 'marketbox']) { const d = document.getElementById(id); if (d && !d.open) d.open = true; }   // Share の面は開いた形 (Marketplace は開いた時に初回だけ読み込む)
@@ -3267,7 +3287,14 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     c.toggle('v-collection', v === 'collection'); c.toggle('v-share', v === 'share'); c.toggle('v-setup', v === 'setup'); c.toggle('v-image', v === 'image');
     if (PHONE_VIEW) PHONE_VIEW(v);
     if (dialView(v) && !dialView(was)) { render(); if (typeof markDialSend === 'function') markDialSend(); }
-    syncAsideTop(); window.scrollTo(0, top ? 0 : (VIEW_Y[v] || 0));
+    syncAsideTop();
+    let y = top ? 0 : (VIEW_Y[v] || 0);
+    if (!top && !phoneViews() && dialView(v) && dialView(was)) {   // PC の Layout ⇄ Image: 文字盤を動かさない (貼り付いていたら貼り付いたまま、下の欄は先頭から)
+      const row = document.querySelector('.stage-row'); let pin = 0;
+      if (row) { row.style.position = 'static'; pin = Math.round(row.getBoundingClientRect().top + window.scrollY); row.style.position = ''; }
+      y = Math.min(VIEW_Y[was] || 0, pin);
+    }
+    window.scrollTo(0, y);
   }
   function goView(v, top) {   // 押して移る時: URL の # も合わせる
     const h = v === 'design' ? '' : '#' + v;
@@ -3367,19 +3394,28 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   //   携帯の新しい画面が文字盤を小さくする時は、これだけを呼ぶ (render し直すと、打っている途中の欄が作り直されてキーボードが閉じる)。
   function stageFit(d) {
     const outer = stage.parentElement;
-    let room = DIAL_PX;
+    let room = DIAL_PX, can = false;
     if (document.body.classList.contains('full') && window.innerWidth <= 760) {
       outer.style.width = '0px'; outer.style.height = '0px';
       const W = document.documentElement.clientWidth || window.innerWidth;
       room = Math.max(200, Math.min(DIAL_PX, W - 48));
       if (document.body.classList.contains('small')) room = Math.round(room * 0.6);   // 携帯の新しい画面: 右下のボタンで小さくした時 (下の携帯の段)
+    } else if (navOn('views')) {   // PC
+      const fit = Math.max(DIAL_MIN, Math.min(DIAL_PX, window.innerHeight - DIAL_REST));
+      can = fit < DIAL_PX; if (!DIAL_BIG) room = fit;
+      const b = $('dsize'); if (b) b.setAttribute('aria-pressed', can && DIAL_BIG ? 'true' : 'false');
     }
+    document.body.classList.toggle('dcan', can); document.body.classList.toggle('dbig', can && DIAL_BIG);
     { const row = stage.closest('.stage-row'); if (row) row.classList.toggle('sq', !d.round); }   // 四角い画面の機種は取っ手の場所を上に作る (html.m2)
     { const md = $('moredev'), o = md && $('dev').selectedOptions[0], t = o ? o.textContent : ''; if (md && md.textContent !== t) md.textContent = t; }   // 文字盤の下の More に今の機種名 (html.m2)
     const vs = room / Math.max(d.w, d.h);   // visual scale only
     stage.style.transform = `scale(${vs})`;
     outer.style.width = Math.round(d.w * vs) + 'px'; outer.style.height = Math.round(d.h * vs) + 'px';
+    { const row = stage.closest('.stage-row'); if (row) row.style.setProperty('--dialw', Math.round(d.w * vs) + 'px'); }   // 大きさのボタンの位置 (PC)
   }
+  // PC: 窓の高さが変わったら文字盤の大きさを合わせ直す (幅だけの変化では描き直さない)
+  { let lastH = window.innerHeight;
+    window.addEventListener('resize', () => { const h = window.innerHeight; if (h === lastH) return; lastH = h; if (navOn('views') && dialView(curView())) render(); }); }
   // ── Render ─────────────────────────────────────────────────────────────────
   function render() {
     document.body.classList.toggle('fcond', isCond());
@@ -4653,19 +4689,22 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     //   位置は盤面に実際に描いた箱から測る (線・縦積み・円も同じ扱い)。線と縦積みは Anchor が左右の端を意味しないので中心。
     // 盤面全体に描く部品 (縁・針) は動かせず必ず真ん中なので、それが入っている時は 500 が基準になる
     // (同心円のデザインで「そろえたのにずれる」原因だった。2026-09-21)。
+    // 箱の余白 4px を画面の px に直す比。文字盤が 520px の時に 1 (それまでの計算と同じ値)。
+    //   文字盤の大きさは窓の高さや携帯で変わる: 4 のまま引くと、同じ Align でも大きさによって結果が 2‰ ほどずれた (2026-12-26 回帰試験 tide-graph)
+    const padK = (sw) => { const dv = dev(); return sw / (DIAL_PX * dv.w / Math.max(dv.w, dv.h)); };
     const boxW = (i) => {
       const d = document.querySelector(`#stage .el[data-i="${i}"]`), sg = $('stage');
       if (!d || !sg) return 0;
       const r = d.getBoundingClientRect(), sr = sg.getBoundingClientRect();
       // 箱の余白 (padding 2px + margin -2px) は描く時と同じだけ引く = 実際に描かれる幅
-      const pad = (d.classList.contains('linepart') || d.classList.contains('dialpart') || d.classList.contains('graphpart')) ? 0 : 4;
+      const pad = (d.classList.contains('linepart') || d.classList.contains('dialpart') || d.classList.contains('graphpart')) ? 0 : 4 * padK(sr.width);
       return sr.width ? Math.max(0, r.width - pad) / sr.width * 1000 : 0;   // 画面を隠している間は 0 = 中央寄せとして扱う
     };
     const boxLW = (i) => {   // 描いた箱の左端と幅 (‰)。画面を隠している間は null
       const d = document.querySelector(`#stage .el[data-i="${i}"]`), sg = $('stage');
       if (!d || !sg) return null;
       const r = d.getBoundingClientRect(), sr = sg.getBoundingClientRect(); if (!sr.width) return null;
-      const pad = (d.classList.contains('linepart') || d.classList.contains('dialpart') || d.classList.contains('graphpart')) ? 0 : 4;
+      const pad = (d.classList.contains('linepart') || d.classList.contains('dialpart') || d.classList.contains('graphpart')) ? 0 : 4 * padK(sr.width);
       return [(r.left + pad / 2 - sr.left) / sr.width * 1000, Math.max(0, r.width - pad) / sr.width * 1000];
     };
     const edgeKind = (i) => { const x = st.el[i]; if (isLine(x[0]) || isVert(arrOf(x))) return 0; return (x[3] === 1 || x[3] === 2) ? x[3] : 0; };
@@ -7585,7 +7624,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       let small = false, wantSmall = false;
       try { wantSmall = localStorage.getItem(SIZE_KEY) === '1'; } catch (e) { swallow('dsize')(e); }
       const setSmall = (on) => { small = on; document.body.classList.toggle('small', on); $('dsize').setAttribute('aria-pressed', on ? 'true' : 'false'); stageFit(dev()); };
-      $('dsize').addEventListener('click', () => { wantSmall = !small; try { localStorage.setItem(SIZE_KEY, wantSmall ? '1' : '0'); } catch (e) { swallow('dsize')(e); } setSmall(wantSmall); });
+      $('dsize').addEventListener('click', () => {
+        if (!phoneViews()) { DIAL_BIG = !DIAL_BIG; try { localStorage.setItem(BIG_KEY, DIAL_BIG ? '1' : '0'); } catch (e) { swallow('dsize')(e); } render(); return; }   // PC: 窓に合わせた大きさ ⇄ 520px
+        wantSmall = !small; try { localStorage.setItem(SIZE_KEY, wantSmall ? '1' : '0'); } catch (e) { swallow('dsize')(e); } setSmall(wantSmall); });
       // Dial の段のうち、たまに使う物 (Hide parts / Hide image・Selected・Clear dial) は文字盤の下の More へ。幅が広がったら元の場所へ戻す
       const EXTRA = [$('imgparts'), $('imghide'), $('selcol').closest('.sub'), $('reset')], MARKS = EXTRA.map((n) => { const c = document.createComment('more'); n.before(c); return c; });
       const placeExtras = (phone) => { const box = $('dialmorectl'); EXTRA.forEach((n, i) => { if (phone) { if (n.parentElement !== box) box.appendChild(n); } else if (n.parentElement === box) MARKS[i].after(n); }); };
@@ -7602,7 +7643,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       PHONE_VIEW(curView());
       // 幅が境 (760px) をまたいだら形を入れ替える (携帯を横にした時など)。知らせが 2 通り来ても 1 回だけ
       { let was = phoneViews();
-        const on = () => { const p = phoneViews(); if (p === was) return; was = p; if (!p && curView() === 'image') showView('design'); else PHONE_VIEW(curView()); render(); };
+        const on = () => { const p = phoneViews(); if (p === was) return; was = p; PHONE_VIEW(curView()); render(); };
         if (window.matchMedia) { const mq = matchMedia('(max-width: 760px)'); if (mq.addEventListener) mq.addEventListener('change', on); else if (mq.addListener) mq.addListener(on); }
         addEventListener('resize', on); }
       // 引き出し: 取っ手・× ・外側を押す・Esc。札を押して部品を置いたら閉じる (置いた所が見えるように)

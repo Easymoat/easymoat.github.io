@@ -52,7 +52,7 @@
   <!-- ===================== ENGLISH ===================== -->
   <div class="lang-block" id="content-en">
     <h1>Privacy Policy</h1>
-    <p class="updated">Last updated: December 14, 2026</p>
+    <p class="updated">Last updated: December 26, 2026</p>
 
     <p><strong>WebMemo</strong> (app.easymoat.com) and <strong>MarketWatch Max</strong> are services operated by <strong>Easymoat</strong> (sole proprietor: Yoshicchi), Japan. This policy explains exactly what data these services handle. The MarketWatch watch app itself has its own policy on the <a href="../../marketwatch/">MarketWatch page</a>.</p>
 
@@ -74,11 +74,12 @@
     <h2>3. What is stored on our server</h2>
     <p>To sync between your browser and your watch, our server stores, keyed to your Device ID:</p>
     <ul>
-      <li>Portfolio contents: tickers, and — <strong>only if you choose to enter them</strong> — cost basis, quantity, alert prices, memos, cash and trade history (date, buy or sell, quantity, price, fee and note)</li>
+      <li>Portfolio contents: tickers, and — <strong>only if you choose to enter them</strong> — cost basis, quantity, alert prices, memos, cash and cash entries (date, deposit, withdrawal or balance correction, currency, amount and note) and trade history (date, buy or sell, quantity, price, fee and note)</li>
       <li>The asset class of each ticker and, if you set them, your target allocation</li>
-      <li>Portfolio names and display settings (colors, section order, Markets selection and alert threshold)</li>
+      <li>Portfolio names and display settings (colors, section order, Markets selection, alert threshold and annual dividend goal)</li>
       <li>Net-worth history derived from the values above</li>
       <li>Watch verification data (only for a watch running an updated MarketWatch): one-way fingerprints of the watch's own identifier and of a secret the watch holds (neither the identifier nor the secret is stored), when the watch was registered or re-registered, whether and when it was frozen because another device claimed the same Device ID, a sign-in version number, the date (not the time) the watch or WebMemo was last used, and a pending MarketWatch Max link (the owner's Device ID and the Max's, kept for 24 hours). A Max link is approved by the owner in WebMemo.</li>
+      <li>Watch sync status: when your watch (MarketWatch or MarketWatch Max) last received your portfolio (date and time), which portfolio it was, and when that portfolio had last been changed. Only the latest one is kept for each portfolio. It contains no tickers or amounts, and is used only to show you "Last received" and "Changed" in WebMemo.</li>
     </ul>
     <p><strong>Entering amounts is optional.</strong> Without cost basis, quantity, cash or trades, WebMemo works as a watchlist and no financial amounts of yours exist anywhere on our server.</p>
 
@@ -104,11 +105,11 @@
     <p>Operational logs record Device IDs and request outcomes for troubleshooting. We also count page views and sign-in attempts per day; these counts keep no identifiers. Portfolio contents are not written to logs.</p>
 
     <h2>8. Hosting</h2>
-    <p>Data is stored on Render's cloud infrastructure and encrypted in transit (HTTPS). Servers may be located outside your country.</p>
+    <p>Data is stored on Render's cloud infrastructure and encrypted in transit (HTTPS). Servers may be located outside your country. Backup copies of the server data are kept by GitHub (in a private repository) and Render for up to 90 days, then deleted automatically. Data you delete disappears from backups within that time.</p>
 
     <h2>9. Taking your data out, and deleting it</h2>
     <p>Nothing is locked in. <strong>Export</strong> in the header writes all of your portfolios to a single CSV file at any time — the same file can be read back with Import, so you can keep your own copy or move it elsewhere whenever you like. Deleting also removes the watch verification data listed in section 3.</p>
-    <p>Your data is kept while you use the service. You can erase it yourself at any time: sign in to WebMemo and use <strong>Delete all my data</strong> at the bottom of the page. This immediately and permanently removes your portfolios, trade history, memo tabs, asset classes, net-worth history, display settings and any attachments from our server. If you use price alerts in MoatMirror, turn them off in the app first. Your MarketWatch license is unaffected, so you can sign in again and start over. If you prefer, email your Device ID to <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a> and we will do it for you. Since we hold no email address or name, there is nothing else to erase.</p>
+    <p>Your data is kept while you use the service. You can erase it yourself at any time: sign in to WebMemo and use <strong>Delete all my data</strong> at the bottom of the page. This immediately and permanently removes your portfolios, trade history, cash entries, memo tabs, asset classes, net-worth history, display settings, watch sync status and any attachments from our server. Your MarketWatch license is unaffected, so you can sign in again and start over. If you prefer, email your Device ID to <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a> and we will do it for you. Since we hold no email address or name, there is nothing else to erase.</p>
 
     <h2>10. Changes</h2>
     <p>Material changes to this policy will be reflected in the date at the top. Continued use after a change means acceptance.</p>
@@ -120,7 +121,7 @@
   <!-- ===================== JAPANESE ===================== -->
   <div class="lang-block hidden" id="content-ja">
     <h1>プライバシーポリシー</h1>
-    <p class="updated">最終更新日: 2026年12月14日</p>
+    <p class="updated">最終更新日: 2026年12月26日</p>
 
     <p><strong>WebMemo</strong>（app.easymoat.com）と <strong>MarketWatch Max</strong> は、<strong>Easymoat</strong>（個人事業主: Yoshicchi、日本）が運営するサービスです。本ポリシーは、これらのサービスが取り扱うデータを説明します。MarketWatch ウォッチアプリ本体のポリシーは <a href="../../marketwatch/">MarketWatch ページ</a>に記載しています。</p>
 
@@ -142,11 +143,12 @@
     <h2>3. サーバーに保存するもの</h2>
     <p>ブラウザとウォッチを同期するため、Device ID に紐づけて以下を保存します:</p>
     <ul>
-      <li>ポートフォリオの内容: ティッカーと、<strong>入力した場合に限り</strong>取得単価・数量・通知価格・メモ・現金・取引履歴（日付、売買の別、数量、価格、手数料、メモ）</li>
+      <li>ポートフォリオの内容: ティッカーと、<strong>入力した場合に限り</strong>取得単価・数量・通知価格・メモ・現金と現金の出し入れ（日付、入金・出金・残高の直しの別、通貨、金額、メモ）・取引履歴（日付、売買の別、数量、価格、手数料、メモ）</li>
       <li>銘柄ごとの資産クラスと、設定した場合は目標の配分</li>
-      <li>ポートフォリオ名と表示設定（配色・セクション順・Markets の選択と通知しきい値）</li>
+      <li>ポートフォリオ名と表示設定（配色・セクション順・Markets の選択と通知しきい値、年間の配当の目標額）</li>
       <li>上記から算出される純資産の履歴</li>
           <li>ウォッチの確認情報（更新した MarketWatch を入れたウォッチのみ）: ウォッチ固有の識別子と、ウォッチが持つ秘密から作った一方向の照合値（識別子も秘密も保存しません）、登録・再登録の日時、別の端末が同じ Device ID を名乗った場合の凍結の有無と日時、サインインの版数、ウォッチか WebMemo を最後に使った日付（時刻は含みません）、MarketWatch Max をつなぐ保留（持ち主の Device ID と Max の Device ID、24 時間で消えます）。Max の接続は持ち主が WebMemo で承認します。</li>
+      <li>ウォッチの受け取りの記録: ウォッチ (MarketWatch・MarketWatch Max) がポートフォリオを最後に受け取った日時、そのポートフォリオの番号、その時点のポートフォリオの更新日時。ポートフォリオごとに最後の 1 回分だけを残します。銘柄や金額は含まず、WebMemo に「最後に受け取った」「変更あり」を出すためだけに使います。</li>
 </ul>
     <p><strong>金額の入力は任意です。</strong>取得単価・数量・現金・取引を入れなければウォッチリストとして使え、あなたの資産額はサーバー上のどこにも存在しません。</p>
 
@@ -172,11 +174,11 @@
     <p>障害対応のため、Device ID とリクエストの成否を運用ログに記録します。また、ページの表示回数とサインインの試行回数を日別に数えます (識別子は残しません)。ポートフォリオの中身はログに書き込みません。</p>
 
     <h2>8. ホスティング</h2>
-    <p>データは Render のクラウド基盤に保存され、通信は HTTPS で暗号化されます。サーバーは国外に所在する場合があります。</p>
+    <p>データは Render のクラウド基盤に保存され、通信は HTTPS で暗号化されます。サーバーは国外に所在する場合があります。サーバーのデータの写し (バックアップ) は GitHub (非公開の場所) と Render に最長 90 日残り、その後自動で消えます。削除したデータも、その期間のうちに写しから消えます。</p>
 
     <h2>9. データの持ち出しと削除</h2>
     <p>囲い込みはありません。ヘッダーの<strong>「エクスポート」</strong>から、全ポートフォリオをいつでも1つの CSV ファイルに書き出せます。同じファイルは「インポート」で読み戻せるので、手元に控えを持つことも、他へ移すことも自由です。 削除では、第 3 条のウォッチの確認情報も同時に消えます。</p>
-    <p>データはサービスの利用中のみ保持します。削除はいつでもご自身で行えます。WebMemo にサインインし、ページ最下部の<strong>「全データを削除」</strong>をご利用ください。ポートフォリオ・取引履歴・メモタブ・資産クラス・純資産の履歴・表示設定・添付ファイルが、当社サーバーから即座かつ完全に消去されます。MoatMirror の価格アラートを使っている場合は、先にアプリでオフにしてください。MarketWatch のライセンスには影響しないため、再度サインインして最初から使えます。ご希望であれば、Device ID を添えて <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a> までご連絡いただければ当社で対応します。メールアドレスも氏名もお預かりしていないため、それ以外に消すべきものはありません。</p>
+    <p>データはサービスの利用中のみ保持します。削除はいつでもご自身で行えます。WebMemo にサインインし、ページ最下部の<strong>「全データを削除」</strong>をご利用ください。ポートフォリオ・取引履歴・現金の出し入れ・メモタブ・資産クラス・純資産の履歴・表示設定・ウォッチの受け取りの記録・添付ファイルが、当社サーバーから即座かつ完全に消去されます。MarketWatch のライセンスには影響しないため、再度サインインして最初から使えます。ご希望であれば、Device ID を添えて <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a> までご連絡いただければ当社で対応します。メールアドレスも氏名もお預かりしていないため、それ以外に消すべきものはありません。</p>
 
     <h2>10. 変更</h2>
     <p>重要な変更は上部の「最終更新日」に反映します。変更後の継続利用は、更新後のポリシーへの同意を意味します。</p>

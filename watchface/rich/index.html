@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<title>Face Composer Rich β</title>
+<title>Face Composer Rich</title>
 <meta name="theme-color" content="#0e0d10">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -67,6 +67,8 @@ button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid
 .sw[aria-pressed="true"]{border-color:var(--gold);box-shadow:0 0 0 2px var(--bg) inset}
 .note{font-size:12.5px;color:var(--muted);margin:0;line-height:1.6}
 .field{display:grid;gap:4px;font-size:12.5px;color:var(--muted)}
+.field select{background:#0b0a0d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;color:var(--fg);width:100%}
+html[lang="zh-Hans"]{--body:"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif}
 .field input{background:#0b0a0d;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:16px;color:var(--fg);letter-spacing:.06em;width:100%}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .btn{background:transparent;border:1px solid var(--gold);border-radius:10px;padding:10px 18px;color:var(--gold);cursor:pointer;font-weight:500;min-height:44px}
@@ -108,7 +110,7 @@ details .pane{padding:8px 0 0}
     <div class="pane" id="p-rim" role="tabpanel" hidden></div>
     <div class="pane" id="p-hand" role="tabpanel" hidden></div>
     <div class="pane" id="p-parts" role="tabpanel" hidden>
-      <p class="note">見本の 12・3・6・9 時の場所をタップして選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。時計のアプリが Build b1222b より前だと、ボディバッテリー・ストレス・気圧計は別の部品が描かれます。b1222c より前だと、12 時の扇形の針が少し下にずれます。b1226a より前だと、ムーンフェイズの月が窓から下にずれ、シャンパンゴールドの針と目盛はスチールの色で描かれます。気圧計は白い針が今、金の針が 3 時間前の気圧 (海面の高さに直した値) で、金の針は時計が 3 時間ほど記録すると出ます。ここの数字は見本 (電池 82 %・ボディバッテリー 65・ストレス 34・心拍 72・歩数 6420)。</p>
+      <p class="note">見本の 12・3・6・9 時の場所をタップして選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。気圧計は白い針が今、金の針が 3 時間前の気圧 (海面の高さに直した値) で、金の針は時計が 3 時間ほど記録すると出ます。ここの数字は見本 (電池 82 %・ボディバッテリー 65・ストレス 34・心拍 72・歩数 6420)。</p>
     </div>
     <div class="pane" id="p-send" role="tabpanel" hidden>
       <div class="card">
@@ -119,12 +121,13 @@ details .pane{padding:8px 0 0}
         </div>
         <button class="btn" type="button" id="signinBtn">サインイン</button>
         <button class="btn" type="button" id="signoutBtn" hidden>サインアウト</button>
-        <div class="status" id="authStatus">Rich Face Beta の設定メニュー (文字盤のカスタマイズ) に Device ID と Web code が出ます。</div>
+        <div class="status" id="authStatus">The Rich の設定メニュー (文字盤のカスタマイズ) に Device ID と Web code が出ます。</div>
       </div>
       <div class="info" id="info"></div>
       <button class="btn main" type="button" id="send">時計へ送る</button>
       <div class="status" id="sendStatus"></div>
-      <details><summary>詳細 (画面の大きさ・色数・重ね方)</summary><div class="pane" id="p-more"></div></details>
+      <details><summary>詳細 (絵の情報)</summary><div class="pane" id="p-more"></div><div class="info" id="picInfo" style="margin:10px 0 6px"></div></details>
+      <label class="field" id="langF">Language<select id="lang"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select></label>
     </div>
   </div>
   <nav class="tabs" role="tablist" id="tabs"></nav>
@@ -160,8 +163,9 @@ const IDXS = [['I0', 'なし'], ['I1', '立体のバー'], ['I4', '細いバー'
 const TRKS = [['T0', 'なし'], ['T1', '線'], ['T2', '点'], ['T3', 'レイルウェイ'], ['T4', '5 分ごとの数字']];
 const LUME = '#e6f0da', RED = '#d6362c';
 
-const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', patO: 'M1', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S', slot: 's12', subRing: 'line', ins: 'black' };
+const state = { pat: 'M2', col: 'C09', fin: 'U', rim: 'R1', metal: 'steel', hand: 'H1', hc: 'steel', sec: 'red', size: '454', ncol: '32', dith: 'on', imgs: '2', comp: 'A', tier: 'one', patO: 'M1', idx: 'I1', ic: 'same', trk: 'T1', mei: '', s12: 'none', s3: 'none', s6: 'none', s9: 'none', tz: 'LON', meiSz: 'S', slot: 's12', subRing: 'line', ins: 'black', skyc: 'm' };
 try { const s = JSON.parse(localStorage.getItem('faceRich.state') || 'null'); if (s && typeof s === 'object') for (const k of Object.keys(state)) if (typeof s[k] === 'string') state[k] = s[k]; if (!HCOL[state.hc]) state.hc = 'steel'; if (!SIZES.some(([k]) => k === state.size)) state.size = '454'; } catch (e) {}
+if (state.patO === 'M17') state.patO = 'M1'; state.dith = 'on'; state.imgs = '2'; state.comp = 'A'; state.ncol = '32';   // 試験用だった 3 つは固定
 const $ = (id) => document.getElementById(id);
 function setStatus(id, msg, cls) { const el = $(id); el.textContent = msg; el.className = 'status' + (cls ? ' ' + cls : ''); }
 
@@ -373,15 +377,120 @@ async function quantOne(src, size, ncol, keep, pins = []) {
   const png = await encodePng(size, pl, idx, rgba);
   return { pal: pl.map((c) => (c[0] << 16) | (c[1] << 8) | c[2]), rgba, png, pl, idx };
 }
-async function bake() {
+// ── 星空の地 (2026-12-27): 時計が描く本物の空。計算と描く順は時計の RfSky.mc (The Third の Stars.mc の写し) と同じ ──
+const SKYBG = [5, 9, 26];
+// 案 3 (ユーザー 2026-12-27): 地に深み (真ん中が深い青 → 縁が黒)。ページが地の絵に焼き、時計はその絵を下敷きにして星を描く
+const SKYG = [[17, 30, 78], [9, 16, 44], [2, 4, 11]];   // 真ん中 / 半径の 55% / 縁
+const skyRs = (ri) => state.tier === 'two' ? Math.floor(ri * 0.70) - 2 : state.trk === 'T0' ? ri - 3 : Math.floor(ri * 0.925);   // 星空の円の半径 (454px の絵で)
+const skyGround = (ctx, size, ri) => { const c = size / 2, g = ctx.createRadialGradient(c, c, 0, c, c, skyRs(ri) * size / 454), css = (a) => `rgb(${a.join(',')})`;
+  g.addColorStop(0, css(SKYG[0])); g.addColorStop(0.55, css(SKYG[1])); g.addColorStop(1, css(SKYG[2])); ctx.fillStyle = g;
+  if (state.tier === 'two') { ctx.beginPath(); ctx.arc(c, c, ri * 0.70 * size / 454, 0, 7); ctx.fill(); } else ctx.fillRect(0, 0, size, size); };
+// 星と星座の線の色: 針の金属の色 [暗, 明] (白を選んだ時と黒い針の時は null = 白い星・青い線)。時計 (RfSky.cols) と同じ式
+const skyMetal = () => { if (state.skyc === 'w' || state.hc === 'black') return null; const h = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)); return [h(HCOL[state.hc][1]), h(HCOL[state.hc][2])]; };
+const skyCols = (mc) => { const mx = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t)), css = (a) => `rgb(${a.join(',')})`; if (!mc) return { line: '#4A6CA4', s: ['#FFFFFF', '#D2D8E6', '#98A0B8'], spike: '#8FA3DC', ring: ['#7387C4', '#56689F'] };
+  const mid = mx(mc[0], mc[1], 0.55); return { line: css(mx(mx(mc[0], mc[1], 0.5), [6, 10, 28], 0.3)), s: [css(mx(mc[1], [255, 255, 255], 0.25)), css(mx(mc[1], [200, 200, 205], 0.35)), css(mx(mx(mc[0], mc[1], 0.6), [120, 126, 150], 0.4))],
+    spike: css(mx(mc[1], [10, 16, 40], 0.3)), ring: [css(mx(mid, [10, 16, 40], 0.15)), css(mx(mid, [10, 16, 40], 0.4))] }; };
+const STAR = {"s":[434077037,503107689,118735527,339049537,606199616,603813744,639616439,310325806,545254978,801755219,312865859,785452623,718219922,355558684,48569756,324947696,987115781,274146374,782484332,298291256,339049537,72064617,417251592,298291256,491891916,614456889,251094098,602862325,590344693,399103008,862289035,578811375,578811375,244772775,333149278,751569799,289990593,587298016,342658184,394188060,379275335,225812355,502411427,481642531,534621033,352203533,714375253,449810064,484412770,119330226,79372972,296863455,1037663588,952888013,541594623,951713579,172267728,1004031738,563076522,655429918,483410543,429295595,875239257,884358284,810316624,18371199,193397886,252439712,248928161,826855339,532876176,776147787,254950117,325926071,329950280,810038199,263485575,408006880,249952357,230965416,293706043,248059817,931707049,508678334,790167486,976464473,599781886,429948277,995514098,218635163,367951109,179522280,724936646,300606557,832771870,1039547015,199739508,908966437,44659378,221600904,354461090,595561828,28798309,665934082,534667061,298935634,195166636,242312760,51830068,350716962,974889655,575576290,486650058,583081218,782859196,92559008,261349538,656306968,207198331,774963807,135643341,433358785,161661298,302045662,502272553,261600330,319364147,302194863,591391180,349249211,655897614,655345107,30792288,384931595,277752109,599841061,496184212,371289358,779506757,1053328007,759818303,603941195,970185075,771609359,415559735,495159387,802038481,484398788,705887083,129397564,691071305,743263049,337597001,395182283,413516836,338784547,964903376,297912606,755726235,463270005,799979913,28767597,1009008126,498263161,974505730,441391833,126616269,43491642,417462469,631085922,494854400,348771376,686855803,552673533,518121655,905678630,351154957,74807606,429266917,736917371,163133285,903133387,402588977,206839612,582971064,169505618,343368741,600122329,460566616,838973822,721520368,165524020,46810480,258198697,573677774,770955401,552499413,444655318,305830995,297294904,194785056,282838907,635504920,471710882,487903186,828132534,626907985,652161342,269153168,455195442,694130238,281235634,367380528,398485075,203605285,522297548,884175618,650633203,830559737,485207101,311479766,677799906,388848801,653362964,590352870,618255380,460381480,302605373,989412103,502226628,649872477,131348761,1033233782,639599986,364169141,889821325,312371497,677461267,244821932,374944799,459426978,537928105,496214102,616556011,306816063,29981319,438332031,787880883,647712827,431989362,735091228,299078808,744078283,181265976,47497721,19270173,183842987,822905665,333103178,681941037,794741359,733944460,93005514,83595922,320099436,330469570,1034251873,703935427,945510141,899299490,375068605,635536153,511767278,693134805,379334760,814281649,10912242,1040867751,271210591,182092635,189087910,584220817,858161266,940392990,591386200,409913616,789675691,1001774806,94972694,10912242,243462936,1000040821,400696129,664849736,490755448,101478999,237929041,251897674,564114813,234146959,730790568,363786943,251740641,831424938,85508337,742854612,417462469,265487569,1064876467,273400694,1011115576,362755729,727580900,26825084,654657581,857357184,813355121,319718098,275225667,551921640,836869522,525637682,264389902,1031463353,632278467,173259521,885839595,866004561,432960285,568286525,1590798,212576435,349020357,71010705,375869467,1011551881,506732610,429020327,920032089,798894801,328968296,868356738,1025928521,271732993,752811658,327691306,733282381,847825822,550690936,341453767,254905991,959687023,692035122,243074279,250773240,338048972,254886439,344806579,829059184,856536387,1063687711,796988986,1002158502,851335597,928216382,457446474,529770412,744422043,565947451,329326247,892480941,755700648,395259571,1046856126,227649117,505576304,869410445,792788490,791425897,66781547,1025818101,274817673,347625438,915245490,942249791,911754387,590247128,125550303,375890969,751981350,352819167,3621369,381878129,980132522,97290741,234995069,420569862,1069025855,725580259,861540479,199077534,619052056,537779365,897961121,1035318665,816267342,902548254,705664483,399794100,571834396,830038109,268571362,222115573,776934852,1038429696,865199717,134037012,456351847,753770283,339640039,946678276,911395178,97259900,996940314,852937834,851180729,1068981812,865260826,861053223,264406793,295820006,195960370,1017421244,988127513,393380696,806234423,683441265,973484270,513210362,551909348,764956722,166562408,825966727,138876753,1009487443,880955023,935539053,473340915,1047148104,1064760890,639750963,532122622,1032123905,393121537,930700113,479607791],"n":[10,22,78,175,358,456],"dim":[806229714,303304831,534842106,543145347,534555551,176705401,635896846,685747734,138587664,556802645,816058211,485133342,861813335,634248016,274448521,332007482,511707672,795241396,665023378,408589356,643008410,679535939,853942154,964993756,584054249,360616686,273229898,463928330,753724250,356175938,740521845,193268904,299641996,282695754,301608886,768689827,701395197,381599001,207362865,903316339,554762998,269018185,111795998,621819319,854844220,665506866,435474486,733944461,204068994,591438526,619028449,492740838,553612618,181049512,570462536,501649418,712854697,555549811,301071622,189208704,804133588,716129666,420417838,44753489,209004695,907465878,248928161,135448012,157652155,531736373,794752566,438210797,217997788,231260255,337680913,787325714,453996887,290201743,198662262,788238458,330188040,309270955,718333284,542116378,1003863758,941806128,674841576,923317408,819182417,353007675,685923508,469378072,302144740,549335875,255654104,769351575,500166088,716050659,212318314,251408212,303130955,849164553,1035393362,738431867,471520294,384448555,218357958,311510357,630353763,51884329,404283412,214773009,249975714,675459226,819105539,969655625,599513021,338149414,673223301,682646989,395532407,839169902,702334842,553650710,194271429,11094580,5796409,208908505,257356882,277637285,469335054,270838907,284417172,270864273,304591924,358930506,1014599379,840581004,677346936,33103203,16330332,45739358,79982218,412063125,97748425,766883766,667025606,879576372,696890404,587192915,317352008,263297694,928204462,664936636,690612262,902463315,851327603,280507456,413492268,798717828,366796942,584241278,896914592,393175414,617600443,7849548,439914507,614965255,528474710,733139115,939789022,308797490,470773424,288128163,917999462,843860798,525293258,369071611,917849914,469813551,384951513,691849087,777555912,271676780,769488083,342658184,804135632,361645837,229957487,829763460,294544697,147124446,638628532,601876021,1035311725,732875458,336747725,596926524,140147504,98806180,699084731,650131926,714470448,1060535756,685057992,568863742,498089358,439869450,744249213,136641768,374466781,843245318,430363631,927801735,76802572,366783619,501636109,851707717,747771670,832437572,882486136,724524635,534613871,114993399,305968989,87411438,1057394097,470333433,698283720,932002395,677225297,254380122,498191553,475079937,788298916,717182575,651146675,209091704,140938421,675461272,346088813,360906600,835819922,996433287,767499856,93858018,730777287,697074570,330188534,625977740,596318164,925335391,737566670,935655193,752216000,958759152,738131614],"l":[8217,25686,88070,8224,32826,59398,88092,28704,8476,290841,42052,69665,34030,243801,91217,82980,37102,107600,82077,82075,158733,13449,140365,79016,172369,345328,245802,43182,178259,85016,24688,258162,116820,86085,70731,18503,73093,398526,96327,72852,19482,17533,21767,269362,51462,268675,396454,51298,100417,66805,250901,250978,4367,277727,228802,460804,121867,11625,369882,223609,386298,256011,256172,256273,188428,12549,267608,352623,376108,307227,352516,266567,46533,464037,169107,150757,15779,429357,308596,380975,46095,464291,105709,242747,60618,206951,206961,115749,37991,115885,177189,206983,138353,97368,90169,58507,142431,97546,272694,317525,90276,14612,283015,400714,282879,261252,14590,260351,2139,93474,297257,304311,187717,332802,2163,5164,45160,106613,119977,173061,106523,27765,48,182,186407,39958,40026,3082,10318,79971,101442,67680,101656,286976,262264,262200,286799,81089,1053,29935,244862,129195,175178,75816,161827,36019,183447,155042,428175,36218,387136,65793,380062,58596,233527,56382,56704,393670,55747,462262,448959,457789,62642,182727,466367,99611,290212,430442,370979,298036,53525,283956,283971,331114,405637,136484,299217,214412,136321,132465,405701,201974,214391,299442,444808,61564,127063,89188,102620,225403,126165,218172,7320,54382,113033,379036,159906,166268,389572,463262,166320,442741,382356,413928,327869,193964,438699,437612,372878,145759,359870,457125,431424,219258,125034,108939,303504,410041,410012,369089,460202,436621,406976,459175,433596,454991,94429,226521,222513,312567,253020,226609,391558,399715,363754,240024,417913,124108,209335,449855,326843,191854,374854,71816,441597,259263,196000,426378,403505,50598,432461,341371,388288,196912,311473,181479,134551,417166,407965,423072,164143,310635,372095,392551,368051,445752,319693,210345,435642,452924,323942,366601,38946,34909,95510,284790,121163,339011,68646,241798,137289,74905,156875,208031,163038,227401,185747,412735,64794,289192,412702,30783,394322,84203,240909,275855,408986,420075,241025,47363,265617,411033,419137,419130,321582,443408,16821,440731,420936,74082,362925,104609,164972,110759,171110,238693,103565,144591,212201,103722,144713,270412,77940,118995,216191,130313,130299,425301,349560,385469,456021,309604,364651,109942,383326,358781,301280,167057,148722,248144,344429,373948,192929,427171,44176,147610,157739,141717,415160,143490,133345,230540,395375,113860,201106,274607,179606,416012,153019,111802,190798,342404,397421,446694,235888],"u":[0,1,2,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,3,-1,-1,-1,-1,-1,-1,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,-1,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,-1,114,115,116,-1],"g":[-0.047605,-0.873775,-0.483995,0.494905,-0.441515,0.748421,-0.867643,-0.2039,0.453453],"p":[[0.387099,0.205636,7.00498,252.25032,149472.67411,77.4578,48.33077],[0.723336,0.006777,3.39468,181.9791,58517.81539,131.60247,76.67984],[1.52371,0.093394,1.84969,-4.55343,19140.30268,-23.94363,49.55954],[5.202887,0.048386,1.3044,34.39644,3034.74613,14.72848,100.47391],[9.536676,0.053862,2.48599,49.95424,1222.49362,92.59888,113.66242]],"c":[14207152,16774872,16747100,16769712,16764270]};
+const skyOn = () => state.pat === 'M17';
+let skyPics = null;
+const skyAssets = () => skyPics || (skyPics = Promise.all(['way.png', 'glow.png'].map((n) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = n; }))));
+const skyPlace = () => [35, -new Date().getTimezoneOffset() / 4];   // 時計が位置を知らない時と同じ見当 (北緯 35 度、経度は時差から)
+// k = 倍率 (星空の円の半径 / 222)、o = ずらす量 (px)、t = 秒 (UNIX)
+function skyDraw(ctx, k, o, t, lat, lon, wy, gl, mc) {
+  const SC = skyCols(mc);
+  const RD = Math.PI / 180, sn = (d) => Math.sin(d * RD), cs = (d) => Math.cos(d * RD), wrap = (d) => d - 360 * Math.floor(d / 360), R = 222, h = k / 2;
+  const d = (t - 946728000) / 86400, hA = wrap(280.46062 + 360.98564737 * d + lon), sT = sn(hA), cT = cs(hA), sP = sn(lat), cP = cs(lat);
+  const put = (a) => a.map((v) => { const x = (v >> 20) - 512, y = ((v >> 10) & 1023) - 512, z = (v & 1023) - 512, m = cT * x + sT * y, u = sP * z + cP * m; if (u <= 0) return null;
+    const f = 2 * R / (511 + u); return [Math.trunc(454.5 - (cT * y - sT * x) * f) * h + o, (Math.trunc(454.5 - (cP * z - sP * m) * f) & 1023) * h + o]; });
+  const xy = (q, px) => { const cd = cs(q[1]), x0 = cd * cs(q[0]), y0 = cd * sn(q[0]), z = sn(q[1]), m = cT * x0 + sT * y0, u = sP * z + cP * m - sn(px); if (u < 0) return null;
+    const x = cT * y0 - sT * x0, y = cP * z - sP * m, w = R / (Math.sqrt(x * x + y * y + u * u) + u); return [227 - x * w, 227 - y * w]; };
+  const equ = (lo, la) => { const e = 23.4393; return [Math.atan2(sn(lo) * cs(e) - Math.tan(la * RD) * sn(e), cs(lo)) / RD, Math.asin(sn(la) * cs(e) + cs(la) * sn(e) * sn(lo)) / RD]; };
+  const sunLon = (dd) => { const c = dd / 36525, m = wrap(357.529 + 35999.050 * c); return wrap(280.466 + 36000.770 * c + 1.915 * sn(m) + 0.020 * sn(2 * m)); };
+  const moonPos = (dd) => { const c = dd / 36525, l = wrap(218.316 + 481267.881 * c), e = wrap(297.850 + 445267.111 * c), s2 = wrap(357.529 + 35999.050 * c), m = wrap(134.963 + 477198.868 * c), f = wrap(93.272 + 483202.018 * c);
+    return [wrap(l + 6.289 * sn(m) + 1.274 * sn(2 * e - m) + 0.658 * sn(2 * e) + 0.214 * sn(2 * m) - 0.185 * sn(s2) - 0.114 * sn(2 * f) + 0.059 * sn(2 * e - 2 * m) + 0.057 * sn(2 * e - s2 - m) + 0.053 * sn(2 * e + m)),
+      5.128 * sn(f) + 0.281 * sn(m + f) + 0.278 * sn(m - f) + 0.173 * sn(2 * e - f), 0.9508 + 0.0518 * cs(m) + 0.0095 * cs(2 * e - m)]; };
+  const planet = (p) => { const c = d / 36525, m = wrap(p[3] + p[4] * c - p[5]), e = p[1], q = m * RD; let a = q; for (let j = 0; j < 6; j++) a = q + e * Math.sin(a);
+    const x = p[0] * (Math.cos(a) - e), y = p[0] * Math.sqrt(1 - e * e) * Math.sin(a), r = Math.sqrt(x * x + y * y), u = Math.atan2(y, x) / RD + p[5] - p[6], n = p[6] + 1.397 * c;
+    let hx = r * (cs(n) * cs(u) - sn(n) * sn(u) * cs(p[2])), hy = r * (sn(n) * cs(u) + cs(n) * sn(u) * cs(p[2])); const hz = r * sn(u) * sn(p[2]);
+    const sl = sunLon(d), sr = 1.00014 - 0.01671 * cs(357.529 + 35999.050 * c); hx += sr * cs(sl); hy += sr * sn(sl);
+    return equ(Math.atan2(hy, hx) / RD, Math.atan2(hz, Math.sqrt(hx * hx + hy * hy)) / RD); };
+  const hex = (c) => '#' + c.toString(16).padStart(6, '0'), disc = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); };
+  // 天の川: 銀河の座標の 10 度の升ごとに、向きと大きさを合わせて貼る
+  if (wy) { const g = STAR.g, u2 = STAR.u, m = new Array(9), BS = [-0.34202, -0.173648, 0, 0.173648, 0.34202], BC = [0.939693, 0.984808, 1, 0.984808, 0.939693], sc = R * k * 0.0075883;
+    for (let i = 0; i < 3; i++) { const x = g[3 * i], y = g[3 * i + 1], z = g[3 * i + 2], hh = cT * x + sT * y; m[i] = cT * y - sT * x; m[3 + i] = cP * z - sP * hh; m[6 + i] = sP * z + cP * hh; }
+    ctx.save(); ctx.imageSmoothingEnabled = true;
+    for (let i = 0; i < 37; i++) { let l = (i < 36 ? i * 10 + 5 : 280.5) * RD, cl = Math.cos(l), sl = Math.sin(l), ae = m[0] * cl + m[1] * sl, an = m[3] * cl + m[4] * sl, au = m[6] * cl + m[7] * sl;
+      for (let j = 0; j < 5; j++) { let c = i + 36 * j, sb = BS[j], cb = BC[j];
+        if (i === 36) { if (j > 1) break; c = 180 + j; sb = j === 0 ? -0.543174 : -0.698415; cb = j === 0 ? 0.83962 : 0.715693;
+          if (j === 1) { l = 5.284857; cl = Math.cos(l); sl = Math.sin(l); ae = m[0] * cl + m[1] * sl; an = m[3] * cl + m[4] * sl; au = m[6] * cl + m[7] * sl; } }
+        if (u2[c] < 0) continue; const u = cb * au + sb * m[8]; if (u < -0.05) continue;
+        const e = cb * ae + sb * m[2], n = cb * an + sb * m[5], w = 1 / (1 + u), du = (cb * m[8] - sb * au) * w, q = sc * w, vx = (e * du - cb * m[2] + sb * ae) * q, vy = (n * du - cb * m[5] + sb * an) * q;
+        c = u2[c]; const sx = c % 11, sy = Math.floor(c / 11), px = (227 - R * w * e) * k + o, py = (227 - R * w * n) * k + o, qx = sx * 26 + 13, qy = sy * 26 + 13;
+        if (i < 36 && gl) { const gx = vx * 3.45, gy = vy * 3.45, rx = sx * 10 + 5, ry = sy * 10 + 5; ctx.setTransform(-gy, gx, -gx, -gy, px + gy * rx + gx * ry, py - gx * rx + gy * ry); ctx.drawImage(gl, sx * 10, sy * 10, 10, 10, sx * 10, sy * 10, 10, 10); }
+        ctx.setTransform(-vy, vx, -vx, -vy, px + vy * qx + vx * qy, py - vx * qx + vy * qy); ctx.drawImage(wy, sx * 26, sy * 26, 26, 26, sx * 26, sy * 26, 26, 26); } }
+    ctx.restore(); ctx.setTransform(1, 0, 0, 1, 0, 0); }
+  ctx.fillStyle = '#98A0B8'; for (const p of put(STAR.dim)) if (p) ctx.fillRect(p[0] - 1, p[1] - 1, 2, 2);   // 線に使わない暗い星
+  const P = put(STAR.s); ctx.strokeStyle = SC.line; ctx.lineWidth = 1; ctx.beginPath();   // 星座の線
+  for (const a of STAR.l) { const b = P[a & 1023], c = P[a >> 10]; if (b && c) { ctx.moveTo(c[0], c[1]); ctx.lineTo(b[0], b[1]); } } ctx.stroke();
+  const rs = [4.0, 3.2, 2.5, 1.9]; let i = 0;   // 星: 明るい順
+  { let q = 0; for (let g = 0; g < 3; g++) for (; q < STAR.n[g]; q++) { const p = P[q]; if (!p) continue; const r = rs[g] * k;   // 輝き: 上の 2 組に十字の光、3 組にふち
+      if (g < 2) { const L = r * (g === 0 ? 3.6 : 2.8); ctx.strokeStyle = SC.spike; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(p[0] - L, p[1]); ctx.lineTo(p[0] + L, p[1]); ctx.moveTo(p[0], p[1] - L); ctx.lineTo(p[0], p[1] + L); ctx.stroke(); }
+      disc(p[0], p[1], r + (g < 2 ? 1.6 : 1.1), SC.ring[g < 2 ? 0 : 1]); } }
+  for (let g = 0; g < 6; g++) { const col = SC.s[g < 4 ? 0 : g === 4 ? 1 : 2];
+    for (; i < STAR.n[g]; i++) { const p = P[i]; if (!p) continue; if (g < 4) disc(p[0], p[1], rs[g] * k, col); else { ctx.fillStyle = col; ctx.fillRect(p[0] - 1, p[1] - 1, g === 4 ? 3 : 2, g === 4 ? 3 : 2); } } }
+  let p = xy(equ(sunLon(d), 0), 0); if (p) { disc(p[0] * k + o, p[1] * k + o, 16.5 * k, '#000'); disc(p[0] * k + o, p[1] * k + o, 15 * k, '#FFCD3C'); }   // 太陽
+  for (let j = 0; j < 5; j++) { p = xy(planet(STAR.p[j]), 0); if (!p) continue; const col = hex(STAR.c[j]); disc(p[0] * k + o, p[1] * k + o, 7 * k, '#000'); disc(p[0] * k + o, p[1] * k + o, 5 * k, col); }   // 惑星 (点だけ。名前は出さない: ユーザー 2026-12-27)
+  const mp = moonPos(d); p = xy(equ(mp[0], mp[1]), mp[2]);   // 月
+  if (p) { const x = p[0] * k + o, y = p[1] * k + o, r = 15 * k, el = wrap(mp[0] - sunLon(d)), sg = (el < 180) !== (lat < 0) ? 1 : -1, c = Math.cos(el * RD), n = 10;
+    disc(x, y, 18 * k, '#000'); disc(x, y, r, '#464A56'); ctx.fillStyle = '#FFF4D6'; ctx.beginPath();
+    for (let q = 0; q <= n; q++) { const a = Math.PI * (q / n - 0.5); ctx.lineTo(x + sg * r * Math.cos(a), y + r * Math.sin(a)); }
+    for (let q = n; q >= 0; q--) { const a = Math.PI * (q / n - 0.5); ctx.lineTo(x + sg * c * r * Math.cos(a), y + r * Math.sin(a)); } ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1, Math.round(2 * k)); ctx.beginPath(); ctx.arc(x, y, 15.5 * k, 0, 7); ctx.stroke(); }
+}
+// 目盛・部品のある所を四角にする。src = リムを載せる前の地の絵。四角は 454px の絵を 4 点きざみにした升で [x, y, 幅, 高さ]
+const SKY_CAP = 60, SKY_ONE = 24;   // 四角は 60 個まで: 24 個は面 1 の設定の欄、残りは面 2 (リムの絵) の設定の欄で送る (欄は 1 つ 200 字まで)
+function skyScan(src, gnd, size, ri) {
+  const rs = skyRs(ri), G = 114, cell = new Uint8Array(G * G), o = size / 2 - 0.5, rp = rs * size / 454 - 1.5, f = 454 / size;
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { if (Math.hypot(x - o, y - o) > rp) continue; const p = (y * size + x) * 4;
+    if (Math.max(Math.abs(src[p] - gnd[p]), Math.abs(src[p + 1] - gnd[p + 1]), Math.abs(src[p + 2] - gnd[p + 2])) > 10) cell[Math.min(G - 1, Math.floor((y + 0.5) * f / 4)) * G + Math.min(G - 1, Math.floor((x + 0.5) * f / 4))] = 1; }
+  let rects = []; let open = new Map();   // 升の行ごとの続きを四角にし、上下で同じ幅ならつなぐ (斜めの目盛も階段の形でぴったり囲む)
+  for (let j = 0; j < G; j++) { const next = new Map(); let i = 0;
+    while (i < G) { if (!cell[j * G + i]) { i++; continue; } const a = i; while (i < G && cell[j * G + i]) i++; const key = a + ':' + (i - a), r = open.get(key);
+      if (r) { r[3]++; next.set(key, r); } else { const nr = [a, j, i - a, 1]; rects.push(nr); next.set(key, nr); } }
+    open = next; }
+  const area = (r) => r[2] * r[3], join = (a, b) => { const x = Math.min(a[0], b[0]), y = Math.min(a[1], b[1]); return [x, y, Math.max(a[0] + a[2], b[0] + b[2]) - x, Math.max(a[1] + a[3], b[1] + b[3]) - y]; };
+  while (rects.length > SKY_CAP) { let bi = 0, bj = 1, bc = Infinity;   // 多すぎる時は、まとめても増える広さがいちばん小さい 2 つを 1 つにする
+    for (let i = 0; i < rects.length; i++) for (let j = i + 1; j < rects.length; j++) { const c = area(join(rects[i], rects[j])) - area(rects[i]) - area(rects[j]); if (c < bc) { bc = c; bi = i; bj = j; } }
+    const m = join(rects[bi], rects[bj]); rects = rects.filter((_, i) => i !== bi && i !== bj).concat([m]); }
+  const A64 = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+  const enc = (q) => q.map(([x, y, w, hh]) => { const v = (Math.max(0, x) << 21) | (Math.max(0, y) << 14) | (Math.min(127, w) << 7) | Math.min(127, hh); return [24, 18, 12, 6, 0].map((sh) => A64[(v >> sh) & 63]).join(''); }).join('');
+  return { rs, rects, code: 'k' + String(rs).padStart(3, '0') + (skyMetal() ? '1' : '0') + enc(rects.slice(0, SKY_ONE)), more: rects.length > SKY_ONE ? 'x' + enc(rects.slice(SKY_ONE)) : '' };
+}
+// 見本: 時計と同じ重ね方 (星空の円は半径 rs - 1 の行ごと、四角の中は地の絵のまま)
+async function skyCompose(rgba, size, sky) {
+  const [wy, gl] = await skyAssets(), sc = size / 454, rs = Math.floor(sky.rs * sc), k = rs / 222, c = document.createElement('canvas'); c.width = c.height = size;
+  const ctx = c.getContext('2d', { willReadFrequently: true }); ctx.putImageData(new ImageData(new Uint8ClampedArray(rgba), size, size), 0, 0);   // 下敷き = 送る地の絵そのもの (減色の後)
+  const [lat, lon] = skyPlace(); skyDraw(ctx, k, size / 2 - 227 * k, Date.now() / 1000, lat, lon, wy, gl, skyMetal());
+  const sd = ctx.getImageData(0, 0, size, size).data, keep = new Uint8Array(size * size);
+  for (const [x, y, w, hh] of sky.rects) { const ax = Math.floor(x * 4 * sc), ay = Math.floor(y * 4 * sc), bx = ax + Math.floor(w * 4 * sc) + 1, by = ay + Math.floor(hh * 4 * sc) + 1;
+    for (let j = Math.max(0, ay); j < Math.min(size, by); j++) for (let i = Math.max(0, ax); i < Math.min(size, bx); i++) keep[j * size + i] = 1; }
+  const cx = size / 2, r = rs - 1;
+  for (let y = cx - r; y < cx + r; y++) { const dy = y + 0.5 - cx, hw = Math.floor(Math.sqrt(r * r - dy * dy));
+    for (let x = cx - hw; x < cx + hw; x++) { const p = y * size + x; if (keep[p]) continue; rgba[p * 4] = sd[p * 4]; rgba[p * 4 + 1] = sd[p * 4 + 1]; rgba[p * 4 + 2] = sd[p * 4 + 2]; } }
+}
+async function bake() { const b = await bakeCore(); if (b.sky) await skyCompose(b.rgba, b.size, b.sky); return b; }
+async function bakeCore() {
   const size = parseInt(state.size, 10), ncol = parseInt(state.ncol, 10);
   const base = COLORS.find((c) => c[0] === state.col)[2];
   const cv = document.createElement('canvas'); cv.width = cv.height = size;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
   const ri = state.rim === 'R0' ? 227 : await rimInner(state.rim);       // 地の見える半径 (454px で)
   curRi = ri;
-  ctx.putImageData(renderDial(state.pat, base, state.fin === 'F', size, state.tier === 'two' ? ri * 0.70 / 227 : 0, state.patO), 0, 0);
+  const sky = skyOn();   // 星空: 地は深い青のぼかしで塗る (二段の時は中央の円だけ)。空そのものは時計が、この絵を下敷きにして描く
+  ctx.putImageData(renderDial(sky ? 'M1' : state.pat, base, state.fin === 'F', size, state.tier === 'two' ? ri * 0.70 / 227 : 0, state.patO), 0, 0);
+  let skyGnd = null; if (sky) { skyGround(ctx, size, ri); skyGnd = ctx.getImageData(0, 0, size, size).data; }
   await decor(ctx, size, ri);
+  const skyInfo = sky ? skyScan(ctx.getImageData(0, 0, size, size).data, skyGnd, size, ri) : null;
   if (state.rim !== 'R0') {
     const im = await rimImage(state.rim), fw = im.width / METALS.length, mi = METALS.findIndex((m) => m[0] === state.metal);
     ctx.imageSmoothingQuality = 'high';
@@ -390,7 +499,7 @@ async function bake() {
   }
   const src = ctx.getImageData(0, 0, size, size).data;
   const two = state.imgs === '2';      // リムなしも 2 枚 (内と外に分ける。1 枚は大きく実機が受け取れなかった 2026-12-21)
-  if (!two) { const a = await quantOne(src, size, ncol, null, redPins()); return { size, ncol, two: false, rc: 0, pal: a.pal, png: a.png, rim: null, rgba: a.rgba }; }
+  if (!two) { const a = await quantOne(src, size, ncol, null, redPins()); return { size, ncol, two: false, rc: 0, pal: a.pal, png: a.png, rim: null, rgba: a.rgba, sky: null }; }
   // 時計は「リムの絵を敷き、半径 rc-1 の円を地の絵で塗る」。円のふちが 1〜2 点ずれても破れないよう、境目の帯は両方の絵に入れる。
   const rc = state.rim === 'R0' ? SPLIT_R0 : await rimInner(state.rim), o = size / 2 - 0.5, n = size * size, rw = cutR(rc, size);
   const inD = new Uint8Array(n), inR = new Uint8Array(n), dial = new Uint8Array(n);
@@ -399,9 +508,9 @@ async function bake() {
   const rgba = new Uint8ClampedArray(n * 4);                                  // 見本 = 時計が重ねた結果
   for (let p = 0; p < n; p++) { const s4 = dial[p] ? d.rgba : r.rgba; rgba[p * 4] = s4[p * 4]; rgba[p * 4 + 1] = s4[p * 4 + 1]; rgba[p * 4 + 2] = s4[p * 4 + 2]; rgba[p * 4 + 3] = 255; }
   // 1 枚が大きい時は内と外に切って 3 枚にする (見本は同じ)。リムつきは地、リムなしは外の絵を切る
-  if (state.rim !== 'R0' && d.png.bytes > PIECE_MAX) { const c = await cutPiece(d, size, CUT_TRY, 0, rc); if (c) return { size, ncol, two: true, rc, pal: d.pal, png: c.inn, rim: { pal: r.pal, png: r.png }, out: { pal: d.pal, png: c.out, q: c.q }, rgba }; }
-  if (state.rim === 'R0' && r.png.bytes > PIECE_MAX) { const c = await cutPiece(r, size, CUT_TRY0, rc, 227); if (c) return { size, ncol, two: true, rc: c.q, pal: d.pal, png: d.png, rim: { pal: r.pal, png: c.out }, out: { pal: r.pal, png: c.inn, q: rc }, rgba }; }
-  return { size, ncol, two: true, rc, pal: d.pal, png: d.png, rim: { pal: r.pal, png: r.png }, out: null, rgba };
+  if (state.rim !== 'R0' && d.png.bytes > PIECE_MAX) { const c = await cutPiece(d, size, CUT_TRY, 0, rc); if (c) return { size, ncol, two: true, rc, pal: d.pal, png: c.inn, rim: { pal: r.pal, png: r.png }, out: { pal: d.pal, png: c.out, q: c.q }, rgba, sky: skyInfo }; }
+  if (state.rim === 'R0' && r.png.bytes > PIECE_MAX) { const c = await cutPiece(r, size, CUT_TRY0, rc, 227); if (c) return { size, ncol, two: true, rc: c.q, pal: d.pal, png: d.png, rim: { pal: r.pal, png: c.out }, out: { pal: r.pal, png: c.inn, q: rc }, rgba, sky: skyInfo }; }
+  return { size, ncol, two: true, rc, pal: d.pal, png: d.png, rim: { pal: r.pal, png: r.png }, out: null, rgba, sky: skyInfo };
 }
 
 // パレット形式 (8bit) の PNG。圧縮はブラウザの CompressionStream。無いブラウザは canvas の PNG にする。
@@ -1012,12 +1121,12 @@ const TABS = [
 ];
 const HCOLS = Object.entries(HCOL).map(([k, v]) => [k, v[0]]);
 const PANES = {
-  dial: [['pat', '地の模様', PATTERNS], ['col', '地の色', COLORS, true], ['fin', '地の仕上げ', FINS], ['tier', '地の段', TIERS], ['patO', '外の帯の模様', PATTERNS]],
+  dial: [['pat', '地の模様', PATTERNS], ['skyc', '星の色', [['m', '針の色に合わせる'], ['w', '白']]], ['col', '地の色', COLORS, true], ['fin', '地の仕上げ', FINS], ['tier', '地の段', TIERS], ['patO', '外の帯の模様', PATTERNS.filter((q) => q[0] !== 'M17')]],
   idx: [['idx', 'インデックス', IDXS], ['ic', '目盛と銘の色', [['same', '針と同じ']].concat(HCOLS)], ['trk', '分目盛', TRKS], 'mei', ['meiSz', '銘の大きさ', MEISZ]],
   rim: [['rim', 'リム', RIMS], ['metal', 'リムの金属', METALS], ['ins', '輪の色 (目盛の入った輪)', INS.map(([k, l]) => [k, l])]],
   hand: [['hand', '針', HANDS], ['hc', '針の色', HCOLS], ['sec', '秒針', SECS]],
   parts: [['subRing', 'インダイヤルの縁 (全部に共通)', SUBRINGS]].concat(SLOTS.map(([k, l, , list]) => [k, l + 'の部品', list]), [['tz', 'セカンドタイムの都市', TZS.map(([k, l]) => [k, l])], 'presets']),   // 選んだ場所の選択肢を見本のすぐ下に
-  more: [['size', '時計の画面の大きさ', SIZES], ['ncol', '色数', NCOL], ['dith', '誤差拡散 (色の境目をならす)', DITH], ['imgs', '絵の分け方', IMGS], ['comp', '時計での重ね方 (2 枚のとき・確認用)', COMP]],
+  more: [['size', '時計の画面の大きさ', SIZES]],   // 色数 (32 / 16) も外した: 16 色は品質が落ち、32 色で送れない組み合わせは無かった (2026-12-26)   // 誤差拡散・絵の分け方・重ね方は試験用だったので外した (2026-12-26)。あり・2 枚・自動 に固定
 };
 const PIC_KEYS = ['meiSz', 'pat', 'col', 'fin', 'tier', 'patO', 'idx', 'ic', 'trk', 'mei', 's12', 's3', 's6', 's9', 'tz', 'subRing', 'rim', 'metal', 'ins', 'size', 'ncol', 'dith', 'imgs'];
 const save = () => { try { localStorage.setItem('faceRich.state', JSON.stringify(state)); } catch (e) {} };
@@ -1091,6 +1200,10 @@ async function paint(pic) {
   if (tzRow) { tzRow.parentElement.hidden = ![state.s12, state.s3, state.s6, state.s9].includes('sTz'); const q = tzQ(), hm = Math.abs(q) * 15; tzRow.parentElement.querySelector('b').textContent = `セカンドタイムの都市 (今は UTC${q < 0 ? '−' : '+'}${Math.floor(hm / 60)}:${String(hm % 60).padStart(2, '0')}。夏時間が切り替わったら送り直してください)`; }
   const poRow = document.querySelector('.chips[data-key="patO"]');   // 外の帯の模様は二段の時だけ出す。その時「地の模様」は中央の円の模様
   if (poRow) { poRow.parentElement.hidden = state.tier !== 'two'; document.querySelector('.chips[data-key="pat"]').parentElement.querySelector('b').textContent = state.tier === 'two' ? '地の模様 (中央の円)' : '地の模様'; }
+  { const sk = skyOn(), pr = document.querySelector('.chips[data-key="pat"]');   // 星空: 説明を出し、効かない行 (地の色・仕上げ。二段の時は外の帯に効くので残す) を隠す
+    if (pr) { let nt = $('skyNote'); if (!nt) { nt = document.createElement('p'); nt.id = 'skyNote'; nt.className = 'note'; nt.textContent = '星空は時計が描きます。今いる場所・今の時刻の空で、時間とともに動きます。見本は北緯 35 度の今の空です。天の川は ESO/S. Brunier の写真 (CC BY 4.0) を加工したものです。'; pr.parentElement.appendChild(nt); } nt.hidden = !sk; }
+    for (const k2 of ['col', 'fin']) { const c2 = document.querySelector(`.chips[data-key="${k2}"]`); if (c2) c2.parentElement.hidden = sk && state.tier !== 'two'; }
+    { const c3 = document.querySelector('.chips[data-key="skyc"]'); if (c3) c3.parentElement.hidden = !sk; } }
   const insRow = document.querySelector('.chips[data-key="ins"]'); if (insRow) insRow.parentElement.hidden = !INS_RIMS.includes(state.rim);   // 輪の色は輪のあるリムの時だけ
   const secRow = document.querySelector('.chips[data-key="sec"]'); if (secRow) secRow.parentElement.hidden = slotsUsed().some(([, v]) => v === 'sSec');   // 秒針の色は中央の秒針がある時だけ
   const szRow = document.querySelector('.chips[data-key="size"]'); if (szRow) szRow.parentElement.hidden = !!auth.sw;   // 画面の大きさは、時計が伝えていれば自動
@@ -1108,11 +1221,11 @@ async function paint(pic) {
     baked = b;
     const cv = $('pic'); cv.width = cv.height = b.size; cv.getContext('2d').putImageData(new ImageData(b.rgba, b.size, b.size), 0, 0);
     const kb = (x) => (x / 1024).toFixed(1) + ' KB';
-    $('info').textContent = b.two && b.out ? `時計へ送る絵: ${b.size}×${b.size}px・3 枚 (` + (state.rim === 'R0' ? `内 ${kb(b.png.bytes)} + 外を 2 つに分けて ${kb(b.out.png.bytes)} と ${kb(b.rim.png.bytes)}` : `地を 2 つに分けて ${kb(b.png.bytes)} と ${kb(b.out.png.bytes)} + リム ${kb(b.rim.png.bytes)}`) + `、どれも ${b.pal.length} 色)。3 枚の絵は時計のアプリが Build b1223a 以降で出ます`
+    $('info').textContent = ''; $('picInfo').textContent = b.two && b.out ? `時計へ送る絵: ${b.size}×${b.size}px・3 枚 (` + (state.rim === 'R0' ? `内 ${kb(b.png.bytes)} + 外を 2 つに分けて ${kb(b.out.png.bytes)} と ${kb(b.rim.png.bytes)}` : `地を 2 つに分けて ${kb(b.png.bytes)} と ${kb(b.out.png.bytes)} + リム ${kb(b.rim.png.bytes)}`) + `、どれも ${b.pal.length} 色)`
       : b.two ? `時計へ送る絵: ${b.size}×${b.size}px・2 枚 (地 ${b.pal.length} 色 ${kb(b.png.bytes)} + リム ${b.rim.pal.length} 色 ${kb(b.rim.png.bytes)})`
       : `時計へ送る絵: ${b.size}×${b.size}px・1 枚 (${b.pal.length} 色 ${kb(b.png.bytes)})`;
     $('send').disabled = false;
-  } catch (e) { baked = null; $('info').textContent = '絵を作れませんでした: ' + e.message; }
+  } catch (e) { baked = null; $('picInfo').textContent = ''; $('info').textContent = '絵を作れませんでした: ' + e.message; }
   if (seq === bakeSeq) $('dial').classList.remove('busy');
 }
 
@@ -1151,7 +1264,7 @@ $('signinBtn').addEventListener('click', async () => {
     const r = await fetch(API + '/web-auth', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ device_id: id, code }) });
     const j = await r.json().catch(() => ({}));
     if (!r.ok || !j.token) {
-      const why = { code_invalid: 'Web code が違います。時計で Web code を選び直して、新しい 6 桁を入れてください。', too_many_tries: '回数が多すぎます。10 分ほど置いてからもう一度。', not_bound: 'この Device ID はまだ登録されていません。時計に β を入れて 5 分ほど待ってください。' }[j.error];
+      const why = { code_invalid: 'Web code が違います。時計で Web code を選び直して、新しい 6 桁を入れてください。', too_many_tries: '回数が多すぎます。10 分ほど置いてからもう一度。', not_bound: 'この Device ID はまだ登録されていません。時計に The Rich を入れて 5 分ほど待ってください。' }[j.error];
       return setStatus('authStatus', why || `サインインできませんでした (${j.error || r.status})。`, 'err');
     }
     auth.id = id; auth.token = j.token;
@@ -1170,9 +1283,9 @@ $('send').addEventListener('click', async () => {
   $('send').disabled = true; try { await syncScreen(); } finally { $('send').disabled = false; }   // 時計の画面の大きさと合わせの番号を読み直してから送る
   if (!baked) return setStatus('sendStatus', '絵がまだできていません。', 'err');
   const big = Math.max(baked.png.bytes, baked.rim ? baked.rim.png.bytes : 0, baked.out ? baked.out.png.bytes : 0);
-  if (big > 300 * 1024) return setStatus('sendStatus', `絵が大きすぎます (${(big / 1024).toFixed(0)} KB、上限 300 KB)。色数を減らしてください。`, 'err');
+  if (big > 300 * 1024) return setStatus('sendStatus', `絵が大きすぎます (${(big / 1024).toFixed(0)} KB、上限 300 KB)。地の模様を変えてください。`, 'err');
   if (!baked.two && baked.png.bytes > ONE_MAX) return setStatus('sendStatus', `1 枚の絵が ${(baked.png.bytes / 1024).toFixed(0)} KB あり、時計が受け取れない大きさです。「絵の分け方」を 2 枚にしてください。`, 'err');
-  if (baked.two && big > PIECE_HARD) return setStatus('sendStatus', `絵の 1 枚が ${(big / 1024).toFixed(0)} KB あり、時計が受け取れない大きさです (上限 ${PIECE_HARD / 1024} KB)。色数を減らすか、地の模様を変えてください。`, 'err');
+  if (baked.two && big > PIECE_HARD) return setStatus('sendStatus', `絵の 1 枚が ${(big / 1024).toFixed(0)} KB あり、時計が受け取れない大きさです (上限 ${PIECE_HARD / 1024} KB)。地の模様かリムを変えてください。`, 'err');
   $('send').disabled = true; setStatus('sendStatus', '送っています…');
   // 針の設定は面の名前で運ぶ (β だけの近道)。2 枚のときは 面 1 = 地の絵、面 2 = リムの絵。同じ合言葉 (pid) の対だけを時計が重ねる。
   const pid = Math.random().toString(36).slice(2, 6).padEnd(4, '0');
@@ -1180,7 +1293,7 @@ $('send').addEventListener('click', async () => {
   const name = baked.two ? ['rich2', state.hand, state.hc, state.sec, state.rim === 'R0' ? 'N' : state.comp, baked.rc, partsCode(), pid].join('|') : ['rich1', state.hand, state.hc, state.sec, partsCode(), curRi].join('|');
   // 設定の欄 cfg = 名前と同じ並びに常時表示の明るさを足したもの (rich2 は合言葉が最後のまま)
   const aod = 'a' + aodPct(), nf = name.split('|');
-  const cfg = (baked.two ? nf.slice(0, -1).concat(aod, nf[nf.length - 1]) : nf.concat(aod)).join('|');
+  const cfg = (baked.two ? nf.slice(0, -1).concat(aod, baked.sky ? [baked.sky.code] : [], nf[nf.length - 1]) : nf.concat(aod)).join('|');   // 星空の欄 "k185…" は常時表示の明るさの次 (2026-12-27)
   const post = async (body) => {
     const r = await fetch(API + '/watch', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth.token }, body: JSON.stringify(body) });
     return { r, j: await r.json().catch(() => ({})) };
@@ -1188,7 +1301,7 @@ $('send').addEventListener('click', async () => {
   try {
     let { r, j } = await post({ device_id: auth.id, slot: 1, layout: { bg: 0, el: [] }, image: baked.png.url, palette: baked.pal, colors: baked.ncol, name, cfg, kind: 'photo', activate: true, only: true });
     if (r.ok && j.ok && baked.out) ({ r, j } = await post({ device_id: auth.id, slot: 3, layout: { bg: 0, el: [] }, image: baked.out.png.url, palette: baked.out.pal, colors: baked.ncol, name: 'out|' + baked.out.q + '|' + pid, kind: 'photo' }));
-    if (r.ok && j.ok && baked.two) ({ r, j } = await post({ device_id: auth.id, slot: 2, layout: { bg: 0, el: [] }, image: baked.rim.png.url, palette: baked.rim.pal, colors: baked.ncol, name: 'rim|' + pid, kind: 'photo' }));
+    if (r.ok && j.ok && baked.two) ({ r, j } = await post({ device_id: auth.id, slot: 2, layout: { bg: 0, el: [] }, image: baked.rim.png.url, palette: baked.rim.pal, colors: baked.ncol, name: 'rim|' + pid, kind: 'photo', ...(baked.sky && baked.sky.more ? { cfg: baked.sky.more } : {}) }));
     if (r.ok && j.ok) setStatus('sendStatus', `送りました (${new Date().toLocaleTimeString()}、${baked.out ? '3 枚' : baked.two ? '2 枚' : '1 枚'})。時計には 5 分以内に届きます。`, 'ok');
     else if (r.status === 401) { setStatus('sendStatus', 'サインインが切れています。サインアウトして、もう一度サインインしてください。', 'err'); }
     else if (r.status === 402) setStatus('sendStatus', `この Device ID の試用期間が終わっています (${j.error || 402})。担当に知らせてください。`, 'err');
@@ -1239,6 +1352,66 @@ if (new URLSearchParams(location.search).get('cal') === '1') (() => {
   $('calRst').addEventListener('click', () => { Object.assign(v, DEF); for (const i of box.querySelectorAll('input')) i.value = v[i.dataset.k]; localStorage.removeItem('rf_cal'); draw(); });
   setInterval(draw, 500);
 })();
+
+// ── 画面の言葉 (2026-12-26 ユーザー「英語、スペイン語、中国語を入れてください」)。本体は日本語のまま、画面に出る直前に訳へ置き換える。訳の表は build-src/i18n/tr.py
+const I18N = (() => {
+  const LANGS = ['ja', 'en', 'es', 'zh'], KEY = 'faceRich.lang', D = {"ex":{"時計: 未接続":["Watch: not connected","Reloj: sin conectar","手表：未连接"],"絵を作っています…":["Rendering…","Generando la imagen…","正在生成图像…"],"時計とつなぐ":["Connect your watch","Conecta tu reloj","连接手表"],"Web code (6 桁)":["Web code (6 digits)","Web code (6 dígitos)","Web code（6 位）"],"サインイン":["Sign in","Iniciar sesión","登录"],"サインアウト":["Sign out","Cerrar sesión","退出登录"],"The Rich の設定メニュー (文字盤のカスタマイズ) に Device ID と Web code が出ます。":["The Device ID and Web code are shown in The Rich settings menu on your watch (watch face customization).","El Device ID y el Web code aparecen en el menú de ajustes de The Rich en tu reloj (personalización de la esfera).","Device ID 和 Web code 显示在手表上 The Rich 的设置菜单（表盘自定义）中。"],"時計へ送る":["Send to watch","Enviar al reloj","发送到手表"],"詳細 (絵の情報)":["Details (image info)","Detalles (datos de la imagen)","详细（图像信息）"],"星空は時計が描きます。今いる場所・今の時刻の空で、時間とともに動きます。見本は北緯 35 度の今の空です。天の川は ESO/S. Brunier の写真 (CC BY 4.0) を加工したものです。":["The watch draws the starry sky: the real sky for where you are and the current time, and it moves as time passes. The preview shows the sky right now at 35° north. The Milky Way is adapted from a photo by ESO/S. Brunier (CC BY 4.0).","El reloj dibuja el cielo estrellado: el cielo real del lugar donde estás y de la hora actual, que se mueve con el paso del tiempo. La vista previa muestra el cielo de ahora a 35° norte. La Vía Láctea es una adaptación de una foto de ESO/S. Brunier (CC BY 4.0).","星空由手表绘制：显示你所在位置、当前时刻的真实星空，并随时间移动。预览为北纬 35 度此刻的星空。银河由 ESO/S. Brunier 的照片（CC BY 4.0）加工而成。"],"星の色":["Star color","Color de las estrellas","星星颜色"],"針の色に合わせる":["Match the hands","Igual que las agujas","与指针同色"],"白":["White","Blanco","白色"],"時計の画面の大きさ":["Watch screen size","Tamaño de pantalla del reloj","手表屏幕尺寸"],"Device ID を入れてください (時計のカスタマイズに出ます)。":["Enter the Device ID (shown in the watch face customization on your watch).","Introduce el Device ID (aparece en la personalización de la esfera en tu reloj).","请输入 Device ID（显示在手表的表盘自定义中）。"],"Web code は 6 桁の数字です。":["The Web code is a 6-digit number.","El Web code es un número de 6 dígitos.","Web code 是 6 位数字。"],"サインインしています…":["Signing in…","Iniciando sesión…","正在登录…"],"Web code が違います。時計で Web code を選び直して、新しい 6 桁を入れてください。":["Wrong Web code. Select Web code on the watch again and enter the new 6 digits.","Web code incorrecto. Vuelve a seleccionar Web code en el reloj e introduce los 6 dígitos nuevos.","Web code 不正确。请在手表上重新选择 Web code，并输入新的 6 位数字。"],"回数が多すぎます。10 分ほど置いてからもう一度。":["Too many attempts. Wait about 10 minutes and try again.","Demasiados intentos. Espera unos 10 minutos y vuelve a intentarlo.","尝试次数过多。请等待约 10 分钟后再试。"],"この Device ID はまだ登録されていません。時計に The Rich を入れて 5 分ほど待ってください。":["This Device ID is not registered yet. Install The Rich on your watch and wait about 5 minutes.","Este Device ID aún no está registrado. Instala The Rich en tu reloj y espera unos 5 minutos.","此 Device ID 尚未注册。请在手表上安装 The Rich 并等待约 5 分钟。"],"サインアウトしました。":["Signed out.","Sesión cerrada.","已退出登录。"],"先に「時計とつなぐ」でサインインしてください。":["Sign in under “Connect your watch” first.","Primero inicia sesión en «Conecta tu reloj».","请先在“连接手表”中登录。"],"絵がまだできていません。":["The image is not ready yet.","La imagen aún no está lista.","图像尚未生成。"],"送っています…":["Sending…","Enviando…","正在发送…"],"サインインが切れています。サインアウトして、もう一度サインインしてください。":["Your sign-in has expired. Sign out and sign in again.","Tu sesión ha caducado. Cierra sesión y vuelve a iniciarla.","登录已失效。请退出后重新登录。"],"見本":["Samples","Modelos","样例"],"地":["Dial","Esfera","表盘"],"目盛":["Indices","Índices","刻度"],"リム":["Bezel","Bisel","表圈"],"針":["Hands","Agujas","指针"],"部品":["Parts","Piezas","部件"],"送る":["Send","Enviar","发送"],"見本を選ぶと、地・目盛・リム・針・部品がまとめて切り替わります (銘はそのまま)。そのあと、ほかのタブで好きなように変えられます。":["Picking a sample sets the dial, indices, bezel, hands and parts at once (your dial text is kept). After that, change anything you like in the other tabs.","Al elegir un modelo se cambian a la vez la esfera, los índices, el bisel, las agujas y las piezas (el texto de la esfera se conserva). Después puedes cambiar lo que quieras en las otras pestañas.","选择样例后，表盘、刻度、表圈、指针和部件会一起切换（铭文保持不变）。之后可以在其他标签页中随意修改。"],"クラシック":["Classic","Clásico","经典"],"ドレス ローズ":["Dress Rose","Vestir Rosa","正装 玫瑰金"],"ミニマル ホワイト":["Minimal White","Minimalista Blanco","极简 白"],"ムーンフェイズ ネイビー":["Moon Phase Navy","Fase Lunar Azul Marino","月相 海军蓝"],"カレンダー シャンパン":["Calendar Champagne","Calendario Champán","日历 香槟"],"パワーリザーブ ブラウン":["Power Reserve Brown","Reserva de Marcha Marrón","动力储存 棕"],"ダイバー ブラック":["Diver Black","Buceo Negro","潜水 黑"],"ダイバー ネイビー":["Diver Navy","Buceo Azul Marino","潜水 海军蓝"],"ダイバー グリーン":["Diver Green","Buceo Verde","潜水 绿"],"ダイバー オレンジ":["Diver Orange","Buceo Naranja","潜水 橙"],"GMT ツートン":["GMT Two-Tone","GMT Bicolor","GMT 双色"],"GMT ブラック × ブルー":["GMT Black × Blue","GMT Negro × Azul","GMT 黑 × 蓝"],"クロノグラフ ホワイト":["Chronograph White","Cronógrafo Blanco","计时 白"],"クロノグラフ ゴールド":["Chronograph Gold","Cronógrafo Oro","计时 金"],"クロノグラフ カーボン":["Chronograph Carbon","Cronógrafo Carbono","计时 碳纤维"],"フィールド":["Field","Campo","野战"],"セクター サーモン":["Sector Salmon","Sector Salmón","扇区 三文鱼色"],"タペストリー ブルー":["Tapisserie Blue","Tapisserie Azul","格纹 蓝"],"バーガンディ フュメ":["Burgundy Fumé","Burdeos Fumé","酒红 烟熏"],"グリーン ギョーシェ":["Green Guilloché","Guilloché Verde","绿色 玑镂"],"ターコイズ ラッカー":["Turquoise Lacquer","Laca Turquesa","绿松石 漆面"],"うろこ パープル":["Scales Purple","Escamas Púrpura","鱼鳞纹 紫"],"スカイ ストライプ":["Sky Stripes","Rayas Cielo","天蓝 条纹"],"ピンク ダイヤ":["Pink Diamonds","Rosa Diamantes","粉色 钻石"],"地の模様":["Dial pattern","Patrón de la esfera","表盘纹理"],"地の模様 (中央の円)":["Dial pattern (center disc)","Patrón de la esfera (disco central)","表盘纹理（中央圆）"],"地の色":["Dial color","Color de la esfera","表盘颜色"],"地の仕上げ":["Dial finish","Acabado de la esfera","表盘效果"],"地の段":["Dial zones","Zonas de la esfera","表盘分层"],"外の帯の模様":["Outer ring pattern","Patrón del anillo exterior","外环纹理"],"マット":["Matte","Mate","哑光"],"サンレイ":["Sunray","Rayos de sol","太阳纹"],"放射ギョーシェ":["Radial guilloché","Guilloché radial","放射玑镂"],"クル・ド・パリ":["Clous de Paris","Clous de Paris","巴黎钉纹"],"ローズエンジンの波":["Rose-engine waves","Ondas de torno de guilloché","玫瑰机刻波纹"],"ヘアライン (横)":["Brushed (horizontal)","Cepillado (horizontal)","拉丝（横向）"],"ヘアライン (縦)":["Brushed (vertical)","Cepillado (vertical)","拉丝（纵向）"],"ギョーシェの波線":["Guilloché waves","Ondas guilloché","玑镂波纹"],"ラッカー":["Lacquer","Laca","漆面"],"タペストリー":["Tapisserie","Tapisserie","格纹"],"ストライプ":["Stripes","Rayas","条纹"],"縦の溝":["Vertical grooves","Estrías verticales","竖槽纹"],"ハニカム":["Honeycomb","Panal","蜂窝纹"],"うろこ":["Scales","Escamas","鱼鳞纹"],"カーボン":["Carbon","Carbono","碳纤维"],"メテオライト":["Meteorite","Meteorito","陨石"],"星空":["Starry sky","Cielo estrellado","星空"],"ブラック":["Black","Negro","黑色"],"アンスラサイト":["Anthracite","Antracita","炭灰色"],"シルバー":["Silver","Plata","银色"],"シャンパン":["Champagne","Champán","香槟色"],"サーモン":["Salmon","Salmón","三文鱼色"],"ブラウン":["Brown","Marrón","棕色"],"バーガンディ":["Burgundy","Burdeos","酒红色"],"パープル":["Purple","Púrpura","紫色"],"ネイビー":["Navy","Azul marino","海军蓝"],"アイスブルー":["Ice blue","Azul hielo","冰蓝色"],"ターコイズ":["Turquoise","Turquesa","绿松石色"],"グリーン":["Green","Verde","绿色"],"ホワイト":["White","Blanco","白色"],"アイボリー":["Ivory","Marfil","象牙白"],"スレート":["Slate","Pizarra","石板灰"],"ミッドナイト":["Midnight","Medianoche","午夜蓝"],"スカイブルー":["Sky blue","Azul cielo","天蓝色"],"ミント":["Mint","Menta","薄荷绿"],"オリーブ":["Olive","Oliva","橄榄绿"],"イエロー":["Yellow","Amarillo","黄色"],"オレンジ":["Orange","Naranja","橙色"],"レッド":["Red","Rojo","红色"],"ピンク":["Pink","Rosa","粉色"],"ラベンダー":["Lavender","Lavanda","薰衣草紫"],"均一":["Even","Uniforme","均匀"],"フュメ":["Fumé","Fumé","烟熏渐变"],"一段":["One zone","Una zona","单层"],"二段 (中央の円と外の帯)":["Two zones (center disc and outer ring)","Dos zonas (disco central y anillo exterior)","双层（中央圆与外环）"],"インデックス":["Hour markers","Índices horarios","时标"],"目盛と銘の色":["Marker and text color","Color de índices y texto","时标与铭文颜色"],"針と同じ":["Same as hands","Igual que las agujas","与指针相同"],"分目盛":["Minute track","Minutería","分钟刻度"],"銘の大きさ":["Text size","Tamaño del texto","铭文大小"],"なし":["None","Ninguno","无"],"立体のバー":["Applied bars","Barras aplicadas","立体条形"],"細いバー":["Thin bars","Barras finas","细条形"],"ローマ数字の帯":["Roman numeral ring","Anillo de números romanos","罗马数字环"],"数字 12・3・6・9":["Numerals 12·3·6·9","Números 12·3·6·9","数字 12·3·6·9"],"数字 1〜12":["Numerals 1–12","Números 1–12","数字 1–12"],"ローマ数字 XII・III・VI・IX":["Roman XII·III·VI·IX","Romanos XII·III·VI·IX","罗马数字 XII·III·VI·IX"],"カリフォルニア":["California","California","加州面"],"パイロット":["Pilot","Piloto","飞行员"],"セクター":["Sector","Sector","扇区面"],"ドット":["Dots","Puntos","圆点"],"くさび":["Wedges","Cuñas","楔形"],"ダイヤ":["Diamonds","Diamantes","钻石"],"線":["Line","Línea","线"],"点":["Dots","Puntos","点"],"レイルウェイ":["Railway","Ferrocarril","轨道式"],"5 分ごとの数字":["Numerals every 5 min","Números cada 5 min","每 5 分钟数字"],"銘 (12 時の下に入れる文字。空なら入れません)":["Dial text (shown below 12 o’clock; leave empty for none)","Texto de la esfera (bajo las 12; déjalo vacío para no ponerlo)","铭文（显示在 12 点下方，留空则不显示）"],"例: THE FACE":["e.g. THE FACE","p. ej. THE FACE","例如：THE FACE"],"銘は部品と重なるので入りません。12 時か 6 時を空けると入ります。":["The dial text would overlap a part, so it is left out. Clear the 12 or 6 o’clock position to show it.","El texto se superpondría a una pieza, así que no se muestra. Deja libre la posición de las 12 o de las 6 para verlo.","铭文会与部件重叠，因此不显示。空出 12 点或 6 点位置即可显示。"],"小":["Small","Pequeño","小"],"中":["Medium","Mediano","中"],"大":["Large","Grande","大"],"リムの金属":["Bezel metal","Metal del bisel","表圈金属"],"輪の色 (目盛の入った輪)":["Ring color (the ring with the scale)","Color del anillo (el anillo con la escala)","环的颜色（带刻度的环）"],"ポリッシュ":["Polished","Pulido","抛光"],"フルーテッド":["Fluted","Estriado","三角坑纹"],"分目盛の見返し":["Minute chapter ring","Realce con minutería","分钟刻度内圈"],"タキメーター":["Tachymeter","Taquímetro","测速圈"],"ダイバー":["Diver","Buceo","潜水圈"],"スリム":["Slim","Fino","窄圈"],"ステップ":["Stepped","Escalonado","阶梯圈"],"コインエッジ":["Coin edge","Canto de moneda","钱币纹"],"ジェムセット":["Gem-set","Engastado","镶钻"],"GMT (24 時間)":["GMT (24-hour)","GMT (24 horas)","GMT（24 小时）"],"コンパス":["Compass","Brújula","指南针"],"スチール":["Steel","Acero","精钢"],"イエローゴールド":["Yellow gold","Oro amarillo","黄金"],"シャンパンゴールド":["Champagne gold","Oro champán","香槟金"],"ローズゴールド":["Rose gold","Oro rosa","玫瑰金"],"グレー":["Gray","Gris","灰色"],"ネイビー × レッド":["Navy × Red","Azul marino × Rojo","海军蓝 × 红"],"ブラック × ブルー":["Black × Blue","Negro × Azul","黑 × 蓝"],"ブラック × レッド":["Black × Red","Negro × Rojo","黑 × 红"],"針の色":["Hand color","Color de las agujas","指针颜色"],"秒針":["Second hand","Segundero","秒针"],"針と同色":["Same as hands","Igual que las agujas","与指针同色"],"ドーフィン":["Dauphine","Dauphine","太子妃式"],"ソード":["Sword","Espada","剑形"],"バトン":["Baton","Bastón","棒形"],"リーフ":["Leaf","Hoja","柳叶形"],"ブレゲ":["Breguet","Breguet","宝玑式"],"ゴールド":["Gold","Oro","金色"],"ブルースチール":["Blued steel","Acero azulado","蓝钢"],"見本の 12・3・6・9 時の場所をタップして選び、その下で部品を選びます (場所ごとに 1 つ)。枠や目盛はこのページが絵に焼き、日付・針・月は時計が描きます。気圧計は白い針が今、金の針が 3 時間前の気圧 (海面の高さに直した値) で、金の針は時計が 3 時間ほど記録すると出ます。ここの数字は見本 (電池 82 %・ボディバッテリー 65・ストレス 34・心拍 72・歩数 6420)。":["Tap the 12, 3, 6 or 9 o’clock position on the preview, then choose a part below (one per position). Frames and scales are part of the image; the watch draws the date, hands and moon. On the barometer, the white hand is the pressure now and the gold hand is the pressure 3 hours ago (sea-level values); the gold hand appears after the watch has recorded for about 3 hours. The numbers here are samples (battery 82 %, Body Battery 65, stress 34, heart rate 72, steps 6420).","Toca la posición de las 12, 3, 6 o 9 en la vista previa y elige una pieza debajo (una por posición). Los marcos y las escalas forman parte de la imagen; el reloj dibuja la fecha, las agujas y la luna. En el barómetro, la aguja blanca es la presión actual y la dorada la de hace 3 horas (valores a nivel del mar); la dorada aparece cuando el reloj lleva unas 3 horas registrando. Las cifras de aquí son de muestra (batería 82 %, Body Battery 65, estrés 34, frecuencia cardíaca 72, pasos 6420).","在预览中点选 12、3、6、9 点位置，然后在下方选择部件（每个位置一个）。边框和刻度属于图像的一部分，日期、指针和月亮由手表绘制。气压计中，白色指针为当前气压，金色指针为 3 小时前的气压（换算为海平面数值）；手表记录约 3 小时后金色指针才会出现。此处的数字为示例（电量 82 %、身体电量 65、压力 34、心率 72、步数 6420）。"],"インダイヤルの縁 (全部に共通)":["Subdial rim (all subdials)","Borde de las subesferas (todas)","小表盘边框（全部通用）"],"線と点々":["Line and dots","Línea y puntos","线与圆点"],"12 時":["12 o’clock","las 12","12 点位"],"3 時":["3 o’clock","las 3","3 点位"],"6 時":["6 o’clock","las 6","6 点位"],"9 時":["9 o’clock","las 9","9 点位"],"曜日窓":["Day window","Ventana de día","星期窗"],"日付窓":["Date window","Ventana de fecha","日期窗"],"曜日・日付窓":["Day-date window","Ventana de día y fecha","星期日期窗"],"ムーンフェイズ":["Moon phase","Fase lunar","月相"],"インダイヤル: 秒":["Subdial: seconds","Subesfera: segundos","小表盘：秒"],"インダイヤル: 電池":["Subdial: battery","Subesfera: batería","小表盘：电量"],"インダイヤル: ボディバッテリー":["Subdial: Body Battery","Subesfera: Body Battery","小表盘：身体电量"],"インダイヤル: 心拍":["Subdial: heart rate","Subesfera: frecuencia cardíaca","小表盘：心率"],"インダイヤル: 歩数":["Subdial: steps","Subesfera: pasos","小表盘：步数"],"インダイヤル: セカンドタイム":["Subdial: second time zone","Subesfera: segundo huso horario","小表盘：第二时区"],"インダイヤル: 気圧計":["Subdial: barometer","Subesfera: barómetro","小表盘：气压计"],"パワーリザーブ: 電池":["Power reserve: battery","Reserva de marcha: batería","动力储存：电量"],"パワーリザーブ: ボディバッテリー":["Power reserve: Body Battery","Reserva de marcha: Body Battery","动力储存：身体电量"],"パワーリザーブ: ストレス":["Power reserve: stress","Reserva de marcha: estrés","动力储存：压力"],"気圧計 (扇形)":["Barometer (fan)","Barómetro (abanico)","气压计（扇形）"],"セカンドタイムの都市":["Second time zone city","Ciudad del segundo huso horario","第二时区城市"],"ホノルル":["Honolulu","Honolulu","檀香山"],"ロサンゼルス":["Los Angeles","Los Ángeles","洛杉矶"],"ニューヨーク":["New York","Nueva York","纽约"],"ロンドン":["London","Londres","伦敦"],"パリ":["Paris","París","巴黎"],"ドバイ":["Dubai","Dubái","迪拜"],"デリー":["Delhi","Delhi","德里"],"シンガポール":["Singapore","Singapur","新加坡"],"香港":["Hong Kong","Hong Kong","香港"],"東京":["Tokyo","Tokio","东京"],"シドニー":["Sydney","Sídney","悉尼"],"組み合わせの例":["Example sets","Combinaciones de ejemplo","组合示例"],"クロノグラフ":["Chronograph","Cronógrafo","计时码表"],"カレンダー":["Calendar","Calendario","日历"],"パワーリザーブ":["Power reserve","Reserva de marcha","动力储存"],"全部外す":["Remove all","Quitar todo","全部移除"]},"pats":[["^(12 時|3 時|6 時|9 時)の部品$",["Part at %1","Pieza en %1","%1的部件"]],["^(12 時|3 時|6 時|9 時)の部品を選ぶ$",["Choose the part at %1","Elegir la pieza en %1","选择%1的部件"]],["^時計: (\\S+)$",["Watch: $1","Reloj: $1","手表：$1"]],["^サインイン中: (\\S+) \\(画面 (\\d+) px\\)$",["Signed in: $1 (screen $2 px)","Sesión iniciada: $1 (pantalla de $2 px)","已登录：$1（屏幕 $2 px）"]],["^サインイン中: (\\S+)$",["Signed in: $1","Sesión iniciada: $1","已登录：$1"]],["^サインインできませんでした \\((.+)\\)。$",["Could not sign in ($1).","No se pudo iniciar sesión ($1).","无法登录（$1）。"]],["^サーバーに届きませんでした: (.*)$",["Could not reach the server: $1","No se pudo conectar con el servidor: $1","无法连接服务器：$1"]],["^絵を作れませんでした: (.*)$",["Could not render the image: $1","No se pudo generar la imagen: $1","无法生成图像：$1"]],["^リムの絵を読めません: (.*)$",["Could not load the bezel image: $1","No se pudo cargar la imagen del bisel: $1","无法读取表圈图像：$1"]],["^セカンドタイムの都市 \\(今は (UTC[−+]\\d+:\\d\\d)。夏時間が切り替わったら送り直してください\\)$",["Second time zone city (now $1; send again when daylight saving time changes)","Ciudad del segundo huso horario (ahora $1; vuelve a enviar cuando cambie el horario de verano)","第二时区城市（当前 $1；夏令时切换后请重新发送）"]],["^時計へ送る絵: (\\d+)×(\\d+)px・3 枚 \\(内 ([\\d.]+ KB) \\+ 外を 2 つに分けて ([\\d.]+ KB) と ([\\d.]+ KB)、どれも (\\d+) 色\\)$",["Image for the watch: $1×$2 px, 3 pieces (inner $3 + outer in two parts $4 and $5; $6 colors each)","Imagen para el reloj: $1×$2 px, 3 partes (interior $3 + exterior en dos partes $4 y $5; $6 colores cada una)","发送到手表的图像：$1×$2 px，3 张（内 $3 + 外部分为两张 $4 和 $5，各 $6 色）"]],["^時計へ送る絵: (\\d+)×(\\d+)px・3 枚 \\(地を 2 つに分けて ([\\d.]+ KB) と ([\\d.]+ KB) \\+ リム ([\\d.]+ KB)、どれも (\\d+) 色\\)$",["Image for the watch: $1×$2 px, 3 pieces (dial in two parts $3 and $4 + bezel $5; $6 colors each)","Imagen para el reloj: $1×$2 px, 3 partes (esfera en dos partes $3 y $4 + bisel $5; $6 colores cada una)","发送到手表的图像：$1×$2 px，3 张（表盘分为两张 $3 和 $4 + 表圈 $5，各 $6 色）"]],["^時計へ送る絵: (\\d+)×(\\d+)px・2 枚 \\(地 (\\d+) 色 ([\\d.]+ KB) \\+ リム (\\d+) 色 ([\\d.]+ KB)\\)$",["Image for the watch: $1×$2 px, 2 pieces (dial $3 colors $4 + bezel $5 colors $6)","Imagen para el reloj: $1×$2 px, 2 partes (esfera $3 colores $4 + bisel $5 colores $6)","发送到手表的图像：$1×$2 px，2 张（表盘 $3 色 $4 + 表圈 $5 色 $6）"]],["^時計へ送る絵: (\\d+)×(\\d+)px・1 枚 \\((\\d+) 色 ([\\d.]+ KB)\\)$",["Image for the watch: $1×$2 px, 1 piece ($3 colors $4)","Imagen para el reloj: $1×$2 px, 1 parte ($3 colores $4)","发送到手表的图像：$1×$2 px，1 张（$3 色 $4）"]],["^絵が大きすぎます \\((\\d+) KB、上限 300 KB\\)。地の模様を変えてください。$",["The image is too large ($1 KB; the limit is 300 KB). Change the dial pattern.","La imagen es demasiado grande ($1 KB; el límite es 300 KB). Cambia el patrón de la esfera.","图像过大（$1 KB，上限 300 KB）。请更换表盘纹理。"]],["^絵の 1 枚が (\\d+) KB あり、時計が受け取れない大きさです \\(上限 (\\d+) KB\\)。地の模様かリムを変えてください。$",["One piece of the image is $1 KB, too large for the watch to receive (limit $2 KB). Change the dial pattern or the bezel.","Una parte de la imagen ocupa $1 KB, demasiado para que el reloj la reciba (límite $2 KB). Cambia el patrón de la esfera o el bisel.","图像中的一张为 $1 KB，超出手表可接收的大小（上限 $2 KB）。请更换表盘纹理或表圈。"]],["^送りました \\((.+)、(\\d) 枚\\)。時計には 5 分以内に届きます。$",["Sent ($1, $2 pieces). It reaches the watch within 5 minutes.","Enviado ($1, $2 partes). Llega al reloj en un máximo de 5 minutos.","已发送（$1，$2 张）。5 分钟内到达手表。"]],["^この Device ID の試用期間が終わっています \\((.+)\\)。担当に知らせてください。$",["The trial period for this Device ID has ended ($1). Please contact us.","El periodo de prueba de este Device ID ha terminado ($1). Ponte en contacto con nosotros.","此 Device ID 的试用期已结束（$1）。请与我们联系。"]],["^送れませんでした \\((.+)\\)。$",["Could not send ($1).","No se pudo enviar ($1).","发送失败（$1）。"]]]};
+  const pick = () => {
+    let v = null; try { v = localStorage.getItem(KEY); } catch (e) {}
+    if (LANGS.includes(v)) return v;
+    const f = String((navigator.languages && navigator.languages[0]) || navigator.language || 'en').toLowerCase(), b = f.split('-')[0];
+    if (b === 'zh' && /^zh-(tw|hk|mo|hant)/.test(f)) return 'en';   // 中国語は簡体字だけ (今の Face Composer と同じ)
+    return LANGS.includes(b) ? b : 'en';
+  };
+  let lang = pick(), obs = null;
+  const JA = /[\u3040-\u30ff\u4e00-\u9fff]/, ATTRS = ['placeholder', 'title', 'aria-label'], SKIP = '#lang, script, style';
+  const pats = D.pats.map(([re, v]) => [new RegExp(re), v]), recT = new WeakMap(), recA = new WeakMap(), missed = new Set();
+  const norm = (s) => String(s).replace(/\s+/g, ' ').trim();
+  function tr(s) {   // 日本語の文 → 今の言語の文。訳さない時は null
+    const ix = LANGS.indexOf(lang) - 1, k = norm(s); if (ix < 0 || !k || !JA.test(k)) return null;
+    const e = D.ex[k]; if (e) return e[ix];
+    for (const [re, v] of pats) { const m = re.exec(k); if (m) return v[ix].replace(/([$%])(\d)/g, (_, t, n) => (t === '$' ? (m[n] || '') : (tr(m[n]) || m[n] || ''))); }
+    missed.add(k); return null;
+  }
+  // 今の中身が前に置いた訳なら元の文から、ページが新しく書いた文ならその文から訳す
+  function doText(n) {
+    const cur = n.nodeValue, r = recT.get(n), base = r && r.out === cur ? r.src : cur, t = tr(base);
+    const out = t === null ? base : base.match(/^\s*/)[0] + t + base.match(/\s*$/)[0];
+    recT.set(n, { src: base, out }); if (out !== cur) n.nodeValue = out;
+  }
+  function doAttrs(el) {
+    for (const a of ATTRS) { if (!el.hasAttribute(a)) continue;
+      const cur = el.getAttribute(a), m = recA.get(el) || {}, r = m[a], base = r && r.out === cur ? r.src : cur, t = tr(base), out = t === null ? base : t;
+      m[a] = { src: base, out }; recA.set(el, m); if (out !== cur) el.setAttribute(a, out); }
+  }
+  function walk(root) {
+    if (root.nodeType === 3) { if (!root.parentElement || !root.parentElement.closest(SKIP)) doText(root); return; }
+    if (root.nodeType !== 1 || root.closest(SKIP)) return;
+    doAttrs(root); root.querySelectorAll('[placeholder],[title],[aria-label]').forEach((el) => { if (!el.closest(SKIP)) doAttrs(el); });
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+    while ((n = w.nextNode())) if (!n.parentElement.closest(SKIP)) doText(n);
+  }
+  function onMut(list) {
+    for (const m of list) {
+      if (m.type === 'characterData') { if (m.target.parentElement && !m.target.parentElement.closest(SKIP)) doText(m.target); }
+      else if (m.type === 'attributes') { if (!m.target.closest(SKIP)) doAttrs(m.target); }
+      else m.addedNodes.forEach((n) => { if (n.isConnected) walk(n); });
+    }
+    obs.takeRecords();   // 自分の書き換えは見ない
+  }
+  function apply() {
+    document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+    const sel = document.getElementById('lang'); if (sel) sel.value = lang;
+    if (obs) obs.disconnect();
+    walk(document.body);
+    obs = obs || new MutationObserver(onMut);
+    obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ATTRS });
+  }
+  function set(l, keep) { if (!LANGS.includes(l)) return; if (keep) { try { localStorage.setItem(KEY, l); } catch (e) {} } lang = l; apply(); }
+  return { set, apply, tr, missed, get lang() { return lang; } };
+})();
+I18N.apply();
+document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.target.value, true));
 </script>
 </body>
 </html>

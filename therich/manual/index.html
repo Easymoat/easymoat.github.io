@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Rich — User Manual</title>
+<link rel="icon" type="image/png" href="../../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cormorant+Garamond:wght@600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF9F6; --white: #FFFFFF; --border: #E7E2D8;
+    --accent: #9C7A3C; --accent-light: #F4EDDF; --accent-dark: #6E5424;
+    --text: #1A1814; --text2: #3A362F; --muted: #6E695F; --muted2: #A39D91;
+    --warn-bg: #FEF3C7; --warn-border: #F59E0B; --warn-text: #92400E;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.7; }
+
+  .lang-bar { background: var(--white); border-bottom: 1px solid var(--border); padding: 8px 24px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); position: sticky; top: 0; z-index: 200; }
+  .lang-bar a.home { color: var(--accent-dark); text-decoration: none; font-weight: 600; }
+  .lang-bar a.home:hover { text-decoration: underline; }
+  .lang-bar .toggle { display: flex; gap: 8px; }
+  .lang-btn { padding: 4px 12px; border-radius: 4px; border: 1px solid var(--border); background: transparent; font-size: 13px; font-family: inherit; cursor: pointer; color: var(--muted); }
+  .lang-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; display: grid; grid-template-columns: 240px 1fr; gap: 48px; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; padding: 24px 16px 60px; gap: 24px; } }
+
+  aside { position: sticky; top: 60px; align-self: start; max-height: calc(100vh - 80px); overflow-y: auto; }
+  aside h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; }
+  aside ol { list-style: none; counter-reset: chnum; }
+  aside ol li { counter-increment: chnum; }
+  aside ol li a { display: block; padding: 6px 0 6px 28px; color: var(--text2); text-decoration: none; font-size: 14px; border-left: 2px solid transparent; position: relative; }
+  aside ol li a::before { content: counter(chnum); position: absolute; left: 6px; color: var(--muted2); font-size: 12px; font-weight: 600; }
+  aside ol li a:hover { color: var(--accent-dark); border-left-color: var(--accent); }
+  @media (max-width: 900px) { aside { position: static; max-height: none; border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--white); } }
+
+  article > h1 { font-family: 'Cormorant Garamond', serif; font-size: 44px; font-weight: 600; margin-bottom: 4px; }
+  article > .subtitle { color: var(--muted); margin-bottom: 40px; font-size: 16px; }
+
+  section.chapter { margin-bottom: 56px; scroll-margin-top: 60px; }
+  section.chapter > h2 { font-size: 23px; font-weight: 700; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-light); color: var(--accent-dark); }
+  section.chapter > h3 { font-size: 17px; font-weight: 600; margin: 24px 0 8px; }
+  section.chapter > h4 { font-size: 15px; font-weight: 600; margin: 20px 0 6px; }
+  section.chapter > p { color: var(--text2); margin-bottom: 12px; }
+  section.chapter > ul, section.chapter > ol { margin: 8px 0 16px 24px; color: var(--text2); }
+  section.chapter > ul li, section.chapter > ol li { margin-bottom: 6px; }
+
+  table.ops { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; background: var(--white); border: 1px solid var(--border); }
+  table.ops th { background: var(--accent-light); color: var(--accent-dark); text-align: left; padding: 8px 12px; font-weight: 600; }
+  table.ops td { padding: 8px 12px; border-top: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  table.ops td:first-child { white-space: nowrap; font-weight: 600; color: var(--text); }
+
+  figure.shot { margin: 12px 0 20px; text-align: center; }
+  figure.shot img { max-width: 300px; width: 100%; border-radius: 16px; border: 1px solid var(--border); }
+  figure.shot figcaption { color: var(--muted); font-size: 13px; margin-top: 8px; }
+
+  .callout { border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 14px; background: var(--accent-light); border-left: 3px solid var(--accent); color: var(--accent-dark); }
+  .callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); color: var(--warn-text); }
+
+  ol.steps { counter-reset: step; list-style: none !important; margin-left: 0 !important; }
+  ol.steps li { counter-increment: step; position: relative; padding-left: 40px; margin-bottom: 14px !important; }
+  ol.steps li::before { content: counter(step); position: absolute; left: 0; top: 2px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+</style>
+</head>
+<body>
+
+<div class="lang-bar">
+  <a href="../" class="home">← The Rich</a>
+  <div class="toggle">
+    <button class="lang-btn active" onclick="setLang('en')" id="btn-en">English</button>
+    <button class="lang-btn" onclick="setLang('ja')" id="btn-ja">日本語</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <aside>
+    <h3 data-en="Contents" data-ja="目次">Contents</h3>
+    <ol>
+      <li><a href="#getting-started" data-en="Getting Started" data-ja="はじめに">Getting Started</a></li>
+      <li><a href="#connect" data-en="Connect Your Watch" data-ja="時計とつなぐ">Connect Your Watch</a></li>
+      <li><a href="#designer" data-en="The Designer Page" data-ja="作る画面">The Designer Page</a></li>
+      <li><a href="#dial" data-en="Dial" data-ja="地">Dial</a></li>
+      <li><a href="#markers" data-en="Markers and Name" data-ja="目盛と銘">Markers and Name</a></li>
+      <li><a href="#rim" data-en="Rim" data-ja="リム">Rim</a></li>
+      <li><a href="#hands" data-en="Hands" data-ja="針">Hands</a></li>
+      <li><a href="#complications" data-en="Complications" data-ja="部品">Complications</a></li>
+      <li><a href="#send" data-en="Send to Your Watch" data-ja="時計へ送る">Send to Your Watch</a></li>
+      <li><a href="#always-on" data-en="Always-On Display" data-ja="常時表示">Always-On Display</a></li>
+      <li><a href="#menu" data-en="Watch Menu" data-ja="時計のメニュー">Watch Menu</a></li>
+      <li><a href="#pricing" data-en="Pricing" data-ja="料金">Pricing</a></li>
+      <li><a href="#troubleshooting" data-en="Troubleshooting" data-ja="トラブルシューティング">Troubleshooting</a></li>
+    </ol>
+  </aside>
+
+  <article>
+    <h1>The Rich</h1>
+    <p class="subtitle" data-en="User Manual" data-ja="ユーザーマニュアル">User Manual</p>
+
+    <section class="chapter" id="getting-started">
+      <h2 data-en="1. Getting Started" data-ja="1. はじめに">1. Getting Started</h2>
+      <p data-en="The Rich is a watch face for Garmin that you design yourself. You choose the dial, the rim, the hands and the complications on the designer page in your phone&#x27;s browser, and send the finished dial to your watch." data-ja="The Rich は、自分で仕立てる Garmin のウォッチフェイスです。スマホのブラウザで開く作る画面で、文字盤・リム・針・部品を選び、できた文字盤を時計へ送ります。">The Rich is a watch face for Garmin that you design yourself. You choose the dial, the rim, the hands and the complications on the designer page in your phone&#x27;s browser, and send the finished dial to your watch.</p>
+      <ol class="steps">
+        <li data-en="Install The Rich from the Connect IQ Store." data-ja="Connect IQ ストアから The Rich を入れます。">Install The Rich from the Connect IQ Store.</li>
+        <li data-en="On the watch, choose The Rich as your watch face." data-ja="時計で、ウォッチフェイスに The Rich を選びます。">On the watch, choose The Rich as your watch face.</li>
+        <li data-en="Open the designer page: easymoat.com/watchface/rich/" data-ja="作る画面を開きます: easymoat.com/watchface/rich/">Open the designer page: easymoat.com/watchface/rich/</li>
+      </ol>
+      <div class="callout" data-en="The watch shows one dial at a time. Sending a new dial replaces the one on the watch." data-ja="時計に置ける文字盤は 1 つです。新しい文字盤を送ると、時計の文字盤が置き換わります。">The watch shows one dial at a time. Sending a new dial replaces the one on the watch.</div>
+    </section>
+
+    <section class="chapter" id="connect">
+      <h2 data-en="2. Connect Your Watch" data-ja="2. 時計とつなぐ">2. Connect Your Watch</h2>
+      <p data-en="The designer page needs your Device ID and Web code to know which watch to send to." data-ja="作る画面は、どの時計へ送るかを Device ID と Web code で知ります。">The designer page needs your Device ID and Web code to know which watch to send to.</p>
+      <ol class="steps">
+        <li data-en="On the watch, open the settings of the watch face (customize). The menu shows Device ID and Web code." data-ja="時計で、この文字盤の設定 (カスタマイズ) を開きます。メニューに Device ID と Web code が出ます。">On the watch, open the settings of the watch face (customize). The menu shows Device ID and Web code.</li>
+        <li data-en="Select Web code to get a fresh 6-digit code." data-ja="Web code を選ぶと、新しい 6 桁の番号になります。">Select Web code to get a fresh 6-digit code.</li>
+        <li data-en="On the designer page, open the Send tab (送る), enter both under Connect watch (時計とつなぐ), and press Sign in (サインイン)." data-ja="作る画面の「送る」タブで、「時計とつなぐ」に 2 つを入れ、「サインイン」を押します。">On the designer page, open the Send tab (送る), enter both under Connect watch (時計とつなぐ), and press Sign in (サインイン).</li>
+      </ol>
+      <p data-en="To sign out, press Sign out (サインアウト) on the Send tab." data-ja="サインアウトは、「送る」タブの「サインアウト」で行います。">To sign out, press Sign out (サインアウト) on the Send tab.</p>
+    </section>
+
+    <section class="chapter" id="designer">
+      <h2 data-en="3. The Designer Page" data-ja="3. 作る画面">3. The Designer Page</h2>
+      <figure class="shot"><img src="composer.jpg" alt="The Rich designer page" loading="lazy"><figcaption data-en="The designer page, Samples tab" data-ja="作る画面 (見本のタブ)">The designer page, Samples tab</figcaption></figure>
+      <p data-en="The dial at the top always shows what you have chosen. The tabs at the bottom choose each part." data-ja="上の文字盤は、選んだとおりの姿をいつも見せます。下のタブで、部分ごとに選びます。">The dial at the top always shows what you have chosen. The tabs at the bottom choose each part.</p>
+      <table class="ops">
+        <tr><th data-en="Tab" data-ja="タブ">Tab</th><th data-en="What it chooses" data-ja="選ぶもの">What it chooses</th></tr>
+        <tr><td data-en="Samples (見本)" data-ja="見本">Samples (見本)</td><td data-en="30 finished dials. Choosing one changes the dial, markers, rim, hands and complications together; your name on the dial stays." data-ja="仕上がった 30 の見本。選ぶと地・目盛・リム・針・部品がまとめて切り替わります。銘はそのままです。">30 finished dials. Choosing one changes the dial, markers, rim, hands and complications together; your name on the dial stays.</td></tr>
+        <tr><td data-en="Dial (地)" data-ja="地">Dial (地)</td><td data-en="Texture, color, finish and two-tone" data-ja="模様・色・仕上げ・二段">Texture, color, finish and two-tone</td></tr>
+        <tr><td data-en="Markers (目盛)" data-ja="目盛">Markers (目盛)</td><td data-en="Hour markers, minute track, their color, and the name" data-ja="目盛・分目盛・その色・銘">Hour markers, minute track, their color, and the name</td></tr>
+        <tr><td data-en="Rim (リム)" data-ja="リム">Rim (リム)</td><td data-en="Rim style, metal and ring color" data-ja="リムの形・金属・輪の色">Rim style, metal and ring color</td></tr>
+        <tr><td data-en="Hands (針)" data-ja="針">Hands (針)</td><td data-en="Hand shape, color and seconds hand" data-ja="針の形・色・秒針">Hand shape, color and seconds hand</td></tr>
+        <tr><td data-en="Complications (部品)" data-ja="部品">Complications (部品)</td><td data-en="What sits at 12, 3, 6 and 9 o&#x27;clock" data-ja="12・3・6・9 時に置くもの">What sits at 12, 3, 6 and 9 o&#x27;clock</td></tr>
+        <tr><td data-en="Send (送る)" data-ja="送る">Send (送る)</td><td data-en="Sign in and send the dial to your watch" data-ja="サインインと、時計へ送る">Sign in and send the dial to your watch</td></tr>
+      </table>
+      <div class="callout" data-en="The designer page is in Japanese for now. In this manual, each name is given in English with the label on the page in brackets." data-ja="作る画面の表示は、今は日本語だけです。">The designer page is in Japanese for now. In this manual, each name is given in English with the label on the page in brackets.</div>
+    </section>
+
+    <section class="chapter" id="dial">
+      <h2 data-en="4. Dial" data-ja="4. 地">4. Dial</h2>
+      <h3 data-en="Texture" data-ja="模様">Texture</h3>
+      <p data-en="17 textures: matte, sunray, radial guilloché, Clous de Paris, rose-engine wave, horizontal hairline, vertical hairline, guilloché wave lines, lacquer, tapestry, stripes, vertical flutes, honeycomb, scales, carbon, meteorite and starry sky." data-ja="17 種: マット、サンレイ、放射ギョーシェ、クル・ド・パリ、ローズエンジンの波、ヘアライン横、ヘアライン縦、ギョーシェの波線、ラッカー、タペストリー、ストライプ、縦の溝、ハニカム、うろこ、カーボン、メテオライト、星空。">17 textures: matte, sunray, radial guilloché, Clous de Paris, rose-engine wave, horizontal hairline, vertical hairline, guilloché wave lines, lacquer, tapestry, stripes, vertical flutes, honeycomb, scales, carbon, meteorite and starry sky.</p>
+      <h3 data-en="Color and finish" data-ja="色と仕上げ">Color and finish</h3>
+      <p data-en="24 colors. The finish is even, or fumé, which darkens toward the edge." data-ja="24 色。仕上げは均一か、縁へ向かって暗くなるフュメです。">24 colors. The finish is even, or fumé, which darkens toward the edge.</p>
+      <h3 data-en="Two-tone" data-ja="二段">Two-tone</h3>
+      <p data-en="A two-tone dial has a center and an outer ring, and you choose the texture of each separately." data-ja="二段の文字盤は中央の円と外の帯に分かれ、それぞれ別の模様を選べます。">A two-tone dial has a center and an outer ring, and you choose the texture of each separately.</p>
+    </section>
+
+    <section class="chapter" id="markers">
+      <h2 data-en="5. Markers and Name" data-ja="5. 目盛と銘">5. Markers and Name</h2>
+      <ul>
+        <li data-en="Hour markers: 12 styles, or none." data-ja="目盛: 12 種、またはなし。">Hour markers: 12 styles, or none.</li>
+        <li data-en="Color of markers and name: the same as the hands, or one of 7 colors." data-ja="目盛と銘の色: 針と同じ、または 7 色から。">Color of markers and name: the same as the hands, or one of 7 colors.</li>
+        <li data-en="Minute track: 4 styles, or none." data-ja="分目盛: 4 種、またはなし。">Minute track: 4 styles, or none.</li>
+        <li data-en="Name: up to 20 characters on the dial, in 3 sizes." data-ja="銘: 文字盤に 20 文字まで。大きさは 3 段階。">Name: up to 20 characters on the dial, in 3 sizes.</li>
+      </ul>
+    </section>
+
+    <section class="chapter" id="rim">
+      <h2 data-en="6. Rim" data-ja="6. リム">6. Rim</h2>
+      <p data-en="11 rims, or none: polished, fluted, minute-track flange, tachymeter, diver, slim, step, coin edge, gem-set, GMT (24-hour) and compass." data-ja="11 種、またはなし: ポリッシュ、フルーテッド、分目盛の見返し、タキメーター、ダイバー、スリム、ステップ、コインエッジ、ジェムセット、GMT (24 時間)、コンパス。">11 rims, or none: polished, fluted, minute-track flange, tachymeter, diver, slim, step, coin edge, gem-set, GMT (24-hour) and compass.</p>
+      <p data-en="Metal: steel, yellow gold, champagne gold, rose gold or black." data-ja="金属: スチール、イエローゴールド、シャンパンゴールド、ローズゴールド、ブラック。">Metal: steel, yellow gold, champagne gold, rose gold or black.</p>
+      <p data-en="Ring color: the minute-track flange, tachymeter, diver, GMT and compass rims have a colored ring, in 6 single colors or 3 two-color pairs." data-ja="輪の色: 分目盛の見返し・タキメーター・ダイバー・GMT・コンパスのリムは輪に色が付きます。単色 6 と 2 色 3 から選べます。">Ring color: the minute-track flange, tachymeter, diver, GMT and compass rims have a colored ring, in 6 single colors or 3 two-color pairs.</p>
+      <div class="callout" data-en="The gem-set and GMT rims are decorative. There is no 24-hour hand." data-ja="ジェムセットと GMT のリムは飾りです。24 時間の針はありません。">The gem-set and GMT rims are decorative. There is no 24-hour hand.</div>
+    </section>
+
+    <section class="chapter" id="hands">
+      <h2 data-en="7. Hands" data-ja="7. 針">7. Hands</h2>
+      <ul>
+        <li data-en="Shape: dauphine, sword, baton, leaf or Breguet." data-ja="形: ドーフィン、ソード、バトン、リーフ、ブレゲ。">Shape: dauphine, sword, baton, leaf or Breguet.</li>
+        <li data-en="Color: steel, gold, champagne gold, rose gold, blued steel, black or white." data-ja="色: スチール、ゴールド、シャンパンゴールド、ローズゴールド、ブルースチール、ブラック、ホワイト。">Color: steel, gold, champagne gold, rose gold, blued steel, black or white.</li>
+        <li data-en="Seconds hand: red, or the same color as the hands." data-ja="秒針: 赤、または針と同じ色。">Seconds hand: red, or the same color as the hands.</li>
+      </ul>
+    </section>
+
+    <section class="chapter" id="complications">
+      <h2 data-en="8. Complications" data-ja="8. 部品">8. Complications</h2>
+      <p data-en="You can place one complication at each of 12, 3, 6 and 9 o&#x27;clock. What fits depends on the position." data-ja="12・3・6・9 時に 1 つずつ置けます。置けるものは場所によって違います。">You can place one complication at each of 12, 3, 6 and 9 o&#x27;clock. What fits depends on the position.</p>
+      <table class="ops">
+        <tr><th data-en="Position" data-ja="場所">Position</th><th data-en="What you can place" data-ja="置けるもの">What you can place</th></tr>
+        <tr><td data-en="12 o&#x27;clock" data-ja="12 時">12 o&#x27;clock</td><td data-en="Day window, fan, subdial" data-ja="曜日窓、扇形、インダイヤル">Day window, fan, subdial</td></tr>
+        <tr><td data-en="3 o&#x27;clock" data-ja="3 時">3 o&#x27;clock</td><td data-en="Date window, day window, day-date window, subdial" data-ja="日付窓、曜日窓、曜日・日付窓、インダイヤル">Date window, day window, day-date window, subdial</td></tr>
+        <tr><td data-en="6 o&#x27;clock" data-ja="6 時">6 o&#x27;clock</td><td data-en="Moon phase, date window, day window, fan, subdial" data-ja="ムーンフェイズ、日付窓、曜日窓、扇形、インダイヤル">Moon phase, date window, day window, fan, subdial</td></tr>
+        <tr><td data-en="9 o&#x27;clock" data-ja="9 時">9 o&#x27;clock</td><td data-en="Day window, day-date window, subdial" data-ja="曜日窓、曜日・日付窓、インダイヤル">Day window, day-date window, subdial</td></tr>
+      </table>
+      <h3 data-en="Fans" data-ja="扇形">Fans</h3>
+      <p data-en="A fan-shaped gauge: power reserve for battery, Body Battery or stress, or a barometer." data-ja="扇の形の計器です。電池・ボディバッテリー・ストレスのパワーリザーブ、または気圧計。">A fan-shaped gauge: power reserve for battery, Body Battery or stress, or a barometer.</p>
+      <h3 data-en="Subdials" data-ja="インダイヤル">Subdials</h3>
+      <p data-en="Seconds, battery, Body Battery, heart rate, steps, second time zone or barometer. The edge of a subdial is a line, or a line with dots." data-ja="秒、電池、ボディバッテリー、心拍、歩数、セカンドタイム、気圧計。インダイヤルの縁は、線か、線と点々です。">Seconds, battery, Body Battery, heart rate, steps, second time zone or barometer. The edge of a subdial is a line, or a line with dots.</p>
+      <h3 data-en="Second time zone" data-ja="セカンドタイム">Second time zone</h3>
+      <p data-en="12 cities: Honolulu, Los Angeles, New York, UTC, London, Paris, Dubai, Delhi, Singapore, Hong Kong, Tokyo and Sydney." data-ja="12 の都市: ホノルル、ロサンゼルス、ニューヨーク、UTC、ロンドン、パリ、ドバイ、デリー、シンガポール、香港、東京、シドニー。">12 cities: Honolulu, Los Angeles, New York, UTC, London, Paris, Dubai, Delhi, Singapore, Hong Kong, Tokyo and Sydney.</p>
+      <div class="callout warn" data-en="The second time zone keeps the time difference from when you sent the dial. When daylight saving time starts or ends, send the dial again." data-ja="セカンドタイムは、送った時の時差で動きます。夏時間が始まる時と終わる時は、もう一度送ってください。">The second time zone keeps the time difference from when you sent the dial. When daylight saving time starts or ends, send the dial again.</div>
+      <h3 data-en="Barometer" data-ja="気圧計">Barometer</h3>
+      <p data-en="Sea-level pressure from 980 to 1040 hPa. The white hand is now; the gold hand is 3 hours ago." data-ja="海面気圧を 980〜1040 hPa で示します。白い針が今、金の針が 3 時間前です。">Sea-level pressure from 980 to 1040 hPa. The white hand is now; the gold hand is 3 hours ago.</p>
+    </section>
+
+    <section class="chapter" id="send">
+      <h2 data-en="9. Send to Your Watch" data-ja="9. 時計へ送る">9. Send to Your Watch</h2>
+      <ol class="steps">
+        <li data-en="Sign in on the Send tab (送る) if you have not (see Connect Your Watch)." data-ja="まだなら「送る」タブでサインインします (「時計とつなぐ」を参照)。">Sign in on the Send tab (送る) if you have not (see Connect Your Watch).</li>
+        <li data-en="Press Send to watch (時計へ送る)." data-ja="「時計へ送る」を押します。">Press Send to watch (時計へ送る).</li>
+        <li data-en="The page shows when it was sent. The dial reaches the watch within about 5 minutes." data-ja="送った時刻が出ます。時計には 5 分ほどで届きます。">The page shows when it was sent. The dial reaches the watch within about 5 minutes.</li>
+      </ol>
+      <div class="callout" data-en="The watch receives the dial through your phone, so keep the watch connected to your phone." data-ja="時計はスマホを通して文字盤を受け取ります。時計とスマホをつないだままにしてください。">The watch receives the dial through your phone, so keep the watch connected to your phone.</div>
+    </section>
+
+    <section class="chapter" id="always-on">
+      <h2 data-en="10. Always-On Display" data-ja="10. 常時表示">10. Always-On Display</h2>
+      <p data-en="When always-on display is turned on in the watch settings, the dial dims and the hour and minute hands stay bright. The seconds hand appears only while you raise your wrist." data-ja="時計の設定で常時表示をオンにしていると、文字盤が暗くなり、時針と分針は明るいままです。秒針は腕を上げている間だけ出ます。">When always-on display is turned on in the watch settings, the dial dims and the hour and minute hands stay bright. The seconds hand appears only while you raise your wrist.</p>
+    </section>
+
+    <section class="chapter" id="menu">
+      <h2 data-en="11. Watch Menu" data-ja="11. 時計のメニュー">11. Watch Menu</h2>
+      <table class="ops">
+        <tr><th data-en="Item" data-ja="項目">Item</th><th data-en="What it shows" data-ja="出るもの">What it shows</th></tr>
+        <tr><td data-en="Device ID" data-ja="Device ID">Device ID</td><td data-en="The ID you enter on the designer page" data-ja="作る画面で入れる ID">The ID you enter on the designer page</td></tr>
+        <tr><td data-en="Web code" data-ja="Web code">Web code</td><td data-en="A 6-digit code for signing in. Select it for a new code." data-ja="サインインに使う 6 桁の番号。選ぶと新しい番号になります。">A 6-digit code for signing in. Select it for a new code.</td></tr>
+        <tr><td data-en="Build" data-ja="Build">Build</td><td data-en="The version of the watch face" data-ja="ウォッチフェイスの版">The version of the watch face</td></tr>
+      </table>
+    </section>
+
+    <section class="chapter" id="pricing">
+      <h2 data-en="12. Pricing" data-ja="12. 料金">12. Pricing</h2>
+      <p data-en="The Rich is $7.99, one purchase. It is not a subscription. If you have a paid The Face, The Rich is free." data-ja="The Rich は $7.99 の買い切りです。サブスクではありません。The Face を購入済みの方は無料です。">The Rich is $7.99, one purchase. It is not a subscription. If you have a paid The Face, The Rich is free.</p>
+    </section>
+
+    <section class="chapter" id="troubleshooting">
+      <h2 data-en="13. Troubleshooting" data-ja="13. トラブルシューティング">13. Troubleshooting</h2>
+      <h4 data-en="The dial has not arrived" data-ja="文字盤が届かない">The dial has not arrived</h4>
+      <p data-en="It can take about 5 minutes. Check that the watch is connected to your phone and that The Rich is the current watch face." data-ja="5 分ほどかかることがあります。時計がスマホとつながっているか、ウォッチフェイスが The Rich になっているかを確かめてください。">It can take about 5 minutes. Check that the watch is connected to your phone and that The Rich is the current watch face.</p>
+      <h4 data-en="Colors on the phone look different from the watch" data-ja="スマホの色が時計と違って見える">Colors on the phone look different from the watch</h4>
+      <p data-en="On iPhone, Night Shift and True Tone make the preview look warmer than the watch. Turn them off to compare colors." data-ja="iPhone の Night Shift と True Tone がオンだと、見本が時計より暖かい色に見えます。色を比べる時はオフにしてください。">On iPhone, Night Shift and True Tone make the preview look warmer than the watch. Turn them off to compare colors.</p>
+      <h4 data-en="The second time zone is one hour off" data-ja="セカンドタイムが 1 時間ずれる">The second time zone is one hour off</h4>
+      <p data-en="Daylight saving time has started or ended. Send the dial again." data-ja="夏時間が始まったか、終わりました。もう一度送ってください。">Daylight saving time has started or ended. Send the dial again.</p>
+      <p data-en="Anything else: easymoat@gmail.com. Please include your Device ID and your watch model." data-ja="その他のお問い合わせ: easymoat@gmail.com。Device ID と機種名を添えてください。">Anything else: easymoat@gmail.com. Please include your Device ID and your watch model.</p>
+    </section>
+
+  </article>
+</div>
+
+<script>
+function setLang(lang) {
+  document.documentElement.lang = lang === 'ja' ? 'ja' : 'en';
+  document.querySelectorAll('[data-en]').forEach(el => {
+    if (el.children.length > 0) return;
+    const text = el.getAttribute('data-' + lang);
+    if (text) el.textContent = text;
+  });
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-ja').classList.toggle('active', lang === 'ja');
+  try { localStorage.setItem('em_lang', lang); } catch(e) {}
+}
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('em_lang'); } catch (e) {}
+  var nav = (navigator.language || 'en').toLowerCase();
+  if (saved === 'ja' || (!saved && nav.indexOf('ja') === 0)) { setLang('ja'); }
+})();
+</script>
+
+</body>
+</html>

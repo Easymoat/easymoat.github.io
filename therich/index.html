@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Rich — Watch Face for Garmin | Easymoat</title>
+<link rel="icon" type="image/png" href="../favicon.png">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0F0F12;
+    --panel: #17171C;
+    --panel2: #1E1E25;
+    --border: #2C2C35;
+    --gold: #C9A96A;
+    --gold-light: #E6D2A3;
+    --gold-dim: rgba(201,169,106,0.14);
+    --text: #F3F1EC;
+    --text2: #D4D1C9;
+    --muted: #9C9890;
+    --muted2: #6E6B65;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.6; overflow-x: hidden; }
+
+  .lang-bar { background: #0A0A0C; border-bottom: 1px solid var(--border); padding: 8px 40px; display: flex; justify-content: flex-end; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); position: sticky; top: 0; z-index: 200; }
+  .lang-btn { padding: 4px 12px; border-radius: 4px; border: 1px solid var(--border); background: transparent; font-size: 13px; font-family: 'Inter', sans-serif; cursor: pointer; color: var(--muted); transition: all 0.15s; }
+  .lang-btn.active { background: var(--gold); color: #111; border-color: var(--gold); }
+  .lang-btn:hover:not(.active) { border-color: var(--gold); color: var(--gold); }
+
+  nav { border-bottom: 1px solid var(--border); padding: 16px 40px; display: flex; align-items: center; justify-content: space-between; }
+  .logo a { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--muted); font-weight: 700; font-size: 18px; }
+  .logo img { height: 34px; width: 34px; border-radius: 8px; object-fit: cover; }
+  .logo b { color: var(--gold); }
+  .nav-badge { border: 1px solid var(--gold); color: var(--gold); font-size: 11px; font-weight: 600; letter-spacing: 0.06em; padding: 5px 12px; border-radius: 20px; text-decoration: none; white-space: nowrap; transition: all 0.15s; }
+  .nav-badge:hover { background: var(--gold); color: #111; }
+  @media (max-width: 480px) { .logo .dotcom { display: none; } }
+
+  main { max-width: 1000px; margin: 0 auto; padding: 0 40px 80px; }
+
+  .hero { padding: 72px 0 56px; display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; gap: 36px; padding-top: 48px; } }
+  .hero-tag { display: inline-block; color: var(--gold); font-size: 12px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; margin-bottom: 18px; }
+  h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(54px, 8vw, 84px); font-weight: 600; line-height: 0.95; letter-spacing: 0.01em; margin-bottom: 22px; }
+  h1 em { font-style: italic; color: var(--gold); }
+  .hero-desc { font-size: 16px; line-height: 1.8; color: var(--text2); margin-bottom: 32px; max-width: 520px; }
+  .hero-cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn-primary { display: inline-flex; align-items: center; background: var(--gold); color: #111; font-size: 14px; font-weight: 600; text-decoration: none; padding: 12px 24px; border-radius: 8px; transition: all 0.2s; }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-1px); }
+  .btn-secondary { display: inline-flex; align-items: center; background: transparent; color: var(--text); font-size: 14px; font-weight: 500; text-decoration: none; padding: 12px 24px; border-radius: 8px; border: 1px solid var(--border); transition: all 0.2s; }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+  .btn-secondary.disabled { color: var(--muted2); pointer-events: none; }
+  .hero-note { font-size: 13px; color: var(--muted); margin-top: 12px; }
+
+  .faces { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; justify-items: center; }
+  .faces img { width: 100%; max-width: 220px; aspect-ratio: 1; border-radius: 50%; display: block; box-shadow: 0 18px 40px rgba(0,0,0,0.55); }
+
+  .section { padding: 64px 0; border-top: 1px solid var(--border); }
+  .section-header { margin-bottom: 32px; }
+  .section-tag { font-size: 12px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--gold); margin-bottom: 8px; }
+  h2 { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 600; line-height: 1.15; margin-bottom: 10px; }
+  .section-desc { font-size: 15px; color: var(--muted); max-width: 680px; }
+
+  .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .feature { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .feature h3 { font-size: 15px; font-weight: 600; color: var(--gold-light); margin-bottom: 8px; }
+  .feature p { font-size: 13px; line-height: 1.7; color: var(--muted); }
+
+  .gallery { border-radius: 16px; overflow: hidden; border: 1px solid var(--border); background: #000; }
+  .gallery img { width: 100%; display: block; }
+  .caption { font-size: 12px; color: var(--muted2); text-align: center; margin-top: 10px; }
+
+  .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .step { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 22px; }
+  .step-num { width: 30px; height: 30px; border: 1px solid var(--gold); color: var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; margin-bottom: 12px; }
+  .step h4 { font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .step p { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+
+  .plan { max-width: 460px; margin: 0 auto; background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; padding: 32px; text-align: center; }
+  .plan-price { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 600; color: var(--gold-light); line-height: 1; margin-bottom: 6px; }
+  .plan-unit { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
+  .plan ul { list-style: none; text-align: left; margin-bottom: 8px; }
+  .plan li { font-size: 14px; color: var(--text2); padding: 8px 0; border-bottom: 1px solid var(--border); display: flex; gap: 10px; }
+  .plan li::before { content: '✓'; color: var(--gold); font-weight: 700; }
+
+  .devices { display: flex; flex-wrap: wrap; gap: 10px; }
+  .device { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; font-size: 14px; color: var(--text2); }
+
+  .privacy-box { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 28px; }
+  .privacy-box p { font-size: 13px; color: var(--muted); line-height: 1.8; margin-bottom: 10px; }
+  .privacy-box a { color: var(--gold); text-decoration: none; }
+
+  footer { border-top: 1px solid var(--border); padding: 32px 40px; text-align: center; font-size: 13px; color: var(--muted); }
+  footer a { color: var(--muted); text-decoration: none; font-size: 12px; }
+  footer a:hover { color: var(--gold); }
+  .footer-links { margin-top: 8px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+
+  @media (max-width: 768px) {
+    nav, .lang-bar { padding: 12px 20px; }
+    main { padding: 0 20px 60px; }
+    .features { grid-template-columns: 1fr 1fr; }
+    .steps { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .features, .steps { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="lang-bar">
+  <span>🌐</span>
+  <button class="lang-btn active" onclick="setLang('en')" id="btn-en">English</button>
+  <button class="lang-btn" onclick="setLang('ja')" id="btn-ja">日本語</button>
+</div>
+
+<nav>
+  <div class="logo">
+    <a href="../"><img src="../easymoat_logo.png" alt="Easymoat"><span><b>Easymoat</b><span class="dotcom">.com</span></span></a>
+  </div>
+  <a class="nav-badge" href="manual/" data-en="User Manual" data-ja="ユーザーマニュアル">User Manual</a>
+</nav>
+
+<main>
+
+  <div class="hero">
+    <div>
+      <div class="hero-tag" data-en="Watch face for Garmin" data-ja="Garmin のウォッチフェイス">Watch face for Garmin</div>
+      <h1>The <em>Rich</em></h1>
+      <p class="hero-desc" data-en="A dress watch on your wrist, made by you. Choose the dial&#x27;s texture and color, the rim, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin." data-ja="手首に、自分で仕立てた一本の時計を。文字盤の模様と色、リム、針、ムーンフェイズやパワーリザーブなどの部品を選んで、Garmin に送ります。">A dress watch on your wrist, made by you. Choose the dial&#x27;s texture and color, the rim, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin.</p>
+      <div class="hero-cta">
+        <a href="../watchface/rich/" class="btn-primary" data-en="Design your dial" data-ja="文字盤を作る">Design your dial</a>
+        <a href="manual/" class="btn-secondary" data-en="Read the manual" data-ja="マニュアルを読む">Read the manual</a>
+        <span class="btn-secondary disabled" data-en="Connect IQ Store — coming soon" data-ja="Connect IQ ストア — 近日公開">Connect IQ Store — coming soon</span>
+      </div>
+      <p class="hero-note" data-en="$7.99, one purchase. Free if you have a paid The Face." data-ja="$7.99 の買い切りです。The Face を購入済みの方は無料です。">$7.99, one purchase. Free if you have a paid The Face.</p>
+    </div>
+    <div class="faces">
+      <img src="face_navy.jpg" alt="The Rich: navy guilloché dial with a moon phase">
+      <img src="face_brown.jpg" alt="The Rich: brown dial with power reserve, heart rate, day-date and moon phase">
+      <img src="face_chrono.jpg" alt="The Rich: black and gold dial with three subdials and a tachymeter rim">
+      <img src="face_gmt.jpg" alt="The Rich: black dial with a red and blue 24-hour rim">
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag" data-en="Craft" data-ja="仕立て">Craft</div>
+      <h2 data-en="Every part, your choice" data-ja="すべての部分を、自分の好みに">Every part, your choice</h2>
+      <p class="section-desc" data-en="The dial, the rim and the markers are drawn as one fine image for your watch. The hands, the date and the moon move as on a real watch." data-ja="文字盤とリムと目盛は、1 枚の精細な絵にして時計へ送ります。針と日付と月は、本物の時計のように動きます。">The dial, the rim and the markers are drawn as one fine image for your watch. The hands, the date and the moon move as on a real watch.</p>
+    </div>
+    <div class="features">
+      <div class="feature">
+        <h3 data-en="Dial" data-ja="文字盤">Dial</h3>
+        <p data-en="17 textures, from sunray and guilloché to Clous de Paris, carbon and a starry sky, in 24 colors, even or fumé. Two-tone dials take a different texture in the center and on the outer ring." data-ja="サンレイやギョーシェ、クル・ド・パリ、カーボン、星空など 17 の模様と 24 の色。均一とフュメの仕上げ。二段の文字盤では、中央と外の帯に別々の模様を選べます。">17 textures, from sunray and guilloché to Clous de Paris, carbon and a starry sky, in 24 colors, even or fumé. Two-tone dials take a different texture in the center and on the outer ring.</p>
+      </div>
+      <div class="feature">
+        <h3 data-en="Rim" data-ja="リム">Rim</h3>
+        <p data-en="11 rims, including fluted, coin edge, tachymeter, diver, gem-set, GMT and compass, in steel, yellow gold, champagne gold, rose gold or black." data-ja="フルーテッド、コインエッジ、タキメーター、ダイバー、ジェムセット、GMT、コンパスなど 11 種。金属はスチール、イエローゴールド、シャンパンゴールド、ローズゴールド、ブラック。">11 rims, including fluted, coin edge, tachymeter, diver, gem-set, GMT and compass, in steel, yellow gold, champagne gold, rose gold or black.</p>
+      </div>
+      <div class="feature">
+        <h3 data-en="Hands" data-ja="針">Hands</h3>
+        <p data-en="Dauphine, sword, baton, leaf or Breguet, in seven finishes from steel and gold to blued steel, with a red seconds hand or one to match." data-ja="ドーフィン、ソード、バトン、リーフ、ブレゲの 5 種。スチールやゴールド、ブルースチールなど 7 色。秒針は赤か、針と同じ色。">Dauphine, sword, baton, leaf or Breguet, in seven finishes from steel and gold to blued steel, with a red seconds hand or one to match.</p>
+      </div>
+      <div class="feature">
+        <h3 data-en="Complications" data-ja="部品">Complications</h3>
+        <p data-en="One at 12, 3, 6 and 9 o&#x27;clock: date and day windows, a moon phase, power-reserve fans for battery, Body Battery or stress, and subdials for seconds, heart rate, steps, a second time zone or the barometer." data-ja="12・3・6・9 時に 1 つずつ。日付や曜日の窓、ムーンフェイズ、電池・ボディバッテリー・ストレスのパワーリザーブ、秒・心拍・歩数・セカンドタイム・気圧計のインダイヤル。">One at 12, 3, 6 and 9 o&#x27;clock: date and day windows, a moon phase, power-reserve fans for battery, Body Battery or stress, and subdials for seconds, heart rate, steps, a second time zone or the barometer.</p>
+      </div>
+      <div class="feature">
+        <h3 data-en="Markers and name" data-ja="目盛と銘">Markers and name</h3>
+        <p data-en="12 styles of hour markers, minute tracks, and a name of your own on the dial, up to 20 characters." data-ja="12 種の目盛と分目盛。文字盤には 20 文字までの好きな銘も入れられます。">12 styles of hour markers, minute tracks, and a name of your own on the dial, up to 20 characters.</p>
+      </div>
+      <div class="feature">
+        <h3 data-en="Always on" data-ja="常時表示">Always on</h3>
+        <p data-en="With always-on display, the dial dims and the hour and minute hands stay bright." data-ja="常時表示の間は文字盤が暗くなり、時針と分針は明るいままです。">With always-on display, the dial dims and the hour and minute hands stay bright.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag" data-en="Samples" data-ja="見本">Samples</div>
+      <h2 data-en="Start from one of 30 dials" data-ja="30 の見本から始める">Start from one of 30 dials</h2>
+      <p class="section-desc" data-en="Pick a finished dial, then change any part of it." data-ja="仕上がった見本を選んでから、好きな所を変えられます。">Pick a finished dial, then change any part of it.</p>
+    </div>
+    <div class="gallery"><img src="samples.jpg" alt="30 sample dials of The Rich" loading="lazy"></div>
+    <p class="caption" data-en="Sample dials as drawn on the designer page" data-ja="作る画面で描いた見本">Sample dials as drawn on the designer page</p>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag" data-en="How it works" data-ja="使い方">How it works</div>
+      <h2 data-en="From your phone to your wrist" data-ja="スマホで作って、手首へ">From your phone to your wrist</h2>
+    </div>
+    <div class="steps">
+      <div class="step"><div class="step-num">1</div><h4 data-en="Install" data-ja="入れる">Install</h4><p data-en="Install The Rich from the Connect IQ Store and choose it as your watch face." data-ja="Connect IQ ストアから The Rich を入れ、ウォッチフェイスに選びます。">Install The Rich from the Connect IQ Store and choose it as your watch face.</p></div>
+      <div class="step"><div class="step-num">2</div><h4 data-en="Connect" data-ja="つなぐ">Connect</h4><p data-en="Open the watch face&#x27;s menu on the watch to see your Device ID and Web code, and sign in with them on the designer page." data-ja="時計でこの文字盤のメニューを開くと、Device ID と Web code が出ます。作る画面でこの 2 つを入れてサインインします。">Open the watch face&#x27;s menu on the watch to see your Device ID and Web code, and sign in with them on the designer page.</p></div>
+      <div class="step"><div class="step-num">3</div><h4 data-en="Design" data-ja="作る">Design</h4><p data-en="Choose a sample, then the dial, markers, rim, hands and complications. The preview shows the dial as you go." data-ja="見本を選び、地・目盛・リム・針・部品を選びます。見本の文字盤がその場で変わります。">Choose a sample, then the dial, markers, rim, hands and complications. The preview shows the dial as you go.</p></div>
+      <div class="step"><div class="step-num">4</div><h4 data-en="Send" data-ja="送る">Send</h4><p data-en="Send it to your watch. It arrives within about 5 minutes while the watch is connected to your phone." data-ja="時計へ送ります。時計がスマホとつながっていれば、5 分ほどで届きます。">Send it to your watch. It arrives within about 5 minutes while the watch is connected to your phone.</p></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag" data-en="Pricing" data-ja="料金">Pricing</div>
+      <h2 data-en="One purchase" data-ja="買い切り">One purchase</h2>
+    </div>
+    <div class="plan">
+      <div class="plan-price">$7.99</div>
+      <div class="plan-unit" data-en="one purchase, no subscription" data-ja="1 回の購入、サブスクではありません">one purchase, no subscription</div>
+      <ul>
+        <li><span data-en="Every texture, color, rim, hand and complication" data-ja="すべての模様・色・リム・針・部品">Every texture, color, rim, hand and complication</span></li>
+        <li><span data-en="Send a new dial to your watch whenever you like" data-ja="新しい文字盤を、何度でも時計へ送れる">Send a new dial to your watch whenever you like</span></li>
+        <li><span data-en="Free if you have a paid The Face" data-ja="The Face を購入済みの方は無料">Free if you have a paid The Face</span></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag" data-en="Compatible Devices" data-ja="対応デバイス">Compatible Devices</div>
+      <h2 data-en="Supported Garmin watches" data-ja="対応する Garmin ウォッチ">Supported Garmin watches</h2>
+    </div>
+    <div class="devices">
+      <div class="device">Forerunner 965</div>
+    </div>
+  </div>
+
+  <div class="section" id="privacy">
+    <div class="section-header">
+      <div class="section-tag" data-en="Privacy" data-ja="プライバシー">Privacy</div>
+      <h2 data-en="What leaves your watch" data-ja="時計から外へ出るもの">What leaves your watch</h2>
+    </div>
+    <div class="privacy-box">
+      <p data-en="To link your watch with the designer page, the watch sends its Device ID and an ID of the watch. The designer page sends the dial you made to your watch." data-ja="時計と作る画面を結び付けるため、時計は Device ID と時計の ID を送ります。作る画面からは、作った文字盤が時計へ届きます。">To link your watch with the designer page, the watch sends its Device ID and an ID of the watch. The designer page sends the dial you made to your watch.</p>
+      <p data-en="Heart rate, steps, Body Battery, stress, pressure and battery are read on the watch to draw the complications and are not sent anywhere." data-ja="心拍・歩数・ボディバッテリー・ストレス・気圧・電池は、部品を描くために時計の中で読むだけで、どこへも送りません。">Heart rate, steps, Body Battery, stress, pressure and battery are read on the watch to draw the complications and are not sent anywhere.</p>
+      <p><span data-en="Questions: " data-ja="お問い合わせ：">Questions: </span><span class="em"></span></p>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <p>© 2026 Easymoat. All rights reserved.</p>
+  <div class="footer-links">
+    <span class="em-footer"></span>
+    <a href="#privacy" data-en="Privacy" data-ja="プライバシー">Privacy</a>
+    <a href="../tokutei.html" data-en="Specified Commercial Transactions Act" data-ja="特定商取引法に基づく表記">Specified Commercial Transactions Act</a>
+    <a href="../" data-en="← Back to Easymoat" data-ja="← Easymoatに戻る">← Back to Easymoat</a>
+  </div>
+</footer>
+
+<script>
+var _e = 'easymoat' + '@' + 'gmail.com';
+document.querySelectorAll('.em').forEach(function (el) { el.innerHTML = '<a href="mailto:' + _e + '">' + _e + '</a>'; });
+document.querySelectorAll('.em-footer').forEach(function (el) { el.textContent = _e; });
+function setLang(lang) {
+  document.documentElement.lang = lang === 'ja' ? 'ja' : 'en';
+  document.querySelectorAll('[data-en]').forEach(function (el) {
+    if (el.children.length > 0) return;
+    var t = el.getAttribute('data-' + lang);
+    if (t) el.textContent = t;
+  });
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-ja').classList.toggle('active', lang === 'ja');
+  try { localStorage.setItem('em_lang', lang); } catch (e) {}
+}
+(function () {
+  var saved = null;
+  try { saved = localStorage.getItem('em_lang'); } catch (e) {}
+  var nav = (navigator.language || 'en').toLowerCase();
+  if (saved === 'ja' || (!saved && nav.indexOf('ja') === 0)) { setLang('ja'); }
+})();
+</script>
+</body>
+</html>

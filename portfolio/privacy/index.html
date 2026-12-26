@@ -80,6 +80,7 @@
       <li>Net-worth history derived from the values above</li>
       <li>Watch verification data (only for a watch running an updated MarketWatch): one-way fingerprints of the watch's own identifier and of a secret the watch holds (neither the identifier nor the secret is stored), when the watch was registered or re-registered, whether and when it was frozen because another device claimed the same Device ID, a sign-in version number, the date (not the time) the watch or WebMemo was last used, and a pending MarketWatch Max link (the owner's Device ID and the Max's, kept for 24 hours). A Max link is approved by the owner in WebMemo.</li>
       <li>Watch sync status: when your watch (MarketWatch or MarketWatch Max) last received your portfolio (date and time), which portfolio it was, and when that portfolio had last been changed. Only the latest one is kept for each portfolio. It contains no tickers or amounts, and is used only to show you "Last received" and "Changed" in WebMemo.</li>
+      <li>Watch overwrite record: only when something sent from your watch (MarketWatch or MarketWatch Max) replaces changes made in WebMemo that the watch had not yet received (or when there is no sync record yet, so we cannot tell), we keep the stock rows before and after (ticker, name, cost basis, quantity, alert price and memo), which watch sent it, and when. One per portfolio, used only to show you the difference and let you restore it. It is deleted when you choose Keep as is, when you have restored all the differences, when you delete that portfolio, or 30 days after it was last recorded.</li>
     </ul>
     <p><strong>Entering amounts is optional.</strong> Without cost basis, quantity, cash or trades, WebMemo works as a watchlist and no financial amounts of yours exist anywhere on our server.</p>
 
@@ -109,7 +110,7 @@
 
     <h2>9. Taking your data out, and deleting it</h2>
     <p>Nothing is locked in. <strong>Export</strong> in the header writes all of your portfolios to a single CSV file at any time — the same file can be read back with Import, so you can keep your own copy or move it elsewhere whenever you like. Deleting also removes the watch verification data listed in section 3.</p>
-    <p>Your data is kept while you use the service. You can erase it yourself at any time: sign in to WebMemo and use <strong>Delete all my data</strong> at the bottom of the page. This immediately and permanently removes your portfolios, trade history, cash entries, memo tabs, asset classes, net-worth history, display settings, watch sync status and any attachments from our server. Your MarketWatch license is unaffected, so you can sign in again and start over. If you prefer, email your Device ID to <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a> and we will do it for you. Since we hold no email address or name, there is nothing else to erase.</p>
+    <p>Your data is kept while you use the service. You can erase it yourself at any time: sign in to WebMemo and use <strong>Delete all my data</strong> at the bottom of the page. This immediately and permanently removes your portfolios, trade history, cash entries, memo tabs, asset classes, net-worth history, display settings, watch sync status, watch overwrite records and any attachments from our server. Your MarketWatch license is unaffected, so you can sign in again and start over. If you prefer, email your Device ID to <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a> and we will do it for you. Since we hold no email address or name, there is nothing else to erase.</p>
 
     <h2>10. Changes</h2>
     <p>Material changes to this policy will be reflected in the date at the top. Continued use after a change means acceptance.</p>
@@ -149,6 +150,7 @@
       <li>上記から算出される純資産の履歴</li>
           <li>ウォッチの確認情報（更新した MarketWatch を入れたウォッチのみ）: ウォッチ固有の識別子と、ウォッチが持つ秘密から作った一方向の照合値（識別子も秘密も保存しません）、登録・再登録の日時、別の端末が同じ Device ID を名乗った場合の凍結の有無と日時、サインインの版数、ウォッチか WebMemo を最後に使った日付（時刻は含みません）、MarketWatch Max をつなぐ保留（持ち主の Device ID と Max の Device ID、24 時間で消えます）。Max の接続は持ち主が WebMemo で承認します。</li>
       <li>ウォッチの受け取りの記録: ウォッチ (MarketWatch・MarketWatch Max) がポートフォリオを最後に受け取った日時、そのポートフォリオの番号、その時点のポートフォリオの更新日時。ポートフォリオごとに最後の 1 回分だけを残します。銘柄や金額は含まず、WebMemo に「最後に受け取った」「変更あり」を出すためだけに使います。</li>
+      <li>ウォッチからの上書きの控え: ウォッチ (MarketWatch・MarketWatch Max) から送った内容が、ウォッチに届いていない WebMemo の変更を置き換えた時 (受け取りの記録がまだ無く、判断できない時を含みます) だけ、置き換わる前と後の銘柄の行 (ティッカー・名前・取得単価・数量・通知価格・メモ)、どのウォッチからか、日時を残します。ポートフォリオごとに 1 回分だけで、違いを見せて「元に戻す」を選べるようにするためだけに使います。「このままにする」を選んだ時、違いをすべて元に戻した時、そのポートフォリオを消した時、または最後の記録から 30 日後に消えます。</li>
 </ul>
     <p><strong>金額の入力は任意です。</strong>取得単価・数量・現金・取引を入れなければウォッチリストとして使え、あなたの資産額はサーバー上のどこにも存在しません。</p>
 
@@ -178,7 +180,7 @@
 
     <h2>9. データの持ち出しと削除</h2>
     <p>囲い込みはありません。ヘッダーの<strong>「エクスポート」</strong>から、全ポートフォリオをいつでも1つの CSV ファイルに書き出せます。同じファイルは「インポート」で読み戻せるので、手元に控えを持つことも、他へ移すことも自由です。 削除では、第 3 条のウォッチの確認情報も同時に消えます。</p>
-    <p>データはサービスの利用中のみ保持します。削除はいつでもご自身で行えます。WebMemo にサインインし、ページ最下部の<strong>「全データを削除」</strong>をご利用ください。ポートフォリオ・取引履歴・現金の出し入れ・メモタブ・資産クラス・純資産の履歴・表示設定・ウォッチの受け取りの記録・添付ファイルが、当社サーバーから即座かつ完全に消去されます。MarketWatch のライセンスには影響しないため、再度サインインして最初から使えます。ご希望であれば、Device ID を添えて <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a> までご連絡いただければ当社で対応します。メールアドレスも氏名もお預かりしていないため、それ以外に消すべきものはありません。</p>
+    <p>データはサービスの利用中のみ保持します。削除はいつでもご自身で行えます。WebMemo にサインインし、ページ最下部の<strong>「全データを削除」</strong>をご利用ください。ポートフォリオ・取引履歴・現金の出し入れ・メモタブ・資産クラス・純資産の履歴・表示設定・ウォッチの受け取りの記録・ウォッチからの上書きの控え・添付ファイルが、当社サーバーから即座かつ完全に消去されます。MarketWatch のライセンスには影響しないため、再度サインインして最初から使えます。ご希望であれば、Device ID を添えて <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a> までご連絡いただければ当社で対応します。メールアドレスも氏名もお預かりしていないため、それ以外に消すべきものはありません。</p>
 
     <h2>10. 変更</h2>
     <p>重要な変更は上部の「最終更新日」に反映します。変更後の継続利用は、更新後のポリシーへの同意を意味します。</p>

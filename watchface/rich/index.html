@@ -400,6 +400,9 @@ let skyPics = null;
 const skyAssets = () => skyPics || (skyPics = Promise.all(['way.png', 'glow.png'].map((n) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.onerror = () => res(null); im.src = n; }))));
 const skyPlace = () => [35, -new Date().getTimezoneOffset() / 4];   // 時計が位置を知らない時と同じ見当 (北緯 35 度、経度は時差から)
 // k = 倍率 (星空の円の半径 / 222)、o = ずらす量 (px)、t = 秒 (UNIX)
+// 太陽と月の色 (玉の丸み: 外から内へ) と、月の海の行の表 (WfLayoutPoC の moon_r24.json の写し。時計も同じ表)
+const SUN_C = ['#D9A441', '#E1B04A', '#EABD53', '#F2C95C', '#F6D475', '#FBDE8D', '#FFE9A6'], MOON_C = ['#E2DBC6', '#E8E1CD', '#EDE8D5', '#F3EEDC', '#F7F3E3', '#FBF7EB', '#FFFCF2'];
+const MOON_MR = 24, MOON_ROWS = [50,50,50,50,51,52,56,57,58,59,62,63,64,65,66,69,74,78,82,85,88,92,94,97,99,102,105,109,112,115,118,121,124,127,130,133,135,137,138,138,138,138,138,138,138,138,138,138,138,138,7870,7871,6580,7095,7611,7869,6590,6462,6337,6082,8773,9417,5962,5963,5835,5835,5555,6859,10580,5427,6977,8651,9933,10581,5554,6975,8910,10454,5554,7102,8386,9173,5426,8259,9301,5426,8259,9173,5426,8514,9169,10709,5297,9041,5425,9169,10708,5425,9173,5424,8128,9429,5424,8128,9429,5423,7097,9546,10069,5295,6841,10197,5423,6714,9813,5551,6717,9813,5807,6846,9685,6451,6974,9684,6195,6974,9683,6196,7102,10322,6324,7101,10450,6452,7101,6450,7228,7354];
 function skyDraw(ctx, k, o, t, lat, lon, wy, gl, mc) {
   const SC = skyCols(mc);
   const RD = Math.PI / 180, sn = (d) => Math.sin(d * RD), cs = (d) => Math.cos(d * RD), wrap = (d) => d - 360 * Math.floor(d / 360), R = 222, h = k / 2;
@@ -442,14 +445,28 @@ function skyDraw(ctx, k, o, t, lat, lon, wy, gl, mc) {
       disc(p[0], p[1], r + (g < 2 ? 1.6 : 1.1), SC.ring[g < 2 ? 0 : 1]); } }
   for (let g = 0; g < 6; g++) { const col = SC.s[g < 4 ? 0 : g === 4 ? 1 : 2];
     for (; i < STAR.n[g]; i++) { const p = P[i]; if (!p) continue; if (g < 4) disc(p[0], p[1], rs[g] * k, col); else { ctx.fillStyle = col; ctx.fillRect(p[0] - 1, p[1] - 1, g === 4 ? 3 : 2, g === 4 ? 3 : 2); } } }
-  let p = xy(equ(sunLon(d), 0), 0); if (p) { disc(p[0] * k + o, p[1] * k + o, 16.5 * k, '#000'); disc(p[0] * k + o, p[1] * k + o, 15 * k, '#FFCD3C'); }   // 太陽
+  // 太陽と月の形 (2026-12-27 ユーザー「案 A」: 金の太陽に光の矢、真珠色の月)。数字は時計 (RfSky.sun / moon / maria) と同じ
+  const dome = (x, y, r, off, cs) => cs.forEach((c, i) => { const t = i / (cs.length - 1), sft = r * off * 1.9 * t; disc(x - sft, y - sft, r * (1 - 0.72 * t), c); });
+  const tri = (col, a, b, c) => { ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.lineTo(c[0], c[1]); ctx.fill(); };
+  let p = xy(equ(sunLon(d), 0), 0);   // 太陽
+  if (p) { const x = p[0] * k + o, y = p[1] * k + o;
+    const rays = (n, a0, r0, r1, half, cl, cd) => { const h = half * RD; for (let i = 0; i < n; i++) { const a = (a0 + 360 * i / n) * RD, sa = Math.sin(a), ca = Math.cos(a), tp = [x + r1 * sa, y - r1 * ca], mp = [x + 0.9 * r0 * sa, y - 0.9 * r0 * ca];
+      tri(cl, [x + r0 * Math.sin(a - h), y - r0 * Math.cos(a - h)], tp, mp); tri(cd, mp, tp, [x + r0 * Math.sin(a + h), y - r0 * Math.cos(a + h)]); } };
+    rays(8, 0, 12 * k, 27 * k, 13, '#F7DE96', '#B98A32'); rays(8, 22.5, 12 * k, 21.5 * k, 10, '#EFCB70', '#A87A28');
+    disc(x, y, 14.6 * k, '#000'); disc(x, y, 13.6 * k, '#8A6424'); dome(x, y, 12.4 * k, 0.12, SUN_C); }
   for (let j = 0; j < 5; j++) { p = xy(planet(STAR.p[j]), 0); if (!p) continue; const col = hex(STAR.c[j]); disc(p[0] * k + o, p[1] * k + o, 7 * k, '#000'); disc(p[0] * k + o, p[1] * k + o, 5 * k, col); }   // 惑星 (点だけ。名前は出さない: ユーザー 2026-12-27)
-  const mp = moonPos(d); p = xy(equ(mp[0], mp[1]), mp[2]);   // 月
-  if (p) { const x = p[0] * k + o, y = p[1] * k + o, r = 15 * k, el = wrap(mp[0] - sunLon(d)), sg = (el < 180) !== (lat < 0) ? 1 : -1, c = Math.cos(el * RD), n = 10;
-    disc(x, y, 18 * k, '#000'); disc(x, y, r, '#464A56'); ctx.fillStyle = '#FFF4D6'; ctx.beginPath();
-    for (let q = 0; q <= n; q++) { const a = Math.PI * (q / n - 0.5); ctx.lineTo(x + sg * r * Math.cos(a), y + r * Math.sin(a)); }
-    for (let q = n; q >= 0; q--) { const a = Math.PI * (q / n - 0.5); ctx.lineTo(x + sg * c * r * Math.cos(a), y + r * Math.sin(a)); } ctx.fill();
-    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = Math.max(1, Math.round(2 * k)); ctx.beginPath(); ctx.arc(x, y, 15.5 * k, 0, 7); ctx.stroke(); }
+  const mp = moonPos(d); p = xy(equ(mp[0], mp[1]), mp[2]);   // 月: 真珠色の玉 + 月の海 + 影の側 (深い紺) + 細い銀のふち
+  if (p) { const x = p[0] * k + o, y = p[1] * k + o, r = 15 * k, el = wrap(mp[0] - sunLon(d)), south = lat < 0, tr = Math.trunc, MR = MOON_MR;
+    disc(x, y, r + 2.5 * k, '#000'); dome(x, y, r, 0.10, MOON_C);
+    // 月の海: Face Composer / The Face と同じ形 (半径 24 px で焼いた行ごとの区間を、描く大きさへ伸び縮み)。色は月の色の 80%
+    const ri = Math.round(r), xi = Math.round(x), yi = Math.round(y); ctx.fillStyle = '#C2BEB0';
+    if (ri >= 3) for (let dy = -ri; dy <= ri; dy++) { const hw = Math.floor(Math.sqrt(ri * ri - dy * dy)); let mr = Math.max(-MR, Math.min(MR, tr((dy * MR + (dy >= 0 ? tr(ri / 2) : -tr(ri / 2))) / ri))); if (south) mr = -mr;
+      for (let n = MOON_ROWS[mr + MR]; n < MOON_ROWS[mr + MR + 1]; n++) { const pk = MOON_ROWS[n]; let a = tr(pk / 128) - 64, b = pk % 128 - 64; if (south) [a, b] = [-b, -a];
+        a = Math.max(-hw, tr((a * ri + (a >= 0 ? MR / 2 : -MR / 2)) / MR)); b = Math.min(hw, tr((b * ri + (b >= 0 ? MR / 2 : -MR / 2)) / MR)); if (b >= a) ctx.fillRect(xi + a, yi + dy, b - a + 1, 1); } }
+    if (el < 176 || el > 184) { const e2 = wrap(el + 180), sg = (e2 < 180) !== south ? 1 : -1, c = Math.cos(e2 * RD), n = 10, rr = r + 0.3 * k; ctx.fillStyle = '#18203C'; ctx.beginPath();   // 満月の前後は影なし
+      for (let q = 0; q <= n; q++) { const a = Math.PI * (q / n - 0.5); ctx.lineTo(x + sg * rr * Math.cos(a), y + rr * Math.sin(a)); }
+      for (let q = n; q >= 0; q--) { const a = Math.PI * (q / n - 0.5); ctx.lineTo(x + sg * c * rr * Math.cos(a), y + rr * Math.sin(a)); } ctx.fill(); }
+    ctx.strokeStyle = '#E8ECF4'; ctx.lineWidth = Math.max(1, Math.round(1.3 * k)); ctx.beginPath(); ctx.arc(x, y, r + 0.4 * k, 0, 7); ctx.stroke(); }
 }
 // 目盛・部品のある所を四角にする。src = リムを載せる前の地の絵。四角は 454px の絵を 4 点きざみにした升で [x, y, 幅, 高さ]
 const SKY_CAP = 60, SKY_ONE = 24;   // 四角は 60 個まで: 24 個は面 1 の設定の欄、残りは面 2 (リムの絵) の設定の欄で送る (欄は 1 つ 200 字まで)

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MarketWatch Max — User Manual</title>
+<link rel="icon" type="image/png" href="../../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #F8F9FC; --white: #FFFFFF; --border: #E2E6EF;
+    --accent: #4F46E5; --accent-light: #EEF2FF; --accent-dark: #3730A3;
+    --accent2: #DB2777;
+    --text: #111827; --text2: #374151; --muted: #6B7280; --muted2: #9CA3AF;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.06);
+    --warn-bg: #FEF3C7; --warn-border: #F59E0B; --warn-text: #92400E;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: var(--bg); color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.7; }
+
+  .lang-bar { background: var(--white); border-bottom: 1px solid var(--border); padding: 8px 24px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--muted); position: sticky; top: 0; z-index: 200; }
+  .lang-bar a.home { color: var(--accent-dark); text-decoration: none; font-weight: 600; }
+  .lang-bar a.home:hover { text-decoration: underline; }
+  .lang-bar .toggle { display: flex; gap: 8px; }
+  .lang-btn { padding: 4px 12px; border-radius: 4px; border: 1px solid var(--border); background: transparent; font-size: 13px; font-family: inherit; cursor: pointer; color: var(--muted); }
+  .lang-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; display: grid; grid-template-columns: 240px 1fr; gap: 48px; }
+  @media (max-width: 900px) { .wrap { grid-template-columns: 1fr; padding: 24px 16px 60px; gap: 24px; } }
+
+  /* ─── Sidebar ─── */
+  aside { position: sticky; top: 60px; align-self: start; max-height: calc(100vh - 80px); overflow-y: auto; }
+  aside h3 { font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 12px; }
+  aside ol { list-style: none; counter-reset: chnum; }
+  aside ol li { counter-increment: chnum; }
+  aside ol li a {
+    display: block; padding: 6px 0 6px 28px; color: var(--text2); text-decoration: none;
+    font-size: 14px; border-left: 2px solid transparent; position: relative;
+  }
+  aside ol li a::before { content: counter(chnum); position: absolute; left: 6px; color: var(--muted2); font-size: 12px; font-weight: 600; }
+  aside ol li a:hover { color: var(--accent-dark); border-left-color: var(--accent); }
+  @media (max-width: 900px) { aside { position: static; max-height: none; border: 1px solid var(--border); border-radius: 8px; padding: 16px; background: var(--white); } }
+  /* 目次下の Web ツール導線。章リンクと同じ余白感で並べつつ、区切り線で別物と分かるように。 */
+  aside .toc-tools { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--border); }
+  aside .toc-tools h3 { margin-bottom: 8px; }
+  aside .toc-tools ul { list-style: none; }
+  aside .toc-tools li a { display: block; padding: 5px 0 5px 4px; color: var(--text2); text-decoration: none; font-size: 13.5px; }
+  aside .toc-tools li a:hover { color: var(--accent-dark); }
+  aside .toc-tools .all { margin-top: 6px; font-weight: 600; color: var(--accent); font-size: 13px; }
+
+  /* ─── Article ─── */
+  article > h1 { font-size: 36px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.02em; }
+  article > .subtitle { color: var(--muted); margin-bottom: 40px; font-size: 16px; }
+
+  section.chapter { margin-bottom: 60px; scroll-margin-top: 60px; }
+  section.chapter > h2 { font-size: 24px; font-weight: 700; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 2px solid var(--accent-light); color: var(--accent-dark); }
+  section.chapter > h3 { font-size: 17px; font-weight: 600; margin: 28px 0 10px; color: var(--text); }
+  /* トラブルシューティングの個別ケース見出し。h3 (グループ) の下の階層で、
+     アクセント色の縦線を添えて「ここから1件」の切れ目を分かりやすくする。 */
+  section.chapter > h4 { font-size: 15px; font-weight: 600; margin: 20px 0 6px; color: var(--text);
+    padding-left: 10px; border-left: 3px solid var(--accent-light); }
+  section.chapter > p { color: var(--text2); margin-bottom: 12px; }
+  section.chapter > ul, section.chapter > ol { margin: 8px 0 16px 24px; color: var(--text2); }
+  section.chapter > ul li, section.chapter > ol li { margin-bottom: 6px; }
+  section.chapter strong { color: var(--text); font-weight: 600; }
+  section.chapter code { background: var(--accent-light); color: var(--accent-dark); padding: 1px 6px; border-radius: 3px; font-size: 13px; font-family: 'SF Mono', monospace; }
+
+  /* ─── Annotated figure (SVG overlay) ─── */
+  /* stage は画像表示エリア (max-width 480px、padding-hack で正方形)。
+     SVG オーバーレイは stage の外 (figure 内の余白) まで広がり、ラベルや
+     引き出し線を画像の左右外側に置ける (overflow: visible)。
+     SVG の viewBox は 0 0 500 500 のままで画像と座標一致、余白は負値/500超
+     範囲 (例: x=-50 や x=540) で配置できる。 */
+  figure.annotated {
+    background: var(--white); border: 1px solid var(--border); border-radius: 12px;
+    padding: 24px 80px; margin: 16px 0 24px; box-shadow: var(--shadow);
+  }
+  @media (max-width: 700px) { figure.annotated { padding: 16px 32px; } }
+  figure.annotated .stage {
+    position: relative; max-width: 480px; margin: 0 auto;
+  }
+  figure.annotated .stage::before {
+    content: ''; display: block; padding-bottom: 100%;
+  }
+  figure.annotated .stage img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: cover; border-radius: 50%; background: #111;
+  }
+  figure.annotated .stage .placeholder {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; aspect-ratio: 1 / 1; border-radius: 50%;
+    background: #111; color: #555; font-size: 13px;
+  }
+  /* オーバーレイを画像と完全一致 (inset:0) させ、viewBox 0-500 を画像に 1:1 対応。
+     ブラウザ・画面幅に依存せず注釈が常に画像と揃う。円外/枠外のラベルは overflow:visible で余白へ。 */
+  figure.annotated .stage svg.overlay {
+    position: absolute; inset: 0;
+    overflow: visible; pointer-events: none;
+  }
+  figure.annotated .stage svg.overlay line { stroke: var(--accent); stroke-width: 1.5; }
+  figure.annotated .stage svg.overlay circle.dot { fill: var(--accent); }
+  figure.annotated .stage svg.overlay rect.box,
+  figure.annotated .stage svg.overlay circle.ring {
+    fill: none; stroke: var(--accent2); stroke-width: 2; stroke-dasharray: 4 3;
+  }
+  figure.annotated .stage svg.overlay text {
+    fill: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
+    paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round;
+  }
+  figure.annotated figcaption { text-align: center; margin-top: 12px; color: var(--muted); font-size: 13px; }
+
+  /* ─── Callout boxes ─── */
+  .callout {
+    border-radius: 8px; padding: 12px 16px; margin: 12px 0; font-size: 14px;
+    background: var(--accent-light); border-left: 3px solid var(--accent); color: var(--accent-dark);
+  }
+  .callout.warn { background: var(--warn-bg); border-left-color: var(--warn-border); color: var(--warn-text); }
+  .callout strong { color: inherit; }
+  /* 本文中のリンク (章内から関連ページへ飛ぶ用)。setLang は子要素を持つ要素を
+     翻訳対象から外すため、リンクは翻訳される文中に入れず「独立した a」として置き、
+     a 自身に data-en/data-ja を持たせること。 */
+  .chapter li a, .chapter p a { color: var(--accent-dark); text-decoration: underline; }
+  .chapter li a:hover, .chapter p a:hover { color: var(--accent); }
+  .beta-tag { display: inline-block; background: var(--accent); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 1px 7px; border-radius: 10px; vertical-align: middle; }
+  p.note { font-size: 13px; color: var(--muted); font-style: italic; margin-top: 8px; }
+
+  /* ─── Step list ─── */
+  ol.steps { counter-reset: step; list-style: none !important; margin-left: 0 !important; }
+  ol.steps li { counter-increment: step; position: relative; padding-left: 40px; margin-bottom: 14px !important; }
+  ol.steps li::before {
+    content: counter(step); position: absolute; left: 0; top: 2px;
+    width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px;
+  }
+  figure.shot { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin: 16px 0 24px; box-shadow: var(--shadow); }
+  figure.shot img { display: block; width: 100%; height: auto; border-radius: 8px; margin: 0 auto; }
+  figure.shot.narrow img { max-width: 260px; }
+  figure.shot.round img { max-width: 360px; border-radius: 50%; }
+  figure.shot figcaption { text-align: center; margin-top: 10px; color: var(--muted); font-size: 13px; }
+  table.ref { width: 100%; border-collapse: collapse; margin: 8px 0 20px; font-size: 14px; background: var(--white); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  table.ref th, table.ref td { text-align: left; vertical-align: top; padding: 8px 12px; border-top: 1px solid var(--border); color: var(--text2); }
+  table.ref th { background: var(--bg); color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; border-top: none; }
+  table.ref td:first-child { font-weight: 600; color: var(--text); width: 34%; }
+  kbd { font-family: 'SF Mono', monospace; font-size: 12px; background: var(--white); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
+  .op-tap  { background: #5EEAD4; color: #115E59; padding: 2px 7px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+  .op-hold { background: #FECDD3; color: #9F1239; padding: 2px 7px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+  figure.shot { margin: 16px 0 24px; }
+  figure.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+  figure.shot.narrow img { max-width: 420px; margin: 0 auto; }
+  figure.shot.phone img { max-width: 280px; margin: 0 auto; border-radius: 22px; }
+  figure.shot.watch img { max-width: 230px; margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; }
+  figure.shot.round img { max-width: 260px; margin: 0 auto; border: 0; border-radius: 50%; box-shadow: none; }
+  figure.shot figcaption { text-align: center; margin-top: 10px; color: var(--muted); font-size: 13px; }
+  html[lang="ja"] .l-en, html:not([lang="ja"]) .l-ja { display: none !important; }
+  table.ops { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; background: var(--white); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  table.ops th { background: var(--accent-light); color: var(--accent-dark); text-align: left; padding: 8px 12px; font-weight: 600; }
+  table.ops td { padding: 8px 12px; border-top: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  table.ops td:first-child { white-space: nowrap; font-weight: 600; color: var(--text); }
+  table.ops td:first-child { white-space: normal; }
+</style>
+
+</head>
+<body>
+
+<div class="lang-bar">
+  <a href="../" class="home">← WebMemo &amp; MarketWatch Max</a>
+  <div class="toggle">
+    <button class="lang-btn active" onclick="setLang('en')" id="btn-en">English</button>
+    <button class="lang-btn" onclick="setLang('ja')" id="btn-ja">日本語</button>
+  </div>
+</div>
+
+<div class="wrap">
+  <aside>
+    <h3 data-en="Contents" data-ja="目次">Contents</h3>
+    <ol>
+        <li><a href="#start" data-en="Getting started" data-ja="はじめに">Getting started</a></li>
+        <li><a href="#unlock" data-en="Unlock Max" data-ja="Max を使えるようにする">Unlock Max</a></li>
+        <li><a href="#screens" data-en="On the watch" data-ja="ウォッチでの操作">On the watch</a></li>
+        <li><a href="#today" data-en="Today: events, earnings and news" data-ja="Today: 経済予定・決算・ニュース">Today: events, earnings and news</a></li>
+        <li><a href="#together" data-en="Portfolios from WebMemo" data-ja="WebMemo のポートフォリオを入れる">Portfolios from WebMemo</a></li>
+        <li><a href="#help" data-en="Troubleshooting" data-ja="困った時は">Troubleshooting</a></li>
+    </ol>
+    <div class="toc-tools">
+      <h3 data-en="Links" data-ja="リンク">Links</h3>
+      <ul>
+        <li><a href="../manual/" data-en="📖 WebMemo manual" data-ja="📖 WebMemo マニュアル">📖 WebMemo manual</a></li>
+        <li><a href="../../marketwatch/manual/" data-en="📖 MarketWatch manual" data-ja="📖 MarketWatch マニュアル">📖 MarketWatch manual</a></li>
+        <li><a href="https://app.easymoat.com/webmemo/" data-en="🌐 Open WebMemo" data-ja="🌐 WebMemo を開く">🌐 Open WebMemo</a></li>
+        <li><a href="../privacy/" data-en="🔒 Privacy Policy" data-ja="🔒 プライバシーポリシー">🔒 Privacy Policy</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <article>
+    <h1 data-en="MarketWatch Max — User Manual" data-ja="MarketWatch Max ユーザーマニュアル">MarketWatch Max — User Manual</h1>
+    <p class="subtitle" data-en="More portfolios on your wrist, all in view." data-ja="もっと多くのポートフォリオを、手首でひと目に。">More portfolios on your wrist, all in view.</p>
+
+    <section class="chapter" id="start">
+      <h2 data-en="1. Getting started" data-ja="1. はじめに">1. Getting started</h2>
+      <p data-en="MarketWatch Max is a second Garmin app for when three portfolios are not enough. Keep up to seven on your watch, with all of them in view the moment you open it." data-ja="MarketWatch Max は、3 つのポートフォリオでは足りない方のための、もう 1 つの Garmin アプリです。最大 7 つをウォッチに入れて、開いてすぐに見渡せます。">MarketWatch Max is a second Garmin app for when three portfolios are not enough. Keep up to seven on your watch, with all of them in view the moment you open it.</p>
+      <p data-en="It is free for MarketWatch owners, and you can try it during the MarketWatch trial." data-ja="MarketWatch をお持ちの方は無料です。MarketWatch のトライアル中も試せます。">It is free for MarketWatch owners, and you can try it during the MarketWatch trial.</p>
+
+      <h3 data-en="Which one do I open?" data-ja="どれを開けばいい？">Which one do I open?</h3>
+      <table class="ops">
+        <tr><th data-en="I want to…" data-ja="したいこと">I want to…</th><th data-en="Open" data-ja="開くもの">Open</th></tr>
+        <tr><td data-en="Check prices on my wrist" data-ja="手首で値段を見る">Check prices on my wrist</td><td data-en="MarketWatch, or Max for more portfolios" data-ja="MarketWatch。ポートフォリオが多い時は Max">MarketWatch, or Max for more portfolios</td></tr>
+        <tr><td data-en="Enter what I hold, or record a trade" data-ja="持っている銘柄を書き込む、売買を記録する">Enter what I hold, or record a trade</td><td data-en="WebMemo" data-ja="WebMemo">WebMemo</td></tr>
+        <tr><td data-en="See my allocation, dividends and results" data-ja="配分・配当・成績を眺める">See my allocation, dividends and results</td><td data-en="WebMemo" data-ja="WebMemo">WebMemo</td></tr>
+        <tr><td data-en="Choose what each watch shows" data-ja="ウォッチに何を載せるか決める">Choose what each watch shows</td><td data-en="WebMemo (chapter 5 here)" data-ja="WebMemo (第 5 章)">WebMemo (chapter 5 here)</td></tr>
+        <tr><td data-en="Get price alerts, or use a watch face" data-ja="価格の通知や文字盤を使う">Get price alerts, or use a watch face</td><td data-en="MarketWatch" data-ja="MarketWatch">MarketWatch</td></tr>
+      </table>
+      <p data-en="You make your portfolios in WebMemo, a page for your computer or phone. See <a href='../manual/'>the WebMemo manual</a>. MarketWatch has <a href='../../marketwatch/manual/'>its own manual</a> too." data-ja="ポートフォリオは、パソコンやスマホで開く WebMemo で作ります (<a href='../manual/'>WebMemo のマニュアル</a>)。MarketWatch の使い方は、<a href='../../marketwatch/manual/'>MarketWatch のマニュアル</a>へ。">You make your portfolios in WebMemo, a page for your computer or phone. See <a href='../manual/'>the WebMemo manual</a>. MarketWatch has <a href='../../marketwatch/manual/'>its own manual</a> too.</p>
+    </section>
+
+    <section class="chapter" id="unlock">
+      <h2 data-en="2. Unlock Max" data-ja="2. Max を使えるようにする">2. Unlock Max</h2>
+      <ol class="steps">
+        <li data-en="Install <a href='https://apps.garmin.com/apps/5904ad1d-01b1-4f0c-9fab-0d2c12a75f84'>MarketWatch Max</a> from the Connect IQ Store." data-ja="Connect IQ ストアから <a href='https://apps.garmin.com/apps/5904ad1d-01b1-4f0c-9fab-0d2c12a75f84'>MarketWatch Max</a> を入れます。">Install <a href='https://apps.garmin.com/apps/5904ad1d-01b1-4f0c-9fab-0d2c12a75f84'>MarketWatch Max</a> from the Connect IQ Store.</li>
+        <li data-en="In the Connect IQ app on your phone, open the settings of Max and enter your MarketWatch license key in License Key. The key is in your confirmation email. During a MarketWatch trial, it is on the watch: Device ID screen, under Key for MarketWatch Max." data-ja="スマホの Connect IQ アプリで Max の設定を開き、License Key に MarketWatch のライセンスキーを入れます。キーは認証メールにあります。MarketWatch のトライアル中は、ウォッチの Device ID 画面の Key for MarketWatch Max の下に出ています。">In the Connect IQ app on your phone, open the settings of Max and enter your MarketWatch license key in License Key. The key is in your confirmation email. During a MarketWatch trial, it is on the watch: Device ID screen, under Key for MarketWatch Max.</li>
+        <li data-en="In WebMemo, open Account. Under Connect MarketWatch Max, enter the Device ID shown in Max and press Approve." data-ja="WebMemo の「アカウント」を開き、「MarketWatch Max をつなぐ」に Max に出ている Device ID を入れて「承認」を押します。">In WebMemo, open Account. Under Connect MarketWatch Max, enter the Device ID shown in Max and press Approve.</li>
+        <li data-en="Open Max within 24 hours. That's it." data-ja="24 時間以内に Max を開けば完了です。">Open Max within 24 hours. That's it.</li>
+      </ol>
+      <div class="callout" data-en="One Max can be connected per key. Moving to a new watch? Write to easymoat@gmail.com and we will move it for you." data-ja="1 つのキーでつなげる Max は 1 台です。ウォッチを替える時は easymoat@gmail.com へご連絡ください。こちらで付け替えます。">One Max can be connected per key. Moving to a new watch? Write to easymoat@gmail.com and we will move it for you.</div>
+    </section>
+
+    <section class="chapter" id="screens">
+      <h2 data-en="3. On the watch" data-ja="3. ウォッチでの操作">3. On the watch</h2>
+      <p data-en="Max opens on your portfolios, each with its profit or loss. Pick one to see its stocks. From there it works like MarketWatch." data-ja="Max を開くと、ポートフォリオが損益つきで並びます。1 つ選べば銘柄の一覧。その先は MarketWatch と同じ感覚で使えます。">Max opens on your portfolios, each with its profit or loss. Pick one to see its stocks. From there it works like MarketWatch.</p>
+
+      <h3 data-en="The portfolio list" data-ja="ポートフォリオの一覧">The portfolio list</h3>
+      <ul>
+        <li data-en="UP / DOWN (or swipe): move through the list" data-ja="UP / DOWN (またはスワイプ): 一覧を送る">UP / DOWN (or swipe): move through the list</li>
+        <li data-en="START or <span class='op-tap'>tap</span>: open the portfolio" data-ja="START または<span class='op-tap'>タップ</span>: ポートフォリオを開く">START or <span class='op-tap'>tap</span>: open the portfolio</li>
+        <li data-en="Markets: indices and currencies you chose in WebMemo" data-ja="Markets: WebMemo で選んだ指数や為替">Markets: indices and currencies you chose in WebMemo</li>
+        <li data-en="Today: what is coming up, and the news" data-ja="Today: これからの予定とニュース">Today: what is coming up, and the news</li>
+        <li data-en="Refresh: update the prices now" data-ja="Refresh: 価格を今すぐ更新">Refresh: update the prices now</li>
+        <li data-en="Menu: Sync and the settings" data-ja="Menu: Sync と設定">Menu: Sync and the settings</li>
+      </ul>
+      <p data-en="If something in Markets has moved more than the amount you set in WebMemo, the Markets row blinks yellow." data-ja="WebMemo で決めた幅より大きく動いたものがあると、Markets の行が黄色く点滅して知らせます。">If something in Markets has moved more than the amount you set in WebMemo, the Markets row blinks yellow.</p>
+
+      <figure class="shot watch">
+        <img src="../watch_markets.png" alt="Markets on the watch: the indices and currencies you chose in WebMemo." loading="lazy">
+        <figcaption data-en="Markets on the watch: the indices and currencies you chose in WebMemo." data-ja="ウォッチの Markets。WebMemo で選んだ指数や為替が並びます。">Markets on the watch: the indices and currencies you chose in WebMemo.</figcaption>
+      </figure>
+
+      <h3 data-en="A stock" data-ja="銘柄の詳細">A stock</h3>
+
+      <figure class="shot round">
+        <img src="../../marketwatch/manual/screens/detail.png" alt="The stock screen, the same as in MarketWatch." loading="lazy">
+        <figcaption data-en="The stock screen, the same as in MarketWatch." data-ja="銘柄の画面。MarketWatch と同じです。">The stock screen, the same as in MarketWatch.</figcaption>
+      </figure>
+      <ul>
+        <li data-en="UP / DOWN (or swipe): previous or next stock" data-ja="UP / DOWN (またはスワイプ): 前 / 次の銘柄">UP / DOWN (or swipe): previous or next stock</li>
+        <li data-en="START: next chart period" data-ja="START: チャートの期間を順に送る">START: next chart period</li>
+        <li data-en="<span class='op-tap'>Tap</span> the clock at the top: update now" data-ja="上の時計を<span class='op-tap'>タップ</span>: 今すぐ更新"><span class='op-tap'>Tap</span> the clock at the top: update now</li>
+        <li data-en="<span class='op-tap'>Tap</span> the chart: your memo. <span class='op-tap'>Tap</span> again to close it, <span class='op-hold'>hold</span> a line to edit it" data-ja="チャートを<span class='op-tap'>タップ</span>: メモを開く。もう一度<span class='op-tap'>タップ</span>で閉じる。行を<span class='op-hold'>長押し</span>で編集"><span class='op-tap'>Tap</span> the chart: your memo. <span class='op-tap'>Tap</span> again to close it, <span class='op-hold'>hold</span> a line to edit it</li>
+        <li data-en="<span class='op-tap'>Tap</span> the high / low or start / end area: volume bars on or off" data-ja="高値・安値や始値・終値のあたりを<span class='op-tap'>タップ</span>: 出来高の棒を出す / 消す"><span class='op-tap'>Tap</span> the high / low or start / end area: volume bars on or off</li>
+        <li data-en="<span class='op-tap'>Tap</span> the Vol: line: add lines such as moving averages" data-ja="Vol: の行を<span class='op-tap'>タップ</span>: 移動平均などの線を重ねる"><span class='op-tap'>Tap</span> the Vol: line: add lines such as moving averages</li>
+        <li data-en="<span class='op-hold'>Hold</span> the Vol: line: choose the period from a list" data-ja="Vol: の行を<span class='op-hold'>長押し</span>: 期間を一覧から選ぶ"><span class='op-hold'>Hold</span> the Vol: line: choose the period from a list</li>
+        <li data-en="News in the stock's menu: headlines for that stock" data-ja="銘柄のメニューの News: その銘柄の見出し">News in the stock's menu: headlines for that stock</li>
+        <li data-en="BACK: return to the list" data-ja="BACK: 一覧に戻る">BACK: return to the list</li>
+      </ul>
+
+      <h3 data-en="The whole portfolio (Net)" data-ja="ポートフォリオ全体 (Net)">The whole portfolio (Net)</h3>
+      <ul>
+        <li data-en="START: next chart period" data-ja="START: チャートの期間を順に送る">START: next chart period</li>
+        <li data-en="<span class='op-tap'>Tap</span> the clock: update every stock" data-ja="時計を<span class='op-tap'>タップ</span>: 全銘柄を更新"><span class='op-tap'>Tap</span> the clock: update every stock</li>
+        <li data-en="<span class='op-tap'>Tap</span> the chart: see which stocks made the day" data-ja="チャートを<span class='op-tap'>タップ</span>: 今日の増減に効いた銘柄を見る"><span class='op-tap'>Tap</span> the chart: see which stocks made the day</li>
+        <li data-en="BACK: return" data-ja="BACK: 戻る">BACK: return</li>
+      </ul>
+    </section>
+
+    <section class="chapter" id="today">
+      <h2 data-en="4. Today: events, earnings and news" data-ja="4. Today: 経済予定・決算・ニュース">4. Today: events, earnings and news</h2>
+      <p data-en="Three lines over your morning coffee: the next economic event, the next of your companies to report, and the latest headline. Select a line for the full list." data-ja="朝の 3 行です。次の経済予定、次に決算を迎える自分の銘柄、いちばん新しい見出し。行を選ぶと、それぞれの一覧が開きます。">Three lines over your morning coffee: the next economic event, the next of your companies to report, and the latest headline. Select a line for the full list.</p>
+      <ul>
+        <li data-en="Events: select the top row to show only the important ones, or an event to read about it on your phone" data-ja="経済予定: いちばん上の行で重要なものだけに絞れます。予定を選ぶと、スマホで説明を読めます">Events: select the top row to show only the important ones, or an event to read about it on your phone</li>
+        <li data-en="Earnings: select a company to read its news" data-ja="決算: 銘柄を選ぶと、そのニュースが開きます">Earnings: select a company to read its news</li>
+        <li data-en="News: select the top row to change the region, or a headline to read it. Open on phone takes you to the article" data-ja="ニュース: いちばん上の行で地域を切り替えます。見出しを選ぶと本文、Open on phone でスマホに記事が開きます">News: select the top row to change the region, or a headline to read it. Open on phone takes you to the article</li>
+      </ul>
+      <p data-en="When you send something to your phone, open it from the notification that Garmin Connect shows." data-ja="スマホで開く時は、Garmin Connect から届く通知を開いてください。">When you send something to your phone, open it from the notification that Garmin Connect shows.</p>
+    </section>
+
+    <section class="chapter" id="together">
+      <h2 data-en="5. Portfolios from WebMemo" data-ja="5. WebMemo のポートフォリオを入れる">5. Portfolios from WebMemo</h2>
+      <p data-en="You choose in WebMemo what goes on Max, and Max fetches it when you say so. Nothing moves by itself." data-ja="何を載せるかは WebMemo で決め、Max で操作した時に受け取ります。勝手に入れ替わることはありません。">You choose in WebMemo what goes on Max, and Max fetches it when you say so. Nothing moves by itself.</p>
+      <ol class="steps">
+        <li data-en="In WebMemo, turn on MWM beside each portfolio you want, up to seven. Turn it off to take one away." data-ja="WebMemo で、載せたいポートフォリオの横の「MWM」をオンにします (最大 7 つ)。外したい時はオフにします。">In WebMemo, turn on MWM beside each portfolio you want, up to seven. Turn it off to take one away.</li>
+        <li data-en="On Max, open Menu at the bottom of the portfolio list, then Sync." data-ja="Max のポートフォリオ一覧のいちばん下の Menu を開き、Sync を選びます。">On Max, open Menu at the bottom of the portfolio list, then Sync.</li>
+        <li data-en="Choose WebMemo Down." data-ja="WebMemo Down を選びます。">Choose WebMemo Down.</li>
+      </ol>
+
+      <figure class="shot">
+        <img class="l-en" src="../manual/screens/watch_en.jpg" alt="The Watch page in WebMemo: switch portfolios on or off, and see what has not arrived yet." loading="lazy">
+        <img class="l-ja" src="../manual/screens/watch_ja.jpg" alt="WebMemo の「時計」。載せるものを切り替え、まだ届いていないものが分かります。" loading="lazy">
+        <figcaption data-en="The Watch page in WebMemo: switch portfolios on or off, and see what has not arrived yet." data-ja="WebMemo の「時計」。載せるものを切り替え、まだ届いていないものが分かります。">The Watch page in WebMemo: switch portfolios on or off, and see what has not arrived yet.</figcaption>
+      </figure>
+
+      <h3 data-en="The Sync menu" data-ja="Sync のメニュー">The Sync menu</h3>
+      <table class="ops">
+        <tr><th data-en="Choose" data-ja="選ぶもの">Choose</th><th data-en="What happens" data-ja="どうなるか">What happens</th></tr>
+        <tr><td data-en="WebMemo Down" data-ja="WebMemo Down">WebMemo Down</td><td data-en="Your portfolios arrive from WebMemo" data-ja="WebMemo のポートフォリオを受け取る">Your portfolios arrive from WebMemo</td></tr>
+        <tr><td data-en="WebMemo Up" data-ja="WebMemo Up">WebMemo Up</td><td data-en="Costs, quantities and alerts you edited on the watch go to WebMemo" data-ja="ウォッチで直した取得単価・保有数・通知価格を WebMemo に送る">Costs, quantities and alerts you edited on the watch go to WebMemo</td></tr>
+        <tr><td data-en="Markets Down" data-ja="Markets Down">Markets Down</td><td data-en="The indices and currencies you marked with Sync in WebMemo arrive in Markets" data-ja="WebMemo で「同期する」にした指数や為替を Markets に受け取る">The indices and currencies you marked with Sync in WebMemo arrive in Markets</td></tr>
+      </table>
+      <div class="callout warn" data-en="<strong>The last one to arrive wins.</strong> Up replaces what is in WebMemo, and Down replaces what is on the watch. Edit on one side, sync, and then use the other." data-ja="<strong>後から届いた方で上書きされます。</strong>Up は WebMemo の内容を、Down はウォッチの内容を置き換えます。片方で直したら、同期してからもう片方を使ってください。"><strong>The last one to arrive wins.</strong> Up replaces what is in WebMemo, and Down replaces what is on the watch. Edit on one side, sync, and then use the other.</div>
+      <p data-en="Making, renaming and deleting portfolios is done in WebMemo. After renaming one, run WebMemo Down before you use WebMemo Up." data-ja="ポートフォリオを作る・名前を変える・消すのは WebMemo で行います。名前を変えた後は、WebMemo Up の前に WebMemo Down をしてください。">Making, renaming and deleting portfolios is done in WebMemo. After renaming one, run WebMemo Down before you use WebMemo Up.</p>
+    </section>
+
+    <section class="chapter" id="help">
+      <h2 data-en="6. Troubleshooting" data-ja="6. 困った時は">6. Troubleshooting</h2>
+      <h4 data-en="Max shows License Required" data-ja="Max に License Required と出る">Max shows License Required</h4>
+      <p data-en="Enter your MarketWatch license key in the settings of Max. If it is already there, check that MarketWatch is purchased or in its trial, and that no other watch uses the same key." data-ja="Max の設定に MarketWatch のライセンスキーを入れてください。入れてある時は、MarketWatch が購入済みかトライアル中か、同じキーを別のウォッチで使っていないかを確かめてください。">Enter your MarketWatch license key in the settings of Max. If it is already there, check that MarketWatch is purchased or in its trial, and that no other watch uses the same key.</p>
+
+      <h4 data-en="Today or Sync shows No license key" data-ja="Today や Sync に No license key と出る">Today or Sync shows No license key</h4>
+      <p data-en="These two need the key in the settings of Max, even if Max itself already works." data-ja="この 2 つには、Max が使えている時でも、Max の設定にキーが必要です。">These two need the key in the settings of Max, even if Max itself already works.</p>
+
+      <h4 data-en="I changed my watch and Max will not unlock" data-ja="ウォッチを替えたら Max が使えない">I changed my watch and Max will not unlock</h4>
+      <p data-en="Send your new Device ID to easymoat@gmail.com and we will move it." data-ja="新しい Device ID を easymoat@gmail.com へお送りください。付け替えます。">Send your new Device ID to easymoat@gmail.com and we will move it.</p>
+
+      <h4 data-en="The watch and the web show different numbers" data-ja="ウォッチと Web で数字が違う">The watch and the web show different numbers</h4>
+      <p data-en="Sync them first (chapter 5). If a portfolio mixes currencies, the totals will still differ: WebMemo converts everything to yen, while the watch simply adds the numbers." data-ja="まず同期してください (第 5 章)。通貨が混ざったポートフォリオでは、それでも合計が違います。WebMemo は円に直して合計し、ウォッチは数字をそのまま足すためです。">Sync them first (chapter 5). If a portfolio mixes currencies, the totals will still differ: WebMemo converts everything to yen, while the watch simply adds the numbers.</p>
+
+
+      <h3 data-en="Still stuck?" data-ja="それでも解決しない時">Still stuck?</h3>
+      <p data-en="Write to easymoat@gmail.com with your Device ID and what happened." data-ja="easymoat@gmail.com まで、Device ID と起きたことを書いてお送りください。">Write to easymoat@gmail.com with your Device ID and what happened.</p>
+    </section>
+
+  </article>
+</div>
+
+<script>
+function setLang(lang) {
+  document.documentElement.lang = lang === 'ja' ? 'ja' : 'en';
+  document.querySelectorAll('[data-en]').forEach(function (el) {
+    if (el.children.length > 0 && !/</.test(el.getAttribute('data-' + lang) || '')) return;
+    var t = el.getAttribute('data-' + lang);
+    if (t) el.innerHTML = t;
+  });
+  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+  document.getElementById('btn-ja').classList.toggle('active', lang === 'ja');
+  try { localStorage.setItem('em_lang', lang); } catch (e) {}
+}
+try {
+  var saved = localStorage.getItem('em_lang') || localStorage.getItem('pl_lang');
+  if (saved === 'ja') { setLang('ja'); }
+} catch (e) {}
+</script>
+</body>
+</html>

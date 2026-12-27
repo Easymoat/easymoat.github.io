@@ -143,6 +143,7 @@
   #hsign #hstat { max-width: 200px; height: auto; }
   /* Pass の残り (画面見直し 2-4 の残り 案 A、2026-12-24): 手を打つ時だけ出す。押すと Setup へ。帯の高さは変えない */
   #hsign #hpass { font-size: 13px; color: var(--accent); text-decoration: none; margin-right: 8px; cursor: pointer; }
+  #hsign #hpass:has(+ #hbuy:not([hidden])) { margin-right: 2px; } #hsign #hbuy { font-size: 13px; margin-right: 8px; }
   #hsign #hpass.err { color: var(--danger); }
   #hsign #hpass:hover { text-decoration: underline; }
   :lang(ja) #hsign #hpass, :lang(zh) #hsign #hpass { font-size: 14px; }
@@ -486,6 +487,9 @@
   #insp .hint { min-height: 1.4em; margin-top: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .imgbox .status:empty { display: none; }
   .status.ok { color: var(--ok); } .status.err { color: var(--danger); } .status.warn { color: var(--accent); }
+  .status:has(> .sbuy) { display: flex; gap: 10px; } .status > .smsg { min-width: 0; overflow: hidden; text-overflow: ellipsis; } .status > .sbuy { flex: none; }
+  .sbuy, #hsign #hbuy { color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+  #qsend .status:has(> .sbuy) { display: block; } #qsend .status > .smsg { overflow: visible; margin-right: 10px; }
   .field { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 12px; }
   .opt { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
   .opt + .opt { margin-top: 12px; }
@@ -860,7 +864,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-26 15:10</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-27 23:09</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -868,7 +872,7 @@
   <button type="button" class="hlink" id="hkeys" title="Show the keyboard shortcuts. The ? key opens the same list.">Keys</button>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
   <div id="hrow2"><nav id="views" aria-label="Screens"><a href="#design" data-v="design" aria-current="page" title="Build the dial: parts, sizes, colors">Layout</a><a id="viewimage" href="#image" data-v="image" title="Pick a photo and frame it for the dial">Image</a><a href="#collection" data-v="collection" title="Save the edited dial to the collection area, then upload it to your Garmin Watch.">Collection<span class="vcnt" id="viewcount"></span></a><a href="#share" data-v="share" title="Send a dial to anyone with a link, list it in the Marketplace, or add a dial someone else made">Share</a><a href="#setup" data-v="setup" title="Two settings you make once: which watch receives your dials, and where its weather comes from">Setup</a></nav>   <!-- 面の切り替え (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ -->
-  <span id="hsign"><a id="hpass" href="#setup" hidden></a><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span></div>
+  <span id="hsign"><a id="hpass" href="#setup" hidden></a><a id="hbuy" target="_blank" rel="noopener" hidden></a><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span></div>
 </header>
 <div id="adminpage" hidden>
   <div class="mphead"><h2>Marketplace — operator</h2>
@@ -4117,7 +4121,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     await sendShelfItem(QSAVE.n, true); markDialSend();
   });
   setInterval(() => { if (QSAVE && !document.hidden) markDialSend(); }, 800);   // 写真の調整は commit を通らないので、出ている間だけ見張る
-  { const copy = (src) => { const q = $('qstat'), e = $(src); if (q && e) { q.textContent = e.textContent; q.className = e.className; } };
+  { const copy = (src) => { const q = $('qstat'), e = $(src); if (q && e) { q.replaceChildren(...[...e.childNodes].map((n) => n.cloneNode(true))); q.className = e.className; } };   // リンク (.sbuy) も一緒に写す
     ['shelfstatus', 'syncstatus'].forEach((id) => { const e = $(id); if (e) new MutationObserver(() => copy(id)).observe(e, { childList: true, characterData: true, subtree: true, attributes: true }); }); }
   $('qtowatch').addEventListener('click', () => {
     if (!QSAVE) return;
@@ -5536,7 +5540,13 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   renderSelCol();
 
   // ── JSON / presets ─────────────────────────────────────────────────────────
-  const setStatus = (id, msg, cls) => { const s = $(id); s.textContent = msg; s.title = msg; s.className = 'status ' + (cls || ''); };
+  // 試用切れ・Pass 切れで断った時 (payMsg の文) は、文の後ろに買う先のリンクを付ける (2026-12-27 ユーザー指示: 断られた所から Pass へ行けなかった)。
+  //   文は長いと … で切れるので、リンクは別の要素にして切れないようにする (.status:has(> .sbuy))。
+  const PAY_RE = /your 7-day trial has ended|your Pass has expired/;
+  const setStatus = (id, msg, cls) => { const s = $(id); s.textContent = msg; s.title = msg; s.className = 'status ' + (cls || '');
+    if (PAY_RE.test(msg) && PASS.url) { const m = document.createElement('span'), a = document.createElement('a');
+      m.className = 'smsg'; m.textContent = msg; a.className = 'sbuy'; a.href = PASS.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = /Pass has expired/.test(msg) ? 'Renew' : 'Get the Pass';
+      s.textContent = ''; s.append(m, a); } };
   // ── 確認と入力の小窓 (2026-12-23、画面見直し 1-11 案 B)。ブラウザ素の confirm / prompt は使わない ──
   //   askBox({ text, ok, cancel, alt, danger, fields: [{ key, label, rows, max, type, check }] })
   //   返す値: やめた (Cancel・Esc) = null / alt のボタン = 'alt' / ok = true、欄がある時は { key: 入れた値 }。
@@ -6264,6 +6274,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const hp = $('hpass'), pb = edit ? null : passBrief();
     if (hp) { hp.hidden = !pb; hp.textContent = pb ? pb.t : ''; hp.className = pb ? pb.cls : '';
       hp.title = !pb ? '' : pb.cls === 'err' ? 'Saving and To watch are off. Press to open Setup, where you can get the Pass.' : 'Press to open Setup, where you can get or renew the Pass.'; }
+    { const hb = $('hbuy'), on = !!(pb && PASS.url); if (hb) { hb.hidden = !on; if (on) { hb.href = PASS.url; hb.textContent = /^Pass/.test(pb.t) ? 'Renew' : 'Get the Pass'; } else { hb.removeAttribute('href'); hb.textContent = ''; } } }   // 知らせの隣から直に買う先へ (2026-12-27)
     markDialSend();   // 主ボタンは 1 つ: 上に Sign in が出ている間は Save を標準の型に
   }
   $('hpass')?.addEventListener('click', (ev) => { if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button) return; ev.preventDefault(); goView('setup', true); });

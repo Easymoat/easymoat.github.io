@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Rich — Watch Face for Garmin | Easymoat</title>
+<meta name="description" content="A dress watch on your wrist, made by you. Choose the dial&#x27;s texture and color, the bezel, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin.">
 <link rel="icon" type="image/png" href="../favicon.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cormorant+Garamond:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -52,8 +53,8 @@
   .btn-secondary.disabled { color: var(--muted2); pointer-events: none; }
   .hero-note { font-size: 13px; color: var(--muted); margin-top: 12px; }
 
-  .faces { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; justify-items: center; }
-  .faces img { width: 100%; max-width: 220px; aspect-ratio: 1; border-radius: 50%; display: block; box-shadow: 0 18px 40px rgba(0,0,0,0.55); }
+  .hero-img img, .style-img { width: 100%; height: auto; display: block; }
+  .plan-note { font-size: 14px; color: var(--text2); line-height: 1.8; }
 
   .section { padding: 64px 0; border-top: 1px solid var(--border); }
   .section-header { margin-bottom: 32px; }
@@ -78,11 +79,8 @@
   .step p { font-size: 12.5px; color: var(--muted); line-height: 1.7; }
 
   .plan { max-width: 460px; margin: 0 auto; background: var(--panel); border: 1px solid var(--gold); border-radius: 16px; padding: 32px; text-align: center; }
-  .plan-price { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 600; color: var(--gold-light); line-height: 1; margin-bottom: 6px; }
+  .plan-price { font-family: 'Cormorant Garamond', serif; font-size: 56px; font-weight: 600; color: var(--gold-light); line-height: 1; margin-bottom: 14px; }
   .plan-unit { font-size: 14px; color: var(--muted); margin-bottom: 20px; }
-  .plan ul { list-style: none; text-align: left; margin-bottom: 8px; }
-  .plan li { font-size: 14px; color: var(--text2); padding: 8px 0; border-bottom: 1px solid var(--border); display: flex; gap: 10px; }
-  .plan li::before { content: '✓'; color: var(--gold); font-weight: 700; }
 
   .devices { display: flex; flex-wrap: wrap; gap: 10px; }
   .device { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 16px; font-size: 14px; color: var(--text2); }
@@ -129,26 +127,21 @@
     <div>
       <div class="hero-tag" data-en="Watch face for Garmin" data-ja="Garmin のウォッチフェイス">Watch face for Garmin</div>
       <h1>The <em>Rich</em></h1>
-      <p class="hero-desc" data-en="A dress watch on your wrist, made by you. Choose the dial&#x27;s texture and color, the rim, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin." data-ja="手首に、自分で仕立てた一本の時計を。文字盤の模様と色、リム、針、ムーンフェイズやパワーリザーブなどの部品を選んで、Garmin に送ります。">A dress watch on your wrist, made by you. Choose the dial&#x27;s texture and color, the rim, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin.</p>
+      <p class="hero-desc" data-en="A dress watch on your wrist, made by you. Choose the dial&#x27;s texture and color, the bezel, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin." data-ja="手首に、自分で仕立てた一本の時計を。文字盤の模様と色、リム、針、ムーンフェイズやパワーリザーブなどの部品を選んで、Garmin に送ります。">A dress watch on your wrist, made by you. Choose the dial's texture and color, the bezel, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin.</p>
       <div class="hero-cta">
         <a href="../watchface/rich/" class="btn-primary" data-en="Design your dial" data-ja="文字盤を作る">Design your dial</a>
         <a href="manual/" class="btn-secondary" data-en="Read the manual" data-ja="マニュアルを読む">Read the manual</a>
         <span class="btn-secondary disabled" data-en="Connect IQ Store — coming soon" data-ja="Connect IQ ストア — 近日公開">Connect IQ Store — coming soon</span>
       </div>
     </div>
-    <div class="faces">
-      <img src="face_navy.jpg" alt="The Rich: navy guilloché dial with a moon phase">
-      <img src="face_brown.jpg" alt="The Rich: brown dial with power reserve, heart rate, day-date and moon phase">
-      <img src="face_chrono.jpg" alt="The Rich: black and gold dial with three subdials and a tachymeter rim">
-      <img src="face_gmt.jpg" alt="The Rich: black dial with a red and blue 24-hour rim">
-    </div>
+    <div class="hero-img"><img src="hero.webp" width="1100" height="1003" alt="The Rich on a MARQ with a starry sky dial, and on a Venu 3S with a pink sunray dial"></div>
   </div>
 
   <div class="section">
     <div class="section-header">
       <div class="section-tag" data-en="Craft" data-ja="仕立て">Craft</div>
       <h2 data-en="Every part, your choice" data-ja="すべての部分を、自分の好みに">Every part, your choice</h2>
-      <p class="section-desc" data-en="The dial, the rim and the markers are made to fit your watch&#x27;s screen. The hands, the date and the moon move as on a real watch." data-ja="文字盤とリムと目盛は、時計の画面の大きさに合わせて作られます。針と日付と月は、本物の時計のように動きます。">The dial, the rim and the markers are made to fit your watch&#x27;s screen. The hands, the date and the moon move as on a real watch.</p>
+      <p class="section-desc" data-en="The dial, the bezel and the indices are made to fit your watch&#x27;s screen. The hands, the date and the moon move as on a real watch." data-ja="文字盤とリムと目盛は、時計の画面の大きさに合わせて作られます。針と日付と月は、本物の時計のように動きます。">The dial, the bezel and the indices are made to fit your watch's screen. The hands, the date and the moon move as on a real watch.</p>
     </div>
     <div class="features">
       <div class="feature">
@@ -156,8 +149,8 @@
         <p data-en="17 textures, from sunray and guilloché to Clous de Paris, carbon and a starry sky, in 24 colors, even or fumé. Two-tone dials take a different texture in the center and on the outer ring." data-ja="サンレイやギョーシェ、クル・ド・パリ、カーボン、星空など 17 の模様と 24 の色。均一とフュメの仕上げ。二段の文字盤では、中央と外の帯に別々の模様を選べます。">17 textures, from sunray and guilloché to Clous de Paris, carbon and a starry sky, in 24 colors, even or fumé. Two-tone dials take a different texture in the center and on the outer ring.</p>
       </div>
       <div class="feature">
-        <h3 data-en="Rim" data-ja="リム">Rim</h3>
-        <p data-en="11 rims, including fluted, coin edge, tachymeter, diver, gem-set, GMT and compass, in steel, yellow gold, champagne gold, rose gold or black." data-ja="フルーテッド、コインエッジ、タキメーター、ダイバー、ジェムセット、GMT、コンパスなど 11 種。金属はスチール、イエローゴールド、シャンパンゴールド、ローズゴールド、ブラック。">11 rims, including fluted, coin edge, tachymeter, diver, gem-set, GMT and compass, in steel, yellow gold, champagne gold, rose gold or black.</p>
+        <h3 data-en="Bezel" data-ja="リム">Bezel</h3>
+        <p data-en="11 bezels, including fluted, coin edge, tachymeter, diver, gem-set, GMT and compass, in steel, yellow gold, champagne gold, rose gold or black. Or none at all." data-ja="フルーテッド、コインエッジ、タキメーター、ダイバー、ジェムセット、GMT、コンパスなど 11 種。金属はスチール、イエローゴールド、シャンパンゴールド、ローズゴールド、ブラック。リムなしも選べます。">11 bezels, including fluted, coin edge, tachymeter, diver, gem-set, GMT and compass, in steel, yellow gold, champagne gold, rose gold or black. Or none at all.</p>
       </div>
       <div class="feature">
         <h3 data-en="Hands" data-ja="針">Hands</h3>
@@ -168,8 +161,8 @@
         <p data-en="One at 12, 3, 6 and 9 o&#x27;clock: date and day windows, a moon phase, power-reserve fans for battery, Body Battery or stress, and subdials for seconds, heart rate, steps, a second time zone or the barometer." data-ja="12・3・6・9 時に 1 つずつ。日付や曜日の窓、ムーンフェイズ、電池・ボディバッテリー・ストレスのパワーリザーブ、秒・心拍・歩数・セカンドタイム・気圧計のインダイヤル。">One at 12, 3, 6 and 9 o&#x27;clock: date and day windows, a moon phase, power-reserve fans for battery, Body Battery or stress, and subdials for seconds, heart rate, steps, a second time zone or the barometer.</p>
       </div>
       <div class="feature">
-        <h3 data-en="Markers and name" data-ja="目盛と銘">Markers and name</h3>
-        <p data-en="12 styles of hour markers, minute tracks, and a name of your own on the dial, up to 20 characters." data-ja="12 種の目盛と分目盛。文字盤には 20 文字までの好きな銘も入れられます。">12 styles of hour markers, minute tracks, and a name of your own on the dial, up to 20 characters.</p>
+        <h3 data-en="Indices and name" data-ja="目盛と銘">Indices and name</h3>
+        <p data-en="12 styles of indices, minute tracks, and a name of your own on the dial, up to 20 characters." data-ja="12 種の目盛と分目盛。文字盤には 20 文字までの好きな銘も入れられます。">12 styles of indices, minute tracks, and a name of your own on the dial, up to 20 characters.</p>
       </div>
       <div class="feature">
         <h3 data-en="Always on" data-ja="常時表示">Always on</h3>
@@ -180,6 +173,15 @@
         <p data-en="The real sky above you, right now: about 700 stars, constellation lines, the Milky Way, the sun, the moon and the planets, drawn by the watch for where you are." data-ja="今、頭の上にある本物の空。約 700 個の星、星座の線、天の川、太陽、月、惑星を、今いる場所に合わせて時計が描きます。">The real sky above you, right now: about 700 stars, constellation lines, the Milky Way, the sun, the moon and the planets, drawn by the watch for where you are.</p>
       </div>
     </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header">
+      <div class="section-tag" data-en="Your style" data-ja="あなたらしく">Your style</div>
+      <h2 data-en="Elegant on every wrist" data-ja="どんな手首にも、優雅に">Elegant on every wrist</h2>
+      <p class="section-desc" data-en="From a starry sky to pink sunray and glossy lacquer. Leave the bezel off for a clean dial that fills the screen." data-ja="星空から、ピンクのサンレイ、つややかなラッカーまで。リムを外せば、画面いっぱいのすっきりした文字盤になります。">From a starry sky to pink sunray and glossy lacquer. Leave the bezel off for a clean dial that fills the screen.</p>
+    </div>
+    <img class="style-img" src="style.webp" width="1600" height="808" alt="The Rich on Venu 4, Venu 3S and vívoactive 6" loading="lazy">
   </div>
 
   <div class="section">
@@ -199,9 +201,21 @@
     </div>
     <div class="steps">
       <div class="step"><div class="step-num">1</div><h4 data-en="Install" data-ja="入れる">Install</h4><p data-en="Install The Rich from the Connect IQ Store and choose it as your watch face." data-ja="Connect IQ ストアから The Rich を入れ、ウォッチフェイスに選びます。">Install The Rich from the Connect IQ Store and choose it as your watch face.</p></div>
-      <div class="step"><div class="step-num">2</div><h4 data-en="Connect" data-ja="つなぐ">Connect</h4><p data-en="Open the watch face&#x27;s menu on the watch to see your Device ID and Web code, and sign in with them in Face Composer Rich." data-ja="時計でこの文字盤のメニューを開くと、Device ID と Web code が出ます。Face Composer Rich でこの 2 つを入れてサインインします。">Open the watch face&#x27;s menu on the watch to see your Device ID and Web code, and sign in with them in Face Composer Rich.</p></div>
-      <div class="step"><div class="step-num">3</div><h4 data-en="Design" data-ja="作る">Design</h4><p data-en="Choose a sample, then the dial, markers, rim, hands and complications. The preview shows the dial as you go." data-ja="見本を選び、地・目盛・リム・針・部品を選びます。見本の文字盤がその場で変わります。">Choose a sample, then the dial, markers, rim, hands and complications. The preview shows the dial as you go.</p></div>
+      <div class="step"><div class="step-num">2</div><h4 data-en="Connect" data-ja="つなぐ">Connect</h4><p data-en="On the watch, open Customize for the watch face to see your Device ID and Web code, and sign in with them in Face Composer Rich." data-ja="時計でウォッチフェイスのカスタマイズを開くと、Device ID と Web code が出ます。Face Composer Rich でこの 2 つを入れてサインインします。">On the watch, open Customize for the watch face to see your Device ID and Web code, and sign in with them in Face Composer Rich.</p></div>
+      <div class="step"><div class="step-num">3</div><h4 data-en="Design" data-ja="作る">Design</h4><p data-en="Choose a sample, then the dial, indices, bezel, hands and complications. The preview shows the dial as you go." data-ja="見本を選び、地・目盛・リム・針・部品を選びます。見本の文字盤がその場で変わります。">Choose a sample, then the dial, indices, bezel, hands and complications. The preview shows the dial as you go.</p></div>
       <div class="step"><div class="step-num">4</div><h4 data-en="Send" data-ja="送る">Send</h4><p data-en="Send it to your watch. It arrives within about 5 minutes while the watch is connected to your phone." data-ja="時計へ送ります。時計がスマホとつながっていれば、5 分ほどで届きます。">Send it to your watch. It arrives within about 5 minutes while the watch is connected to your phone.</p></div>
+    </div>
+  </div>
+
+  <div class="section" id="price">
+    <div class="section-header">
+      <div class="section-tag" data-en="Price" data-ja="料金">Price</div>
+      <h2 data-en="One payment. Yours to keep." data-ja="一度のお支払いで、ずっと">One payment. Yours to keep.</h2>
+    </div>
+    <div class="plan">
+      <div class="plan-price">$7.99</div>
+      <div class="plan-unit" data-en="one-time purchase" data-ja="買い切り">one-time purchase</div>
+      <p class="plan-note" data-en="If you have the 1-Year Pass for The Face (Face Composer Pass), The Rich is free while your Pass is active." data-ja="The Face の 1 年パス (Face Composer Pass) をお持ちの方は、パスの期間中、無料でお使いいただけます。">If you have the 1-Year Pass for The Face (Face Composer Pass), The Rich is free while your Pass is active.</p>
     </div>
   </div>
 
@@ -279,7 +293,6 @@
 
 <footer>
   <p>© 2026 Easymoat. All rights reserved.</p>
-  <p class="fonts" data-en="Fonts: Playfair Display, Cinzel, Cormorant Infant, Zen Kaku Gothic New (SIL Open Font License 1.1); Roboto Condensed (Apache License 2.0)." data-ja="書体: Playfair Display、Cinzel、Cormorant Infant、Zen Kaku Gothic New (SIL Open Font License 1.1)、Roboto Condensed (Apache License 2.0)。">Fonts: Playfair Display, Cinzel, Cormorant Infant, Zen Kaku Gothic New (SIL Open Font License 1.1); Roboto Condensed (Apache License 2.0).</p>
   <p class="fonts" data-en="The Milky Way in the starry sky is based on an image by ESO/S. Brunier (CC BY 4.0)." data-ja="星空の天の川は ESO/S. Brunier の画像 (CC BY 4.0) をもとにしています。">The Milky Way in the starry sky is based on an image by ESO/S. Brunier (CC BY 4.0).</p>
   <div class="footer-links">
     <span class="em-footer"></span>

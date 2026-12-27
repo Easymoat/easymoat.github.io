@@ -501,7 +501,8 @@ async function bakeCore() {
   const two = state.imgs === '2';      // リムなしも 2 枚 (内と外に分ける。1 枚は大きく実機が受け取れなかった 2026-12-21)
   if (!two) { const a = await quantOne(src, size, ncol, null, redPins()); return { size, ncol, two: false, rc: 0, pal: a.pal, png: a.png, rim: null, rgba: a.rgba, sky: null }; }
   // 時計は「リムの絵を敷き、半径 rc-1 の円を地の絵で塗る」。円のふちが 1〜2 点ずれても破れないよう、境目の帯は両方の絵に入れる。
-  const rc = state.rim === 'R0' ? SPLIT_R0 : await rimInner(state.rim), o = size / 2 - 0.5, n = size * size, rw = cutR(rc, size);
+  // リムなしの星空 (2026-12-27 実機: 目盛が消え、半径 150 に段が見えた): 時計は星空の下敷きと目盛の貼り直しに内側の絵だけを使う → 星空の円がすっぽり入る所で分ける (内側の絵は境目の外 3 点まで入るので、224 で分ければ絵の端 227 まで入る)
+  const rc = state.rim === 'R0' ? (skyInfo && skyInfo.rs + 4 > SPLIT_R0 ? Math.min(224, skyInfo.rs + 4) : SPLIT_R0) : await rimInner(state.rim), o = size / 2 - 0.5, n = size * size, rw = cutR(rc, size);
   const inD = new Uint8Array(n), inR = new Uint8Array(n), dial = new Uint8Array(n);
   for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) { const r = Math.hypot(x - o, y - o), p = y * size + x; inD[p] = r < rw + 3 ? 1 : 0; inR[p] = r >= rw - 2 ? 1 : 0; dial[p] = r < rw + 0.5 ? 1 : 0; }
   const d = await quantOne(src, size, ncol, inD, redPins()), r = await quantOne(src, size, ncol, inR);

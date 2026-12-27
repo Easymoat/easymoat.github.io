@@ -785,12 +785,14 @@ function moonDraw(ctx, x, y, r) {
   const g = ctx.createRadialGradient(x - 0.24 * r, y - 0.32 * r, 0, x - 0.24 * r, y - 0.32 * r, 1.44 * r);
   g.addColorStop(0, '#fff5cc'); g.addColorStop(0.55, '#e6bd62'); g.addColorStop(1, '#946a26');
   ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
-  ctx.fillStyle = '#a77d34';
-  for (const [dx, dy, cr, op] of [[-7, -6, 4.5, 0.35], [8, 5, 3, 0.3], [2, -12, 2, 0.3]]) {
-    ctx.globalAlpha = op; ctx.beginPath(); ctx.arc(x + dx / 23 * r, y + dy / 23 * r, cr / 23 * r, 0, 7); ctx.fill();
-  }
-  ctx.globalAlpha = 1;
+  ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.clip(); ctx.globalAlpha = MOON_SEA_A; ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.drawImage(moonSea(), x - r, y - r, 2 * r, 2 * r); ctx.restore();
 }
+// 月の海の絵 (49 x 49 px、半径 24 px の表そのまま)。色は月の金色の暗い側
+const MOON_SEA_A = 0.5; let moonSeaC = null;
+function moonSea() { if (moonSeaC) return moonSeaC; const MR = MOON_MR, c = document.createElement('canvas'); c.width = c.height = 2 * MR + 1; const g = c.getContext('2d'); g.fillStyle = '#8f6524';
+  for (let dy = -MR; dy <= MR; dy++) for (let n = MOON_ROWS[dy + MR]; n < MOON_ROWS[dy + MR + 1]; n++) { const pk = MOON_ROWS[n], a = Math.trunc(pk / 128) - 64, b = pk % 128 - 64; if (b >= a) g.fillRect(MR + a, MR + dy, b - a + 1, 1); }
+  return moonSeaC = c; }
 // 月を見せる所: 窓からふくらみ (縁の太さの半分まで) を除いた形
 function moonClip(ctx, R) {
   const A = MOON.A * R, y = MOON.y0 * R, e = MOON.sw * A / 2;

@@ -146,6 +146,19 @@
   kbd { font-family: 'SF Mono', monospace; font-size: 12px; background: var(--white); border: 1px solid var(--border); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; }
   .op-tap  { background: #5EEAD4; color: #115E59; padding: 2px 7px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
   .op-hold { background: #FECDD3; color: #9F1239; padding: 2px 7px; border-radius: 4px; font-weight: 600; white-space: nowrap; }
+  figure.shot { margin: 16px 0 24px; }
+  figure.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 12px; box-shadow: var(--shadow); }
+  figure.shot.narrow img { max-width: 420px; margin: 0 auto; }
+  figure.shot.phone img { max-width: 280px; margin: 0 auto; border-radius: 22px; }
+  figure.shot.watch img { max-width: 230px; margin: 0 auto; border: 0; border-radius: 0; box-shadow: none; }
+  figure.shot.round img { max-width: 260px; margin: 0 auto; border: 0; border-radius: 50%; box-shadow: none; }
+  figure.shot figcaption { text-align: center; margin-top: 10px; color: var(--muted); font-size: 13px; }
+  html[lang="ja"] .l-en, html:not([lang="ja"]) .l-ja { display: none !important; }
+  table.ops { width: 100%; border-collapse: collapse; margin: 12px 0 20px; font-size: 14px; background: var(--white); border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+  table.ops th { background: var(--accent-light); color: var(--accent-dark); text-align: left; padding: 8px 12px; font-weight: 600; }
+  table.ops td { padding: 8px 12px; border-top: 1px solid var(--border); color: var(--text2); vertical-align: top; }
+  table.ops td:first-child { white-space: nowrap; font-weight: 600; color: var(--text); }
+  table.ops td:first-child { white-space: normal; }
 </style>
 
 </head>
@@ -163,11 +176,12 @@
   <aside>
     <h3 data-en="Contents" data-ja="目次">Contents</h3>
     <ol>
-        <li><a href="#start" data-en="Getting Started" data-ja="はじめに">Getting Started</a></li>
-        <li><a href="#max" data-en="MarketWatch Max" data-ja="MarketWatch Max">MarketWatch Max</a></li>
-        <li><a href="#webmemo" data-en="WebMemo" data-ja="WebMemo">WebMemo</a></li>
-        <li><a href="#together" data-en="Working Together" data-ja="連携">Working Together</a></li>
-        <li><a href="#help" data-en="Troubleshooting" data-ja="トラブルシューティング">Troubleshooting</a></li>
+        <li><a href="#start" data-en="Getting started" data-ja="はじめに">Getting started</a></li>
+        <li><a href="#max" data-en="MarketWatch Max: on the watch" data-ja="MarketWatch Max: ウォッチで見る">MarketWatch Max: on the watch</a></li>
+        <li><a href="#webmemo" data-en="WebMemo: your portfolios" data-ja="WebMemo: ポートフォリオを育てる">WebMemo: your portfolios</a></li>
+        <li><a href="#webmemo-more" data-en="WebMemo: the whole picture" data-ja="WebMemo: 全体と市場を眺める">WebMemo: the whole picture</a></li>
+        <li><a href="#together" data-en="WebMemo and your watch" data-ja="WebMemo とウォッチをつなぐ">WebMemo and your watch</a></li>
+        <li><a href="#help" data-en="Troubleshooting" data-ja="困った時は">Troubleshooting</a></li>
     </ol>
     <div class="toc-tools">
       <h3 data-en="Links" data-ja="リンク">Links</h3>
@@ -184,18 +198,34 @@
     <p class="subtitle" data-en="More portfolios on your wrist, and a quiet place on the web to look after them." data-ja="手首にはもっと多くのポートフォリオを。Web には、それをゆっくり育てる場所を。">More portfolios on your wrist, and a quiet place on the web to look after them.</p>
 
     <section class="chapter" id="start">
-      <h2 data-en="1. Getting Started" data-ja="1. はじめに">1. Getting Started</h2>
+      <h2 data-en="1. Getting started" data-ja="1. はじめに">1. Getting started</h2>
       <p data-en="Buy MarketWatch once and two companions come with it. There is nothing more to pay and no subscription." data-ja="MarketWatch を 1 度買うと、2 つの相棒が付いてきます。追加の料金も、サブスクリプションもありません。">Buy MarketWatch once and two companions come with it. There is nothing more to pay and no subscription.</p>
       <ul>
         <li data-en="<strong>MarketWatch Max</strong>: a second Garmin app for when three portfolios are not enough. Up to seven, with all of them in view the moment you open it." data-ja="<strong>MarketWatch Max</strong>: 3 つのポートフォリオでは足りない方のための、もう 1 つの Garmin アプリ。最大 7 つを、開いてすぐに見渡せます。"><strong>MarketWatch Max</strong>: a second Garmin app for when three portfolios are not enough. Up to seven, with all of them in view the moment you open it.</li>
         <li data-en="<strong>WebMemo</strong>: a page for your computer, tablet or phone. Sit down with a coffee, enter what you hold, and see how it all fits together." data-ja="<strong>WebMemo</strong>: パソコン・タブレット・スマホで開く Web ページ。コーヒーを片手に、持っている銘柄を書き込んで、全体をゆっくり眺める場所です。"><strong>WebMemo</strong>: a page for your computer, tablet or phone. Sit down with a coffee, enter what you hold, and see how it all fits together.</li>
       </ul>
-      <p data-en="Check prices on your wrist, and do the thinking on the web. Price alerts and the watch face stay with MarketWatch; see <a href='../../marketwatch/manual/'>its manual</a>." data-ja="値段は手首で、考えごとは Web で。価格の通知と文字盤は MarketWatch の担当です (<a href='../../marketwatch/manual/'>そのマニュアル</a>へ)。">Check prices on your wrist, and do the thinking on the web. Price alerts and the watch face stay with MarketWatch; see <a href='../../marketwatch/manual/'>its manual</a>.</p>
+
+      <figure class="shot">
+        <img class="l-en" src="screens/overview_en.jpg" alt="WebMemo on a computer, with sample data" loading="lazy">
+        <img class="l-ja" src="screens/overview_ja.jpg" alt="パソコンで開いた WebMemo (見本のデータ)" loading="lazy">
+        <figcaption data-en="WebMemo on a computer, with sample data" data-ja="パソコンで開いた WebMemo (見本のデータ)">WebMemo on a computer, with sample data</figcaption>
+      </figure>
+
+      <h3 data-en="Which one do I open?" data-ja="どれを開けばいい？">Which one do I open?</h3>
+      <table class="ops">
+        <tr><th data-en="I want to…" data-ja="したいこと">I want to…</th><th data-en="Open" data-ja="開くもの">Open</th></tr>
+        <tr><td data-en="Check prices on my wrist" data-ja="手首で値段を見る">Check prices on my wrist</td><td data-en="MarketWatch, or Max for more portfolios" data-ja="MarketWatch。ポートフォリオが多い時は Max">MarketWatch, or Max for more portfolios</td></tr>
+        <tr><td data-en="Enter what I hold, or record a trade" data-ja="持っている銘柄を書き込む、売買を記録する">Enter what I hold, or record a trade</td><td data-en="WebMemo" data-ja="WebMemo">WebMemo</td></tr>
+        <tr><td data-en="See my allocation, dividends and results" data-ja="配分・配当・成績を眺める">See my allocation, dividends and results</td><td data-en="WebMemo" data-ja="WebMemo">WebMemo</td></tr>
+        <tr><td data-en="Choose what each watch shows" data-ja="ウォッチに何を載せるか決める">Choose what each watch shows</td><td data-en="WebMemo (chapter 5)" data-ja="WebMemo (第 5 章)">WebMemo (chapter 5)</td></tr>
+        <tr><td data-en="Get price alerts, or use a watch face" data-ja="価格の通知や文字盤を使う">Get price alerts, or use a watch face</td><td data-en="MarketWatch" data-ja="MarketWatch">MarketWatch</td></tr>
+      </table>
+      <p data-en="MarketWatch has <a href='../../marketwatch/manual/'>its own manual</a>." data-ja="MarketWatch の使い方は、<a href='../../marketwatch/manual/'>専用のマニュアル</a>へ。">MarketWatch has <a href='../../marketwatch/manual/'>its own manual</a>.</p>
       <div class="callout" data-en="Want a look first? <a href='https://app.easymoat.com/webmemo/?demo=1'>Open the demo</a>. It works without signing in, and nothing you change is saved." data-ja="まず見てみたい方は <a href='https://app.easymoat.com/webmemo/?demo=1'>デモ</a> をどうぞ。サインインなしで触れて、変えた内容は保存されません。">Want a look first? <a href='https://app.easymoat.com/webmemo/?demo=1'>Open the demo</a>. It works without signing in, and nothing you change is saved.</div>
     </section>
 
     <section class="chapter" id="max">
-      <h2 data-en="2. MarketWatch Max" data-ja="2. MarketWatch Max">2. MarketWatch Max</h2>
+      <h2 data-en="2. MarketWatch Max: on the watch" data-ja="2. MarketWatch Max: ウォッチで見る">2. MarketWatch Max: on the watch</h2>
       <p data-en="Max opens on your portfolios, each with its profit or loss. Pick one to see its stocks. From there it works like MarketWatch." data-ja="Max を開くと、ポートフォリオが損益つきで並びます。1 つ選べば銘柄の一覧。その先は MarketWatch と同じ感覚で使えます。">Max opens on your portfolios, each with its profit or loss. Pick one to see its stocks. From there it works like MarketWatch.</p>
 
       <h3 data-en="Unlock Max" data-ja="Max を使えるようにする">Unlock Max</h3>
@@ -218,7 +248,17 @@
       </ul>
       <p data-en="If something in Markets has moved more than the amount you set in WebMemo, the Markets row blinks yellow." data-ja="WebMemo で決めた幅より大きく動いたものがあると、Markets の行が黄色く点滅して知らせます。">If something in Markets has moved more than the amount you set in WebMemo, the Markets row blinks yellow.</p>
 
+      <figure class="shot watch">
+        <img src="../watch_markets.png" alt="Markets on the watch: the indices and currencies you chose in WebMemo." loading="lazy">
+        <figcaption data-en="Markets on the watch: the indices and currencies you chose in WebMemo." data-ja="ウォッチの Markets。WebMemo で選んだ指数や為替が並びます。">Markets on the watch: the indices and currencies you chose in WebMemo.</figcaption>
+      </figure>
+
       <h3 data-en="A stock" data-ja="銘柄の詳細">A stock</h3>
+
+      <figure class="shot round">
+        <img src="../../marketwatch/manual/screens/detail.png" alt="The stock screen, the same as in MarketWatch." loading="lazy">
+        <figcaption data-en="The stock screen, the same as in MarketWatch." data-ja="銘柄の画面。MarketWatch と同じです。">The stock screen, the same as in MarketWatch.</figcaption>
+      </figure>
       <ul>
         <li data-en="UP / DOWN (or swipe): previous or next stock" data-ja="UP / DOWN (またはスワイプ): 前 / 次の銘柄">UP / DOWN (or swipe): previous or next stock</li>
         <li data-en="START: next chart period" data-ja="START: チャートの期間を順に送る">START: next chart period</li>
@@ -250,17 +290,17 @@
     </section>
 
     <section class="chapter" id="webmemo">
-      <h2 data-en="3. WebMemo" data-ja="3. WebMemo">3. WebMemo</h2>
+      <h2 data-en="3. WebMemo: your portfolios" data-ja="3. WebMemo: ポートフォリオを育てる">3. WebMemo: your portfolios</h2>
       <p data-en="<a href='https://app.easymoat.com/webmemo/'>WebMemo</a> opens in any browser. There is no account to create: your watch is your key." data-ja="<a href='https://app.easymoat.com/webmemo/'>WebMemo</a> は、どのブラウザでも開けます。アカウントは要りません。ウォッチが鍵の代わりです。"><a href='https://app.easymoat.com/webmemo/'>WebMemo</a> opens in any browser. There is no account to create: your watch is your key.</p>
 
-      <h3 data-en="Sign in" data-ja="サインイン">Sign in</h3>
+      <h3 data-en="Sign in to WebMemo" data-ja="WebMemo にサインイン">Sign in to WebMemo</h3>
       <ol class="steps">
         <li data-en="On the watch, open MarketWatch's settings menu, then Device ID, then Web code. Six digits appear." data-ja="ウォッチの MarketWatch の設定メニューで Device ID → Web code を選ぶと、6 桁の数字が出ます。">On the watch, open MarketWatch's settings menu, then Device ID, then Web code. Six digits appear.</li>
         <li data-en="In WebMemo, enter your Device ID and the six digits. They work once, for ten minutes." data-ja="WebMemo に Device ID と 6 桁を入れます。使えるのは 10 分間、1 回だけです。">In WebMemo, enter your Device ID and the six digits. They work once, for ten minutes.</li>
       </ol>
       <p data-en="You stay signed in for as long as you keep using it. To sign out here, choose Settings, then Logout. To sign out of every browser at once, choose Sign out web on the watch." data-ja="使っている間は、サインインしたままです。この端末だけ終える時は「設定」→「ログアウト」。すべてのブラウザを一度に終える時は、ウォッチの Sign out web を選びます。">You stay signed in for as long as you keep using it. To sign out here, choose Settings, then Logout. To sign out of every browser at once, choose Sign out web on the watch.</p>
 
-      <h3 data-en="Your portfolios" data-ja="ポートフォリオを作る">Your portfolios</h3>
+      <h3 data-en="Make portfolios in WebMemo" data-ja="WebMemo でポートフォリオを作る">Make portfolios in WebMemo</h3>
       <p data-en="Split them any way you like: by account, by idea, or just a list of stocks you are watching." data-ja="口座ごと、テーマごと、気になる銘柄だけ。分け方は自由です。">Split them any way you like: by account, by idea, or just a list of stocks you are watching.</p>
       <ul>
         <li data-en="New: make a portfolio" data-ja="「新規」: ポートフォリオを作る">New: make a portfolio</li>
@@ -274,8 +314,14 @@
         <li data-en="Delete this portfolio, at the bottom of the page: this cannot be undone" data-ja="ページのいちばん下の「このポートフォリオを削除」: 元には戻せません">Delete this portfolio, at the bottom of the page: this cannot be undone</li>
       </ul>
 
-      <h3 data-en="A stock up close" data-ja="銘柄をくわしく見る">A stock up close</h3>
+      <h3 data-en="A stock up close in WebMemo" data-ja="WebMemo で銘柄をくわしく見る">A stock up close in WebMemo</h3>
       <p data-en="How it did against the market today, when it reports, the headlines, and your own notes, side by side with the chart." data-ja="今日は市場より強いか弱いか、決算はいつか、どんなニュースが出ているか。チャートと自分のメモと並べて見られます。">How it did against the market today, when it reports, the headlines, and your own notes, side by side with the chart.</p>
+
+      <figure class="shot narrow">
+        <img class="l-en" src="screens/detail_en.jpg" alt="A stock in WebMemo." loading="lazy">
+        <img class="l-ja" src="screens/detail_ja.jpg" alt="WebMemo の銘柄の詳細。" loading="lazy">
+        <figcaption data-en="A stock in WebMemo." data-ja="WebMemo の銘柄の詳細。">A stock in WebMemo.</figcaption>
+      </figure>
       <ul>
         <li data-en="1D to 5Y: chart period" data-ja="1D〜5Y: チャートの期間">1D to 5Y: chart period</li>
         <li data-en="Moving avg, Bollinger, VWAP, Avg cost, Alerts, Benchmark: draw them over the chart, as many as you like" data-ja="「移動平均」「ボリンジャー」「VWAP」「取得単価」「通知価格」「比較指数」: チャートに重ねる。いくつでも">Moving avg, Bollinger, VWAP, Avg cost, Alerts, Benchmark: draw them over the chart, as many as you like</li>
@@ -288,7 +334,7 @@
         <li data-en="Close: back to the portfolio" data-ja="「閉じる」: ポートフォリオに戻る">Close: back to the portfolio</li>
       </ul>
 
-      <h3 data-en="Notes, trades and cash" data-ja="メモ・取引・現金">Notes, trades and cash</h3>
+      <h3 data-en="Notes, trades and cash in WebMemo" data-ja="WebMemo にメモ・取引・現金を残す">Notes, trades and cash in WebMemo</h3>
       <ul>
         <li data-en="＋ next to the tabs: add a notes tab. Paste links, attach files or drop them in. Double-click a tab to rename it, drag it to move it" data-ja="タブの横の「＋」: メモのタブを足す。リンクを貼ったり、ファイルを添付したりできます。タブはダブルクリックで名前の変更、ドラッグで並び替え">＋ next to the tabs: add a notes tab. Paste links, attach files or drop them in. Double-click a tab to rename it, drag it to move it</li>
         <li data-en="Trades: choose Buy or Sell, enter the shares and price, and press Record. Quantity, average cost and cash follow by themselves" data-ja="「取引」: 買いか売りを選び、株数と単価を入れて「記録する」。保有数・取得単価・現金はひとりでに直ります">Trades: choose Buy or Sell, enter the shares and price, and press Record. Quantity, average cost and cash follow by themselves</li>
@@ -296,8 +342,29 @@
       </ul>
       <div class="callout" data-en="Deleting a trade only removes the record. Quantity, cost and cash stay as they are, so put them right by hand." data-ja="取引を削除しても、消えるのは記録だけです。保有数・取得単価・現金は変わらないので、手で直してください。">Deleting a trade only removes the record. Quantity, cost and cash stay as they are, so put them right by hand.</div>
 
-      <h3 data-en="See the whole picture" data-ja="全体を眺める">See the whole picture</h3>
-      <p data-en="The buttons at the top of a portfolio jump to each part. Overall summary shows all your portfolios together." data-ja="ポートフォリオの上に並ぶボタンで、見たい所へ飛べます。「全体サマリ」は、すべてのポートフォリオをまとめたページです。">The buttons at the top of a portfolio jump to each part. Overall summary shows all your portfolios together.</p>
+      <h3 data-en="WebMemo on a phone" data-ja="WebMemo をスマホで使う">WebMemo on a phone</h3>
+
+      <figure class="shot phone">
+        <img class="l-en" src="screens/phone_en.jpg" alt="The same portfolio on a phone." loading="lazy">
+        <img class="l-ja" src="screens/phone_ja.jpg" alt="同じポートフォリオをスマホで。" loading="lazy">
+        <figcaption data-en="The same portfolio on a phone." data-ja="同じポートフォリオをスマホで。">The same portfolio on a phone.</figcaption>
+      </figure>
+      <ul>
+        <li data-en="Tabs at the bottom: Portfolio, Markets, News, Calendar, More" data-ja="下のタブ: ポートフォリオ・マーケット・ニュース・カレンダー・その他">Tabs at the bottom: Portfolio, Markets, News, Calendar, More</li>
+        <li data-en="Swipe right, or <span class='op-tap'>tap</span> the Portfolio tab again: list of portfolios" data-ja="右へスワイプ、またはポートフォリオのタブをもう一度<span class='op-tap'>タップ</span>: ポートフォリオの一覧">Swipe right, or <span class='op-tap'>tap</span> the Portfolio tab again: list of portfolios</li>
+        <li data-en="More: summary, Watch, Account, language, colors, import and export" data-ja="その他: 全体サマリ・時計・アカウント・言語・色・インポートとエクスポート">More: summary, Watch, Account, language, colors, import and export</li>
+      </ul>
+    </section>
+
+    <section class="chapter" id="webmemo-more">
+      <h2 data-en="4. WebMemo: the whole picture" data-ja="4. WebMemo: 全体と市場を眺める">4. WebMemo: the whole picture</h2>
+      <p data-en="WebMemo shows what you hold from many angles. The buttons at the top of a portfolio jump to each part. Overall summary shows all your portfolios together." data-ja="WebMemo は、書き込んだ銘柄をいろいろな角度から見せてくれます。ポートフォリオの上に並ぶボタンで、見たい所へ飛べます。「全体サマリ」は、すべてのポートフォリオをまとめたページです。">WebMemo shows what you hold from many angles. The buttons at the top of a portfolio jump to each part. Overall summary shows all your portfolios together.</p>
+
+      <figure class="shot">
+        <img class="l-en" src="screens/alloc_en.jpg" alt="Allocation in WebMemo." loading="lazy">
+        <img class="l-ja" src="screens/alloc_ja.jpg" alt="WebMemo の資産配分。" loading="lazy">
+        <figcaption data-en="Allocation in WebMemo." data-ja="WebMemo の資産配分。">Allocation in WebMemo.</figcaption>
+      </figure>
       <ul>
         <li data-en="Net worth: what it is worth now, and on the summary page, how much came from prices, currency and dividends. Choose Today to 1 year" data-ja="「純資産」: 今いくらか。全体サマリでは、値上がり・為替・配当のどれで増えたかも分かります。期間は今日から 1 年まで">Net worth: what it is worth now, and on the summary page, how much came from prices, currency and dividends. Choose Today to 1 year</li>
         <li data-en="Allocation: switch between donut and bars. Edit tags to say what each holding is, and Set targets to see how far you have drifted" data-ja="「資産配分」: ドーナツと棒を切り替え。「タグを編集」で銘柄の種類を決め、「目標を設定」すると、目標からのずれが見えます">Allocation: switch between donut and bars. Edit tags to say what each holding is, and Set targets to see how far you have drifted</li>
@@ -306,9 +373,21 @@
         <li data-en="Asset history: how the total has grown, recorded every day" data-ja="「資産推移」: 総額の歩み。毎日ひとりでに記録されます">Asset history: how the total has grown, recorded every day</li>
         <li data-en="Analysis: do your stocks really move differently? Choose the period, the stocks and the indices to compare" data-ja="「分析」: 銘柄どうしの動きは本当に違うか。期間・銘柄・比べる指数を選べます">Analysis: do your stocks really move differently? Choose the period, the stocks and the indices to compare</li>
       </ul>
+
+      <figure class="shot">
+        <img class="l-en" src="screens/review_en.jpg" alt="Dividends and trade review." loading="lazy">
+        <img class="l-ja" src="screens/review_ja.jpg" alt="配当と、売買の振り返り。" loading="lazy">
+        <figcaption data-en="Dividends and trade review." data-ja="配当と、売買の振り返り。">Dividends and trade review.</figcaption>
+      </figure>
       <p data-en="The small ? marks explain each figure. Everything here is a calculator for your own plans, not advice." data-ja="数字の意味は、横の小さな「?」に書いてあります。どれも自分の計画のための計算機で、助言ではありません。">The small ? marks explain each figure. Everything here is a calculator for your own plans, not advice.</p>
 
-      <h3 data-en="Follow the market" data-ja="市場を追う">Follow the market</h3>
+      <h3 data-en="Follow the market in WebMemo" data-ja="WebMemo で市場を追う">Follow the market in WebMemo</h3>
+
+      <figure class="shot">
+        <img class="l-en" src="screens/markets_en.jpg" alt="Markets in WebMemo." loading="lazy">
+        <img class="l-ja" src="screens/markets_ja.jpg" alt="WebMemo のマーケット。" loading="lazy">
+        <figcaption data-en="Markets in WebMemo." data-ja="WebMemo のマーケット。">Markets in WebMemo.</figcaption>
+      </figure>
       <ul>
         <li data-en="Markets: <span class='op-tap'>tap</span> a tile for its chart. There you can rename it, send it to Max or, if you added it yourself, remove it" data-ja="「マーケット」: タイルを<span class='op-tap'>タップ</span>するとチャート。そこで名前の変更、Max への同期、自分で足したものの削除ができます">Markets: <span class='op-tap'>tap</span> a tile for its chart. There you can rename it, send it to Max or, if you added it yourself, remove it</li>
         <li data-en="Add in Markets: search for an index, currency, commodity or ETF" data-ja="マーケットの「追加」: 指数・為替・商品・ETF を探して足す">Add in Markets: search for an index, currency, commodity or ETF</li>
@@ -318,7 +397,7 @@
         <li data-en="Market News: choose a region, then a headline to open the article" data-ja="「Market News」: 地域を選び、見出しを押すと記事が開きます">Market News: choose a region, then a headline to open the article</li>
       </ul>
 
-      <h3 data-en="Make it yours" data-ja="使いやすくする">Make it yours</h3>
+      <h3 data-en="Make WebMemo yours" data-ja="WebMemo を使いやすくする">Make WebMemo yours</h3>
       <ul>
         <li data-en="Search (Ctrl K): find which portfolio holds a stock" data-ja="検索 (Ctrl K): その銘柄がどのポートフォリオにあるか探す">Search (Ctrl K): find which portfolio holds a stock</li>
         <li data-en="Hide amounts: cover your money while others can see the screen. The arrow beside it chooses what to hide" data-ja="「金額を隠す」: 人に画面を見られる時に、金額を伏せる。横の矢印で隠すものを選べます">Hide amounts: cover your money while others can see the screen. The arrow beside it chooses what to hide</li>
@@ -329,19 +408,12 @@
       </ul>
       <div class="callout" data-en="Importing replaces portfolios that have the same name as one in the file. Others are left alone." data-ja="インポートすると、ファイルと同じ名前のポートフォリオは置き換わります。ほかのものはそのまま残ります。">Importing replaces portfolios that have the same name as one in the file. Others are left alone.</div>
 
-      <h3 data-en="On a phone" data-ja="スマホでは">On a phone</h3>
-      <ul>
-        <li data-en="Tabs at the bottom: Portfolio, Markets, News, Calendar, More" data-ja="下のタブ: ポートフォリオ・マーケット・ニュース・カレンダー・その他">Tabs at the bottom: Portfolio, Markets, News, Calendar, More</li>
-        <li data-en="Swipe right, or <span class='op-tap'>tap</span> the Portfolio tab again: list of portfolios" data-ja="右へスワイプ、またはポートフォリオのタブをもう一度<span class='op-tap'>タップ</span>: ポートフォリオの一覧">Swipe right, or <span class='op-tap'>tap</span> the Portfolio tab again: list of portfolios</li>
-        <li data-en="More: summary, Watch, Account, language, colors, import and export" data-ja="その他: 全体サマリ・時計・アカウント・言語・色・インポートとエクスポート">More: summary, Watch, Account, language, colors, import and export</li>
-      </ul>
-
-      <h3 data-en="Your data" data-ja="データのこと">Your data</h3>
+      <h3 data-en="Your data in WebMemo" data-ja="WebMemo のデータ">Your data in WebMemo</h3>
       <p data-en="Your data is kept under your Device ID only, with no name or email address. To erase everything on the server, open Account and choose Delete all my data. More in the <a href='../privacy/'>Privacy Policy</a>." data-ja="データは Device ID にだけ結び付けて保存します。名前もメールアドレスも要りません。サーバーのデータをすべて消すには、「アカウント」の「全データを削除」を選びます。くわしくは<a href='../privacy/'>プライバシーポリシー</a>へ。">Your data is kept under your Device ID only, with no name or email address. To erase everything on the server, open Account and choose Delete all my data. More in the <a href='../privacy/'>Privacy Policy</a>.</p>
     </section>
 
     <section class="chapter" id="together">
-      <h2 data-en="4. Working Together" data-ja="4. 連携">4. Working Together</h2>
+      <h2 data-en="5. WebMemo and your watch" data-ja="5. WebMemo とウォッチをつなぐ">5. WebMemo and your watch</h2>
       <p data-en="You choose in WebMemo what goes on each watch. The watch then fetches it when you say so. Nothing moves by itself." data-ja="どのウォッチに何を載せるかは、WebMemo で決めます。受け取るのは、ウォッチで操作した時。勝手に入れ替わることはありません。">You choose in WebMemo what goes on each watch. The watch then fetches it when you say so. Nothing moves by itself.</p>
 
       <h3 data-en="Choose what goes on the watch" data-ja="ウォッチに載せるものを選ぶ">Choose what goes on the watch</h3>
@@ -351,6 +423,21 @@
         <li data-en="Sync on an index in Markets: show it in Markets on Max, up to twenty" data-ja="マーケットの指数の「同期する」: Max の Markets に出す (最大 20)">Sync on an index in Markets: show it in Markets on Max, up to twenty</li>
         <li data-en="Watch, in the list on the left: see all of this in one place, and whether your last changes have reached the watch" data-ja="左の「時計」: 以上をまとめて見て、最後の変更がウォッチに届いたかを確かめる">Watch, in the list on the left: see all of this in one place, and whether your last changes have reached the watch</li>
       </ul>
+
+      <figure class="shot">
+        <img class="l-en" src="screens/watch_en.jpg" alt="The Watch page in WebMemo: switch portfolios on or off, and see what has not arrived yet." loading="lazy">
+        <img class="l-ja" src="screens/watch_ja.jpg" alt="WebMemo の「時計」。載せるものを切り替え、まだ届いていないものが分かります。" loading="lazy">
+        <figcaption data-en="The Watch page in WebMemo: switch portfolios on or off, and see what has not arrived yet." data-ja="WebMemo の「時計」。載せるものを切り替え、まだ届いていないものが分かります。">The Watch page in WebMemo: switch portfolios on or off, and see what has not arrived yet.</figcaption>
+      </figure>
+
+      <h3 data-en="The sync menu on each watch" data-ja="ウォッチの同期メニュー">The sync menu on each watch</h3>
+      <table class="ops">
+        <tr><th data-en="" data-ja=""></th><th data-en="Max" data-ja="Max">Max</th><th data-en="MarketWatch" data-ja="MarketWatch">MarketWatch</th></tr>
+        <tr><td data-en="Portfolios" data-ja="載せられる数">Portfolios</td><td data-en="Up to 7" data-ja="最大 7">Up to 7</td><td data-en="Up to 3" data-ja="最大 3">Up to 3</td></tr>
+        <tr><td data-en="Receive from WebMemo" data-ja="WebMemo から受け取る">Receive from WebMemo</td><td data-en="WebMemo Down" data-ja="WebMemo Down">WebMemo Down</td><td data-en="WebMemo Load" data-ja="WebMemo Load">WebMemo Load</td></tr>
+        <tr><td data-en="Send to WebMemo" data-ja="WebMemo に送る">Send to WebMemo</td><td data-en="WebMemo Up" data-ja="WebMemo Up">WebMemo Up</td><td data-en="WebMemo Save" data-ja="WebMemo Save">WebMemo Save</td></tr>
+        <tr><td data-en="Indices and currencies" data-ja="指数と為替を受け取る">Indices and currencies</td><td data-en="Markets Down" data-ja="Markets Down">Markets Down</td><td data-en="—" data-ja="—">—</td></tr>
+      </table>
 
       <h3 data-en="Receive it on the watch" data-ja="ウォッチで受け取る">Receive it on the watch</h3>
       <ul>
@@ -366,7 +453,7 @@
     </section>
 
     <section class="chapter" id="help">
-      <h2 data-en="5. Troubleshooting" data-ja="5. トラブルシューティング">5. Troubleshooting</h2>
+      <h2 data-en="6. Troubleshooting" data-ja="6. 困った時は">6. Troubleshooting</h2>
       <h4 data-en="Max shows License Required" data-ja="Max に License Required と出る">Max shows License Required</h4>
       <p data-en="Enter your MarketWatch license key in the settings of Max. If it is already there, check that MarketWatch is purchased or in its trial, and that no other watch uses the same key." data-ja="Max の設定に MarketWatch のライセンスキーを入れてください。入れてある時は、MarketWatch が購入済みかトライアル中か、同じキーを別のウォッチで使っていないかを確かめてください。">Enter your MarketWatch license key in the settings of Max. If it is already there, check that MarketWatch is purchased or in its trial, and that no other watch uses the same key.</p>
       <h4 data-en="Today or Sync shows No license key" data-ja="Today や Sync に No license key と出る">Today or Sync shows No license key</h4>
@@ -382,7 +469,7 @@
         <li data-en="If the page says another watch is registered, or shows a registration date you do not recognize, write to us." data-ja="「別のウォッチで登録済み」と出る時や、心当たりの無い登録日が出た時は、ご連絡ください。">If the page says another watch is registered, or shows a registration date you do not recognize, write to us.</li>
       </ul>
       <h4 data-en="The watch and the web show different numbers" data-ja="ウォッチと Web で数字が違う">The watch and the web show different numbers</h4>
-      <p data-en="Sync them first (chapter 4). If a portfolio mixes currencies, the totals will still differ: WebMemo converts everything to yen, while the watch simply adds the numbers." data-ja="まず同期してください (第 4 章)。通貨が混ざったポートフォリオでは、それでも合計が違います。WebMemo は円に直して合計し、ウォッチは数字をそのまま足すためです。">Sync them first (chapter 4). If a portfolio mixes currencies, the totals will still differ: WebMemo converts everything to yen, while the watch simply adds the numbers.</p>
+      <p data-en="Sync them first (chapter 5). If a portfolio mixes currencies, the totals will still differ: WebMemo converts everything to yen, while the watch simply adds the numbers." data-ja="まず同期してください (第 5 章)。通貨が混ざったポートフォリオでは、それでも合計が違います。WebMemo は円に直して合計し、ウォッチは数字をそのまま足すためです。">Sync them first (chapter 5). If a portfolio mixes currencies, the totals will still differ: WebMemo converts everything to yen, while the watch simply adds the numbers.</p>
 
       <h3 data-en="Still stuck?" data-ja="それでも解決しない時">Still stuck?</h3>
       <p data-en="Write to easymoat@gmail.com with your Device ID and what happened." data-ja="easymoat@gmail.com まで、Device ID と起きたことを書いてお送りください。">Write to easymoat@gmail.com with your Device ID and what happened.</p>

@@ -104,6 +104,7 @@
   @media (max-width: 480px) {
     .features, .steps { grid-template-columns: 1fr; }
   }
+  @media (max-width: 480px) { .lang-bar { padding: 8px 12px; gap: 6px; } .lang-bar .toggle { gap: 5px; } .lang-btn { padding: 4px 8px; font-size: 12px; white-space: nowrap; } .lang-bar a.home { white-space: nowrap; } }
 </style>
 </head>
 <body>
@@ -112,26 +113,28 @@
   <span>🌐</span>
   <button class="lang-btn active" onclick="setLang('en')" id="btn-en">English</button>
   <button class="lang-btn" onclick="setLang('ja')" id="btn-ja">日本語</button>
+  <button class="lang-btn" onclick="setLang('es')" id="btn-es">Español</button>
+  <button class="lang-btn" onclick="setLang('zh')" id="btn-zh">中文</button>
 </div>
 
 <nav>
   <div class="logo">
     <a href="../"><img src="../easymoat_logo.png" alt="Easymoat"><span><b>Easymoat</b><span class="dotcom">.com</span></span></a>
   </div>
-  <a class="nav-badge" href="manual/" data-en="User Manual" data-ja="ユーザーマニュアル">User Manual</a>
+  <a class="nav-badge" href="manual/" data-en="User Manual" data-ja="ユーザーマニュアル" data-es="Manual de usuario" data-zh="用户手册">User Manual</a>
 </nav>
 
 <main>
 
   <div class="hero">
     <div>
-      <div class="hero-tag" data-en="Watch face for Garmin" data-ja="Garmin のウォッチフェイス">Watch face for Garmin</div>
+      <div class="hero-tag" data-en="Watch face for Garmin" data-ja="Garmin のウォッチフェイス" data-es="Esfera de reloj para Garmin" data-zh="Garmin 表盘">Watch face for Garmin</div>
       <h1>The <em>Rich</em></h1>
-      <p class="hero-desc" data-en="A dress watch on your wrist, made by you. Choose the dial&#x27;s texture and color, the bezel, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin." data-ja="手首に、自分で仕立てた一本の時計を。文字盤の模様と色、リム、針、ムーンフェイズやパワーリザーブなどの部品を選んで、Garmin に送ります。">A dress watch on your wrist, made by you. Choose the dial's texture and color, the bezel, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin.</p>
+      <p class="hero-desc" data-en="A dress watch on your wrist, made by you. Choose the dial&#x27;s texture and color, the bezel, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin." data-ja="手首に、自分で仕立てた一本の時計を。文字盤の模様と色、リム、針、ムーンフェイズやパワーリザーブなどの部品を選んで、Garmin に送ります。" data-es="Un reloj de vestir en tu muñeca, hecho por ti. Elige la textura y el color de la esfera, el bisel, las agujas y complicaciones como la fase lunar o la reserva de marcha, y envíalo a tu Garmin." data-zh="腕上的正装表，由你亲手打造。选择表盘的纹理和颜色、表圈、指针，以及月相、动力储存等部件，然后发送到你的 Garmin。">A dress watch on your wrist, made by you. Choose the dial's texture and color, the bezel, the hands, and complications such as a moon phase or a power reserve, then send it to your Garmin.</p>
       <div class="hero-cta">
-        <a href="../watchface/rich/" class="btn-primary" data-en="Design your dial" data-ja="文字盤を作る">Design your dial</a>
-        <a href="manual/" class="btn-secondary" data-en="Read the manual" data-ja="マニュアルを読む">Read the manual</a>
-        <span class="btn-secondary disabled" data-en="Connect IQ Store — coming soon" data-ja="Connect IQ ストア — 近日公開">Connect IQ Store — coming soon</span>
+        <a href="../watchface/rich/" class="btn-primary" data-en="Design your dial" data-ja="文字盤を作る" data-es="Diseña tu esfera" data-zh="设计你的表盘">Design your dial</a>
+        <a href="manual/" class="btn-secondary" data-en="Read the manual" data-ja="マニュアルを読む" data-es="Leer el manual" data-zh="阅读手册">Read the manual</a>
+        <span class="btn-secondary disabled" data-en="Connect IQ Store — coming soon" data-ja="Connect IQ ストア — 近日公開" data-es="Connect IQ Store — próximamente" data-zh="Connect IQ 商店 — 即将上线">Connect IQ Store — coming soon</span>
       </div>
     </div>
     <div class="hero-img"><img src="hero.webp" width="1100" height="1003" alt="The Rich on a MARQ with a starry sky dial, and on a Venu 3S with a pink sunray dial"></div>
@@ -139,91 +142,91 @@
 
   <div class="section">
     <div class="section-header">
-      <div class="section-tag" data-en="Craft" data-ja="仕立て">Craft</div>
-      <h2 data-en="Every part, your choice" data-ja="すべての部分を、自分の好みに">Every part, your choice</h2>
-      <p class="section-desc" data-en="The dial, the bezel and the indices are made to fit your watch&#x27;s screen. The hands, the date and the moon move as on a real watch." data-ja="文字盤とリムと目盛は、時計の画面の大きさに合わせて作られます。針と日付と月は、本物の時計のように動きます。">The dial, the bezel and the indices are made to fit your watch's screen. The hands, the date and the moon move as on a real watch.</p>
+      <div class="section-tag" data-en="Craft" data-ja="仕立て" data-es="Artesanía" data-zh="匠心">Craft</div>
+      <h2 data-en="Every part, your choice" data-ja="すべての部分を、自分の好みに" data-es="Cada parte, a tu gusto" data-zh="每个部分，由你选择">Every part, your choice</h2>
+      <p class="section-desc" data-en="The dial, the bezel and the indices are made to fit your watch&#x27;s screen. The hands, the date and the moon move as on a real watch." data-ja="文字盤とリムと目盛は、時計の画面の大きさに合わせて作られます。針と日付と月は、本物の時計のように動きます。" data-es="La esfera, el bisel y los índices se crean a la medida de la pantalla de tu reloj. Las agujas, la fecha y la luna se mueven como en un reloj de verdad." data-zh="表盘、表圈和刻度会按照手表屏幕的大小制作。指针、日期和月相像真正的手表一样运行。">The dial, the bezel and the indices are made to fit your watch's screen. The hands, the date and the moon move as on a real watch.</p>
     </div>
     <div class="features">
       <div class="feature">
-        <h3 data-en="Dial" data-ja="文字盤">Dial</h3>
-        <p data-en="17 textures, from sunray and guilloché to Clous de Paris, carbon and a starry sky, in 24 colors, even or fumé. Two-tone dials take a different texture in the center and on the outer ring." data-ja="サンレイやギョーシェ、クル・ド・パリ、カーボン、星空など 17 の模様と 24 の色。均一とフュメの仕上げ。二段の文字盤では、中央と外の帯に別々の模様を選べます。">17 textures, from sunray and guilloché to Clous de Paris, carbon and a starry sky, in 24 colors, even or fumé. Two-tone dials take a different texture in the center and on the outer ring.</p>
+        <h3 data-en="Dial" data-ja="文字盤" data-es="Esfera" data-zh="表盘">Dial</h3>
+        <p data-en="17 textures, from sunray and guilloché to Clous de Paris, carbon and a starry sky, in 24 colors, even or fumé. Two-tone dials take a different texture in the center and on the outer ring." data-ja="サンレイやギョーシェ、クル・ド・パリ、カーボン、星空など 17 の模様と 24 の色。均一とフュメの仕上げ。二段の文字盤では、中央と外の帯に別々の模様を選べます。" data-es="17 texturas, de los rayos de sol y el guilloché al Clous de Paris, el carbono y el cielo estrellado, en 24 colores, uniformes o fumé. Las esferas de dos zonas llevan una textura distinta en el centro y en el anillo exterior." data-zh="17 种纹理，从太阳纹、玑镂到巴黎钉纹、碳纤维和星空，24 种颜色，可选均匀或烟熏渐变。双层表盘的中央与外环可以使用不同的纹理。">17 textures, from sunray and guilloché to Clous de Paris, carbon and a starry sky, in 24 colors, even or fumé. Two-tone dials take a different texture in the center and on the outer ring.</p>
       </div>
       <div class="feature">
-        <h3 data-en="Bezel" data-ja="リム">Bezel</h3>
-        <p data-en="11 bezels, including fluted, coin edge, tachymeter, diver, gem-set, GMT and compass, in steel, yellow gold, champagne gold, rose gold or black. Or none at all." data-ja="フルーテッド、コインエッジ、タキメーター、ダイバー、ジェムセット、GMT、コンパスなど 11 種。金属はスチール、イエローゴールド、シャンパンゴールド、ローズゴールド、ブラック。リムなしも選べます。">11 bezels, including fluted, coin edge, tachymeter, diver, gem-set, GMT and compass, in steel, yellow gold, champagne gold, rose gold or black. Or none at all.</p>
+        <h3 data-en="Bezel" data-ja="リム" data-es="Bisel" data-zh="表圈">Bezel</h3>
+        <p data-en="11 bezels, including fluted, coin edge, tachymeter, diver, gem-set, GMT and compass, in steel, yellow gold, champagne gold, rose gold or black. Or none at all." data-ja="フルーテッド、コインエッジ、タキメーター、ダイバー、ジェムセット、GMT、コンパスなど 11 種。金属はスチール、イエローゴールド、シャンパンゴールド、ローズゴールド、ブラック。リムなしも選べます。" data-es="11 biseles, entre ellos estriado, canto de moneda, taquímetro, buceo, engastado, GMT y brújula, en acero, oro amarillo, oro champán, oro rosa o negro. O ninguno." data-zh="11 种表圈，包括三角坑纹、钱币纹、测速圈、潜水圈、镶钻、GMT 和指南针，材质有精钢、黄金、香槟金、玫瑰金和黑色。也可以不要表圈。">11 bezels, including fluted, coin edge, tachymeter, diver, gem-set, GMT and compass, in steel, yellow gold, champagne gold, rose gold or black. Or none at all.</p>
       </div>
       <div class="feature">
-        <h3 data-en="Hands" data-ja="針">Hands</h3>
-        <p data-en="Dauphine, sword, baton, leaf or Breguet, in seven finishes from steel and gold to blued steel, with a red seconds hand or one to match." data-ja="ドーフィン、ソード、バトン、リーフ、ブレゲの 5 種。スチールやゴールド、ブルースチールなど 7 色。秒針は赤か、針と同じ色。">Dauphine, sword, baton, leaf or Breguet, in seven finishes from steel and gold to blued steel, with a red seconds hand or one to match.</p>
+        <h3 data-en="Hands" data-ja="針" data-es="Agujas" data-zh="指针">Hands</h3>
+        <p data-en="Dauphine, sword, baton, leaf or Breguet, in seven finishes from steel and gold to blued steel, with a red seconds hand or one to match." data-ja="ドーフィン、ソード、バトン、リーフ、ブレゲの 5 種。スチールやゴールド、ブルースチールなど 7 色。秒針は赤か、針と同じ色。" data-es="Dauphine, espada, bastón, hoja o Breguet, en siete acabados, del acero y el oro al acero azulado, con segundero rojo o a juego." data-zh="太子妃式、剑形、棒形、柳叶形、宝玑式，从精钢、金色到蓝钢共 7 种颜色。秒针可选红色或与指针同色。">Dauphine, sword, baton, leaf or Breguet, in seven finishes from steel and gold to blued steel, with a red seconds hand or one to match.</p>
       </div>
       <div class="feature">
-        <h3 data-en="Complications" data-ja="部品">Complications</h3>
-        <p data-en="One at 12, 3, 6 and 9 o&#x27;clock: date and day windows, a moon phase, power-reserve fans for battery, Body Battery or stress, and subdials for seconds, heart rate, steps, a second time zone or the barometer." data-ja="12・3・6・9 時に 1 つずつ。日付や曜日の窓、ムーンフェイズ、電池・ボディバッテリー・ストレスのパワーリザーブ、秒・心拍・歩数・セカンドタイム・気圧計のインダイヤル。">One at 12, 3, 6 and 9 o&#x27;clock: date and day windows, a moon phase, power-reserve fans for battery, Body Battery or stress, and subdials for seconds, heart rate, steps, a second time zone or the barometer.</p>
+        <h3 data-en="Complications" data-ja="部品" data-es="Complicaciones" data-zh="部件">Complications</h3>
+        <p data-en="One at 12, 3, 6 and 9 o&#x27;clock: date and day windows, a moon phase, power-reserve fans for battery, Body Battery or stress, and subdials for seconds, heart rate, steps, a second time zone or the barometer." data-ja="12・3・6・9 時に 1 つずつ。日付や曜日の窓、ムーンフェイズ、電池・ボディバッテリー・ストレスのパワーリザーブ、秒・心拍・歩数・セカンドタイム・気圧計のインダイヤル。" data-es="Una en cada posición de las 12, 3, 6 y 9: ventanas de fecha y de día, fase lunar, reserva de marcha para la batería, Body Battery o el estrés, y subesferas de segundos, frecuencia cardíaca, pasos, segundo huso horario o barómetro." data-zh="12、3、6、9 点位各放一个：日期和星期窗、月相、显示电量、身体电量或压力的动力储存，以及秒、心率、步数、第二时区、气压计小表盘。">One at 12, 3, 6 and 9 o&#x27;clock: date and day windows, a moon phase, power-reserve fans for battery, Body Battery or stress, and subdials for seconds, heart rate, steps, a second time zone or the barometer.</p>
       </div>
       <div class="feature">
-        <h3 data-en="Indices and name" data-ja="目盛と銘">Indices and name</h3>
-        <p data-en="12 styles of indices, minute tracks, and a name of your own on the dial, up to 20 characters." data-ja="12 種の目盛と分目盛。文字盤には 20 文字までの好きな銘も入れられます。">12 styles of indices, minute tracks, and a name of your own on the dial, up to 20 characters.</p>
+        <h3 data-en="Indices and name" data-ja="目盛と銘" data-es="Índices y texto" data-zh="刻度与铭文">Indices and name</h3>
+        <p data-en="12 styles of indices, minute tracks, and a name of your own on the dial, up to 20 characters." data-ja="12 種の目盛と分目盛。文字盤には 20 文字までの好きな銘も入れられます。" data-es="12 estilos de índices, minuterías y un texto tuyo en la esfera, de hasta 20 caracteres." data-zh="12 种刻度和分钟刻度。表盘上还可以加入最多 20 个字符的铭文。">12 styles of indices, minute tracks, and a name of your own on the dial, up to 20 characters.</p>
       </div>
       <div class="feature">
-        <h3 data-en="Always on" data-ja="常時表示">Always on</h3>
-        <p data-en="The seconds hand shows while you raise your wrist. With always-on display, the dial dims and the hour and minute hands stay bright." data-ja="秒針は腕を上げている間だけ出ます。常時表示の間は文字盤が暗くなり、時針と分針は明るいままです。">The seconds hand shows while you raise your wrist. With always-on display, the dial dims and the hour and minute hands stay bright.</p>
+        <h3 data-en="Always on" data-ja="常時表示" data-es="Siempre activa" data-zh="常亮显示">Always on</h3>
+        <p data-en="The seconds hand shows while you raise your wrist. With always-on display, the dial dims and the hour and minute hands stay bright." data-ja="秒針は腕を上げている間だけ出ます。常時表示の間は文字盤が暗くなり、時針と分針は明るいままです。" data-es="El segundero aparece mientras levantas la muñeca. Con la pantalla siempre activa, la esfera se atenúa y las agujas de horas y minutos siguen brillantes." data-zh="秒针只在抬起手腕时显示。常亮显示时表盘会变暗，时针和分针依然明亮。">The seconds hand shows while you raise your wrist. With always-on display, the dial dims and the hour and minute hands stay bright.</p>
       </div>
       <div class="feature wide">
-        <h3 data-en="Starry sky" data-ja="星空">Starry sky</h3>
-        <p data-en="The real sky above you, right now: about 700 stars, constellation lines, the Milky Way, the sun, the moon and the planets, drawn by the watch for where you are." data-ja="今、頭の上にある本物の空。約 700 個の星、星座の線、天の川、太陽、月、惑星を、今いる場所に合わせて時計が描きます。">The real sky above you, right now: about 700 stars, constellation lines, the Milky Way, the sun, the moon and the planets, drawn by the watch for where you are.</p>
+        <h3 data-en="Starry sky" data-ja="星空" data-es="Cielo estrellado" data-zh="星空">Starry sky</h3>
+        <p data-en="The real sky above you, right now: about 700 stars, constellation lines, the Milky Way, the sun, the moon and the planets, drawn by the watch for where you are." data-ja="今、頭の上にある本物の空。約 700 個の星、星座の線、天の川、太陽、月、惑星を、今いる場所に合わせて時計が描きます。" data-es="El cielo real que tienes encima ahora mismo: unas 700 estrellas, las líneas de las constelaciones, la Vía Láctea, el sol, la luna y los planetas, dibujados por el reloj según el lugar donde estás." data-zh="此刻你头顶真实的天空：约 700 颗星、星座连线、银河、太阳、月亮和行星，由手表按照你所在的地点绘制。">The real sky above you, right now: about 700 stars, constellation lines, the Milky Way, the sun, the moon and the planets, drawn by the watch for where you are.</p>
       </div>
     </div>
   </div>
 
   <div class="section">
     <div class="section-header">
-      <div class="section-tag" data-en="Your style" data-ja="あなたらしく">Your style</div>
-      <h2 data-en="Elegant on every wrist" data-ja="どんな手首にも、優雅に">Elegant on every wrist</h2>
-      <p class="section-desc" data-en="From a starry sky to pink sunray and glossy lacquer. Leave the bezel off for a clean dial that fills the screen." data-ja="星空から、ピンクのサンレイ、つややかなラッカーまで。リムを外せば、画面いっぱいのすっきりした文字盤になります。">From a starry sky to pink sunray and glossy lacquer. Leave the bezel off for a clean dial that fills the screen.</p>
+      <div class="section-tag" data-en="Your style" data-ja="あなたらしく" data-es="Tu estilo" data-zh="你的风格">Your style</div>
+      <h2 data-en="Elegant on every wrist" data-ja="どんな手首にも、優雅に" data-es="Elegante en cualquier muñeca" data-zh="每一只手腕，都优雅">Elegant on every wrist</h2>
+      <p class="section-desc" data-en="From a starry sky to pink sunray and glossy lacquer. Leave the bezel off for a clean dial that fills the screen." data-ja="星空から、ピンクのサンレイ、つややかなラッカーまで。リムを外せば、画面いっぱいのすっきりした文字盤になります。" data-es="Del cielo estrellado a los rayos de sol en rosa y la laca brillante. Quita el bisel y tendrás una esfera limpia que llena la pantalla." data-zh="从星空到粉色太阳纹，再到光亮的漆面。去掉表圈，就是布满屏幕的简洁表盘。">From a starry sky to pink sunray and glossy lacquer. Leave the bezel off for a clean dial that fills the screen.</p>
     </div>
     <img class="style-img" src="style.webp" width="1600" height="808" alt="The Rich on Venu 4, Venu 3S and vívoactive 6" loading="lazy">
   </div>
 
   <div class="section">
     <div class="section-header">
-      <div class="section-tag" data-en="Samples" data-ja="見本">Samples</div>
-      <h2 data-en="Start from one of 30 dials" data-ja="30 の見本から始める">Start from one of 30 dials</h2>
-      <p class="section-desc" data-en="Pick a finished dial, then change any part of it." data-ja="仕上がった見本を選んでから、好きな所を変えられます。">Pick a finished dial, then change any part of it.</p>
+      <div class="section-tag" data-en="Samples" data-ja="見本" data-es="Modelos" data-zh="样例">Samples</div>
+      <h2 data-en="Start from one of 30 dials" data-ja="30 の見本から始める" data-es="Empieza con uno de los 30 modelos" data-zh="从 30 款样例开始">Start from one of 30 dials</h2>
+      <p class="section-desc" data-en="Pick a finished dial, then change any part of it." data-ja="仕上がった見本を選んでから、好きな所を変えられます。" data-es="Elige una esfera terminada y cambia la parte que quieras." data-zh="选一款完成的表盘，再更改你想改的部分。">Pick a finished dial, then change any part of it.</p>
     </div>
     <div class="gallery"><img src="samples.jpg" alt="30 sample dials of The Rich" loading="lazy"></div>
-    <p class="caption" data-en="Sample dials drawn in Face Composer Rich" data-ja="Face Composer Rich で描いた見本">Sample dials drawn in Face Composer Rich</p>
+    <p class="caption" data-en="Sample dials drawn in Face Composer Rich" data-ja="Face Composer Rich で描いた見本" data-es="Modelos creados en Face Composer Rich" data-zh="在 Face Composer Rich 中绘制的样例">Sample dials drawn in Face Composer Rich</p>
   </div>
 
   <div class="section">
     <div class="section-header">
-      <div class="section-tag" data-en="How it works" data-ja="使い方">How it works</div>
-      <h2 data-en="From your phone to your wrist" data-ja="スマホで作って、手首へ">From your phone to your wrist</h2>
+      <div class="section-tag" data-en="How it works" data-ja="使い方" data-es="Cómo funciona" data-zh="使用方法">How it works</div>
+      <h2 data-en="From your phone to your wrist" data-ja="スマホで作って、手首へ" data-es="Del móvil a tu muñeca" data-zh="从手机到手腕">From your phone to your wrist</h2>
     </div>
     <div class="steps">
-      <div class="step"><div class="step-num">1</div><h4 data-en="Install" data-ja="入れる">Install</h4><p data-en="Install The Rich from the Connect IQ Store and choose it as your watch face." data-ja="Connect IQ ストアから The Rich を入れ、ウォッチフェイスに選びます。">Install The Rich from the Connect IQ Store and choose it as your watch face.</p></div>
-      <div class="step"><div class="step-num">2</div><h4 data-en="Connect" data-ja="つなぐ">Connect</h4><p data-en="On the watch, open Customize for the watch face to see your Device ID and Web code, and sign in with them in Face Composer Rich." data-ja="時計でウォッチフェイスのカスタマイズを開くと、Device ID と Web code が出ます。Face Composer Rich でこの 2 つを入れてサインインします。">On the watch, open Customize for the watch face to see your Device ID and Web code, and sign in with them in Face Composer Rich.</p></div>
-      <div class="step"><div class="step-num">3</div><h4 data-en="Design" data-ja="作る">Design</h4><p data-en="Choose a sample, then the dial, indices, bezel, hands and complications. The preview shows the dial as you go." data-ja="見本を選び、地・目盛・リム・針・部品を選びます。見本の文字盤がその場で変わります。">Choose a sample, then the dial, indices, bezel, hands and complications. The preview shows the dial as you go.</p></div>
-      <div class="step"><div class="step-num">4</div><h4 data-en="Send" data-ja="送る">Send</h4><p data-en="Send it to your watch. It arrives within about 5 minutes while the watch is connected to your phone." data-ja="時計へ送ります。時計がスマホとつながっていれば、5 分ほどで届きます。">Send it to your watch. It arrives within about 5 minutes while the watch is connected to your phone.</p></div>
+      <div class="step"><div class="step-num">1</div><h4 data-en="Install" data-ja="入れる" data-es="Instala" data-zh="安装">Install</h4><p data-en="Install The Rich from the Connect IQ Store and choose it as your watch face." data-ja="Connect IQ ストアから The Rich を入れ、ウォッチフェイスに選びます。" data-es="Instala The Rich desde la Connect IQ Store y elígela como esfera del reloj." data-zh="从 Connect IQ 商店安装 The Rich，并将它设为表盘。">Install The Rich from the Connect IQ Store and choose it as your watch face.</p></div>
+      <div class="step"><div class="step-num">2</div><h4 data-en="Connect" data-ja="つなぐ" data-es="Conecta" data-zh="连接">Connect</h4><p data-en="On the watch, open Customize for the watch face to see your Device ID and Web code, and sign in with them in Face Composer Rich." data-ja="時計でウォッチフェイスのカスタマイズを開くと、Device ID と Web code が出ます。Face Composer Rich でこの 2 つを入れてサインインします。" data-es="En el reloj, abre la personalización de la esfera para ver tu Device ID y tu Web code, e inicia sesión con ellos en Face Composer Rich." data-zh="在手表上打开该表盘的自定义菜单，查看 Device ID 和 Web code，然后在 Face Composer Rich 中用这两项登录。">On the watch, open Customize for the watch face to see your Device ID and Web code, and sign in with them in Face Composer Rich.</p></div>
+      <div class="step"><div class="step-num">3</div><h4 data-en="Design" data-ja="作る" data-es="Diseña" data-zh="设计">Design</h4><p data-en="Choose a sample, then the dial, indices, bezel, hands and complications. The preview shows the dial as you go." data-ja="見本を選び、地・目盛・リム・針・部品を選びます。見本の文字盤がその場で変わります。" data-es="Elige un modelo y después la esfera, los índices, el bisel, las agujas y las complicaciones. La vista previa cambia al momento." data-zh="先选样例，再选表盘、刻度、表圈、指针和部件。预览会随时更新。">Choose a sample, then the dial, indices, bezel, hands and complications. The preview shows the dial as you go.</p></div>
+      <div class="step"><div class="step-num">4</div><h4 data-en="Send" data-ja="送る" data-es="Enviar" data-zh="发送">Send</h4><p data-en="Send it to your watch. It arrives within about 5 minutes while the watch is connected to your phone." data-ja="時計へ送ります。時計がスマホとつながっていれば、5 分ほどで届きます。" data-es="Envíalo a tu reloj. Llega en unos 5 minutos si el reloj está conectado al móvil." data-zh="发送到手表。只要手表与手机保持连接，约 5 分钟即可送达。">Send it to your watch. It arrives within about 5 minutes while the watch is connected to your phone.</p></div>
     </div>
   </div>
 
   <div class="section" id="price">
     <div class="section-header">
-      <div class="section-tag" data-en="Price" data-ja="料金">Price</div>
-      <h2 data-en="One payment. Yours to keep." data-ja="一度のお支払いで、ずっと">One payment. Yours to keep.</h2>
+      <div class="section-tag" data-en="Price" data-ja="料金" data-es="Precio" data-zh="价格">Price</div>
+      <h2 data-en="One payment. Yours to keep." data-ja="一度のお支払いで、ずっと" data-es="Un solo pago. Tuyo para siempre." data-zh="一次付款，长久使用">One payment. Yours to keep.</h2>
     </div>
     <div class="plan">
       <div class="plan-price">$7.99</div>
-      <div class="plan-unit" data-en="one-time purchase" data-ja="買い切り">one-time purchase</div>
-      <p class="plan-note" data-en="If you have the 1-Year Pass for The Face (Face Composer Pass), The Rich is free while your Pass is active." data-ja="The Face の 1 年パス (Face Composer Pass) をお持ちの方は、パスの期間中、無料でお使いいただけます。">If you have the 1-Year Pass for The Face (Face Composer Pass), The Rich is free while your Pass is active.</p>
+      <div class="plan-unit" data-en="one-time purchase" data-ja="買い切り" data-es="pago único" data-zh="一次性买断">one-time purchase</div>
+      <p class="plan-note" data-en="If you have the 1-Year Pass for The Face (Face Composer Pass), The Rich is free while your Pass is active." data-ja="The Face の 1 年パス (Face Composer Pass) をお持ちの方は、パスの期間中、無料でお使いいただけます。" data-es="Si tienes el Pass de 1 año de The Face (Face Composer Pass), The Rich es gratis mientras tu Pass esté activo." data-zh="如果你持有 The Face 的 1 年 Pass (Face Composer Pass)，在 Pass 有效期内可免费使用 The Rich。">If you have the 1-Year Pass for The Face (Face Composer Pass), The Rich is free while your Pass is active.</p>
     </div>
   </div>
 
   <div class="section">
     <div class="section-header">
-      <div class="section-tag" data-en="Compatible Devices" data-ja="対応デバイス">Compatible Devices</div>
-      <h2 data-en="Supported Garmin watches" data-ja="対応する Garmin ウォッチ">Supported Garmin watches</h2>
-      <p class="section-desc" data-en="47 watches with a round AMOLED screen. The dial is made to fit each screen." data-ja="丸い有機 EL の画面を持つ 47 機種。文字盤はそれぞれの画面に合わせて作られます。">47 watches with a round AMOLED screen. The dial is made to fit each screen.</p>
+      <div class="section-tag" data-en="Compatible Devices" data-ja="対応デバイス" data-es="Dispositivos compatibles" data-zh="兼容设备">Compatible Devices</div>
+      <h2 data-en="Supported Garmin watches" data-ja="対応する Garmin ウォッチ" data-es="Relojes Garmin compatibles" data-zh="支持的 Garmin 手表">Supported Garmin watches</h2>
+      <p class="section-desc" data-en="47 watches with a round AMOLED screen. The dial is made to fit each screen." data-ja="丸い有機 EL の画面を持つ 47 機種。文字盤はそれぞれの画面に合わせて作られます。" data-es="47 relojes con pantalla AMOLED redonda. La esfera se crea a la medida de cada pantalla." data-zh="47 款配备圆形 AMOLED 屏幕的手表。表盘会按照各自的屏幕制作。">47 watches with a round AMOLED screen. The dial is made to fit each screen.</p>
     </div>
     <div class="devices">
       <div class="device">Approach S50</div>
@@ -274,18 +277,18 @@
       <div class="device">vívoactive 5</div>
       <div class="device">vívoactive 6</div>
     </div>
-    <p class="caption" data-en="Instinct Crossover AMOLED has real hour and minute hands, so The Rich draws only the seconds hand and the hands of the complications on it." data-ja="Instinct Crossover AMOLED は本物の時針と分針を持つため、The Rich は秒針と部品の針だけを描きます。">Instinct Crossover AMOLED has real hour and minute hands, so The Rich draws only the seconds hand and the hands of the complications on it.</p>
+    <p class="caption" data-en="Instinct Crossover AMOLED has real hour and minute hands, so The Rich draws only the seconds hand and the hands of the complications on it." data-ja="Instinct Crossover AMOLED は本物の時針と分針を持つため、The Rich は秒針と部品の針だけを描きます。" data-es="Instinct Crossover AMOLED tiene agujas reales de horas y minutos, así que The Rich solo dibuja el segundero y las agujas de las complicaciones." data-zh="Instinct Crossover AMOLED 带有真实的时针和分针，因此 The Rich 只绘制秒针和部件的指针。">Instinct Crossover AMOLED has real hour and minute hands, so The Rich draws only the seconds hand and the hands of the complications on it.</p>
   </div>
 
   <div class="section" id="privacy">
     <div class="section-header">
-      <div class="section-tag" data-en="Privacy" data-ja="プライバシー">Privacy</div>
-      <h2 data-en="What leaves your watch" data-ja="時計から外へ出るもの">What leaves your watch</h2>
+      <div class="section-tag" data-en="Privacy" data-ja="プライバシー" data-es="Privacidad" data-zh="隐私">Privacy</div>
+      <h2 data-en="What leaves your watch" data-ja="時計から外へ出るもの" data-es="Qué sale de tu reloj" data-zh="哪些内容会离开手表">What leaves your watch</h2>
     </div>
     <div class="privacy-box">
-      <p data-en="To link your watch with Face Composer Rich, the watch sends its Device ID, an ID of the watch and the size of its screen. Face Composer Rich sends the dial you made to your watch." data-ja="時計と Face Composer Rich を結び付けるため、時計は Device ID・時計の ID・画面の大きさを送ります。Face Composer Rich からは、作った文字盤が時計へ届きます。">To link your watch with Face Composer Rich, the watch sends its Device ID, an ID of the watch and the size of its screen. Face Composer Rich sends the dial you made to your watch.</p>
-      <p data-en="Heart rate, steps, Body Battery, stress, pressure and battery are read on the watch to draw the complications, and the location to draw the starry sky. None of them is sent anywhere." data-ja="心拍・歩数・ボディバッテリー・ストレス・気圧・電池は部品を描くため、位置は星空を描くために、時計の中で読むだけです。どれもどこへも送りません。">Heart rate, steps, Body Battery, stress, pressure and battery are read on the watch to draw the complications, and the location to draw the starry sky. None of them is sent anywhere.</p>
-      <p><span data-en="Questions: " data-ja="お問い合わせ：">Questions: </span><span class="em"></span></p>
+      <p data-en="To link your watch with Face Composer Rich, the watch sends its Device ID, an ID of the watch and the size of its screen. Face Composer Rich sends the dial you made to your watch." data-ja="時計と Face Composer Rich を結び付けるため、時計は Device ID・時計の ID・画面の大きさを送ります。Face Composer Rich からは、作った文字盤が時計へ届きます。" data-es="Para vincular tu reloj con Face Composer Rich, el reloj envía su Device ID, un ID del reloj y el tamaño de su pantalla. Face Composer Rich envía a tu reloj la esfera que has creado." data-zh="为了将手表与 Face Composer Rich 关联，手表会发送 Device ID、手表的 ID 和屏幕大小。Face Composer Rich 会把你制作的表盘发送到手表。">To link your watch with Face Composer Rich, the watch sends its Device ID, an ID of the watch and the size of its screen. Face Composer Rich sends the dial you made to your watch.</p>
+      <p data-en="Heart rate, steps, Body Battery, stress, pressure and battery are read on the watch to draw the complications, and the location to draw the starry sky. None of them is sent anywhere." data-ja="心拍・歩数・ボディバッテリー・ストレス・気圧・電池は部品を描くため、位置は星空を描くために、時計の中で読むだけです。どれもどこへも送りません。" data-es="La frecuencia cardíaca, los pasos, Body Battery, el estrés, la presión y la batería se leen en el reloj para dibujar las complicaciones, y la ubicación para dibujar el cielo estrellado. Nada de ello se envía a ningún sitio." data-zh="心率、步数、身体电量、压力、气压和电量只在手表内读取，用于绘制部件；位置只用于绘制星空。这些都不会发送到任何地方。">Heart rate, steps, Body Battery, stress, pressure and battery are read on the watch to draw the complications, and the location to draw the starry sky. None of them is sent anywhere.</p>
+      <p><span data-en="Questions: " data-ja="お問い合わせ：" data-es="Consultas: " data-zh="联系我们：">Questions: </span><span class="em"></span></p>
     </div>
   </div>
 
@@ -293,12 +296,12 @@
 
 <footer>
   <p>© 2026 Easymoat. All rights reserved.</p>
-  <p class="fonts" data-en="The Milky Way in the starry sky is based on an image by ESO/S. Brunier (CC BY 4.0)." data-ja="星空の天の川は ESO/S. Brunier の画像 (CC BY 4.0) をもとにしています。">The Milky Way in the starry sky is based on an image by ESO/S. Brunier (CC BY 4.0).</p>
+  <p class="fonts" data-en="The Milky Way in the starry sky is based on an image by ESO/S. Brunier (CC BY 4.0)." data-ja="星空の天の川は ESO/S. Brunier の画像 (CC BY 4.0) をもとにしています。" data-es="La Vía Láctea del cielo estrellado se basa en una imagen de ESO/S. Brunier (CC BY 4.0)." data-zh="星空中的银河基于 ESO/S. Brunier 的图像 (CC BY 4.0)。">The Milky Way in the starry sky is based on an image by ESO/S. Brunier (CC BY 4.0).</p>
   <div class="footer-links">
     <span class="em-footer"></span>
-    <a href="#privacy" data-en="Privacy" data-ja="プライバシー">Privacy</a>
-    <a href="../tokutei.html" data-en="Specified Commercial Transactions Act" data-ja="特定商取引法に基づく表記">Specified Commercial Transactions Act</a>
-    <a href="../" data-en="← Back to Easymoat" data-ja="← Easymoatに戻る">← Back to Easymoat</a>
+    <a href="#privacy" data-en="Privacy" data-ja="プライバシー" data-es="Privacidad" data-zh="隐私">Privacy</a>
+    <a href="../tokutei.html" data-en="Specified Commercial Transactions Act" data-ja="特定商取引法に基づく表記" data-es="Ley de Transacciones Comerciales Específicas (Japón)" data-zh="特定商业交易法标示（日本）">Specified Commercial Transactions Act</a>
+    <a href="../" data-en="← Back to Easymoat" data-ja="← Easymoatに戻る" data-es="← Volver a Easymoat" data-zh="← 返回 Easymoat">← Back to Easymoat</a>
   </div>
 </footer>
 
@@ -306,22 +309,28 @@
 var _e = 'easymoat' + '@' + 'gmail.com';
 document.querySelectorAll('.em').forEach(function (el) { el.innerHTML = '<a href="mailto:' + _e + '">' + _e + '</a>'; });
 document.querySelectorAll('.em-footer').forEach(function (el) { el.textContent = _e; });
-function setLang(lang) {
-  document.documentElement.lang = lang === 'ja' ? 'ja' : 'en';
+function setLang(lang, keep) {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
   document.querySelectorAll('[data-en]').forEach(function (el) {
     if (el.children.length > 0) return;
     var t = el.getAttribute('data-' + lang);
     if (t) el.textContent = t;
   });
-  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-  document.getElementById('btn-ja').classList.toggle('active', lang === 'ja');
-  try { localStorage.setItem('em_lang', lang); } catch (e) {}
+  document.querySelectorAll('[data-shot]').forEach(function (el) { el.src = el.getAttribute('data-shot') + '_' + lang + '.jpg'; });
+  ['en', 'ja', 'es', 'zh'].forEach(function (l) { document.getElementById('btn-' + l).classList.toggle('active', l === lang); });
+  if (keep) return;
+  try {
+    localStorage.setItem('rich_lang', lang);
+    if (lang === 'en' || lang === 'ja') localStorage.setItem('em_lang', lang);
+  } catch (e) {}
 }
 (function () {
-  var saved = null;
-  try { saved = localStorage.getItem('em_lang'); } catch (e) {}
-  var nav = (navigator.language || 'en').toLowerCase();
-  if (saved === 'ja' || (!saved && nav.indexOf('ja') === 0)) { setLang('ja'); }
+  var ok = ['en', 'ja', 'es', 'zh'], saved = null, em = null;
+  try { saved = localStorage.getItem('rich_lang'); em = localStorage.getItem('em_lang'); } catch (e) {}
+  var nav = (navigator.language || 'en').toLowerCase(), l = nav.slice(0, 2);
+  if (l === 'zh' && /tw|hk|mo|hant/.test(nav)) l = 'en';
+  if (ok.indexOf(saved) < 0) saved = em === 'ja' ? 'ja' : (ok.indexOf(l) >= 0 ? l : 'en');
+  if (saved !== 'en') setLang(saved, true);
 })();
 </script>
 </body>

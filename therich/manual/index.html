@@ -65,6 +65,11 @@
   ol.steps { counter-reset: step; list-style: none !important; margin-left: 0 !important; }
   ol.steps li { counter-increment: step; position: relative; padding-left: 40px; margin-bottom: 14px !important; }
   ol.steps li::before { content: counter(step); position: absolute; left: 0; top: 2px; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 13px; }
+  .shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 18px 0; }
+  .shots .shot { margin: 0; }
+  .shots .shot img { width: 100%; max-width: 100%; height: auto; }
+  @media (max-width: 560px) { .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; } .shots .shot { flex: 0 0 72%; scroll-snap-align: start; } }
+  @media (max-width: 480px) { .lang-bar { padding: 8px 12px; gap: 6px; } .lang-bar .toggle { gap: 5px; } .lang-btn { padding: 4px 8px; font-size: 12px; white-space: nowrap; } .lang-bar a.home { white-space: nowrap; } }
 </style>
 </head>
 <body>
@@ -74,173 +79,175 @@
   <div class="toggle">
     <button class="lang-btn active" onclick="setLang('en')" id="btn-en">English</button>
     <button class="lang-btn" onclick="setLang('ja')" id="btn-ja">日本語</button>
+    <button class="lang-btn" onclick="setLang('es')" id="btn-es">Español</button>
+    <button class="lang-btn" onclick="setLang('zh')" id="btn-zh">中文</button>
   </div>
 </div>
 
 <div class="wrap">
 
   <aside>
-    <h3 data-en="Contents" data-ja="目次">Contents</h3>
+    <h3 data-en="Contents" data-ja="目次" data-es="Contenido" data-zh="目录">Contents</h3>
     <ol>
-      <li><a href="#getting-started" data-en="Getting Started" data-ja="はじめに">Getting Started</a></li>
-      <li><a href="#connect" data-en="Connect Your Watch" data-ja="時計とつなぐ">Connect Your Watch</a></li>
-      <li><a href="#designer" data-en="Face Composer Rich" data-ja="Face Composer Rich">Face Composer Rich</a></li>
-      <li><a href="#dial" data-en="Dial" data-ja="地">Dial</a></li>
-      <li><a href="#markers" data-en="Indices and Name" data-ja="目盛と銘">Indices and Name</a></li>
-      <li><a href="#rim" data-en="Bezel" data-ja="リム">Bezel</a></li>
-      <li><a href="#hands" data-en="Hands" data-ja="針">Hands</a></li>
-      <li><a href="#complications" data-en="Complications" data-ja="部品">Complications</a></li>
-      <li><a href="#send" data-en="Send to Your Watch" data-ja="時計へ送る">Send to Your Watch</a></li>
-      <li><a href="#always-on" data-en="Always-On Display" data-ja="常時表示">Always-On Display</a></li>
-      <li><a href="#menu" data-en="Watch Menu" data-ja="時計のメニュー">Watch Menu</a></li>
-      <li><a href="#devices" data-en="Supported Watches" data-ja="対応機種">Supported Watches</a></li>
-      <li><a href="#troubleshooting" data-en="Troubleshooting" data-ja="トラブルシューティング">Troubleshooting</a></li>
-      <li><a href="#credits" data-en="Credits" data-ja="クレジット">Credits</a></li>
+      <li><a href="#getting-started" data-en="Getting Started" data-ja="はじめに" data-es="Primeros pasos" data-zh="入门">Getting Started</a></li>
+      <li><a href="#connect" data-en="Connect Your Watch" data-ja="時計とつなぐ" data-es="Conecta tu reloj" data-zh="连接手表">Connect Your Watch</a></li>
+      <li><a href="#designer" data-en="Face Composer Rich" data-ja="Face Composer Rich" data-es="Face Composer Rich" data-zh="Face Composer Rich">Face Composer Rich</a></li>
+      <li><a href="#dial" data-en="Dial" data-ja="地" data-es="Esfera" data-zh="表盘">Dial</a></li>
+      <li><a href="#markers" data-en="Indices and Name" data-ja="目盛と銘" data-es="Índices y texto" data-zh="刻度与铭文">Indices and Name</a></li>
+      <li><a href="#rim" data-en="Bezel" data-ja="リム" data-es="Bisel" data-zh="表圈">Bezel</a></li>
+      <li><a href="#hands" data-en="Hands" data-ja="針" data-es="Agujas" data-zh="指针">Hands</a></li>
+      <li><a href="#complications" data-en="Complications" data-ja="部品" data-es="Complicaciones" data-zh="部件">Complications</a></li>
+      <li><a href="#send" data-en="Send to Your Watch" data-ja="時計へ送る" data-es="Enviar al reloj" data-zh="发送到手表">Send to Your Watch</a></li>
+      <li><a href="#always-on" data-en="Always-On Display" data-ja="常時表示" data-es="Pantalla siempre activa" data-zh="常亮显示">Always-On Display</a></li>
+      <li><a href="#menu" data-en="Watch Menu" data-ja="時計のメニュー" data-es="Menú del reloj" data-zh="手表菜单">Watch Menu</a></li>
+      <li><a href="#devices" data-en="Supported Watches" data-ja="対応機種" data-es="Relojes compatibles" data-zh="支持的手表">Supported Watches</a></li>
+      <li><a href="#troubleshooting" data-en="Troubleshooting" data-ja="トラブルシューティング" data-es="Solución de problemas" data-zh="故障排除">Troubleshooting</a></li>
+      <li><a href="#credits" data-en="Credits" data-ja="クレジット" data-es="Créditos" data-zh="版权信息">Credits</a></li>
     </ol>
   </aside>
 
   <article>
     <h1>The Rich</h1>
-    <p class="subtitle" data-en="User Manual" data-ja="ユーザーマニュアル">User Manual</p>
+    <p class="subtitle" data-en="User Manual" data-ja="ユーザーマニュアル" data-es="Manual de usuario" data-zh="用户手册">User Manual</p>
 
     <section class="chapter" id="getting-started">
-      <h2 data-en="1. Getting Started" data-ja="1. はじめに">1. Getting Started</h2>
-      <p data-en="The Rich is a watch face for Garmin that you design yourself. You choose the dial, the bezel, the hands and the complications in Face Composer Rich in your phone&#x27;s browser, and send the finished dial to your watch." data-ja="The Rich は、自分で仕立てる Garmin のウォッチフェイスです。スマホのブラウザで開く Face Composer Rich で、文字盤・リム・針・部品を選び、できた文字盤を時計へ送ります。">The Rich is a watch face for Garmin that you design yourself. You choose the dial, the bezel, the hands and the complications in Face Composer Rich in your phone's browser, and send the finished dial to your watch.</p>
+      <h2 data-en="1. Getting Started" data-ja="1. はじめに" data-es="1. Primeros pasos" data-zh="1. 入门">1. Getting Started</h2>
+      <p data-en="The Rich is a watch face for Garmin that you design yourself. You choose the dial, the bezel, the hands and the complications in Face Composer Rich in your phone&#x27;s browser, and send the finished dial to your watch." data-ja="The Rich は、自分で仕立てる Garmin のウォッチフェイスです。スマホのブラウザで開く Face Composer Rich で、文字盤・リム・針・部品を選び、できた文字盤を時計へ送ります。" data-es="The Rich es una esfera de reloj para Garmin que diseñas tú. Eliges la esfera, el bisel, las agujas y las complicaciones en Face Composer Rich, en el navegador del móvil, y envías la esfera terminada al reloj." data-zh="The Rich 是由你自己设计的 Garmin 表盘。在手机浏览器中的 Face Composer Rich 里选择表盘、表圈、指针和部件，然后把完成的表盘发送到手表。">The Rich is a watch face for Garmin that you design yourself. You choose the dial, the bezel, the hands and the complications in Face Composer Rich in your phone's browser, and send the finished dial to your watch.</p>
       <ol class="steps">
-        <li data-en="Install The Rich from the Connect IQ Store." data-ja="Connect IQ ストアから The Rich を入れます。">Install The Rich from the Connect IQ Store.</li>
-        <li data-en="On the watch, choose The Rich as your watch face." data-ja="時計で、ウォッチフェイスに The Rich を選びます。">On the watch, choose The Rich as your watch face.</li>
-        <li data-en="Open Face Composer Rich: easymoat.com/watchface/rich/" data-ja="Face Composer Rich を開きます: easymoat.com/watchface/rich/">Open Face Composer Rich: easymoat.com/watchface/rich/</li>
+        <li data-en="Install The Rich from the Connect IQ Store." data-ja="Connect IQ ストアから The Rich を入れます。" data-es="Instala The Rich desde la Connect IQ Store." data-zh="从 Connect IQ 商店安装 The Rich。">Install The Rich from the Connect IQ Store.</li>
+        <li data-en="On the watch, choose The Rich as your watch face." data-ja="時計で、ウォッチフェイスに The Rich を選びます。" data-es="En el reloj, elige The Rich como esfera." data-zh="在手表上，将表盘设为 The Rich。">On the watch, choose The Rich as your watch face.</li>
+        <li data-en="Open Face Composer Rich: easymoat.com/watchface/rich/" data-ja="Face Composer Rich を開きます: easymoat.com/watchface/rich/" data-es="Abre Face Composer Rich: easymoat.com/watchface/rich/" data-zh="打开 Face Composer Rich：easymoat.com/watchface/rich/">Open Face Composer Rich: easymoat.com/watchface/rich/</li>
       </ol>
-      <div class="callout" data-en="Until your first dial arrives, the watch shows its Device ID on the screen." data-ja="最初の文字盤が届くまで、時計の画面には Device ID が出ます。">Until your first dial arrives, the watch shows its Device ID on the screen.</div>
-      <div class="callout" data-en="The watch shows one dial at a time. Sending a new dial replaces the one on the watch." data-ja="時計に置ける文字盤は 1 つです。新しい文字盤を送ると、時計の文字盤が置き換わります。">The watch shows one dial at a time. Sending a new dial replaces the one on the watch.</div>
-      <h3 data-en="Price" data-ja="料金">Price</h3>
-      <p data-en="The Rich is $7.99, a one-time purchase. If you have the 1-Year Pass for The Face (Face Composer Pass), The Rich is free while your Pass is active." data-ja="The Rich は $7.99 の買い切りです。The Face の 1 年パス (Face Composer Pass) をお持ちの方は、パスの期間中、無料でお使いいただけます。">The Rich is $7.99, a one-time purchase. If you have the 1-Year Pass for The Face (Face Composer Pass), The Rich is free while your Pass is active.</p>
+      <div class="callout" data-en="Until your first dial arrives, the watch shows its Device ID on the screen." data-ja="最初の文字盤が届くまで、時計の画面には Device ID が出ます。" data-es="Hasta que llegue tu primera esfera, el reloj muestra su Device ID en la pantalla." data-zh="在第一个表盘送达之前，手表屏幕上会显示 Device ID。">Until your first dial arrives, the watch shows its Device ID on the screen.</div>
+      <div class="callout" data-en="The watch shows one dial at a time. Sending a new dial replaces the one on the watch." data-ja="時計に置ける文字盤は 1 つです。新しい文字盤を送ると、時計の文字盤が置き換わります。" data-es="El reloj muestra una esfera a la vez. Al enviar otra, sustituye a la que hay en el reloj." data-zh="手表一次显示一个表盘。发送新的表盘后，会替换手表上的表盘。">The watch shows one dial at a time. Sending a new dial replaces the one on the watch.</div>
+      <h3 data-en="Price" data-ja="料金" data-es="Precio" data-zh="价格">Price</h3>
+      <p data-en="The Rich is $7.99, a one-time purchase. If you have the 1-Year Pass for The Face (Face Composer Pass), The Rich is free while your Pass is active." data-ja="The Rich は $7.99 の買い切りです。The Face の 1 年パス (Face Composer Pass) をお持ちの方は、パスの期間中、無料でお使いいただけます。" data-es="The Rich cuesta $7.99, en un solo pago. Si tienes el Pass de 1 año de The Face (Face Composer Pass), The Rich es gratis mientras tu Pass esté activo." data-zh="The Rich 售价 $7.99，一次性买断。如果你持有 The Face 的 1 年 Pass (Face Composer Pass)，在 Pass 有效期内可免费使用 The Rich。">The Rich is $7.99, a one-time purchase. If you have the 1-Year Pass for The Face (Face Composer Pass), The Rich is free while your Pass is active.</p>
     </section>
 
     <section class="chapter" id="connect">
-      <h2 data-en="2. Connect Your Watch" data-ja="2. 時計とつなぐ">2. Connect Your Watch</h2>
-      <p data-en="Face Composer Rich needs your Device ID and Web code to know which watch to send to." data-ja="Face Composer Rich は、どの時計へ送るかを Device ID と Web code で知ります。">Face Composer Rich needs your Device ID and Web code to know which watch to send to.</p>
+      <h2 data-en="2. Connect Your Watch" data-ja="2. 時計とつなぐ" data-es="2. Conecta tu reloj" data-zh="2. 连接手表">2. Connect Your Watch</h2>
+      <p data-en="Face Composer Rich needs your Device ID and Web code to know which watch to send to." data-ja="Face Composer Rich は、どの時計へ送るかを Device ID と Web code で知ります。" data-es="Face Composer Rich necesita tu Device ID y tu Web code para saber a qué reloj enviar." data-zh="Face Composer Rich 通过 Device ID 和 Web code 确认要发送到哪只手表。">Face Composer Rich needs your Device ID and Web code to know which watch to send to.</p>
       <ol class="steps">
-        <li data-en="On the watch, open the settings of the watch face (customize). The menu shows Device ID and Web code." data-ja="時計で、この文字盤の設定 (カスタマイズ) を開きます。メニューに Device ID と Web code が出ます。">On the watch, open the settings of the watch face (customize). The menu shows Device ID and Web code.</li>
-        <li data-en="Select Web code to get a fresh 6-digit code." data-ja="Web code を選ぶと、新しい 6 桁の番号になります。">Select Web code to get a fresh 6-digit code.</li>
-        <li data-en="In Face Composer Rich, open the Send tab, enter both under Connect your watch, and press Sign in." data-ja="Face Composer Rich の「送る」タブで、「時計とつなぐ」に 2 つを入れ、「サインイン」を押します。">In Face Composer Rich, open the Send tab, enter both under Connect your watch, and press Sign in.</li>
+        <li data-en="On the watch, open the settings of the watch face (customize). The menu shows Device ID and Web code." data-ja="時計で、この文字盤の設定 (カスタマイズ) を開きます。メニューに Device ID と Web code が出ます。" data-es="En el reloj, abre los ajustes de la esfera (personalización). El menú muestra Device ID y Web code." data-zh="在手表上打开该表盘的设置（自定义）。菜单中会显示 Device ID 和 Web code。">On the watch, open the settings of the watch face (customize). The menu shows Device ID and Web code.</li>
+        <li data-en="Select Web code to get a fresh 6-digit code." data-ja="Web code を選ぶと、新しい 6 桁の番号になります。" data-es="Selecciona Web code para obtener un código nuevo de 6 dígitos." data-zh="选择 Web code，即可获得新的 6 位数字。">Select Web code to get a fresh 6-digit code.</li>
+        <li data-en="In Face Composer Rich, open the Send tab, enter both under Connect your watch, and press Sign in." data-ja="Face Composer Rich の「送る」タブで、「時計とつなぐ」に 2 つを入れ、「サインイン」を押します。" data-es="En Face Composer Rich, abre la pestaña Enviar, escribe ambos en Conecta tu reloj y pulsa Iniciar sesión." data-zh="在 Face Composer Rich 的“发送”标签页中，在“连接手表”处输入这两项，然后点按“登录”。">In Face Composer Rich, open the Send tab, enter both under Connect your watch, and press Sign in.</li>
       </ol>
-      <p data-en="To sign out, press Sign out on the Send tab." data-ja="サインアウトは、「送る」タブの「サインアウト」で行います。">To sign out, press Sign out on the Send tab.</p>
+      <p data-en="To sign out, press Sign out on the Send tab." data-ja="サインアウトは、「送る」タブの「サインアウト」で行います。" data-es="Para salir, pulsa Cerrar sesión en la pestaña Enviar." data-zh="要退出，请在“发送”标签页点按“退出登录”。">To sign out, press Sign out on the Send tab.</p>
     </section>
 
     <section class="chapter" id="designer">
-      <h2 data-en="3. Face Composer Rich" data-ja="3. Face Composer Rich">3. Face Composer Rich</h2>
-      <figure class="shot"><img src="composer.jpg" alt="Face Composer Rich" loading="lazy"><figcaption data-en="Face Composer Rich, Dial tab" data-ja="Face Composer Rich (英語の画面、「地」のタブ)">Face Composer Rich, Dial tab</figcaption></figure>
-      <p data-en="The dial at the top always shows what you have chosen. The tabs at the bottom choose each part." data-ja="上の文字盤は、選んだとおりの姿をいつも見せます。下のタブで、部分ごとに選びます。">The dial at the top always shows what you have chosen. The tabs at the bottom choose each part.</p>
+      <h2 data-en="3. Face Composer Rich" data-ja="3. Face Composer Rich" data-es="3. Face Composer Rich" data-zh="3. Face Composer Rich">3. Face Composer Rich</h2>
+      <div class="shots"><figure class="shot"><img src="samples_en.jpg" data-shot="samples" width="624" height="1350" alt="Face Composer Rich" loading="lazy"><figcaption data-en="Samples" data-ja="見本" data-es="Modelos" data-zh="样例">Samples</figcaption></figure><figure class="shot"><img src="dial_en.jpg" data-shot="dial" width="624" height="1350" alt="Face Composer Rich" loading="lazy"><figcaption data-en="Dial" data-ja="地" data-es="Esfera" data-zh="表盘">Dial</figcaption></figure><figure class="shot"><img src="parts_en.jpg" data-shot="parts" width="624" height="1350" alt="Face Composer Rich" loading="lazy"><figcaption data-en="Parts" data-ja="部品" data-es="Piezas" data-zh="部件">Parts</figcaption></figure></div>
+      <p data-en="The dial at the top always shows what you have chosen. The tabs at the bottom choose each part." data-ja="上の文字盤は、選んだとおりの姿をいつも見せます。下のタブで、部分ごとに選びます。" data-es="La esfera de arriba muestra siempre lo que has elegido. Las pestañas de abajo eligen cada parte." data-zh="上方的表盘始终显示你选择的样子。用下方的标签页逐一选择各个部分。">The dial at the top always shows what you have chosen. The tabs at the bottom choose each part.</p>
       <table class="ops">
-        <tr><th data-en="Tab" data-ja="タブ">Tab</th><th data-en="What it chooses" data-ja="選ぶもの">What it chooses</th></tr>
-        <tr><td data-en="Samples" data-ja="見本">Samples</td><td data-en="30 finished dials. Choosing one changes the dial, indices, bezel, hands and complications together; your name on the dial stays." data-ja="仕上がった 30 の見本。選ぶと地・目盛・リム・針・部品がまとめて切り替わります。銘はそのままです。">30 finished dials. Choosing one changes the dial, indices, bezel, hands and complications together; your name on the dial stays.</td></tr>
-        <tr><td data-en="Dial" data-ja="地">Dial</td><td data-en="Texture, color, finish and two-tone" data-ja="模様・色・仕上げ・二段">Texture, color, finish and two-tone</td></tr>
-        <tr><td data-en="Indices" data-ja="目盛">Indices</td><td data-en="Hour markers, minute track, their color, and the name on the dial" data-ja="目盛・分目盛・その色・銘">Hour markers, minute track, their color, and the name on the dial</td></tr>
-        <tr><td data-en="Bezel" data-ja="リム">Bezel</td><td data-en="Bezel style, metal and ring color" data-ja="リムの形・金属・輪の色">Bezel style, metal and ring color</td></tr>
-        <tr><td data-en="Hands" data-ja="針">Hands</td><td data-en="Hand shape, color and seconds hand" data-ja="針の形・色・秒針">Hand shape, color and seconds hand</td></tr>
-        <tr><td data-en="Parts" data-ja="部品">Parts</td><td data-en="What sits at 12, 3, 6 and 9 o&#x27;clock" data-ja="12・3・6・9 時に置くもの">What sits at 12, 3, 6 and 9 o&#x27;clock</td></tr>
-        <tr><td data-en="Send" data-ja="送る">Send</td><td data-en="Sign in and send the dial to your watch" data-ja="サインインと、時計へ送る">Sign in and send the dial to your watch</td></tr>
+        <tr><th data-en="Tab" data-ja="タブ" data-es="Pestaña" data-zh="标签页">Tab</th><th data-en="What it chooses" data-ja="選ぶもの" data-es="Qué se elige" data-zh="可选内容">What it chooses</th></tr>
+        <tr><td data-en="Samples" data-ja="見本" data-es="Modelos" data-zh="样例">Samples</td><td data-en="30 finished dials. Choosing one changes the dial, indices, bezel, hands and complications together; your name on the dial stays." data-ja="仕上がった 30 の見本。選ぶと地・目盛・リム・針・部品がまとめて切り替わります。銘はそのままです。" data-es="30 esferas terminadas. Al elegir una cambian a la vez la esfera, los índices, el bisel, las agujas y las complicaciones; tu texto se conserva." data-zh="30 款完成的表盘。选择后，表盘、刻度、表圈、指针和部件会一起切换，铭文保持不变。">30 finished dials. Choosing one changes the dial, indices, bezel, hands and complications together; your name on the dial stays.</td></tr>
+        <tr><td data-en="Dial" data-ja="地" data-es="Esfera" data-zh="表盘">Dial</td><td data-en="Texture, color, finish and two-tone" data-ja="模様・色・仕上げ・二段" data-es="Textura, color, acabado y dos zonas" data-zh="纹理、颜色、效果、分层">Texture, color, finish and two-tone</td></tr>
+        <tr><td data-en="Indices" data-ja="目盛" data-es="Índices" data-zh="刻度">Indices</td><td data-en="Hour markers, minute track, their color, and the name on the dial" data-ja="目盛・分目盛・その色・銘" data-es="Índices horarios, minutería, su color y el texto de la esfera" data-zh="时标、分钟刻度、它们的颜色和铭文">Hour markers, minute track, their color, and the name on the dial</td></tr>
+        <tr><td data-en="Bezel" data-ja="リム" data-es="Bisel" data-zh="表圈">Bezel</td><td data-en="Bezel style, metal and ring color" data-ja="リムの形・金属・輪の色" data-es="Estilo del bisel, metal y color del anillo" data-zh="表圈的样式、金属和环的颜色">Bezel style, metal and ring color</td></tr>
+        <tr><td data-en="Hands" data-ja="針" data-es="Agujas" data-zh="指针">Hands</td><td data-en="Hand shape, color and seconds hand" data-ja="針の形・色・秒針" data-es="Forma y color de las agujas, y segundero" data-zh="指针的形状、颜色和秒针">Hand shape, color and seconds hand</td></tr>
+        <tr><td data-en="Parts" data-ja="部品" data-es="Piezas" data-zh="部件">Parts</td><td data-en="What sits at 12, 3, 6 and 9 o&#x27;clock" data-ja="12・3・6・9 時に置くもの" data-es="Lo que va a las 12, 3, 6 y 9" data-zh="12、3、6、9 点位的内容">What sits at 12, 3, 6 and 9 o&#x27;clock</td></tr>
+        <tr><td data-en="Send" data-ja="送る" data-es="Enviar" data-zh="发送">Send</td><td data-en="Sign in and send the dial to your watch" data-ja="サインインと、時計へ送る" data-es="Iniciar sesión y enviar la esfera al reloj" data-zh="登录并将表盘发送到手表">Sign in and send the dial to your watch</td></tr>
       </table>
-      <p data-en="Face Composer Rich is in English, Japanese, Spanish and Simplified Chinese. It starts in the language of your browser, and Language on the Send tab changes it." data-ja="Face Composer Rich は日本語・英語・スペイン語・中国語 (簡体字) で使えます。ブラウザの言語で始まり、「送る」タブの Language で切り替えられます。">Face Composer Rich is in English, Japanese, Spanish and Simplified Chinese. It starts in the language of your browser, and Language on the Send tab changes it.</p>
+      <p data-en="Face Composer Rich is in English, Japanese, Spanish and Simplified Chinese. It starts in the language of your browser, and Language on the Send tab changes it." data-ja="Face Composer Rich は日本語・英語・スペイン語・中国語 (簡体字) で使えます。ブラウザの言語で始まり、「送る」タブの Language で切り替えられます。" data-es="Face Composer Rich está en inglés, japonés, español y chino simplificado. Empieza en el idioma de tu navegador y se cambia en Language, en la pestaña Enviar." data-zh="Face Composer Rich 支持英语、日语、西班牙语和简体中文。它会以浏览器的语言启动，也可以在“发送”标签页的 Language 中切换。">Face Composer Rich is in English, Japanese, Spanish and Simplified Chinese. It starts in the language of your browser, and Language on the Send tab changes it.</p>
     </section>
 
     <section class="chapter" id="dial">
-      <h2 data-en="4. Dial" data-ja="4. 地">4. Dial</h2>
-      <h3 data-en="Texture" data-ja="模様">Texture</h3>
-      <p data-en="17 textures: matte, sunray, radial guilloché, Clous de Paris, rose-engine waves, brushed (horizontal), brushed (vertical), guilloché waves, lacquer, tapisserie, stripes, vertical grooves, honeycomb, scales, carbon, meteorite and starry sky." data-ja="17 種: マット、サンレイ、放射ギョーシェ、クル・ド・パリ、ローズエンジンの波、ヘアライン横、ヘアライン縦、ギョーシェの波線、ラッカー、タペストリー、ストライプ、縦の溝、ハニカム、うろこ、カーボン、メテオライト、星空。">17 textures: matte, sunray, radial guilloché, Clous de Paris, rose-engine waves, brushed (horizontal), brushed (vertical), guilloché waves, lacquer, tapisserie, stripes, vertical grooves, honeycomb, scales, carbon, meteorite and starry sky.</p>
-      <h3 data-en="Starry sky" data-ja="星空">Starry sky</h3>
-      <p data-en="The starry sky is the real sky above you, drawn by the watch for where you are and the time now: the center is straight overhead, the edge is the horizon, north is up and east is left. It shows about 700 stars, constellation lines, the Milky Way, the sun, the moon with its phase, and the bright planets, as colored dots." data-ja="星空は、今いる場所・今の時刻の本物の空を時計が描くものです。真ん中が頭の真上、縁が地平線、上が北、左が東です。約 700 個の星、星座の線、天の川、太陽、満ち欠けつきの月、明るい惑星 (色の点) が出ます。">The starry sky is the real sky above you, drawn by the watch for where you are and the time now: the center is straight overhead, the edge is the horizon, north is up and east is left. It shows about 700 stars, constellation lines, the Milky Way, the sun, the moon with its phase, and the bright planets, as colored dots.</p>
+      <h2 data-en="4. Dial" data-ja="4. 地" data-es="4. Esfera" data-zh="4. 表盘">4. Dial</h2>
+      <h3 data-en="Texture" data-ja="模様" data-es="Textura" data-zh="纹理">Texture</h3>
+      <p data-en="17 textures: matte, sunray, radial guilloché, Clous de Paris, rose-engine waves, brushed (horizontal), brushed (vertical), guilloché waves, lacquer, tapisserie, stripes, vertical grooves, honeycomb, scales, carbon, meteorite and starry sky." data-ja="17 種: マット、サンレイ、放射ギョーシェ、クル・ド・パリ、ローズエンジンの波、ヘアライン横、ヘアライン縦、ギョーシェの波線、ラッカー、タペストリー、ストライプ、縦の溝、ハニカム、うろこ、カーボン、メテオライト、星空。" data-es="17 texturas: mate, rayos de sol, guilloché radial, Clous de Paris, ondas de torno de guilloché, cepillado (horizontal), cepillado (vertical), ondas guilloché, laca, tapisserie, rayas, estrías verticales, panal, escamas, carbono, meteorito y cielo estrellado." data-zh="17 种：哑光、太阳纹、放射玑镂、巴黎钉纹、玫瑰机刻波纹、拉丝（横向）、拉丝（纵向）、玑镂波纹、漆面、格纹、条纹、竖槽纹、蜂窝纹、鱼鳞纹、碳纤维、陨石、星空。">17 textures: matte, sunray, radial guilloché, Clous de Paris, rose-engine waves, brushed (horizontal), brushed (vertical), guilloché waves, lacquer, tapisserie, stripes, vertical grooves, honeycomb, scales, carbon, meteorite and starry sky.</p>
+      <h3 data-en="Starry sky" data-ja="星空" data-es="Cielo estrellado" data-zh="星空">Starry sky</h3>
+      <p data-en="The starry sky is the real sky above you, drawn by the watch for where you are and the time now: the center is straight overhead, the edge is the horizon, north is up and east is left. It shows about 700 stars, constellation lines, the Milky Way, the sun, the moon with its phase, and the bright planets, as colored dots." data-ja="星空は、今いる場所・今の時刻の本物の空を時計が描くものです。真ん中が頭の真上、縁が地平線、上が北、左が東です。約 700 個の星、星座の線、天の川、太陽、満ち欠けつきの月、明るい惑星 (色の点) が出ます。" data-es="El cielo estrellado es el cielo real que tienes encima, dibujado por el reloj según el lugar y la hora: el centro es el punto sobre tu cabeza, el borde es el horizonte, el norte está arriba y el este a la izquierda. Muestra unas 700 estrellas, las líneas de las constelaciones, la Vía Láctea, el sol, la luna con su fase y los planetas brillantes, como puntos de color." data-zh="星空是手表按照你所在的地点和当前时间绘制的真实天空：中央是头顶正上方，边缘是地平线，上方为北，左侧为东。会显示约 700 颗星、星座连线、银河、太阳、有圆缺的月亮，以及明亮的行星（彩色圆点）。">The starry sky is the real sky above you, drawn by the watch for where you are and the time now: the center is straight overhead, the edge is the horizon, north is up and east is left. It shows about 700 stars, constellation lines, the Milky Way, the sun, the moon with its phase, and the bright planets, as colored dots.</p>
       <ul>
-        <li data-en="The sky is redrawn every minute while you raise your wrist, and every 5 minutes in always-on display." data-ja="空は、腕を上げている間は 1 分ごと、常時表示の間は 5 分ごとに描き直されます。">The sky is redrawn every minute while you raise your wrist, and every 5 minutes in always-on display.</li>
-        <li data-en="Star color sets the stars and constellation lines to match the hands, the indices or the bezel, or to white." data-ja="「星の色」で、星と星座の線の色を、針・目盛・リムのどれかに合わせるか、白にできます。">Star color sets the stars and constellation lines to match the hands, the indices or the bezel, or to white.</li>
-        <li data-en="The sky has its own deep blue, so the dial color and finish do not apply. On a two-tone dial the sky fills the center only." data-ja="空の色は深い青に決まっているので、地の色と仕上げは使いません。二段の地では、星空は中央の円だけです。">The sky has its own deep blue, so the dial color and finish do not apply. On a two-tone dial the sky fills the center only.</li>
-        <li data-en="The watch uses its location to draw the sky. The location stays on the watch." data-ja="時計は空を描くために位置を使います。位置は時計の外へ出ません。">The watch uses its location to draw the sky. The location stays on the watch.</li>
+        <li data-en="The sky is redrawn every minute while you raise your wrist, and every 5 minutes in always-on display." data-ja="空は、腕を上げている間は 1 分ごと、常時表示の間は 5 分ごとに描き直されます。" data-es="El cielo se vuelve a dibujar cada minuto mientras levantas la muñeca y cada 5 minutos en la pantalla siempre activa." data-zh="抬起手腕时，天空每分钟重新绘制一次；常亮显示时每 5 分钟一次。">The sky is redrawn every minute while you raise your wrist, and every 5 minutes in always-on display.</li>
+        <li data-en="Star color sets the stars and constellation lines to match the hands, the indices or the bezel, or to white." data-ja="「星の色」で、星と星座の線の色を、針・目盛・リムのどれかに合わせるか、白にできます。" data-es="Color de las estrellas pone las estrellas y las líneas de las constelaciones del color de las agujas, los índices o el bisel, o en blanco." data-zh="“星星颜色”可以让星星和星座连线与指针、刻度或表圈同色，也可以设为白色。">Star color sets the stars and constellation lines to match the hands, the indices or the bezel, or to white.</li>
+        <li data-en="The sky has its own deep blue, so the dial color and finish do not apply. On a two-tone dial the sky fills the center only." data-ja="空の色は深い青に決まっているので、地の色と仕上げは使いません。二段の地では、星空は中央の円だけです。" data-es="El cielo tiene su propio azul profundo, así que el color y el acabado de la esfera no se aplican. En una esfera de dos zonas, el cielo ocupa solo el centro." data-zh="天空固定为深蓝色，因此不使用表盘颜色和效果。在双层表盘上，星空只显示在中央圆内。">The sky has its own deep blue, so the dial color and finish do not apply. On a two-tone dial the sky fills the center only.</li>
+        <li data-en="The watch uses its location to draw the sky. The location stays on the watch." data-ja="時計は空を描くために位置を使います。位置は時計の外へ出ません。" data-es="El reloj usa su ubicación para dibujar el cielo. La ubicación no sale del reloj." data-zh="手表使用位置信息绘制天空。位置信息不会离开手表。">The watch uses its location to draw the sky. The location stays on the watch.</li>
       </ul>
-      <h3 data-en="Color and finish" data-ja="色と仕上げ">Color and finish</h3>
-      <p data-en="24 colors. The finish is even, or fumé, which darkens toward the edge." data-ja="24 色。仕上げは均一か、縁へ向かって暗くなるフュメです。">24 colors. The finish is even, or fumé, which darkens toward the edge.</p>
-      <h3 data-en="Two-tone" data-ja="二段">Two-tone</h3>
-      <p data-en="A two-tone dial has a center and an outer ring, and you choose the texture of each separately." data-ja="二段の文字盤は中央の円と外の帯に分かれ、それぞれ別の模様を選べます。">A two-tone dial has a center and an outer ring, and you choose the texture of each separately.</p>
+      <h3 data-en="Color and finish" data-ja="色と仕上げ" data-es="Color y acabado" data-zh="颜色与效果">Color and finish</h3>
+      <p data-en="24 colors. The finish is even, or fumé, which darkens toward the edge." data-ja="24 色。仕上げは均一か、縁へ向かって暗くなるフュメです。" data-es="24 colores. El acabado es uniforme o fumé, que se oscurece hacia el borde." data-zh="24 种颜色。效果可选均匀，或向边缘逐渐变暗的烟熏渐变。">24 colors. The finish is even, or fumé, which darkens toward the edge.</p>
+      <h3 data-en="Two-tone" data-ja="二段" data-es="Dos zonas" data-zh="双层">Two-tone</h3>
+      <p data-en="A two-tone dial has a center and an outer ring, and you choose the texture of each separately." data-ja="二段の文字盤は中央の円と外の帯に分かれ、それぞれ別の模様を選べます。" data-es="Una esfera de dos zonas tiene un centro y un anillo exterior, y eliges la textura de cada uno por separado." data-zh="双层表盘分为中央圆和外环，可以分别选择纹理。">A two-tone dial has a center and an outer ring, and you choose the texture of each separately.</p>
     </section>
 
     <section class="chapter" id="markers">
-      <h2 data-en="5. Indices and Name" data-ja="5. 目盛と銘">5. Indices and Name</h2>
+      <h2 data-en="5. Indices and Name" data-ja="5. 目盛と銘" data-es="5. Índices y texto" data-zh="5. 刻度与铭文">5. Indices and Name</h2>
       <ul>
-        <li data-en="Hour markers: 12 styles, or none." data-ja="目盛: 12 種、またはなし。">Hour markers: 12 styles, or none.</li>
-        <li data-en="Color of the indices and name: the same as the hands, or one of 7 colors." data-ja="目盛と銘の色: 針と同じ、または 7 色から。">Color of the indices and name: the same as the hands, or one of 7 colors.</li>
-        <li data-en="Minute track: 4 styles, or none." data-ja="分目盛: 4 種、またはなし。">Minute track: 4 styles, or none.</li>
-        <li data-en="Name: up to 20 characters on the dial, in 3 sizes." data-ja="銘: 文字盤に 20 文字まで。大きさは 3 段階。">Name: up to 20 characters on the dial, in 3 sizes.</li>
+        <li data-en="Hour markers: 12 styles, or none." data-ja="目盛: 12 種、またはなし。" data-es="Índices horarios: 12 estilos, o ninguno." data-zh="时标：12 种，或无。">Hour markers: 12 styles, or none.</li>
+        <li data-en="Color of the indices and name: the same as the hands, or one of 7 colors." data-ja="目盛と銘の色: 針と同じ、または 7 色から。" data-es="Color de los índices y del texto: igual que las agujas, o uno de 7 colores." data-zh="时标与铭文颜色：与指针相同，或从 7 种颜色中选择。">Color of the indices and name: the same as the hands, or one of 7 colors.</li>
+        <li data-en="Minute track: 4 styles, or none." data-ja="分目盛: 4 種、またはなし。" data-es="Minutería: 4 estilos, o ninguno." data-zh="分钟刻度：4 种，或无。">Minute track: 4 styles, or none.</li>
+        <li data-en="Name: up to 20 characters on the dial, in 3 sizes." data-ja="銘: 文字盤に 20 文字まで。大きさは 3 段階。" data-es="Texto: hasta 20 caracteres en la esfera, en 3 tamaños." data-zh="铭文：表盘上最多 20 个字符，3 种大小。">Name: up to 20 characters on the dial, in 3 sizes.</li>
       </ul>
     </section>
 
     <section class="chapter" id="rim">
-      <h2 data-en="6. Bezel" data-ja="6. リム">6. Bezel</h2>
-      <p data-en="11 bezels, or none: polished, fluted, minute chapter ring, tachymeter, diver, slim, stepped, coin edge, gem-set, GMT (24-hour) and compass." data-ja="11 種、またはなし: ポリッシュ、フルーテッド、分目盛の見返し、タキメーター、ダイバー、スリム、ステップ、コインエッジ、ジェムセット、GMT (24 時間)、コンパス。">11 bezels, or none: polished, fluted, minute chapter ring, tachymeter, diver, slim, stepped, coin edge, gem-set, GMT (24-hour) and compass.</p>
-      <p data-en="Metal: steel, yellow gold, champagne gold, rose gold or black." data-ja="金属: スチール、イエローゴールド、シャンパンゴールド、ローズゴールド、ブラック。">Metal: steel, yellow gold, champagne gold, rose gold or black.</p>
-      <p data-en="Ring color: the minute chapter ring, tachymeter, diver, GMT and compass bezels have a colored ring, in 6 single colors or 3 two-color pairs." data-ja="輪の色: 分目盛の見返し・タキメーター・ダイバー・GMT・コンパスのリムは輪に色が付きます。単色 6 と 2 色 3 から選べます。">Ring color: the minute chapter ring, tachymeter, diver, GMT and compass bezels have a colored ring, in 6 single colors or 3 two-color pairs.</p>
-      <div class="callout" data-en="The gem-set and GMT bezels are decorative. There is no 24-hour hand." data-ja="ジェムセットと GMT のリムは飾りです。24 時間の針はありません。">The gem-set and GMT bezels are decorative. There is no 24-hour hand.</div>
+      <h2 data-en="6. Bezel" data-ja="6. リム" data-es="6. Bisel" data-zh="6. 表圈">6. Bezel</h2>
+      <p data-en="11 bezels, or none: polished, fluted, minute chapter ring, tachymeter, diver, slim, stepped, coin edge, gem-set, GMT (24-hour) and compass." data-ja="11 種、またはなし: ポリッシュ、フルーテッド、分目盛の見返し、タキメーター、ダイバー、スリム、ステップ、コインエッジ、ジェムセット、GMT (24 時間)、コンパス。" data-es="11 biseles, o ninguno: pulido, estriado, realce con minutería, taquímetro, buceo, fino, escalonado, canto de moneda, engastado, GMT (24 horas) y brújula." data-zh="11 种，或无：抛光、三角坑纹、分钟刻度内圈、测速圈、潜水圈、窄圈、阶梯圈、钱币纹、镶钻、GMT（24 小时）、指南针。">11 bezels, or none: polished, fluted, minute chapter ring, tachymeter, diver, slim, stepped, coin edge, gem-set, GMT (24-hour) and compass.</p>
+      <p data-en="Metal: steel, yellow gold, champagne gold, rose gold or black." data-ja="金属: スチール、イエローゴールド、シャンパンゴールド、ローズゴールド、ブラック。" data-es="Metal: acero, oro amarillo, oro champán, oro rosa o negro." data-zh="金属：精钢、黄金、香槟金、玫瑰金、黑色。">Metal: steel, yellow gold, champagne gold, rose gold or black.</p>
+      <p data-en="Ring color: the minute chapter ring, tachymeter, diver, GMT and compass bezels have a colored ring, in 6 single colors or 3 two-color pairs." data-ja="輪の色: 分目盛の見返し・タキメーター・ダイバー・GMT・コンパスのリムは輪に色が付きます。単色 6 と 2 色 3 から選べます。" data-es="Color del anillo: los biseles realce con minutería, taquímetro, buceo, GMT y brújula tienen un anillo de color, en 6 colores lisos o 3 combinaciones de dos colores." data-zh="环的颜色：分钟刻度内圈、测速圈、潜水圈、GMT 和指南针带有彩色的环，可选 6 种单色或 3 种双色。">Ring color: the minute chapter ring, tachymeter, diver, GMT and compass bezels have a colored ring, in 6 single colors or 3 two-color pairs.</p>
+      <div class="callout" data-en="The gem-set and GMT bezels are decorative. There is no 24-hour hand." data-ja="ジェムセットと GMT のリムは飾りです。24 時間の針はありません。" data-es="Los biseles engastado y GMT son decorativos. No hay aguja de 24 horas." data-zh="镶钻和 GMT 表圈为装饰。没有 24 小时指针。">The gem-set and GMT bezels are decorative. There is no 24-hour hand.</div>
     </section>
 
     <section class="chapter" id="hands">
-      <h2 data-en="7. Hands" data-ja="7. 針">7. Hands</h2>
+      <h2 data-en="7. Hands" data-ja="7. 針" data-es="7. Agujas" data-zh="7. 指针">7. Hands</h2>
       <ul>
-        <li data-en="Shape: dauphine, sword, baton, leaf or Breguet." data-ja="形: ドーフィン、ソード、バトン、リーフ、ブレゲ。">Shape: dauphine, sword, baton, leaf or Breguet.</li>
-        <li data-en="Color: steel, gold, champagne gold, rose gold, blued steel, black or white." data-ja="色: スチール、ゴールド、シャンパンゴールド、ローズゴールド、ブルースチール、ブラック、ホワイト。">Color: steel, gold, champagne gold, rose gold, blued steel, black or white.</li>
-        <li data-en="Seconds hand: red, or the same color as the hands." data-ja="秒針: 赤、または針と同じ色。">Seconds hand: red, or the same color as the hands.</li>
+        <li data-en="Shape: dauphine, sword, baton, leaf or Breguet." data-ja="形: ドーフィン、ソード、バトン、リーフ、ブレゲ。" data-es="Forma: dauphine, espada, bastón, hoja o Breguet." data-zh="形状：太子妃式、剑形、棒形、柳叶形、宝玑式。">Shape: dauphine, sword, baton, leaf or Breguet.</li>
+        <li data-en="Color: steel, gold, champagne gold, rose gold, blued steel, black or white." data-ja="色: スチール、ゴールド、シャンパンゴールド、ローズゴールド、ブルースチール、ブラック、ホワイト。" data-es="Color: acero, oro, oro champán, oro rosa, acero azulado, negro o blanco." data-zh="颜色：精钢、金色、香槟金、玫瑰金、蓝钢、黑色、白色。">Color: steel, gold, champagne gold, rose gold, blued steel, black or white.</li>
+        <li data-en="Seconds hand: red, or the same color as the hands." data-ja="秒針: 赤、または針と同じ色。" data-es="Segundero: rojo, o del mismo color que las agujas." data-zh="秒针：红色，或与指针同色。">Seconds hand: red, or the same color as the hands.</li>
       </ul>
     </section>
 
     <section class="chapter" id="complications">
-      <h2 data-en="8. Complications" data-ja="8. 部品">8. Complications</h2>
-      <p data-en="You can place one complication at each of 12, 3, 6 and 9 o&#x27;clock. What fits depends on the position." data-ja="12・3・6・9 時に 1 つずつ置けます。置けるものは場所によって違います。">You can place one complication at each of 12, 3, 6 and 9 o&#x27;clock. What fits depends on the position.</p>
+      <h2 data-en="8. Complications" data-ja="8. 部品" data-es="8. Complicaciones" data-zh="8. 部件">8. Complications</h2>
+      <p data-en="You can place one complication at each of 12, 3, 6 and 9 o&#x27;clock. What fits depends on the position." data-ja="12・3・6・9 時に 1 つずつ置けます。置けるものは場所によって違います。" data-es="Puedes poner una complicación en cada posición de las 12, 3, 6 y 9. Lo que cabe depende de la posición." data-zh="12、3、6、9 点位可以各放一个部件。能放的内容因位置而异。">You can place one complication at each of 12, 3, 6 and 9 o&#x27;clock. What fits depends on the position.</p>
       <table class="ops">
-        <tr><th data-en="Position" data-ja="場所">Position</th><th data-en="What you can place" data-ja="置けるもの">What you can place</th></tr>
-        <tr><td data-en="12 o&#x27;clock" data-ja="12 時">12 o&#x27;clock</td><td data-en="Day window, fan, subdial" data-ja="曜日窓、扇形、インダイヤル">Day window, fan, subdial</td></tr>
-        <tr><td data-en="3 o&#x27;clock" data-ja="3 時">3 o&#x27;clock</td><td data-en="Date window, day window, day-date window, subdial" data-ja="日付窓、曜日窓、曜日・日付窓、インダイヤル">Date window, day window, day-date window, subdial</td></tr>
-        <tr><td data-en="6 o&#x27;clock" data-ja="6 時">6 o&#x27;clock</td><td data-en="Moon phase, date window, day window, fan, subdial" data-ja="ムーンフェイズ、日付窓、曜日窓、扇形、インダイヤル">Moon phase, date window, day window, fan, subdial</td></tr>
-        <tr><td data-en="9 o&#x27;clock" data-ja="9 時">9 o&#x27;clock</td><td data-en="Day window, day-date window, subdial" data-ja="曜日窓、曜日・日付窓、インダイヤル">Day window, day-date window, subdial</td></tr>
+        <tr><th data-en="Position" data-ja="場所" data-es="Posición" data-zh="位置">Position</th><th data-en="What you can place" data-ja="置けるもの" data-es="Qué puedes poner" data-zh="可放置的内容">What you can place</th></tr>
+        <tr><td data-en="12 o&#x27;clock" data-ja="12 時" data-es="Las 12" data-zh="12 点位">12 o&#x27;clock</td><td data-en="Day window, fan, subdial" data-ja="曜日窓、扇形、インダイヤル" data-es="Ventana de día, abanico, subesfera" data-zh="星期窗、扇形、小表盘">Day window, fan, subdial</td></tr>
+        <tr><td data-en="3 o&#x27;clock" data-ja="3 時" data-es="Las 3" data-zh="3 点位">3 o&#x27;clock</td><td data-en="Date window, day window, day-date window, subdial" data-ja="日付窓、曜日窓、曜日・日付窓、インダイヤル" data-es="Ventana de fecha, ventana de día, ventana de día y fecha, subesfera" data-zh="日期窗、星期窗、星期日期窗、小表盘">Date window, day window, day-date window, subdial</td></tr>
+        <tr><td data-en="6 o&#x27;clock" data-ja="6 時" data-es="Las 6" data-zh="6 点位">6 o&#x27;clock</td><td data-en="Moon phase, date window, day window, fan, subdial" data-ja="ムーンフェイズ、日付窓、曜日窓、扇形、インダイヤル" data-es="Fase lunar, ventana de fecha, ventana de día, abanico, subesfera" data-zh="月相、日期窗、星期窗、扇形、小表盘">Moon phase, date window, day window, fan, subdial</td></tr>
+        <tr><td data-en="9 o&#x27;clock" data-ja="9 時" data-es="Las 9" data-zh="9 点位">9 o&#x27;clock</td><td data-en="Day window, day-date window, subdial" data-ja="曜日窓、曜日・日付窓、インダイヤル" data-es="Ventana de día, ventana de día y fecha, subesfera" data-zh="星期窗、星期日期窗、小表盘">Day window, day-date window, subdial</td></tr>
       </table>
-      <h3 data-en="Fans" data-ja="扇形">Fans</h3>
-      <p data-en="A fan-shaped gauge: power reserve for battery, Body Battery or stress, or a barometer." data-ja="扇の形の計器です。電池・ボディバッテリー・ストレスのパワーリザーブ、または気圧計。">A fan-shaped gauge: power reserve for battery, Body Battery or stress, or a barometer.</p>
-      <h3 data-en="Subdials" data-ja="インダイヤル">Subdials</h3>
-      <p data-en="Seconds, battery, Body Battery, heart rate, steps, second time zone or barometer. The edge of a subdial is a line, or a line with dots." data-ja="秒、電池、ボディバッテリー、心拍、歩数、セカンドタイム、気圧計。インダイヤルの縁は、線か、線と点々です。">Seconds, battery, Body Battery, heart rate, steps, second time zone or barometer. The edge of a subdial is a line, or a line with dots.</p>
-      <p data-en="With a seconds subdial, the center seconds hand is not shown, as on a watch with small seconds. Body Battery, stress and other data appear only on watches that record them." data-ja="秒のインダイヤルを置いた文字盤では、中央の秒針は出ません (スモールセコンドの時計と同じです)。ボディバッテリーやストレスなどは、そのデータを持つ機種でだけ出ます。">With a seconds subdial, the center seconds hand is not shown, as on a watch with small seconds. Body Battery, stress and other data appear only on watches that record them.</p>
-      <h3 data-en="Second time zone" data-ja="セカンドタイム">Second time zone</h3>
-      <p data-en="12 cities: Honolulu, Los Angeles, New York, UTC, London, Paris, Dubai, Delhi, Singapore, Hong Kong, Tokyo and Sydney." data-ja="12 の都市: ホノルル、ロサンゼルス、ニューヨーク、UTC、ロンドン、パリ、ドバイ、デリー、シンガポール、香港、東京、シドニー。">12 cities: Honolulu, Los Angeles, New York, UTC, London, Paris, Dubai, Delhi, Singapore, Hong Kong, Tokyo and Sydney.</p>
-      <div class="callout warn" data-en="The second time zone keeps the time difference from when you sent the dial. When daylight saving time starts or ends, send the dial again." data-ja="セカンドタイムは、送った時の時差で動きます。夏時間が始まる時と終わる時は、もう一度送ってください。">The second time zone keeps the time difference from when you sent the dial. When daylight saving time starts or ends, send the dial again.</div>
-      <h3 data-en="Barometer" data-ja="気圧計">Barometer</h3>
-      <p data-en="Sea-level pressure from 980 to 1040 hPa. The white hand is now; the gold hand is 3 hours ago." data-ja="海面気圧を 980〜1040 hPa で示します。白い針が今、金の針が 3 時間前です。">Sea-level pressure from 980 to 1040 hPa. The white hand is now; the gold hand is 3 hours ago.</p>
-      <p data-en="The gold hand appears once the watch has recorded the pressure for about 3 hours." data-ja="金の針は、時計が気圧を 3 時間ほど記録すると出ます。">The gold hand appears once the watch has recorded the pressure for about 3 hours.</p>
+      <h3 data-en="Fans" data-ja="扇形" data-es="Abanicos" data-zh="扇形">Fans</h3>
+      <p data-en="A fan-shaped gauge: power reserve for battery, Body Battery or stress, or a barometer." data-ja="扇の形の計器です。電池・ボディバッテリー・ストレスのパワーリザーブ、または気圧計。" data-es="Un indicador en forma de abanico: reserva de marcha para la batería, Body Battery o el estrés, o un barómetro." data-zh="扇形的指示器：显示电量、身体电量或压力的动力储存，或气压计。">A fan-shaped gauge: power reserve for battery, Body Battery or stress, or a barometer.</p>
+      <h3 data-en="Subdials" data-ja="インダイヤル" data-es="Subesferas" data-zh="小表盘">Subdials</h3>
+      <p data-en="Seconds, battery, Body Battery, heart rate, steps, second time zone or barometer. The edge of a subdial is a line, or a line with dots." data-ja="秒、電池、ボディバッテリー、心拍、歩数、セカンドタイム、気圧計。インダイヤルの縁は、線か、線と点々です。" data-es="Segundos, batería, Body Battery, frecuencia cardíaca, pasos, segundo huso horario o barómetro. El borde de la subesfera es una línea, o una línea con puntos." data-zh="秒、电量、身体电量、心率、步数、第二时区、气压计。小表盘的边框可选线，或线与圆点。">Seconds, battery, Body Battery, heart rate, steps, second time zone or barometer. The edge of a subdial is a line, or a line with dots.</p>
+      <p data-en="With a seconds subdial, the center seconds hand is not shown, as on a watch with small seconds. Body Battery, stress and other data appear only on watches that record them." data-ja="秒のインダイヤルを置いた文字盤では、中央の秒針は出ません (スモールセコンドの時計と同じです)。ボディバッテリーやストレスなどは、そのデータを持つ機種でだけ出ます。" data-es="Con una subesfera de segundos no se muestra el segundero central, como en un reloj con segundero pequeño. Body Battery, el estrés y otros datos aparecen solo en los relojes que los registran." data-zh="放置秒小表盘时，不显示中央秒针（与小秒针手表相同）。身体电量、压力等数据只在能记录这些数据的手表上显示。">With a seconds subdial, the center seconds hand is not shown, as on a watch with small seconds. Body Battery, stress and other data appear only on watches that record them.</p>
+      <h3 data-en="Second time zone" data-ja="セカンドタイム" data-es="Segundo huso horario" data-zh="第二时区">Second time zone</h3>
+      <p data-en="12 cities: Honolulu, Los Angeles, New York, UTC, London, Paris, Dubai, Delhi, Singapore, Hong Kong, Tokyo and Sydney." data-ja="12 の都市: ホノルル、ロサンゼルス、ニューヨーク、UTC、ロンドン、パリ、ドバイ、デリー、シンガポール、香港、東京、シドニー。" data-es="12 ciudades: Honolulu, Los Ángeles, Nueva York, UTC, Londres, París, Dubái, Delhi, Singapur, Hong Kong, Tokio y Sídney." data-zh="12 个城市：檀香山、洛杉矶、纽约、UTC、伦敦、巴黎、迪拜、德里、新加坡、香港、东京、悉尼。">12 cities: Honolulu, Los Angeles, New York, UTC, London, Paris, Dubai, Delhi, Singapore, Hong Kong, Tokyo and Sydney.</p>
+      <div class="callout warn" data-en="The second time zone keeps the time difference from when you sent the dial. When daylight saving time starts or ends, send the dial again." data-ja="セカンドタイムは、送った時の時差で動きます。夏時間が始まる時と終わる時は、もう一度送ってください。" data-es="El segundo huso horario mantiene la diferencia horaria del momento en que enviaste la esfera. Cuando empiece o termine el horario de verano, vuelve a enviarla." data-zh="第二时区使用发送表盘时的时差。夏令时开始或结束时，请重新发送。">The second time zone keeps the time difference from when you sent the dial. When daylight saving time starts or ends, send the dial again.</div>
+      <h3 data-en="Barometer" data-ja="気圧計" data-es="Barómetro" data-zh="气压计">Barometer</h3>
+      <p data-en="Sea-level pressure from 980 to 1040 hPa. The white hand is now; the gold hand is 3 hours ago." data-ja="海面気圧を 980〜1040 hPa で示します。白い針が今、金の針が 3 時間前です。" data-es="Presión al nivel del mar, de 980 a 1040 hPa. La aguja blanca es ahora; la dorada, hace 3 horas." data-zh="显示 980 至 1040 hPa 的海平面气压。白色指针为当前，金色指针为 3 小时前。">Sea-level pressure from 980 to 1040 hPa. The white hand is now; the gold hand is 3 hours ago.</p>
+      <p data-en="The gold hand appears once the watch has recorded the pressure for about 3 hours." data-ja="金の針は、時計が気圧を 3 時間ほど記録すると出ます。" data-es="La aguja dorada aparece cuando el reloj lleva unas 3 horas registrando la presión." data-zh="手表记录气压约 3 小时后，金色指针才会出现。">The gold hand appears once the watch has recorded the pressure for about 3 hours.</p>
     </section>
 
     <section class="chapter" id="send">
-      <h2 data-en="9. Send to Your Watch" data-ja="9. 時計へ送る">9. Send to Your Watch</h2>
+      <h2 data-en="9. Send to Your Watch" data-ja="9. 時計へ送る" data-es="9. Enviar al reloj" data-zh="9. 发送到手表">9. Send to Your Watch</h2>
       <ol class="steps">
-        <li data-en="Sign in on the Send tab if you have not (see Connect Your Watch)." data-ja="まだなら「送る」タブでサインインします (「時計とつなぐ」を参照)。">Sign in on the Send tab if you have not (see Connect Your Watch).</li>
-        <li data-en="Press Send to watch." data-ja="「時計へ送る」を押します。">Press Send to watch.</li>
-        <li data-en="The page shows when it was sent. The dial reaches the watch within about 5 minutes." data-ja="送った時刻が出ます。時計には 5 分ほどで届きます。">The page shows when it was sent. The dial reaches the watch within about 5 minutes.</li>
+        <li data-en="Sign in on the Send tab if you have not (see Connect Your Watch)." data-ja="まだなら「送る」タブでサインインします (「時計とつなぐ」を参照)。" data-es="Si aún no lo has hecho, inicia sesión en la pestaña Enviar (consulta Conecta tu reloj)." data-zh="如果尚未登录，请在“发送”标签页登录（参见“连接手表”）。">Sign in on the Send tab if you have not (see Connect Your Watch).</li>
+        <li data-en="Press Send to watch." data-ja="「時計へ送る」を押します。" data-es="Pulsa Enviar al reloj." data-zh="点按“发送到手表”。">Press Send to watch.</li>
+        <li data-en="The page shows when it was sent. The dial reaches the watch within about 5 minutes." data-ja="送った時刻が出ます。時計には 5 分ほどで届きます。" data-es="La página muestra cuándo se envió. La esfera llega al reloj en unos 5 minutos." data-zh="页面会显示发送时间。约 5 分钟内送达手表。">The page shows when it was sent. The dial reaches the watch within about 5 minutes.</li>
       </ol>
-      <div class="callout" data-en="The watch receives the dial through your phone, so keep the watch connected to your phone." data-ja="時計はスマホを通して文字盤を受け取ります。時計とスマホをつないだままにしてください。">The watch receives the dial through your phone, so keep the watch connected to your phone.</div>
+      <div class="callout" data-en="The watch receives the dial through your phone, so keep the watch connected to your phone." data-ja="時計はスマホを通して文字盤を受け取ります。時計とスマホをつないだままにしてください。" data-es="El reloj recibe la esfera a través del móvil, así que mantenlo conectado al móvil." data-zh="手表通过手机接收表盘，请让手表与手机保持连接。">The watch receives the dial through your phone, so keep the watch connected to your phone.</div>
     </section>
 
     <section class="chapter" id="always-on">
-      <h2 data-en="10. Always-On Display" data-ja="10. 常時表示">10. Always-On Display</h2>
-      <p data-en="When always-on display is turned on in the watch settings, the dial dims and the hour and minute hands stay bright. The seconds hand appears only while you raise your wrist." data-ja="時計の設定で常時表示をオンにしていると、文字盤が暗くなり、時針と分針は明るいままです。秒針は腕を上げている間だけ出ます。">When always-on display is turned on in the watch settings, the dial dims and the hour and minute hands stay bright. The seconds hand appears only while you raise your wrist.</p>
+      <h2 data-en="10. Always-On Display" data-ja="10. 常時表示" data-es="10. Pantalla siempre activa" data-zh="10. 常亮显示">10. Always-On Display</h2>
+      <p data-en="When always-on display is turned on in the watch settings, the dial dims and the hour and minute hands stay bright. The seconds hand appears only while you raise your wrist." data-ja="時計の設定で常時表示をオンにしていると、文字盤が暗くなり、時針と分針は明るいままです。秒針は腕を上げている間だけ出ます。" data-es="Cuando la pantalla siempre activa está activada en los ajustes del reloj, la esfera se atenúa y las agujas de horas y minutos siguen brillantes. El segundero aparece solo mientras levantas la muñeca." data-zh="在手表设置中开启常亮显示后，表盘会变暗，时针和分针依然明亮。秒针只在抬起手腕时显示。">When always-on display is turned on in the watch settings, the dial dims and the hour and minute hands stay bright. The seconds hand appears only while you raise your wrist.</p>
     </section>
 
     <section class="chapter" id="menu">
-      <h2 data-en="11. Watch Menu" data-ja="11. 時計のメニュー">11. Watch Menu</h2>
+      <h2 data-en="11. Watch Menu" data-ja="11. 時計のメニュー" data-es="11. Menú del reloj" data-zh="11. 手表菜单">11. Watch Menu</h2>
       <table class="ops">
-        <tr><th data-en="Item" data-ja="項目">Item</th><th data-en="What it shows" data-ja="出るもの">What it shows</th></tr>
-        <tr><td data-en="Device ID" data-ja="Device ID">Device ID</td><td data-en="The ID you enter in Face Composer Rich" data-ja="Face Composer Rich で入れる ID">The ID you enter in Face Composer Rich</td></tr>
-        <tr><td data-en="Web code" data-ja="Web code">Web code</td><td data-en="A 6-digit code for signing in. Select it for a new code." data-ja="サインインに使う 6 桁の番号。選ぶと新しい番号になります。">A 6-digit code for signing in. Select it for a new code.</td></tr>
-        <tr><td data-en="Build" data-ja="Build">Build</td><td data-en="The version of the watch face" data-ja="ウォッチフェイスの版">The version of the watch face</td></tr>
+        <tr><th data-en="Item" data-ja="項目" data-es="Elemento" data-zh="项目">Item</th><th data-en="What it shows" data-ja="出るもの" data-es="Qué muestra" data-zh="显示内容">What it shows</th></tr>
+        <tr><td data-en="Device ID" data-ja="Device ID" data-es="Device ID" data-zh="Device ID">Device ID</td><td data-en="The ID you enter in Face Composer Rich" data-ja="Face Composer Rich で入れる ID" data-es="El ID que escribes en Face Composer Rich" data-zh="在 Face Composer Rich 中输入的 ID">The ID you enter in Face Composer Rich</td></tr>
+        <tr><td data-en="Web code" data-ja="Web code" data-es="Web code" data-zh="Web code">Web code</td><td data-en="A 6-digit code for signing in. Select it for a new code." data-ja="サインインに使う 6 桁の番号。選ぶと新しい番号になります。" data-es="Un código de 6 dígitos para iniciar sesión. Selecciónalo para obtener uno nuevo." data-zh="用于登录的 6 位数字。选择它可获得新的数字。">A 6-digit code for signing in. Select it for a new code.</td></tr>
+        <tr><td data-en="Build" data-ja="Build" data-es="Build" data-zh="Build">Build</td><td data-en="The version of the watch face" data-ja="ウォッチフェイスの版" data-es="La versión de la esfera" data-zh="表盘的版本">The version of the watch face</td></tr>
       </table>
     </section>
 
     <section class="chapter" id="devices">
-      <h2 data-en="12. Supported Watches" data-ja="12. 対応機種">12. Supported Watches</h2>
-      <p data-en="The Rich runs on 47 Garmin watches with a round AMOLED screen. The dial is made to fit your watch&#x27;s screen; there is nothing to choose." data-ja="The Rich は、丸い有機 EL の画面を持つ Garmin の 47 機種で動きます。文字盤は時計の画面の大きさに合わせて作られるので、選ぶ必要はありません。">The Rich runs on 47 Garmin watches with a round AMOLED screen. The dial is made to fit your watch&#x27;s screen; there is nothing to choose.</p>
+      <h2 data-en="12. Supported Watches" data-ja="12. 対応機種" data-es="12. Relojes compatibles" data-zh="12. 支持的手表">12. Supported Watches</h2>
+      <p data-en="The Rich runs on 47 Garmin watches with a round AMOLED screen. The dial is made to fit your watch&#x27;s screen; there is nothing to choose." data-ja="The Rich は、丸い有機 EL の画面を持つ Garmin の 47 機種で動きます。文字盤は時計の画面の大きさに合わせて作られるので、選ぶ必要はありません。" data-es="The Rich funciona en 47 relojes Garmin con pantalla AMOLED redonda. La esfera se crea a la medida de la pantalla de tu reloj; no tienes que elegir nada." data-zh="The Rich 支持 47 款配备圆形 AMOLED 屏幕的 Garmin 手表。表盘会按照手表屏幕的大小制作，无需选择。">The Rich runs on 47 Garmin watches with a round AMOLED screen. The dial is made to fit your watch&#x27;s screen; there is nothing to choose.</p>
       <ul class="devlist">
         <li>Approach S50</li>
         <li>Approach S70 42mm</li>
@@ -290,46 +297,52 @@
         <li>vívoactive 5</li>
         <li>vívoactive 6</li>
       </ul>
-      <div class="callout" data-en="Instinct Crossover AMOLED has real hour and minute hands, so The Rich does not draw its own hour and minute hands on it. The seconds hand and the hands of the complications are drawn." data-ja="Instinct Crossover AMOLED は本物の時針と分針を持つ機種なので、The Rich は画面に時針と分針を描きません。秒針と部品の針は描きます。">Instinct Crossover AMOLED has real hour and minute hands, so The Rich does not draw its own hour and minute hands on it. The seconds hand and the hands of the complications are drawn.</div>
+      <div class="callout" data-en="Instinct Crossover AMOLED has real hour and minute hands, so The Rich does not draw its own hour and minute hands on it. The seconds hand and the hands of the complications are drawn." data-ja="Instinct Crossover AMOLED は本物の時針と分針を持つ機種なので、The Rich は画面に時針と分針を描きません。秒針と部品の針は描きます。" data-es="Instinct Crossover AMOLED tiene agujas reales de horas y minutos, así que The Rich no dibuja las suyas. Sí dibuja el segundero y las agujas de las complicaciones." data-zh="Instinct Crossover AMOLED 带有真实的时针和分针，因此 The Rich 不在屏幕上绘制时针和分针。秒针和部件的指针会绘制。">Instinct Crossover AMOLED has real hour and minute hands, so The Rich does not draw its own hour and minute hands on it. The seconds hand and the hands of the complications are drawn.</div>
     </section>
 
     <section class="chapter" id="troubleshooting">
-      <h2 data-en="13. Troubleshooting" data-ja="13. トラブルシューティング">13. Troubleshooting</h2>
-      <h4 data-en="The dial has not arrived" data-ja="文字盤が届かない">The dial has not arrived</h4>
-      <p data-en="It can take about 5 minutes. Check that the watch is connected to your phone and that The Rich is the current watch face." data-ja="5 分ほどかかることがあります。時計がスマホとつながっているか、ウォッチフェイスが The Rich になっているかを確かめてください。">It can take about 5 minutes. Check that the watch is connected to your phone and that The Rich is the current watch face.</p>
-      <h4 data-en="Colors on the phone look different from the watch" data-ja="スマホの色が時計と違って見える">Colors on the phone look different from the watch</h4>
-      <p data-en="On iPhone, Night Shift and True Tone make the preview look warmer than the watch. Turn them off to compare colors." data-ja="iPhone の Night Shift と True Tone がオンだと、見本が時計より暖かい色に見えます。色を比べる時はオフにしてください。">On iPhone, Night Shift and True Tone make the preview look warmer than the watch. Turn them off to compare colors.</p>
-      <h4 data-en="The second time zone is one hour off" data-ja="セカンドタイムが 1 時間ずれる">The second time zone is one hour off</h4>
-      <p data-en="Daylight saving time has started or ended. Send the dial again." data-ja="夏時間が始まったか、終わりました。もう一度送ってください。">Daylight saving time has started or ended. Send the dial again.</p>
-      <p data-en="Anything else: easymoat@gmail.com. Please include your Device ID and your watch model." data-ja="その他のお問い合わせ: easymoat@gmail.com。Device ID と機種名を添えてください。">Anything else: easymoat@gmail.com. Please include your Device ID and your watch model.</p>
+      <h2 data-en="13. Troubleshooting" data-ja="13. トラブルシューティング" data-es="13. Solución de problemas" data-zh="13. 故障排除">13. Troubleshooting</h2>
+      <h4 data-en="The dial has not arrived" data-ja="文字盤が届かない" data-es="La esfera no ha llegado" data-zh="表盘没有送达">The dial has not arrived</h4>
+      <p data-en="It can take about 5 minutes. Check that the watch is connected to your phone and that The Rich is the current watch face." data-ja="5 分ほどかかることがあります。時計がスマホとつながっているか、ウォッチフェイスが The Rich になっているかを確かめてください。" data-es="Puede tardar unos 5 minutos. Comprueba que el reloj está conectado al móvil y que The Rich es la esfera actual." data-zh="可能需要约 5 分钟。请确认手表已连接手机，并且当前表盘是 The Rich。">It can take about 5 minutes. Check that the watch is connected to your phone and that The Rich is the current watch face.</p>
+      <h4 data-en="Colors on the phone look different from the watch" data-ja="スマホの色が時計と違って見える" data-es="Los colores del móvil se ven distintos a los del reloj" data-zh="手机上的颜色与手表不同">Colors on the phone look different from the watch</h4>
+      <p data-en="On iPhone, Night Shift and True Tone make the preview look warmer than the watch. Turn them off to compare colors." data-ja="iPhone の Night Shift と True Tone がオンだと、見本が時計より暖かい色に見えます。色を比べる時はオフにしてください。" data-es="En el iPhone, Night Shift y True Tone hacen que la vista previa se vea más cálida que el reloj. Desactívalos para comparar los colores." data-zh="iPhone 开启“夜览”和“原彩显示”时，预览会比手表偏暖。比较颜色时请将其关闭。">On iPhone, Night Shift and True Tone make the preview look warmer than the watch. Turn them off to compare colors.</p>
+      <h4 data-en="The second time zone is one hour off" data-ja="セカンドタイムが 1 時間ずれる" data-es="El segundo huso horario va una hora desfasado" data-zh="第二时区相差 1 小时">The second time zone is one hour off</h4>
+      <p data-en="Daylight saving time has started or ended. Send the dial again." data-ja="夏時間が始まったか、終わりました。もう一度送ってください。" data-es="Ha empezado o terminado el horario de verano. Vuelve a enviar la esfera." data-zh="夏令时已开始或结束。请重新发送表盘。">Daylight saving time has started or ended. Send the dial again.</p>
+      <p data-en="Anything else: easymoat@gmail.com. Please include your Device ID and your watch model." data-ja="その他のお問い合わせ: easymoat@gmail.com。Device ID と機種名を添えてください。" data-es="Para cualquier otra cosa: easymoat@gmail.com. Incluye tu Device ID y el modelo de tu reloj." data-zh="其他问题：easymoat@gmail.com。请附上 Device ID 和手表型号。">Anything else: easymoat@gmail.com. Please include your Device ID and your watch model.</p>
     </section>
 
     <section class="chapter" id="credits">
-      <h2 data-en="14. Credits" data-ja="14. クレジット">14. Credits</h2>
-      <p data-en="The Milky Way in the starry sky is based on an image by ESO/S. Brunier, used under CC BY 4.0." data-ja="星空の天の川は ESO/S. Brunier の画像 (CC BY 4.0) をもとにしています。">The Milky Way in the starry sky is based on an image by ESO/S. Brunier, used under CC BY 4.0.</p>
-      <p data-en="Playfair Display, Cinzel, Cormorant Infant and Zen Kaku Gothic New are used under the SIL Open Font License 1.1, and Roboto Condensed under the Apache License 2.0." data-ja="Playfair Display、Cinzel、Cormorant Infant、Zen Kaku Gothic New は SIL Open Font License 1.1、Roboto Condensed は Apache License 2.0 のもとで使っています。">Playfair Display, Cinzel, Cormorant Infant and Zen Kaku Gothic New are used under the SIL Open Font License 1.1, and Roboto Condensed under the Apache License 2.0.</p>
+      <h2 data-en="14. Credits" data-ja="14. クレジット" data-es="14. Créditos" data-zh="14. 版权信息">14. Credits</h2>
+      <p data-en="The Milky Way in the starry sky is based on an image by ESO/S. Brunier, used under CC BY 4.0." data-ja="星空の天の川は ESO/S. Brunier の画像 (CC BY 4.0) をもとにしています。" data-es="La Vía Láctea del cielo estrellado se basa en una imagen de ESO/S. Brunier, usada con licencia CC BY 4.0." data-zh="星空中的银河基于 ESO/S. Brunier 的图像，按 CC BY 4.0 使用。">The Milky Way in the starry sky is based on an image by ESO/S. Brunier, used under CC BY 4.0.</p>
+      <p data-en="Playfair Display, Cinzel, Cormorant Infant and Zen Kaku Gothic New are used under the SIL Open Font License 1.1, and Roboto Condensed under the Apache License 2.0." data-ja="Playfair Display、Cinzel、Cormorant Infant、Zen Kaku Gothic New は SIL Open Font License 1.1、Roboto Condensed は Apache License 2.0 のもとで使っています。" data-es="Playfair Display, Cinzel, Cormorant Infant y Zen Kaku Gothic New se usan con la SIL Open Font License 1.1, y Roboto Condensed con la Apache License 2.0." data-zh="Playfair Display、Cinzel、Cormorant Infant 和 Zen Kaku Gothic New 按 SIL Open Font License 1.1 使用，Roboto Condensed 按 Apache License 2.0 使用。">Playfair Display, Cinzel, Cormorant Infant and Zen Kaku Gothic New are used under the SIL Open Font License 1.1, and Roboto Condensed under the Apache License 2.0.</p>
     </section>
 
   </article>
 </div>
 
 <script>
-function setLang(lang) {
-  document.documentElement.lang = lang === 'ja' ? 'ja' : 'en';
-  document.querySelectorAll('[data-en]').forEach(el => {
+function setLang(lang, keep) {
+  document.documentElement.lang = lang === 'zh' ? 'zh-Hans' : lang;
+  document.querySelectorAll('[data-en]').forEach(function (el) {
     if (el.children.length > 0) return;
-    const text = el.getAttribute('data-' + lang);
-    if (text) el.textContent = text;
+    var t = el.getAttribute('data-' + lang);
+    if (t) el.textContent = t;
   });
-  document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-  document.getElementById('btn-ja').classList.toggle('active', lang === 'ja');
-  try { localStorage.setItem('em_lang', lang); } catch(e) {}
+  document.querySelectorAll('[data-shot]').forEach(function (el) { el.src = el.getAttribute('data-shot') + '_' + lang + '.jpg'; });
+  ['en', 'ja', 'es', 'zh'].forEach(function (l) { document.getElementById('btn-' + l).classList.toggle('active', l === lang); });
+  if (keep) return;
+  try {
+    localStorage.setItem('rich_lang', lang);
+    if (lang === 'en' || lang === 'ja') localStorage.setItem('em_lang', lang);
+  } catch (e) {}
 }
 (function () {
-  var saved = null;
-  try { saved = localStorage.getItem('em_lang'); } catch (e) {}
-  var nav = (navigator.language || 'en').toLowerCase();
-  if (saved === 'ja' || (!saved && nav.indexOf('ja') === 0)) { setLang('ja'); }
+  var ok = ['en', 'ja', 'es', 'zh'], saved = null, em = null;
+  try { saved = localStorage.getItem('rich_lang'); em = localStorage.getItem('em_lang'); } catch (e) {}
+  var nav = (navigator.language || 'en').toLowerCase(), l = nav.slice(0, 2);
+  if (l === 'zh' && /tw|hk|mo|hant/.test(nav)) l = 'en';
+  if (ok.indexOf(saved) < 0) saved = em === 'ja' ? 'ja' : (ok.indexOf(l) >= 0 ? l : 'en');
+  if (saved !== 'en') setLang(saved, true);
 })();
 </script>
 

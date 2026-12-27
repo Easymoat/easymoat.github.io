@@ -454,7 +454,7 @@ function skyDraw(ctx, k, o, t, lat, lon, wy, gl, mc) {
       tri(cl, [x + r0 * Math.sin(a - h), y - r0 * Math.cos(a - h)], tp, mp); tri(cd, mp, tp, [x + r0 * Math.sin(a + h), y - r0 * Math.cos(a + h)]); } };
     rays(8, 0, 12 * k, 27 * k, 13, '#F7DE96', '#B98A32'); rays(8, 22.5, 12 * k, 21.5 * k, 10, '#EFCB70', '#A87A28');
     disc(x, y, 14.6 * k, '#000'); disc(x, y, 13.6 * k, '#8A6424'); dome(x, y, 12.4 * k, 0.12, SUN_C); }
-  for (let j = 0; j < 5; j++) { p = xy(planet(STAR.p[j]), 0); if (!p) continue; const col = hex(STAR.c[j]); disc(p[0] * k + o, p[1] * k + o, 7 * k, '#000'); disc(p[0] * k + o, p[1] * k + o, 5 * k, col); }   // 惑星 (点だけ。名前は出さない: ユーザー 2026-12-27)
+  for (let j = 1; j < 5; j++) { p = xy(planet(STAR.p[j]), 0); if (!p) continue; const col = hex(STAR.c[j]); disc(p[0] * k + o, p[1] * k + o, 7 * k, '#000'); disc(p[0] * k + o, p[1] * k + o, 5 * k, col); }   // 惑星 (点だけ。名前は出さない: ユーザー 2026-12-27)。0 番の水星は描かない (同日: いつも太陽にくっついて見栄えが良くない)
   const mp = moonPos(d); p = xy(equ(mp[0], mp[1]), mp[2]);   // 月: 真珠色の玉 + 月の海 + 影の側 (深い紺) + 細い銀のふち
   if (p) { const x = p[0] * k + o, y = p[1] * k + o, r = 15 * k, el = wrap(mp[0] - sunLon(d)), south = lat < 0, tr = Math.trunc, MR = MOON_MR;
     disc(x, y, r + 2.5 * k, '#000'); dome(x, y, r, 0.10, MOON_C);

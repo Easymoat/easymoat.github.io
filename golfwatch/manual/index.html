@@ -102,6 +102,11 @@
     fill: var(--text); font-family: 'Inter', sans-serif; font-size: 13px; font-weight: 600;
     paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round;
   }
+  .webshots { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; margin: 16px 0 20px; }
+  .webshots figure { flex: 0 1 260px; margin: 0; min-width: 0; }
+  .webshots img { display: block; width: 100%; height: auto; border: 1px solid var(--border); border-radius: 18px; }
+  .webshots figcaption { text-align: center; margin-top: 8px; color: var(--muted); font-size: 13px; }
+  @media (max-width: 560px) { .webshots { flex-wrap: nowrap; gap: 10px; } .webshots figure { flex: 1 1 0; } .webshots img { border-radius: 12px; } }
   figure.annotated figcaption { text-align: center; margin-top: 12px; color: var(--muted); font-size: 13px; }
 
   /* ─── Callout boxes ─── */
@@ -442,9 +447,18 @@
 <tr><td data-en="Putt and approach distance" data-ja="Putt and approach distance">Putt and approach distance</td><td data-en="Feet or Meters, for the shot descriptions." data-ja="実況の距離を Feet か Meters で。">Feet or Meters, for the shot descriptions.</td></tr>
 </table>
 <h3 id="web" data-en="GolfWatch Web" data-ja="GolfWatch Web">GolfWatch Web</h3>
-<p data-en="Open app.easymoat.com/golfwatch/ in your phone&#x27;s browser and sign in with your watch&#x27;s Device ID (GolfWatch → Settings → Device ID). You can use it while your 1-Year Pass or trial is active." data-ja="携帯のブラウザで app.easymoat.com/golfwatch/ を開き、ウォッチの Device ID (GolfWatch → Settings → Device ID) でサインインします。1-Year Pass かお試しが有効な間、使えます。">Open app.easymoat.com/golfwatch/ in your phone&#x27;s browser and sign in with your watch&#x27;s Device ID (GolfWatch → Settings → Device ID). You can use it while your 1-Year Pass or trial is active.</p>
-<p data-en="See the scorecards, course maps and shots of your players, and the leaderboard. Shots may be delayed or may not appear." data-ja="登録した選手のスコアカード、コース図とショット、順位表を見られます。ショットは遅れることや、出ないことがあります。">See the scorecards, course maps and shots of your players, and the leaderboard. Shots may be delayed or may not appear.</p>
-<p data-en="To change your players, change them on your watch. GolfWatch Web shows the change." data-ja="選手を変える時は、ウォッチで変えてください。GolfWatch Web にも反映されます。">To change your players, change them on your watch. GolfWatch Web shows the change.</p>
+<p data-en="Follow your players on the bigger screen of your phone." data-ja="応援している選手を、スマホの大きな画面で追いかけられます。">Follow your players on the bigger screen of your phone.</p>
+<p data-en="Open app.easymoat.com/golfwatch/ and sign in with your watch&#x27;s Device ID (GolfWatch → Settings → Device ID). It is yours to use while your 1-Year Pass or trial is active." data-ja="app.easymoat.com/golfwatch/ を開いて、ウォッチの Device ID (GolfWatch → Settings → Device ID) でサインインします。1-Year Pass かお試しの間、使えます。">Open app.easymoat.com/golfwatch/ and sign in with your watch&#x27;s Device ID (GolfWatch → Settings → Device ID). It is yours to use while your 1-Year Pass or trial is active.</p>
+<div class="webshots">
+<figure><img src="screens/web_main.jpg" width="375" height="812" alt="GolfWatch Web: the course map and scorecard of a player"><figcaption data-en="The first screen" data-ja="最初の画面">The first screen</figcaption></figure>
+<figure><img src="screens/web_stats.jpg" width="375" height="812" alt="GolfWatch Web: Season stats of a player"><figcaption data-en="Season stats" data-ja="Season stats">Season stats</figcaption></figure>
+</div>
+<p data-en="Tap the player&#x27;s name to switch to another of your players, or swipe the name left or right. The name of the tournament at the top takes you back to past events." data-ja="選手の名前をタップするか、左右にスワイプすると、ほかの登録選手に替えられます。一番上の大会名をタップすれば、過去の大会も見られます。">Tap the player&#x27;s name to switch to another of your players, or swipe the name left or right. The name of the tournament at the top takes you back to past events.</p>
+<p data-en="Curious about a hole? Tap its number on the scorecard, or tap the hole on the Course map further down. The play button shows the shots again, and pauses them. R1 to R4 change the round, and Hole, 2nd and Green bring you closer to the pin. Tapping the hole itself also takes you to the green and back; tap the player&#x27;s name at the bottom of it to hide the text." data-ja="気になるホールがあれば、スコアカードの数字か、下にある Course の地図のホールをタップしてみてください。その選手のショットが、コースの上で動き出します。再生ボタンで、もう一度見たり、止めたりできます。R1〜R4 でラウンドを替え、Hole・2nd・Green でカップへ近づきます。ホールの絵をタップしても、グリーンとの間を行き来できます。絵の下の選手名をタップすると、文字を隠せます。">Curious about a hole? Tap its number on the scorecard, or tap the hole on the Course map further down. The play button shows the shots again, and pauses them. R1 to R4 change the round, and Hole, 2nd and Green bring you closer to the pin. Tapping the hole itself also takes you to the green and back; tap the player&#x27;s name at the bottom of it to hide the text.</p>
+<p data-en="Map and Satellite change the look of the Course map." data-ja="Course の地図は、Map と Satellite で見た目を替えられます。">Map and Satellite change the look of the Course map.</p>
+<p data-en="Show opens the Leaderboard and Hide closes it. Tap anyone on it to see that player&#x27;s scorecard, even if they are not one of yours. Shots are for your own players." data-ja="Leaderboard は Show で開き、Hide で閉じます。登録していない選手も、名前をタップするとスコアカードを見られます。ショットが見られるのは、登録した選手です。">Show opens the Leaderboard and Hide closes it. Tap anyone on it to see that player&#x27;s scorecard, even if they are not one of yours. Shots are for your own players.</p>
+<p data-en="Season stats shows how the player&#x27;s year has gone. Choose a year, then tap a tournament and a round to look back at it hole by hole. ‹ Back returns to the list, and Scorecard to the first screen." data-ja="Season stats では、その選手のシーズンを振り返れます。年を選び、大会とラウンドをタップすると、どのホールでスコアを伸ばしたかも見えてきます。‹ Back で一覧に、Scorecard で最初の画面に戻ります。">Season stats shows how the player&#x27;s year has gone. Choose a year, then tap a tournament and a round to look back at it hole by hole. ‹ Back returns to the list, and Scorecard to the first screen.</p>
+<p data-en="Choose your players on your watch. To sign out, tap the button at the top right; you can sign out on all your devices there too. Shots and hole-by-hole scores are not available for every tournament." data-ja="選手の登録は、ウォッチで変えます。サインアウトは、右上のボタンから。すべての端末でまとめてサインアウトすることもできます。ショットやホールごとのスコアは、大会によって出ないことがあります。">Choose your players on your watch. To sign out, tap the button at the top right; you can sign out on all your devices there too. Shots and hole-by-hole scores are not available for every tournament.</p>
 </section>
 <section class="chapter" id="troubleshooting">
 <h2 data-en="14. Troubleshooting" data-ja="14. トラブルシューティング">14. Troubleshooting</h2>

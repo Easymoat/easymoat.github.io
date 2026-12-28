@@ -348,6 +348,8 @@ window.FC_LANG.zh = {
   "Signed in.": "已登录。",
   "Could not sign in: {0}": "无法登录：{0}",
   "your Pass has expired — renew it to keep saving and sending": "你的 Pass 已过期 — 续期后才能继续保存和发送",
+  "Your 7-day trial has ended, so saving and To watch are off. The 1-Year Pass turns them back on: $9.99, one payment, no subscription. Nothing is lost: this dial stays here, your collection stays as it is, and your watch keeps showing the last dial you sent.": "7 天试用已结束，保存和 To watch 已停用。\n\n购买 1-Year Pass 即可恢复使用（$9.99，一次性付款，非订阅）。\n\n不会丢失任何内容：此表盘仍留在这里，你的收藏保持不变，手表会继续显示你最后发送的表盘。",
+  "Your Pass has expired, so saving and To watch are off. Renewing the 1-Year Pass turns them back on: $9.99, one payment, no subscription. Nothing is lost: this dial stays here, your collection stays as it is, and your watch keeps showing the last dial you sent.": "Pass 已过期，保存和 To watch 已停用。\n\n续订 1-Year Pass 即可恢复使用（$9.99，一次性付款，非订阅）。\n\n不会丢失任何内容：此表盘仍留在这里，你的收藏保持不变，手表会继续显示你最后发送的表盘。",
   "your 7-day trial has ended — get the Pass to keep saving and sending": "7 天试用已结束 — 购买 Pass 后才能继续保存和发送",
   "This watch is registered{0}. Sign in with its Web code below to see and edit your dials.": "此手表已注册{0}。请在下方用它的 Web code 登录，以查看和编辑你的表盘。",
   "Not needed for this ID.": "此 ID 无需登录。",

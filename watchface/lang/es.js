@@ -348,6 +348,8 @@ window.FC_LANG.es = {
   "Signed in.": "Sesión iniciada.",
   "Could not sign in: {0}": "No se pudo iniciar sesión: {0}",
   "your Pass has expired — renew it to keep saving and sending": "tu Pass ha caducado: renuévalo para seguir guardando y enviando",
+  "Your 7-day trial has ended, so saving and To watch are off. The 1-Year Pass turns them back on: $9.99, one payment, no subscription. Nothing is lost: this dial stays here, your collection stays as it is, and your watch keeps showing the last dial you sent.": "Tu prueba de 7 días terminó, así que guardar y To watch están desactivados.\n\nEl 1-Year Pass los vuelve a activar: $9.99, un solo pago, sin suscripción.\n\nNo se pierde nada: esta esfera se queda aquí, tu colección sigue como está y tu reloj sigue mostrando la última esfera que enviaste.",
+  "Your Pass has expired, so saving and To watch are off. Renewing the 1-Year Pass turns them back on: $9.99, one payment, no subscription. Nothing is lost: this dial stays here, your collection stays as it is, and your watch keeps showing the last dial you sent.": "Tu Pass caducó, así que guardar y To watch están desactivados.\n\nRenovar el 1-Year Pass los vuelve a activar: $9.99, un solo pago, sin suscripción.\n\nNo se pierde nada: esta esfera se queda aquí, tu colección sigue como está y tu reloj sigue mostrando la última esfera que enviaste.",
   "your 7-day trial has ended — get the Pass to keep saving and sending": "tu prueba de 7 días terminó: consigue el Pass para seguir guardando y enviando",
   "This watch is registered{0}. Sign in with its Web code below to see and edit your dials.": "Este reloj está registrado{0}. Inicia sesión abajo con su Web code para ver y editar tus esferas.",
   "Not needed for this ID.": "No hace falta para este ID.",

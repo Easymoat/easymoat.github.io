@@ -804,6 +804,7 @@
   #askbox .askerr { color: var(--danger); margin: 0 0 4px; }
   #askbox .askrow { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
   #askbox .askrow .btn { min-height: 32px; }
+  #askbox .askrow a.btn { display: inline-flex; align-items: center; box-sizing: border-box; text-decoration: none; }
   @media (max-width: 760px) { #askbox input, #askbox textarea { font-size: 16px; } #askbox .askrow .btn { min-height: 44px; padding-left: 16px; padding-right: 16px; } }
   #limitToast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 9998; display: none; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
                 padding: 14px 18px; background: #3A1D22; color: #FFE3E3; border: 1px solid var(--danger); border-radius: 8px; font: 500 16px/1.5 var(--sans); box-shadow: 0 8px 28px rgba(0, 0, 0, .55); cursor: pointer; }
@@ -864,7 +865,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-27 23:09</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-28 23:28</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1212,7 +1213,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=45400a63';
+  const src = (l) => 'lang/' + l + '.js?v=1a278345';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -5553,6 +5554,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   //   ボタンの名前は結果の言葉 (英語のまま)、説明の文は訳される (p の中の文字を I18N が置き換える)。
   //   欄の check(値) が文を返したら、その文を小窓の中に出して閉じない。
   //   title = 題 (英語のまま) / rows = [[キー, 説明]] の表 / single = ボタンは ok の 1 つだけ (知らせるだけの小窓)。
+  //   link = 主ボタンを、その住所を別のタブで開くリンクにする (押すと true)。
   function askBox(o) {
     return new Promise((done) => {
       let d = $('askbox');
@@ -5580,7 +5582,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       const fin = (v) => { out = v; d.close(); };
       const no = o.single ? null : btn(o.cancel || 'Cancel', 'btn'); if (no) no.addEventListener('click', () => fin(null));
       if (o.alt) btn(o.alt, 'btn').addEventListener('click', () => fin('alt'));
-      const yes = btn(o.ok || 'OK', o.danger ? 'btn danger' : 'btn primary', 'submit');
+      const yes = o.link ? (() => { const a = document.createElement('a'); a.className = 'btn primary'; a.href = o.link; a.target = '_blank'; a.rel = 'noopener'; a.textContent = o.ok || 'OK';
+        a.addEventListener('click', () => setTimeout(() => fin(true), 0)); row.appendChild(a); return a; })()   // 開くのはブラウザに任せ、その後で小窓を閉じる
+        : btn(o.ok || 'OK', o.danger ? 'btn danger' : 'btn primary', 'submit');
       f.appendChild(row); d.appendChild(f);
       f.addEventListener('submit', (ev) => {
         ev.preventDefault();
@@ -5877,6 +5881,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   setInterval(() => { if (!pageHidden() && hasCamFace()) loadWatchSlots(); }, 60000);
   document.addEventListener('visibilitychange', () => {   // 表に戻ったら 1 回だけ取り直す (止めていた間の分)
     if (pageHidden()) return;
+    if (passBrief() || offGet(devId())) loadAccess();   // Pass の知らせが出ている間だけ読み直す。買って戻ったら消える (2026-12-28)。ふだんは通信を足さない
     if (GAMEQ.key.replace(/[,|]/g, '')) syncGames(true);
     loadWatchState();
     if (hasCamFace()) loadWatchSlots();
@@ -6076,6 +6081,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   $('shelfsave').addEventListener('click', async () => {
     const id = devId(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return saySave(document.body.classList.contains('quick') ? 'Saving needs your watch\u2019s Device ID. Open Collection at the bottom and type it there. This dial stays here.' : 'Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
     if (loadOf(st.el) > LOAD_MAX) return saySave(`Too much for the watch: load ${fmtLoad(loadOf(st.el))} of ${LOAD_MAX}. Remove parts worth ${fmtLoad(loadOf(st.el) - LOAD_MAX)} and save again (lines and shapes cost almost nothing).`, 'err');
+    try { await payGate(); } catch (e) { return saySave('Save failed: ' + e.message, 'err'); }
     const hasImg = !!(IMG.show && hasSource() && IMG.masked);
     // 絵のない品はウォッチでも絵なしになる。意図しない「絵なし」で保存してしまうのを防ぐ。
     if (!hasImg && CAM.on && !IMG.cur) return saySave('No camera frame in the editor yet — this would be saved without a picture. Press Camera again once a frame appears.', 'err');
@@ -6203,11 +6209,47 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   $('wfcode2')?.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') webSignIn('wfcode2', 'wfsignst2'); });
   const ymd = (iso) => String(iso || '').slice(0, 10);
   const buyLink = (label) => PASS.url ? ` <a href="${PASS.url}" target="_blank" rel="noopener">${label}</a>` : '';
-  // 402 の時の一言 (保存 / To watch 共通)
+  // ── 試用切れ・Pass 切れの断り方 (2026-12-28 ユーザー承認 案 A) ──
+  //   断られたら小窓 1 つで説明する (何が止まったか・Pass の値段・何も失われないこと・買う先)。赤字とリンクは今までどおり残す。
+  //   止まっていると「分かっている」ID は、押した時点で小窓を出してサーバーへ送らない (To watch の「送りますか?」も出さない)。
+  //   分かっている = サーバーが 1 回断った (OFF_KEY に覚える) か、Pass が切れていて試用の記録も無い (サーバーの canWrite と同じ決まり)。
+  //   試用の終わりを手元の時計だけで決めない: 時計が進んだ端末で、試用が残っているのに押せなくなる。
+  const OFF_KEY = 'faceComposer.payoff';   // { <id>: 'trial_ended' | 'pass_expired' }
+  const offAll = () => { try { return JSON.parse(localStorage.getItem(OFF_KEY) || '{}') || {}; } catch (e) { return {}; } };
+  const offGet = (id) => offAll()[String(id || '').toLowerCase()] || null;
+  const offSet = (id, why) => { const m = offAll(); id = String(id || '').toLowerCase(); if (why) m[id] = why; else delete m[id];
+    try { if (Object.keys(m).length) localStorage.setItem(OFF_KEY, JSON.stringify(m)); else localStorage.removeItem(OFF_KEY); } catch (e) {} };
+  const PAY_SAY = { trial_ended: 'your 7-day trial has ended — get the Pass to keep saving and sending', pass_expired: 'your Pass has expired — renew it to keep saving and sending' };
+  const PAY_TEXT = {
+    trial_ended: 'Your 7-day trial has ended, so saving and To watch are off.\n\nThe 1-Year Pass turns them back on: $9.99, one payment, no subscription.\n\nNothing is lost: this dial stays here, your collection stays as it is, and your watch keeps showing the last dial you sent.',
+    pass_expired: 'Your Pass has expired, so saving and To watch are off.\n\nRenewing the 1-Year Pass turns them back on: $9.99, one payment, no subscription.\n\nNothing is lost: this dial stays here, your collection stays as it is, and your watch keeps showing the last dial you sent.' };
+  // 今の ID が止まっているか。'trial_ended' | 'pass_expired' | null (止まっていない・分からない)
+  function payOff() {
+    const id = devId().toLowerCase(), flag = offGet(id), j = PASS.st && PASS.of === devId() ? PASS.st : null;
+    if (!j) return flag;                                   // 状態を読めていない時は、前に断られた記録だけ
+    if (needSignIn()) return null;                         // サインインが先 (別の知らせ)
+    if (j.exempt || !j.enforced || j.signin === 'pass' || (j.pass && j.pass.active)) { if (flag) offSet(id, null); return null; }
+    if (!j.trial_ends) { if (j.pass) return 'pass_expired'; if (flag) offSet(id, null); return null; }   // 試用の記録が無い: Pass 切れなら確実に止まる、Pass も無ければ次の保存で試用が始まる
+    if (flag && j.trial_ends * 1000 > Date.now() + 600000) { offSet(id, null); return null; }            // 試用が延びていた (記録の作り直し)
+    return flag ? (j.pass ? 'pass_expired' : 'trial_ended') : null;
+  }
+  function payWall(why) {
+    const exp = why === 'pass_expired', text = PAY_TEXT[exp ? 'pass_expired' : 'trial_ended'];
+    return askBox(PASS.url ? { title: '1-Year Pass', text, link: PASS.url, ok: exp ? 'Renew' : 'Get the Pass', cancel: 'Not now' } : { title: '1-Year Pass', text, single: true });
+  }
+  // 押した時の関門。止まっていると分かっていれば、状態を 1 回読み直し (買った直後ならそのまま通す)、まだ止まっていれば小窓を出して投げる。
+  async function payGate() {
+    if (!payOff()) return;
+    await loadAccess();
+    const why = payOff(); if (!why) return;
+    payWall(why); throw new Error(PAY_SAY[why]);
+  }
+  // 402 の時の一言 (保存 / To watch 共通)。断られた事を覚え、小窓を出す
   function payMsg(j) {
     PASS.url = (j && j.buy_url) || PASS.url;
-    return (j && j.error === 'pass_expired') ? 'your Pass has expired — renew it to keep saving and sending'
-      : 'your 7-day trial has ended — get the Pass to keep saving and sending';
+    const why = (j && j.error === 'pass_expired') ? 'pass_expired' : 'trial_ended';
+    offSet(devId(), why); payWall(why);
+    return PAY_SAY[why];
   }
   async function loadAccess() {
     const id = devId(), note = $('passnote');
@@ -6216,6 +6258,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       const r = await fetch($('api').value + '/access?device_id=' + encodeURIComponent(id), { headers: authHeaders() });
       const j = await r.json(); PASS.st = j; PASS.of = id; PASS.url = j.buy_url || null;
       SIGN.bound = !!j.bound; SIGN.signed = !!j.logged_in; SIGN.kind = j.signin || null; SIGN.legacy = j.legacy_active !== false;
+      payOff();   // 通るようになっていたら、断られた記録を消す
       const signRow = $('wfsignrow'), signNote = $('wfsignnote'), signRow2 = $('wfsignrow2');
       if (signRow) signRow.hidden = !needSignIn(); if (signNote) signNote.hidden = !needSignIn(); if (signRow2) signRow2.hidden = !needSignIn();
       const p = j.pass, now = Date.now(), days = (t) => Math.max(0, Math.ceil((t - now) / 86400000));
@@ -6747,6 +6790,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   async function sendShelfItem(n, near) {   // near = Dial の Save の隣から送った: 結果をそのボタンの下 (#facestatus) にも出す
     const say = (m, c) => { setStatus('syncstatus', m, c); if (near) setStatus('facestatus', m, c); };
     const id = sendTarget(); if (!/^[0-9a-zA-Z-]{4,40}$/.test(id)) return say('Enter the Device ID (XXXX-XXXX) — on the watch: settings → Watch Face → Customize → Device ID.', 'err');
+    try { await payGate(); } catch (e) { return say('Send failed: ' + e.message, 'err'); }   // 止まっている時は「送りますか?」を出さない
     if (SENT_TO !== id && !await askBox({ text: `Send this dial to the watch ${id}?\n\nIt replaces whatever that watch is showing now.`, ok: 'Send to watch' })) return;
     SENT_TO = id;
     const it = SHELF.items.find((i) => i.n === n) || {};

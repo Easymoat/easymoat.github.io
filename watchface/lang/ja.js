@@ -347,6 +347,8 @@ window.FC_LANG.ja = {
   "Signed in.": "サインインしました。",
   "Could not sign in: {0}": "サインインできませんでした: {0}",
   "your Pass has expired — renew it to keep saving and sending": "Pass の期限が切れています。保存と送信を続けるには、更新してください",
+  "Your 7-day trial has ended, so saving and To watch are off. The 1-Year Pass turns them back on: $9.99, one payment, no subscription. Nothing is lost: this dial stays here, your collection stays as it is, and your watch keeps showing the last dial you sent.": "7 日間のお試しが終わったので、保存と「To watch」は止まっています。\n\n1-Year Pass で元どおり使えます ($9.99・買い切り・定期購入ではありません)。\n\n何も失われません。この文字盤はここに残り、Collection もそのままで、ウォッチには最後に送った文字盤が出続けます。",
+  "Your Pass has expired, so saving and To watch are off. Renewing the 1-Year Pass turns them back on: $9.99, one payment, no subscription. Nothing is lost: this dial stays here, your collection stays as it is, and your watch keeps showing the last dial you sent.": "Pass の期限が切れたので、保存と「To watch」は止まっています。\n\n1-Year Pass を更新すると元どおり使えます ($9.99・買い切り・定期購入ではありません)。\n\n何も失われません。この文字盤はここに残り、Collection もそのままで、ウォッチには最後に送った文字盤が出続けます。",
   "your 7-day trial has ended — get the Pass to keep saving and sending": "7 日間のお試しが終わりました。保存と送信を続けるには、Pass をお求めください",
   "This watch is registered{0}. Sign in with its Web code below to see and edit your dials.": "このウォッチは登録済みです{0}。文字盤を見たり編集したりするには、下で Web code を入れてサインインしてください。",
   "Not needed for this ID.": "この ID には要りません。",

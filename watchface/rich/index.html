@@ -810,7 +810,8 @@ const slotsUsed = () => SLOTS.map(([k, , h]) => [h, state[k]]).filter(([, v]) =>
 const redPins = () => { const v = slotsUsed().map(([, k]) => k); return v.some((k) => PRK[k] && PRK[k][3]) ? [[199, 71, 63]] : v.some((k) => k === 'sBat' || k === 'sBB') ? [[214, 71, 77]] : []; };
 // 銘の置き場所: 12 時側が空いていれば上、だめなら 6 時側、どちらも部品があれば入れない
 function meiY() {
-  if (state.s12 === 'none' || state.s12 === 'day') return -0.42;
+  if (state.s12 === 'none') return -0.42;
+  if (state.s12 === 'day') return WINX.mei;
   if (state.s6 === 'none') return 0.30;
   return null;
 }
@@ -824,15 +825,20 @@ function moonPath(ctx, R) {                         // 6 時の月の窓 (下に
 function winBox(item, h, R) {                       // 日付窓・曜日窓の中心と大きさ
   // 曜日・日付窓 (2026-12-21 ユーザーの写真「曜日と日にちをくっつけた」): 3・9 時だけ。0.50R × 0.15R、中心は横 0.47R。左 dw = 0.30R が曜日、右が日付
   // 3 時だけ左へ寄せる (2026-12-26 ユーザー「3 時の目盛が消える問題を解消」): 窓の右の端 (枠 0.022R を含む) が 0.672R。目盛の内の端 0.70R とのすき間は 12・6 時の曜日窓 (0.667R) とほぼ同じ。時計の RfParts.winX と同じ数字
-  if (item === 'dd') return { x: DIR[h][0] * (h === 3 ? WINX.dd : 0.47) * R, y: 0, w: 0.50 * R, h: 0.15 * R, dw: 0.30 * R };
-  if (item === 'day') { const [dx, dy] = DIR[h]; return { x: dx * (h === 3 ? WINX.day : 0.55) * R, y: dy * 0.58 * R, w: 0.34 * R, h: 0.13 * R }; }
-  const [dx, dy] = DIR[h]; return { x: dx * (h === 3 ? WINX.date : 0.60) * R, y: dy * 0.60 * R, w: 0.22 * R, h: 0.15 * R };
+  // 2026-12-30 ユーザー「もう少し中央寄り」「左右対応がおかしい」: 位置は合わせの番号の行 WINX から読む。[3 時の横, 9 時の横, 12・6 時の縦]
+  if (item === 'dd') return { x: DIR[h][0] * WINX.dd[h === 3 ? 0 : 1] * R, y: 0, w: 0.50 * R, h: 0.15 * R, dw: 0.30 * R };
+  if (item === 'day') { const [dx, dy] = DIR[h]; return { x: dx * WINX.day[h === 3 ? 0 : 1] * R, y: dy * WINX.day[2] * R, w: 0.34 * R, h: 0.13 * R }; }
+  const [dx, dy] = DIR[h]; return { x: dx * WINX.date[h === 3 ? 0 : 1] * R, y: dy * WINX.date[2] * R, w: 0.22 * R, h: 0.15 * R };
 }
 // 時計の合わせの番号 (lv): 時計とページで同じでないと崩れる数字の組。時計 (RfService.LAYOUT) が一覧取得の時に伝え、ページはその番号の行で絵を作る。
 //   数字を変える時は LAYS に新しい番号の行を足し (古い行は消さない)、LV をその番号にする。番号の分からない時計は LV の行。
-const LV = 1, LAYS = { 1: { win3: { date: 0.54, day: 0.48, dd: 0.40 } } };
-const WINX = { ...LAYS[LV].win3 }, IDX_IN = 0.69;
-function useLay(lv) { Object.assign(WINX, (LAYS[lv] || LAYS[LV]).win3); }
+//   行の中身: 窓の中心 [3 時の横, 9 時の横, 12・6 時の縦] (R に対して) と、12 時が曜日窓の時の銘の縦。
+//   1 = 3 時だけ寄せた形 (2026-12-26)。2 = 全方向を中央へ、左右対称 (2026-12-30): 窓の外の端はどれも目盛の内の端より内 = 目盛を抜かない
+const LV = 2, LAYS = { 1: { date: [0.54, 0.60, 0.60], day: [0.48, 0.55, 0.58], dd: [0.40, 0.47], mei: -0.42 },
+                       2: { date: [0.50, 0.50, 0.53], day: [0.44, 0.44, 0.52], dd: [0.40, 0.40], mei: -0.36 } };
+const WINX = { ...LAYS[LV] }, IDX_IN = 0.69;
+let LAYN = LV;   // 今の絵を作っている行の番号。2 から上は設定の欄に印 ("a24v2") を付けて送る: 時計は面ごとにその組の位置で字を描く (時計を新しくしても前の面がずれない)
+function useLay(lv) { LAYN = LAYS[lv] ? +lv : LV; Object.assign(WINX, LAYS[LAYN]); }
 // 窓の外の端 (枠を含む、半径 1 で)。これが IDX_IN を越える時だけ、その時の目盛を抜く。
 //   今までの決まりと同じ結果: 日付窓 6 時 0.697・曜日窓 9 時 0.742・曜日・日付窓 9 時 0.742 は抜く、曜日窓 12・6 時 0.667 は抜かない。3 時は寄せたので 0.672 = 抜かない
 const winOut = (v, h) => { const b = winBox(v, h, 1); return (h % 6 === 3 ? Math.abs(b.x) + b.w / 2 : Math.abs(b.y) + b.h / 2) + 0.022; };
@@ -1389,7 +1395,7 @@ $('send').addEventListener('click', async () => {
   // 部品 (2026-12-21): rich2 は pid の前、rich1 は後ろに部品と地の見える半径。b1210d の時計は足した欄を読まない (位置で読むので壊れない)
   const name = baked.two ? ['rich2', state.hand, state.hc, state.sec, state.rim === 'R0' ? 'N' : state.comp, baked.rc, partsCode(), pid].join('|') : ['rich1', state.hand, state.hc, state.sec, partsCode(), curRi].join('|');
   // 設定の欄 cfg = 名前と同じ並びに常時表示の明るさを足したもの (rich2 は合言葉が最後のまま)
-  const aod = 'a' + aodPct(), nf = name.split('|');
+  const aod = 'a' + aodPct() + (LAYN >= 2 ? 'v' + LAYN : ''), nf = name.split('|');
   const cfg = (baked.two ? nf.slice(0, -1).concat(aod, baked.sky ? [baked.sky.code] : [], nf[nf.length - 1]) : nf.concat(aod)).join('|');   // 星空の欄 "k185…" は常時表示の明るさの次 (2026-12-27)
   const post = async (body) => {
     const r = await fetch(API + '/watch', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + auth.token }, body: JSON.stringify({ ...body, app: 'rich' }) });   // app = The Rich の印 (時計がまだ取りに来ていない ID でも The Rich の試用・購入で見てもらう)

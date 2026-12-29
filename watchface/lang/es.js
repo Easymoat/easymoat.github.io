@@ -681,7 +681,7 @@ window.FC_LANG.es = {
   "Selects all the parts.": "Selecciona todos los elementos.",
   "Copies the selected parts, then places the copies.": "Copia los elementos seleccionados y luego coloca las copias.",
   "Duplicates the selected parts.": "Duplica los elementos seleccionados.",
-  "While you drag a part, a line appears where it lines up with the center of the dial or with another part, and the part sticks there. Hold Alt (Option on a Mac) to place it freely.": "Mientras arrastras un elemento, aparece una línea donde queda alineado con el centro de la esfera o con otro elemento, y el elemento se ajusta ahí. Mantén pulsada Alt (Option en Mac) para colocarlo libremente.",
+  "While you drag a part, a line appears where it lines up with the center of the dial or with another part, or mirrors a part in the same row or column, and the part sticks there. Hold Alt (Option on a Mac) to place it freely.": "Mientras arrastras un elemento, aparece una línea donde queda alineado con el centro de la esfera o con otro elemento, o simétrico a un elemento de la misma fila o columna, y el elemento se ajusta ahí. Mantén pulsada Alt (Option en Mac) para colocarlo libremente.",
   "Places a part freely, without sticking to the guide lines.": "Coloca un elemento libremente, sin ajustarse a las líneas guía.",
   "Selects several parts.": "Selecciona varios elementos.",
   "Shows this list.": "Muestra esta lista."

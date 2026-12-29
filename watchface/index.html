@@ -870,7 +870,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-29 12:59</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-29 14:13</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1087,7 +1087,7 @@
 
   <aside class="right" id="pdr">
     <div class="tier"><span class="name">Settings</span><button type="button" class="dclose" aria-label="Close"></button></div>
-    <label class="gopt" title="While you drag a part, a line appears where it lines up with the center of the dial or with another part, and the part sticks there. Hold Alt (Option on a Mac) to place it freely."><input type="checkbox" id="guides" checked><span>Guides</span></label>
+    <label class="gopt" title="While you drag a part, a line appears where it lines up with the center of the dial or with another part, or mirrors a part in the same row or column, and the part sticks there. Hold Alt (Option on a Mac) to place it freely."><input type="checkbox" id="guides" checked><span>Guides</span></label>
     <div class="group" id="stylegrp" title="Faux bold: the watch has no bold Roboto, so the text is drawn again with a small offset. Bold 2 is heavier."><span class="lbl">Style</span><div class="ctl">Font weight <span class="cb units" id="bold"></span></div>
       <div class="ctl" title="Which color means a rising price. Green up is the US habit, red up the Japanese one.">Price up color <span class="cb units" id="upcol"></span></div>
       <div class="ctl" title="Unit for the Wind part. The same choice as MarketWatch and PulseLink; m/s is their default too.">Wind speed unit <span class="cb units" id="windunit"></span></div>
@@ -1219,7 +1219,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=2b8d94d0';
+  const src = (l) => 'lang/' + l + '.js?v=d64ea494';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -5202,9 +5202,11 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   //   線の部品は相手にしない (飾りの線の端と中心まで相手にすると、線の多い文字盤ではほぼどこでも吸い付いて、
   //   何にそろったのか分からなくなる。Lobby の見本で縦線が出る位置 92% → 61%。2026-12-29 ユーザー指摘)
   function guidePts(i, asTarget) {
-    const e = st.el[i], out = { xs: [e[1]], ys: [e[2]], cx: e[1], cy: e[2] };
-    if (asTarget && isLine(e[0])) return { xs: [], ys: [], cx: e[1], cy: e[2] };
+    // k = 対称の組を決める種類。文字は Anchor (C / L / R)、図形は中心 (C)、線は対称の相手にしない (null)
+    const e = st.el[i], out = { xs: [e[1]], ys: [e[2]], cx: e[1], cy: e[2], k: ['C', 'L', 'R'][e[3]] || 'C' };
+    if (asTarget && isLine(e[0])) return { xs: [], ys: [], cx: e[1], cy: e[2], k: null };
     if (!isShape(e[0])) return out;
+    out.k = isLine(e[0]) ? null : 'C';
     // 図形: 中心は描いた箱の中心 (線の太さの分は左右・上下に同じだけ付くので、中心は Anchor や太さに左右されない)、
     //   半分の幅と高さは部品の数値から (箱は線の太さの分だけ大きいので、箱の端は使わない)。
     const d = stage.querySelector(`.el[data-i="${i}"]`), sr = stage.getBoundingClientRect(); if (!d || !sr.width) return out;
@@ -5224,35 +5226,60 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   //   相手の点 = { v: そろえる向きの位置, o: もう片方の向きの位置 (印を置く所。文字盤の中心線は null) }
   function guideStart(lead, moving) {
     const mv = new Set(moving), e = st.el[lead], own = guidePts(lead);
-    const g = { tx: [{ v: 500, o: null }], ty: [{ v: 500, o: null }], ox: own.xs.map((v) => v - e[1]), oy: own.ys.map((v) => v - e[2]), lx: own.cx - e[1], ly: own.cy - e[2] };
+    const g = { tx: [{ v: 500, o: null }], ty: [{ v: 500, o: null }], ox: own.xs.map((v) => v - e[1]), oy: own.ys.map((v) => v - e[2]), lx: own.cx - e[1], ly: own.cy - e[2], k: own.k, ps: [] };
     st.el.forEach((x, i) => { if (mv.has(i) || (TYPES[x[0]] && TYPES[x[0]].dial) || hiddenInPreview(x[0], x)) return;
-      const p = guidePts(i, true); p.xs.forEach((v) => g.tx.push({ v, o: p.cy })); p.ys.forEach((v) => g.ty.push({ v, o: p.cx })); });
+      const p = guidePts(i, true); p.xs.forEach((v) => g.tx.push({ v, o: p.cy })); p.ys.forEach((v) => g.ty.push({ v, o: p.cx }));
+      if (p.k) g.ps.push({ cx: p.cx, cy: p.cy, k: p.k }); });
     return g;
   }
   // v = 掴んだ部品の位置。いちばん近い相手までの差 (届く相手が無ければ null)
   const guideSnap = (v, offs, targets, tol) => { let best = null;
     for (const o of offs) for (const t of targets) { const d = t.v - (v + o); if (Math.abs(d) <= tol && (best == null || Math.abs(d) < Math.abs(best))) best = d; }
     return best; };
+  // 対称の位置 (画面見直し 3-1 案 B のうち「同じ行・同じ列の相手だけ」、2026-12-29 ユーザー承認)。
+  //   掴んだ部品の中心が (lx, ly) の時に、対称にそろえられる位置 { mx: 左右の折り返し, my: 上下の折り返し } (v = 掴んだ部品の中心の位置)。
+  //   左右 = 同じ行の相手を縦の中心線で折り返す。見た目が対称になる組だけ (Center どうし、Left と Right)。
+  //   上下 = 同じ列の相手を横の中心線で折り返す (Anchor が同じ組)。中心線の上の相手は折り返しても同じ所なので除く。
+  const GUIDE_EPS = 0.75, guideCompat = (a, b) => (a === 'C' && b === 'C') || (a === 'L' && b === 'R') || (a === 'R' && b === 'L');
+  function guideMirror(g, lx, ly) { const mx = [], my = []; if (!g.k) return { mx, my };
+    for (const q of g.ps) {
+      if (Math.abs(q.cy - ly) <= GUIDE_EPS && guideCompat(g.k, q.k) && Math.abs(q.cx - 500) > GUIDE_EPS) mx.push({ v: 1000 - q.cx, q });
+      if (Math.abs(q.cx - lx) <= GUIDE_EPS && g.k === q.k && Math.abs(q.cy - 500) > GUIDE_EPS) my.push({ v: 1000 - q.cy, q });
+    }
+    return { mx, my }; }
   // 今そろっている相手。向きごとに 1 本だけ (いちばん近い相手。同じ位置の相手は 1 本にまとめる)
   //   { xs: [{ v, full: 文字盤の中心線か, os: 相手の点のもう片方の位置 }], ys, lx, ly: 掴んだ部品の中心 }
-  const guideHits = (lead, g) => { const e = st.el[lead], EPS = 0.75;
+  //   部品にそろっていない向きが対称の位置にある時は { v: 500, mirror: true, pts: 印を置く点 (掴んだ部品と相手) }
+  const guideHits = (lead, g) => { const e = st.el[lead], EPS = GUIDE_EPS;
     const hit = (v, offs, ts) => { let best = null, bd = 9;
       for (const t of ts) for (const o of offs) { const d = Math.abs(t.v - (v + o)); if (d <= EPS && (d < bd - 1e-6 || (Math.abs(d - bd) <= 1e-6 && t.o == null))) { bd = d; best = t; } }
       if (!best) return [];
       const grp = ts.filter((t) => Math.abs(t.v - best.v) <= EPS);
       return [{ v: best.v, full: grp.some((t) => t.o == null), os: [...new Set(grp.filter((t) => t.o != null).map((t) => Math.round(t.o)))] }]; };
-    return { xs: hit(e[1], g.ox, g.tx), ys: hit(e[2], g.oy, g.ty), lx: e[1] + g.lx, ly: e[2] + g.ly }; };
-  // 線の出し方: 文字盤の中心線 = 端から端まで。部品にそろった時 = 掴んだ部品と相手の間だけの短い線 + 相手の点にひし形の印
+    const lx = e[1] + g.lx, ly = e[2] + g.ly, m = guideMirror(g, lx, ly);
+    const mir = (ts, at) => { const qs = ts.filter((t) => Math.abs(t.v - at) <= EPS); return qs.length ? [{ v: 500, mirror: true, pts: [[lx, ly], ...qs.map((t) => [t.q.cx, t.q.cy])] }] : []; };
+    let xs = hit(e[1], g.ox, g.tx), ys = hit(e[2], g.oy, g.ty);
+    if (!xs.length) xs = mir(m.mx, lx);
+    if (!ys.length) ys = mir(m.my, ly);
+    return { xs, ys, lx, ly }; };
+  // 線の出し方: 文字盤の中心線 = 端から端まで。部品にそろった時 = 掴んだ部品と相手の間だけの短い線 + 相手の点にひし形の印。
+  //   対称の位置 = 中心線を破線で + 掴んだ部品と相手の両方に印
   function guideDraw(h) {
     stage.querySelectorAll('.gline, .gmark').forEach((n) => n.remove());
     if (!h || !(h.xs.length + h.ys.length)) return;
     const d = dev(), sr = stage.getBoundingClientRect(), k = sr.width ? d.w / sr.width : 1, t = 1.5 * k, m = 6 * k, sh = `box-shadow:0 0 0 ${(0.75 * k).toFixed(2)}px rgba(0, 0, 0, .6)`;   // 画面で 1.5px + 暗い縁 (どの背景色・写真の上でも見える)
     const put = (cls, css) => { const n = document.createElement('div'); n.className = cls; n.style.cssText = css + sh; stage.appendChild(n); };
     const span = (own, os, full) => { if (full) return [0, 1000]; const a = Math.min(own, ...os), b = Math.max(own, ...os); return [Math.max(0, a - 30), Math.min(1000, b + 30)]; };
-    const mark = (x, y) => put('gmark', `left:${(x * d.w / 1000 - m / 2).toFixed(2)}px;top:${(y * d.h / 1000 - m / 2).toFixed(2)}px;width:${m.toFixed(2)}px;height:${m.toFixed(2)}px;`);
-    h.xs.forEach((L) => { const [a, b] = span(h.ly, L.os, L.full);
+    const seen = new Set(), mark = (x, y) => { const id = Math.round(x) + ',' + Math.round(y); if (seen.has(id)) return; seen.add(id);
+      put('gmark', `left:${(x * d.w / 1000 - m / 2).toFixed(2)}px;top:${(y * d.h / 1000 - m / 2).toFixed(2)}px;width:${m.toFixed(2)}px;height:${m.toFixed(2)}px;`); };
+    const dash = (dir) => `background:repeating-linear-gradient(to ${dir}, var(--guide) 0 ${(6 * k).toFixed(2)}px, transparent ${(6 * k).toFixed(2)}px ${(10 * k).toFixed(2)}px);`;
+    h.xs.forEach((L) => {
+      if (L.mirror) { put('gline gdash', `left:${(d.w / 2 - t / 2).toFixed(2)}px;top:0;width:${t.toFixed(2)}px;height:${d.h}px;` + dash('bottom')); L.pts.forEach((p) => mark(p[0], p[1])); return; }
+      const [a, b] = span(h.ly, L.os, L.full);
       put('gline', `left:${(L.v * d.w / 1000 - t / 2).toFixed(2)}px;top:${(a * d.h / 1000).toFixed(2)}px;width:${t.toFixed(2)}px;height:${((b - a) * d.h / 1000).toFixed(2)}px;`); L.os.forEach((o) => mark(L.v, o)); });
-    h.ys.forEach((L) => { const [a, b] = span(h.lx, L.os, L.full);
+    h.ys.forEach((L) => {
+      if (L.mirror) { put('gline gdash', `top:${(d.h / 2 - t / 2).toFixed(2)}px;left:0;height:${t.toFixed(2)}px;width:${d.w}px;` + dash('right')); L.pts.forEach((p) => mark(p[0], p[1])); return; }
+      const [a, b] = span(h.lx, L.os, L.full);
       put('gline', `top:${(L.v * d.h / 1000 - t / 2).toFixed(2)}px;left:${(a * d.w / 1000).toFixed(2)}px;height:${t.toFixed(2)}px;width:${((b - a) * d.w / 1000).toFixed(2)}px;`); L.os.forEach((o) => mark(o, L.v)); });
   }
   // 矢印の押し続けで動かしている間: 吸い付けず、そろった所の線だけ出す (次の描き直しで消える)
@@ -5495,7 +5522,12 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     let gdx = null, gdy = null;
     if (useG) { const g = drag.g || (drag.g = guideStart(drag.i, drag.items.map((it) => it.i)));
       if (!(isLine(lead[0]) || isRect(lead[0]))) { const sr = stage.getBoundingClientRect(), me = drag.items.find((it) => it.i === drag.i) || { dx: 0, dy: 0 };
-        if (sr.width) { gdx = guideSnap(p.x + me.dx, g.ox, g.tx, GUIDE_PX * 1000 / sr.width); gdy = guideSnap(p.y + me.dy, g.oy, g.ty, GUIDE_PX * 1000 / sr.height); } } }
+        if (sr.width) { const px = p.x + me.dx, py = p.y + me.dy, tx = GUIDE_PX * 1000 / sr.width, ty = GUIDE_PX * 1000 / sr.height;
+          gdx = guideSnap(px, g.ox, g.tx, tx); gdy = guideSnap(py, g.oy, g.ty, ty);
+          // 対称の位置: 行 (列) が相手にそろっている時だけ。部品そのものにそろう方が近ければそちら。左右と上下を同時には使わない
+          const m = guideMirror(g, px + (gdx || 0) + g.lx, py + (gdy || 0) + g.ly), mdx = guideSnap(px, [g.lx], m.mx, tx), mdy = guideSnap(py, [g.ly], m.my, ty);
+          const closer = (a, b) => a != null && (b == null || Math.abs(a) < Math.abs(b) - 1e-6);
+          if (closer(mdx, gdx)) gdx = mdx; else if (closer(mdy, gdy)) gdy = mdy; } } }
     drag.gx = gdx != null; drag.gy = gdy != null;
     drag.items.forEach((it) => { const x = st.el[it.i]; if (x) { const sn = (isLine(x[0]) || isRect(x[0])) ? snapGrid : clamp; x[1] = sn(p.x + it.dx + (gdx || 0)); x[2] = sn(p.y + it.dy + (gdy || 0)); } }); drag.moved = true; TAP2 = null;
     // 線を動かしている間は接点を計算し直す。古い接点のままだと、離れた先でも端を戻したままになり、

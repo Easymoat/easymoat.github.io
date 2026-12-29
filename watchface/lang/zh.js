@@ -681,7 +681,7 @@ window.FC_LANG.zh = {
   "Selects all the parts.": "选择所有组件。",
   "Copies the selected parts, then places the copies.": "复制所选组件，然后放置副本。",
   "Duplicates the selected parts.": "复制一份所选组件。",
-  "While you drag a part, a line appears where it lines up with the center of the dial or with another part, and the part sticks there. Hold Alt (Option on a Mac) to place it freely.": "拖动部件时，当它与表盘中心或其他部件对齐，会出现一条线，部件会吸附到那里。按住 Alt（Mac 上为 Option）可自由放置。",
+  "While you drag a part, a line appears where it lines up with the center of the dial or with another part, or mirrors a part in the same row or column, and the part sticks there. Hold Alt (Option on a Mac) to place it freely.": "拖动部件时，当它与表盘中心或其他部件对齐，或与同一行、同一列的部件对称时，会出现一条线，部件会吸附到那里。按住 Alt（Mac 上为 Option）可自由放置。",
   "Places a part freely, without sticking to the guide lines.": "自由放置部件，不吸附到参考线。",
   "Selects several parts.": "选择多个组件。",
   "Shows this list.": "显示此列表。"

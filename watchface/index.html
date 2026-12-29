@@ -446,7 +446,8 @@
   #stage.overdrop { outline: 2px dashed var(--accent); outline-offset: -4px; }
   .gopt { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; color: var(--ink); cursor: pointer; width: max-content; }
   .gopt input { margin: 0; }
-  #stage .gline { position: absolute; pointer-events: none; z-index: 9000; background: var(--guide); }
+  #stage .gline, #stage .gmark { position: absolute; pointer-events: none; z-index: 9000; background: var(--guide); }
+  #stage .gmark { transform: rotate(45deg); }   /* そろえた相手の点の印 (ひし形) */
   #stage .marquee { position: absolute; pointer-events: none; border: 2px dashed var(--accent); background: rgba(242, 180, 65, .10); border-radius: 3px; }
   #stage.noimg .stageimg { display: none; }
   .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -869,7 +870,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-29 09:23</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-29 12:59</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -5197,8 +5198,12 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const GUIDE_KEY = 'faceComposer.guides', GUIDE_PX = 6, GUIDE_THIN = 12;   // 吸い付く距離 (画面の px)・これより細い向きは中心だけ (‰)
   let GUIDES_ON = true; try { GUIDES_ON = localStorage.getItem(GUIDE_KEY) !== '0'; } catch (e) {}
   const isShape = (t) => isRect(t) || isCircle(t) || isLine(t) || isGraph(t) || isAnalog(t);
-  function guidePts(i) {   // 部品 i の動かない点 (‰) { xs, ys }
-    const e = st.el[i], out = { xs: [e[1]], ys: [e[2]] };
+  // 部品 i の動かない点 (‰) { xs, ys } と、印を置く中心 (cx, cy)。asTarget = そろえる相手として見る時
+  //   線の部品は相手にしない (飾りの線の端と中心まで相手にすると、線の多い文字盤ではほぼどこでも吸い付いて、
+  //   何にそろったのか分からなくなる。Lobby の見本で縦線が出る位置 92% → 61%。2026-12-29 ユーザー指摘)
+  function guidePts(i, asTarget) {
+    const e = st.el[i], out = { xs: [e[1]], ys: [e[2]], cx: e[1], cy: e[2] };
+    if (asTarget && isLine(e[0])) return { xs: [], ys: [], cx: e[1], cy: e[2] };
     if (!isShape(e[0])) return out;
     // 図形: 中心は描いた箱の中心 (線の太さの分は左右・上下に同じだけ付くので、中心は Anchor や太さに左右されない)、
     //   半分の幅と高さは部品の数値から (箱は線の太さの分だけ大きいので、箱の端は使わない)。
@@ -5211,31 +5216,44 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     else if (isAnalog(e[0])) { hw = anaDia(e) / 2; hh = hw * ky; }
     else if (isGraph(e[0])) { hw = graphW(e) / 2; hh = graphH(e) / 2 * ky; }
     else if (isLine(e[0])) { const dir = TYPES[e[0]].line, len = lineGeom(e, JOINS, i).len; hw = dir === 0 ? 0 : len / 2; hh = dir === 1 ? 0 : len / 2 * ky; }
+    out.cx = cx; out.cy = cy;
     out.xs = hw < GUIDE_THIN / 2 ? [cx] : [cx - hw, cx, cx + hw]; out.ys = hh < GUIDE_THIN / 2 ? [cy] : [cy - hh, cy, cy + hh];
     return out;
   }
-  // 引き始めに 1 回: 相手の点 (tx, ty) と、掴んだ部品の点の自分の位置からの差 (ox, oy)
+  // 引き始めに 1 回: 相手の点 (tx, ty) と、掴んだ部品の点の自分の位置からの差 (ox, oy)。
+  //   相手の点 = { v: そろえる向きの位置, o: もう片方の向きの位置 (印を置く所。文字盤の中心線は null) }
   function guideStart(lead, moving) {
     const mv = new Set(moving), e = st.el[lead], own = guidePts(lead);
-    const g = { tx: [500], ty: [500], ox: own.xs.map((v) => v - e[1]), oy: own.ys.map((v) => v - e[2]) };
+    const g = { tx: [{ v: 500, o: null }], ty: [{ v: 500, o: null }], ox: own.xs.map((v) => v - e[1]), oy: own.ys.map((v) => v - e[2]), lx: own.cx - e[1], ly: own.cy - e[2] };
     st.el.forEach((x, i) => { if (mv.has(i) || (TYPES[x[0]] && TYPES[x[0]].dial) || hiddenInPreview(x[0], x)) return;
-      const p = guidePts(i); g.tx.push(...p.xs); g.ty.push(...p.ys); });
+      const p = guidePts(i, true); p.xs.forEach((v) => g.tx.push({ v, o: p.cy })); p.ys.forEach((v) => g.ty.push({ v, o: p.cx })); });
     return g;
   }
   // v = 掴んだ部品の位置。いちばん近い相手までの差 (届く相手が無ければ null)
   const guideSnap = (v, offs, targets, tol) => { let best = null;
-    for (const o of offs) for (const t of targets) { const d = t - (v + o); if (Math.abs(d) <= tol && (best == null || Math.abs(d) < Math.abs(best))) best = d; }
+    for (const o of offs) for (const t of targets) { const d = t.v - (v + o); if (Math.abs(d) <= tol && (best == null || Math.abs(d) < Math.abs(best))) best = d; }
     return best; };
-  // 今そろっている相手の位置 { xs, ys }
-  const guideHits = (lead, g) => { const e = st.el[lead], hit = (v, offs, ts) => [...new Set(ts.filter((t) => offs.some((o) => Math.abs(t - (v + o)) <= 0.75)).map((t) => Math.round(t * 10) / 10))];
-    return { xs: hit(e[1], g.ox, g.tx), ys: hit(e[2], g.oy, g.ty) }; };
+  // 今そろっている相手。向きごとに 1 本だけ (いちばん近い相手。同じ位置の相手は 1 本にまとめる)
+  //   { xs: [{ v, full: 文字盤の中心線か, os: 相手の点のもう片方の位置 }], ys, lx, ly: 掴んだ部品の中心 }
+  const guideHits = (lead, g) => { const e = st.el[lead], EPS = 0.75;
+    const hit = (v, offs, ts) => { let best = null, bd = 9;
+      for (const t of ts) for (const o of offs) { const d = Math.abs(t.v - (v + o)); if (d <= EPS && (d < bd - 1e-6 || (Math.abs(d - bd) <= 1e-6 && t.o == null))) { bd = d; best = t; } }
+      if (!best) return [];
+      const grp = ts.filter((t) => Math.abs(t.v - best.v) <= EPS);
+      return [{ v: best.v, full: grp.some((t) => t.o == null), os: [...new Set(grp.filter((t) => t.o != null).map((t) => Math.round(t.o)))] }]; };
+    return { xs: hit(e[1], g.ox, g.tx), ys: hit(e[2], g.oy, g.ty), lx: e[1] + g.lx, ly: e[2] + g.ly }; };
+  // 線の出し方: 文字盤の中心線 = 端から端まで。部品にそろった時 = 掴んだ部品と相手の間だけの短い線 + 相手の点にひし形の印
   function guideDraw(h) {
-    stage.querySelectorAll('.gline').forEach((n) => n.remove());
+    stage.querySelectorAll('.gline, .gmark').forEach((n) => n.remove());
     if (!h || !(h.xs.length + h.ys.length)) return;
-    const d = dev(), sr = stage.getBoundingClientRect(), k = sr.width ? d.w / sr.width : 1, t = 1.5 * k, sh = `0 0 0 ${(0.75 * k).toFixed(2)}px rgba(0, 0, 0, .6)`;   // 画面で 1.5px + 暗い縁 (どの背景色・写真の上でも見える)
-    const line = (css) => { const n = document.createElement('div'); n.className = 'gline'; n.style.cssText = css + `box-shadow:${sh}`; stage.appendChild(n); };
-    h.xs.forEach((x) => line(`left:${(x * d.w / 1000 - t / 2).toFixed(2)}px;top:0;width:${t.toFixed(2)}px;height:${d.h}px;`));
-    h.ys.forEach((y) => line(`top:${(y * d.h / 1000 - t / 2).toFixed(2)}px;left:0;height:${t.toFixed(2)}px;width:${d.w}px;`));
+    const d = dev(), sr = stage.getBoundingClientRect(), k = sr.width ? d.w / sr.width : 1, t = 1.5 * k, m = 6 * k, sh = `box-shadow:0 0 0 ${(0.75 * k).toFixed(2)}px rgba(0, 0, 0, .6)`;   // 画面で 1.5px + 暗い縁 (どの背景色・写真の上でも見える)
+    const put = (cls, css) => { const n = document.createElement('div'); n.className = cls; n.style.cssText = css + sh; stage.appendChild(n); };
+    const span = (own, os, full) => { if (full) return [0, 1000]; const a = Math.min(own, ...os), b = Math.max(own, ...os); return [Math.max(0, a - 30), Math.min(1000, b + 30)]; };
+    const mark = (x, y) => put('gmark', `left:${(x * d.w / 1000 - m / 2).toFixed(2)}px;top:${(y * d.h / 1000 - m / 2).toFixed(2)}px;width:${m.toFixed(2)}px;height:${m.toFixed(2)}px;`);
+    h.xs.forEach((L) => { const [a, b] = span(h.ly, L.os, L.full);
+      put('gline', `left:${(L.v * d.w / 1000 - t / 2).toFixed(2)}px;top:${(a * d.h / 1000).toFixed(2)}px;width:${t.toFixed(2)}px;height:${((b - a) * d.h / 1000).toFixed(2)}px;`); L.os.forEach((o) => mark(L.v, o)); });
+    h.ys.forEach((L) => { const [a, b] = span(h.lx, L.os, L.full);
+      put('gline', `top:${(L.v * d.h / 1000 - t / 2).toFixed(2)}px;left:${(a * d.w / 1000).toFixed(2)}px;height:${t.toFixed(2)}px;width:${((b - a) * d.w / 1000).toFixed(2)}px;`); L.os.forEach((o) => mark(o, L.v)); });
   }
   // 矢印の押し続けで動かしている間: 吸い付けず、そろった所の線だけ出す (次の描き直しで消える)
   function guideMark() {

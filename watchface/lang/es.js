@@ -684,5 +684,10 @@ window.FC_LANG.es = {
   "While you drag a part, a line appears where it lines up with the center of the dial or with another part, or mirrors a part in the same row or column, and the part sticks there. Hold Alt (Option on a Mac) to place it freely.": "Mientras arrastras un elemento, aparece una línea donde queda alineado con el centro de la esfera o con otro elemento, o simétrico a un elemento de la misma fila o columna, y el elemento se ajusta ahí. Mantén pulsada Alt (Option en Mac) para colocarlo libremente.",
   "Places a part freely, without sticking to the guide lines.": "Coloca un elemento libremente, sin ajustarse a las líneas guía.",
   "Selects several parts.": "Selecciona varios elementos.",
-  "Shows this list.": "Muestra esta lista."
+  "Shows this list.": "Muestra esta lista.",
+  "The list runs from the back to the front: a part lower in the list is drawn over the ones above it. Drag a row by its handle to change the order.": "La lista va del fondo al frente: un elemento más abajo en la lista se dibuja encima de los de arriba. Arrastra una fila por su asa para cambiar el orden.",
+  "Drag to change the order": "Arrastra para cambiar el orden",
+  "Show on the dial again": "Mostrar de nuevo en la esfera",
+  "Hide on the dial while you work (the watch still shows it)": "Ocultar en la esfera mientras trabajas (el reloj lo sigue mostrando)",
+  "Lock: it cannot be picked or moved on the dial": "Bloquear: no se puede seleccionar ni mover en la esfera"
 };

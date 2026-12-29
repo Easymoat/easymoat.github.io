@@ -684,5 +684,10 @@ window.FC_LANG.zh = {
   "While you drag a part, a line appears where it lines up with the center of the dial or with another part, or mirrors a part in the same row or column, and the part sticks there. Hold Alt (Option on a Mac) to place it freely.": "拖动部件时，当它与表盘中心或其他部件对齐，或与同一行、同一列的部件对称时，会出现一条线，部件会吸附到那里。按住 Alt（Mac 上为 Option）可自由放置。",
   "Places a part freely, without sticking to the guide lines.": "自由放置部件，不吸附到参考线。",
   "Selects several parts.": "选择多个组件。",
-  "Shows this list.": "显示此列表。"
+  "Shows this list.": "显示此列表。",
+  "The list runs from the back to the front: a part lower in the list is drawn over the ones above it. Drag a row by its handle to change the order.": "列表按从后到前排列：列表中越靠下的部件，会画在上面部件的上层。拖动行的手柄可以改变顺序。",
+  "Drag to change the order": "拖动以改变顺序",
+  "Show on the dial again": "在表盘上重新显示",
+  "Hide on the dial while you work (the watch still shows it)": "编辑时暂时从表盘上隐藏（手表上仍会显示）",
+  "Lock: it cannot be picked or moved on the dial": "锁定：在表盘上无法选中或移动"
 };

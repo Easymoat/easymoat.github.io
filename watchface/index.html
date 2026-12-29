@@ -819,9 +819,27 @@
   #elcount.over { color: var(--danger); font-weight: 700; }
   #elcount.heavy { color: var(--accent); }
   .list { display: flex; flex-direction: column; gap: 3px; }   /* grows with the dial: every element stays visible */
-  .li { display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: 5px; cursor: pointer; font-size: 14px; }
+  .list { position: relative; }
+  .li { display: flex; align-items: center; gap: 6px; padding: 4px 8px 4px 4px; border-radius: 5px; cursor: pointer; font-size: 14px; min-height: 28px; box-sizing: border-box; }
+  /* 行の中身 (2026-12-30): 取っ手・種類の絵・名前・X,Y。行に乗った時と選んだ時は、X,Y の所に目と鍵を出す (列が狭く、全部は並ばない)。印が付いている物はいつも出す */
+  .li .grip { flex: none; width: 12px; height: 20px; display: inline-flex; align-items: center; justify-content: center; color: var(--ink-3); cursor: grab; touch-action: none; }
+  .li .grip:hover { color: var(--ink); } .li.hd .grip { visibility: hidden; } .li.hd { min-height: 0; }
+  .li .tico { flex: none; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; overflow: hidden; font-size: 0; }
+  .li .tico svg { width: 16px; height: 16px; }
+  .li .tico .dot { margin: 0; }
+  .li .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .li .lib { flex: none; display: none; align-items: center; justify-content: center; width: 20px; height: 20px; min-width: 0; min-height: 0; padding: 0; border: 0; border-radius: 5px; background: transparent; color: var(--ink-3); cursor: pointer; }
+  .li .lib:hover { color: var(--ink); background: var(--line); }
+  .li .lib.act { display: inline-flex; color: var(--ink); }
+  .li:not(.hd):hover .lib, .li.on .lib { display: inline-flex; } .li:not(.hd):hover .xy, .li.on .xy { display: none; }
+  .li.hid .nm, .li.hid .tico { opacity: .45; }
+  .li.lidrag { opacity: .45; }
+  .list .libar { position: absolute; left: 0; right: 0; height: 2px; margin-top: -2px; background: var(--accent); pointer-events: none; }
+  #stage .el.lk { pointer-events: none; }   /* 鍵の部品: 押した所は下の部品 (か空き) に届く */
+  /* 携帯: 指で押せる大きさに (行の高さは変えない = 上下は負の余白で行の中に収める) */
+  .m2 .li .grip { width: 28px; height: 28px; margin: -4px 0 -4px -4px; } .m2 .li .lib { width: 34px; height: 28px; margin: -4px 0; }
   .li:hover { background: var(--panel-2); } .li.on { background: var(--panel-2); outline: 1px solid var(--line-2); }
-  .li .xy { margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .li .xy { flex: none; margin-left: auto; font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
   .li.hd { cursor: default; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); padding-bottom: 2px; border-bottom: 1px solid var(--line); border-radius: 0; }
   .li.hd:hover { background: transparent; } .li.hd .xy { font-size: 12px; letter-spacing: .08em; }
   .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; }
@@ -870,7 +888,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-29 14:13</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 00:13</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1219,7 +1237,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=d64ea494';
+  const src = (l) => 'lang/' + l + '.js?v=b81a9c45';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -2469,6 +2487,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   //   7. renderFaceMini     … サムネイルは状態を差し替えて描く。形が違うと描画が黙って止まる
   //   8. サーバ wf_layout.js … 検査を通らない項目は保存で落ちる
   //   9. ウォッチとの取り決め … 実機が読む値なら実機セッションへ連絡
+  //   ※ fl (一覧の目と鍵、2026-12-30) は編集用の印: 1 と 5 相当 (faceComposer の控え) だけ。2 色なし / 3・4 読み込んだ面は印なし /
+  //     6・8・9 時計とサーバーには送らない / 7 サムネイルは印を見ない (FL は部品そのものに付くので、差し替えた面には付いていない)
   // 公開前の確認 (2026-09-29 品質担当と合意、手順は docs/REGRESSION.md):
   //   python3 tools/regress_serve.py → このページで (await import('./regress.js')).run() → 基準との差分 0 と全 CASES 通過。
   //   サーバの検査を変えた時・面に項目を足した時は node tools/server_roundtrip.js も。差分が出たら「意図した差分」と説明できるか確かめる。
@@ -2480,6 +2500,16 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // Shift / Cmd / Ctrl + click adds or removes one; the Selected panel, dragging, arrows and
   // Delete act on all of them.
   let sel = -1; const selSet = new Set();
+  // ── 部品ごとの編集用の印 (Elements の一覧の目と鍵。画面見直し 3-5 案 B、2026-12-30 ユーザー承認) ──
+  //   bit0 = プレビューで隠す / bit1 = 鍵 (文字盤の上で掴めない・引いても矢印でも動かない)。時計とサーバーには送らない。
+  //   印は部品そのもの (配列) に付ける (FL)。並べ替え・削除・Parked への出し入れでは部品が同じ物のままなので、印は黙って付いて行く。
+  //   番号で並べた控え (st.fl) は Undo と開き直しのためだけに、commit の時に FL から作る (flPull)。Undo・開き直しの後は flApply で FL へ戻す。
+  //   複製・貼り付け・読み込んだ面の部品は新しい物なので印なし (見える・動かせる) から始まる。
+  const FL = new WeakMap();
+  const flOf = (e) => (e && FL.get(e)) || 0, isHid = (e) => !!(flOf(e) & 1), isLocked = (e) => !!(flOf(e) & 2);
+  const flSet = (e, bit, on) => { const v = on ? (flOf(e) | bit) : (flOf(e) & ~bit); if (v) FL.set(e, v); else FL.delete(e); };
+  const flPull = () => { const a = (st.el || []).map(flOf); st.fl = a.some(Boolean) ? a : []; };
+  const flApply = () => { const a = Array.isArray(st.fl) ? st.fl : []; (st.el || []).forEach((e, i) => { const v = (a[i] | 0) & 3; if (v) FL.set(e, v); else FL.delete(e); }); };
   // 揃える前の位置 (1 回だけ戻せる)。要素の数が変わったら捨てる。
   // ── 元に戻す (盤面の編集全体) ──────────────────────────────────
   // commit() は「変えたあと」に呼ばれるので、直前の commit 時の姿 (UNDO_SNAP) を積む。
@@ -2488,8 +2518,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   let UNDO = [], REDO = [], UNDO_SNAP = null, UNDO_BUSY = false;
   let CLEAR_MEM = null;   // Clear dial の直前の姿と、その時に編集していた Collection の品。Undo でその姿へ戻ったら結び付きも戻す (2026-12-23)
   // ★ 色に関わる控え (pc) とメーターの組 (ms) を入れ忘れると、元に戻した時に色が化ける (2026-09-26)。
-  const UNDO_KEYS = ['bg', 'el', 'park', 'pc', 'tt', 'tx', 'tm', 'ic', 'io', 'b', 'mt', 'mc', 'mk', 'mv', 'ms', 'sc', 'hc', 'hr', 'stk', 'stn', 'bb', 'gf', 'sv', 'uc'];   // sv = サーバ部品の設定 (抜けると、消した Countdown を Undo で戻した時に別の種類を表示する、2026-10-24 QC)
-  const undoSnap = () => JSON.stringify(UNDO_KEYS.map((k) => st[k]));
+  const UNDO_KEYS = ['bg', 'el', 'park', 'pc', 'tt', 'tx', 'tm', 'ic', 'io', 'b', 'mt', 'mc', 'mk', 'mv', 'ms', 'sc', 'hc', 'hr', 'stk', 'stn', 'bb', 'gf', 'sv', 'uc', 'fl'];   // sv = サーバ部品の設定 (抜けると、消した Countdown を Undo で戻した時に別の種類を表示する、2026-10-24 QC)
+  const undoSnap = () => { flPull(); return JSON.stringify(UNDO_KEYS.map((k) => st[k])); };
   function undoPush() {
     const cur = undoSnap();
     if (UNDO_SNAP === null || cur === UNDO_SNAP) { UNDO_SNAP = cur; return; }
@@ -2499,7 +2529,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   }
   function undoApply(json) {
     const v = JSON.parse(json);
-    UNDO_KEYS.forEach((k, i) => { st[k] = v[i]; });
+    UNDO_KEYS.forEach((k, i) => { st[k] = v[i]; }); flApply();   // el は読み直した新しい配列なので、印を付け直す
     UNDO_SNAP = undoSnap();
     if (CLEAR_MEM && EDIT_N == null && UNDO_SNAP === CLEAR_MEM.snap) { EDIT_N = CLEAR_MEM.n; EDIT_ITEM_NAME = CLEAR_MEM.name; shelfName(); }
     clearSel();
@@ -2543,7 +2573,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   }
   const addKey = (ev) => ev.shiftKey || ev.metaKey || ev.ctrlKey;
   let FIRST_RUN = true;
-  try { const s = JSON.parse(localStorage.getItem('faceComposer') || 'null'); if (s && Array.isArray(s.el)) { st = Object.assign(st, s); FIRST_RUN = false; } } catch (e) {}
+  try { const s = JSON.parse(localStorage.getItem('faceComposer') || 'null'); if (s && Array.isArray(s.el)) { st = Object.assign(st, s); flApply(); FIRST_RUN = false; } } catch (e) {}
   st.selBright = true;   // 選んだ部品の点線は開くたびに Bright (2026-11-24 ユーザー指示。Dim を押すとブラウザに残り、次も Dim のままだった)
   // 仮のキーで保存された機種を product id へ (2026-09-19 fēnix 9)
   st.dev = ({ px466: 'fenix9pro51mm', fenix9solar47mm: 'fenix9prosolar47mm', fenix9solar51mm: 'fenix9prosolar51mm' })[st.dev] || st.dev;
@@ -3033,7 +3063,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   PV_OFF.delete('graph');   // Graphs の項目も無くなった (同じ理由)
   PV_OFF.delete('sv');   // 右の Sun, Tides & Dates は無くなった。前の版で隠していた人の印が残ると、戻すボタンが無いまま隠れ続ける
   const savePv = () => { try { localStorage.setItem(PV_KEY, JSON.stringify([...PV_OFF])); } catch (e) {} };
-  const hiddenInPreview = (t, e) => { const d = TYPES[t]; return !!(d && PV_OFF.has((e && isSv(t)) ? (svKind(e).pal || 'astro') : (d.pal || d.grp))); };   // 部品 80 は札を置いた項目の目に従う (Air quality は Weather、Countdown は Clock…)
+  const hiddenInPreview = (t, e) => { if (e && isHid(e)) return true;   // 一覧の目で隠した部品
+    const d = TYPES[t]; return !!(d && PV_OFF.has((e && isSv(t)) ? (svKind(e).pal || 'astro') : (d.pal || d.grp))); };   // 部品 80 は札を置いた項目の目に従う (Air quality は Weather、Countdown は Clock…)
   function setupFolds() {
     try { localStorage.removeItem(FOLD_KEY); } catch (e) { console.warn('[folds]', e); }   // 開閉はもう覚えない (前の版が残した控えを消す)。swallow はまだ作られていない位置なので直に書く
     document.querySelectorAll('aside.left .group, aside.right .group').forEach((gp) => {
@@ -3457,7 +3488,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       stage.insertAdjacentHTML('beforeend', g);
     }
     JOINS = lineJoins(st.el);
-    elOrder(st.el).forEach(([e, i]) => { if (!hiddenInPreview(e[0], e)) stage.appendChild(makeEl(e, i, k)); });
+    elOrder(st.el).forEach(([e, i]) => { if (hiddenInPreview(e[0], e)) return; const n = makeEl(e, i, k); if (isLocked(e) && n.classList) n.classList.add('lk'); stage.appendChild(n); });
     positionAll();
     if (!hiddenInPreview(70)) insertJoints(stage, '', JOINS.arcs, d, k);   // 線の角の R (角ごとに、後から描く線の直後)
     $('empty').hidden = st.el.length > 0;
@@ -4055,6 +4086,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         if (plain(x[0]) && plain(t)) e[4] = x[4];             // 文字の大きさは同じ形の部品どうしだけ
       }
     }
+    { const f = flOf(st.el[i]); if (f) FL.set(e, f); }   // 種類を替えても目と鍵はそのまま
     QSWAP = e; st.el[i] = e; setSel(i, false); commit();   // 続けて別の候補も試せるよう開いたまま
   }
   function renderQuick() {
@@ -4182,7 +4214,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const dx = d === 'left' ? -1 : d === 'right' ? 1 : 0, dy = d === 'up' ? -1 : d === 'down' ? 1 : 0;
     if (QWHAT === 'photo') { nudgeImg(dx * 4, dy * 4); return false; }   // 絵は 320 の台紙で 4px ずつ
     let moved = false;
-    selIdx().map((i) => st.el[i]).forEach((x) => { if (TYPES[x[0]] && TYPES[x[0]].dial) return;
+    selIdx().map((i) => st.el[i]).forEach((x) => { if ((TYPES[x[0]] && TYPES[x[0]].dial) || isLocked(x)) return;
       const nx = clamp(x[1] + dx * st.grid), ny = clamp(x[2] + dy * st.grid); if (nx !== x[1] || ny !== x[2]) moved = true; x[1] = nx; x[2] = ny; });
     return moved;
   };
@@ -4279,6 +4311,67 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     window.addEventListener('pointermove', move);
     window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
   }
+  // ── Elements の一覧: 行の絵・引いて並べ替え (画面見直し 3-5、2026-12-30) ──
+  const LI_SVG = (d, w) => `<svg width="${w || 14}" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const LI_ART = {
+    grip: '<svg width="8" height="14" viewBox="0 0 8 14" aria-hidden="true"><g fill="currentColor"><circle cx="2" cy="2" r="1.2"/><circle cx="6" cy="2" r="1.2"/><circle cx="2" cy="7" r="1.2"/><circle cx="6" cy="7" r="1.2"/><circle cx="2" cy="12" r="1.2"/><circle cx="6" cy="12" r="1.2"/></g></svg>',
+    eye: LI_SVG('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+    eyeOff: LI_SVG('<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M4 3l16 18"/>'),
+    lock: LI_SVG('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    unlock: LI_SVG('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.6-1.8"/>'),
+  };
+  // 行の絵 = Parts の札と同じ絵を、その部品の色で。絵の無い種類 (文字を絵にしている札・札の無い古い種類) は色の丸のまま ('' を返す)
+  function rowArt(e) {
+    const t = e[0], d = TYPES[t]; if (!d) return '';
+    try {
+      if (d.line != null) return lineArt(d.line, 22, 3).svg;
+      if (!d.dial && !d.graph && !d.rect && !d.analog && !d.circle && !d.crew && !d.text && d.icon && !TEXT_ICON[d.icon] && ICONS[d.icon]) return ICONS[d.icon]('currentColor');
+      const tile = document.querySelector(`.part[data-t="${t}"] .ico`), h = tile ? tile.innerHTML : '';
+      return /^\s*<svg[\s\S]*<\/svg>\s*$/.test(h) ? h : '';
+    } catch (err) { swallow('rowArt')(err); return ''; }
+  }
+  let LDRAG = null, LI_DROP = 0;   // LI_DROP = 落とした時刻 (直後に届く click で選び直さないため)
+  const listScroller = () => { for (let n = $('list'); n && n !== document.body; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight + 1) return n; } return document.scrollingElement || document.documentElement; };
+  function listDragStart(ev, i) {
+    if (ev.button != null && ev.button > 0) return;
+    ev.preventDefault(); ev.stopPropagation();
+    LDRAG = { id: ev.pointerId, i, idxs: isSel(i) ? selIdx() : [i], y0: ev.clientY, y: ev.clientY, at: null, moved: false, timer: 0 };
+    try { ev.currentTarget.setPointerCapture?.(ev.pointerId); } catch (e) {}
+  }
+  // 落とす先 = 何番目の行の前か (0 … 行の数)。行の真ん中より上なら前、下なら次
+  function listDropAt(y) { const rows = [...$('list').querySelectorAll('.li[data-i]')]; for (const r of rows) { const b = r.getBoundingClientRect(); if (y < b.top + b.height / 2) return +r.dataset.i; } return rows.length; }
+  function listDragShow() {
+    const l = $('list'), d = LDRAG; if (!d) return;
+    l.querySelectorAll('.li[data-i]').forEach((r) => r.classList.toggle('lidrag', d.idxs.indexOf(+r.dataset.i) >= 0));
+    let bar = l.querySelector('.libar'); if (!bar) { bar = document.createElement('div'); bar.className = 'libar'; l.appendChild(bar); }
+    const rows = [...l.querySelectorAll('.li[data-i]')], lr = l.getBoundingClientRect(), r = rows[Math.min(d.at, rows.length - 1)]; if (!r) return;
+    const b = r.getBoundingClientRect(); bar.style.top = ((d.at >= rows.length ? b.bottom + 2 : b.top) - lr.top) + 'px';
+  }
+  function listDragEnd(apply) {
+    const d = LDRAG; if (!d) return; LDRAG = null; clearInterval(d.timer);
+    const l = $('list'); l.querySelectorAll('.libar').forEach((n) => n.remove()); l.querySelectorAll('.lidrag').forEach((n) => n.classList.remove('lidrag'));
+    if (!apply || !d.moved || d.at == null) return;
+    LI_DROP = performance.now();
+    const picked = d.idxs.map((k) => st.el[k]).filter(Boolean), set = new Set(picked), rest = st.el.filter((x) => !set.has(x));
+    const pos = d.at - d.idxs.filter((k) => k < d.at).length, next = rest.slice(0, pos).concat(picked, rest.slice(pos));
+    if (next.every((x, k) => x === st.el[k])) return;   // 同じ所に落とした
+    const selObj = selIdx().map((k) => st.el[k]), prim = st.el[sel];
+    st.el = next;
+    selSet.clear(); selObj.forEach((x) => { const k = st.el.indexOf(x); if (k >= 0) selSet.add(k); }); sel = prim ? st.el.indexOf(prim) : -1;
+    commit();
+  }
+  window.addEventListener('pointermove', (ev) => {
+    const d = LDRAG; if (!d || ev.pointerId !== d.id) return;
+    d.y = ev.clientY; if (!d.moved && Math.abs(d.y - d.y0) < 4) return;
+    d.moved = true; d.at = listDropAt(d.y); listDragShow();
+    // 端に寄せたら一覧を送る (長い一覧でも端から端へ運べる)
+    const sc = listScroller(), sr = sc === document.scrollingElement || sc === document.documentElement ? { top: 0, bottom: innerHeight } : sc.getBoundingClientRect();
+    const dir = d.y < sr.top + 36 ? -1 : d.y > sr.bottom - 36 ? 1 : 0;
+    clearInterval(d.timer); d.timer = 0;
+    if (dir) d.timer = setInterval(() => { if (LDRAG !== d) return clearInterval(d.timer); sc.scrollTop += dir * 10; d.at = listDropAt(d.y); listDragShow(); }, 30);
+  });
+  window.addEventListener('pointerup', (ev) => { if (LDRAG && ev.pointerId === LDRAG.id) listDragEnd(true); });
+  window.addEventListener('pointercancel', (ev) => { if (LDRAG && ev.pointerId === LDRAG.id) listDragEnd(false); });
   function renderList() {
     updatePalCounts();
     const w = loadOf(st.el), ec = $('elcount');
@@ -4290,14 +4383,28 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       row.title = `${elCount(st.el)} parts. Load is what the watch's memory can hold: text parts count 1, the forecast strip and graphs 3, moon age 2, a rim 1.2, an analog dial 0.5, a circle 0.25, hands and shapes 0.1, lines 0.05.` + (w > LOAD_HEAVY ? ` Past ${LOAD_HEAVY} the watch is close to its limit.` : '');
     }
     const l = $('list'); l.innerHTML = '';
-    if (st.el.length) { const hd = document.createElement('div'); hd.className = 'li hd'; hd.innerHTML = `<span class="dot" style="visibility:hidden"></span>Part<span class="xy">X, Y</span>`; l.appendChild(hd); }
+    if (st.el.length) { const hd = document.createElement('div'); hd.className = 'li hd';
+      hd.title = 'The list runs from the back to the front: a part lower in the list is drawn over the ones above it. Drag a row by its handle to change the order.';
+      hd.innerHTML = `<span class="grip"></span><span class="tico"></span><span class="nm">Part · front ↓</span><span class="xy">X, Y</span>`; l.appendChild(hd); }
     st.el.forEach((e, i) => {
-      const li = document.createElement('div'); li.className = 'li' + (isSel(i) ? ' on' : '');
-      li.innerHTML = `<span class="dot" style="background:${colOf(e[5])}"></span>${isSv(e[0]) ? svKind(e).nm : isBall(e[0]) ? ballName(e[0]) : (TYPES[e[0]]?.name || e[0])}<span class="xy">${e[1]},${e[2]}</span>`;   // 部品 80 は種類の名前で (一覧が全部「Sun & dates」になり、Air quality と見分けられなかった)
-      li.addEventListener('click', (ev) => { setSel(i, addKey(ev)); render(); });
+      const hid = isHid(e), lkd = isLocked(e), art = rowArt(e);
+      const li = document.createElement('div'); li.className = 'li' + (isSel(i) ? ' on' : '') + (hid ? ' hid' : '') + (lkd ? ' lkd' : ''); li.dataset.i = i;
+      const nm = isSv(e[0]) ? svKind(e).nm : isBall(e[0]) ? ballName(e[0]) : (TYPES[e[0]]?.name || e[0]);   // 部品 80 は種類の名前で (一覧が全部「Sun & dates」になり、Air quality と見分けられなかった)
+      li.innerHTML = `<span class="grip" title="Drag to change the order">${LI_ART.grip}</span>`
+        + `<span class="tico" style="color:${colOf(e[5])}">${art || `<span class="dot" style="background:${colOf(e[5])}"></span>`}</span>`
+        + `<span class="nm"></span><span class="xy">${e[1]},${e[2]}</span>`
+        + `<button type="button" class="lib eye${hid ? ' act' : ''}" aria-pressed="${hid}" title="${hid ? 'Show on the dial again' : 'Hide on the dial while you work (the watch still shows it)'}">${hid ? LI_ART.eyeOff : LI_ART.eye}</button>`
+        + `<button type="button" class="lib lock${lkd ? ' act' : ''}" aria-pressed="${lkd}" title="${lkd ? 'Unlock' : 'Lock: it cannot be picked or moved on the dial'}">${lkd ? LI_ART.lock : LI_ART.unlock}</button>`;
+      li.querySelector('.nm').textContent = nm;
+      li.addEventListener('click', (ev) => { if (performance.now() - LI_DROP < 400) return; setSel(i, addKey(ev)); render(); });
+      li.querySelector('.grip').addEventListener('pointerdown', (ev) => listDragStart(ev, i));
+      // 目と鍵: 選んでいる行で押したら、選んでいる部品を全部同じ向きへ
+      const flag = (bit) => (ev) => { ev.stopPropagation(); const on = !(flOf(e) & bit), idxs = isSel(i) ? selIdx() : [i]; idxs.forEach((k) => flSet(st.el[k], bit, on)); commit(); };
+      li.querySelector('.eye').addEventListener('click', flag(1)); li.querySelector('.lock').addEventListener('click', flag(2));
       l.appendChild(li);
     });
     if (!st.el.length) l.innerHTML = '<span class="muted">None yet.</span>';
+    if (LDRAG && LDRAG.moved) listDragShow();   // 引いている途中に描き直しが入っても (通信の返事など)、落とす先の線を出し直す
   }
   // 並べる控え = 新しい 5 つ。選んでいる部品の色がそれより古い時は、それも出す (選択が見えるように)。
   function shownColors(cur) {
@@ -5161,6 +5268,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   function setEditing(m) { EDITING = m; try { localStorage.setItem('faceComposer.editing', String(m)); } catch (e) {} }
   let LAST_EDGE_BG = null;   // 縁を混ぜた時の背景色。変わったら絵を描き直す
   function commit() {
+    flPull();   // 目と鍵の印を番号の並びへ (下の控えと Undo が読む)
     if (!UNDO_BUSY) undoPush();
     LAYOUT_DIRTY = true;
     if (typeof IMG !== 'undefined' && LAST_EDGE_BG !== null && LAST_EDGE_BG !== st.bg && hasSource()) { LAST_EDGE_BG = st.bg; redrawImg(); }
@@ -5321,6 +5429,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   window.addEventListener('pointercancel', endResize);
   let TAP2 = null;   // 指で触った直前の部品 { i, t, x, y, before: 触る前の選択 }。動かしたら消す
   function startMove(ev, i) {
+    if (isLocked(st.el[i])) return;   // 鍵の部品は掴めない (CSS でも押せなくしてある。こちらは合成した操作と古いブラウザのため)
     ev.preventDefault(); ev.stopPropagation();
     const dial = TYPES[st.el[i] && st.el[i][0]] && TYPES[st.el[i][0]].dial;
     try { const g = window.getSelection(); if (g && !g.isCollapsed) g.removeAllRanges(); } catch (e) { swallow('clearTextSel')(e); }   // 部品を押したら画面の文字の選択は外す (残っていると ⌘C が文字のコピーになり、部品をコピーできない)
@@ -5341,7 +5450,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (!isSel(i)) setSel(i, false); else sel = i;           // clicking a selected element keeps the group
     render();
     const p = stagePoint(ev);
-    drag = { i, items: selIdx().map((k) => ({ i: k, dx: st.el[k][1] - p.x, dy: st.el[k][2] - p.y })), fromPalette: false, moved: false };
+    drag = { i, items: selIdx().filter((k) => !isLocked(st.el[k])).map((k) => ({ i: k, dx: st.el[k][1] - p.x, dy: st.el[k][2] - p.y })), fromPalette: false, moved: false };   // 一緒に選んだ鍵の部品は動かさない
     try { ev.target.closest('.el')?.setPointerCapture?.(ev.pointerId); } catch (e) {}   // 掴めなくてもドラッグは続ける
   }
   // 針と縁は入 / 切。同じ組の中では 1 つだけ (針を 2 種類同時には置かない)。
@@ -5587,7 +5696,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const hit = [];
     stage.querySelectorAll('.el').forEach((div) => {
       const i = +div.dataset.i, e = st.el[i];
-      if (!e || (TYPES[e[0]] && TYPES[e[0]].dial)) return;
+      if (!e || (TYPES[e[0]] && TYPES[e[0]].dial) || isLocked(e)) return;   // 鍵の部品は囲んでも選ばない
       const x1 = div.offsetLeft, y1 = div.offsetTop, x2 = x1 + div.offsetWidth, y2 = y1 + div.offsetHeight;
       if (x2 >= l && x1 <= l + w && y2 >= t && y1 <= t + h) hit.push(i);   // かすっていれば選ぶ
     });
@@ -5615,7 +5724,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     //   画面の文字を選んでいる時の ⌘C はブラウザに任せる (状態行の文をコピーできるように)。縁・針は囲み選択と同じく ⌘A に入れない。
     if ((ev.metaKey || ev.ctrlKey) && !ev.altKey && !ev.shiftKey) {
       const k = ev.key.toLowerCase();
-      if (k === 'a') { ev.preventDefault(); const hit = st.el.map((e, i) => i).filter((i) => !(TYPES[st.el[i][0]] && TYPES[st.el[i][0]].dial));
+      if (k === 'a') { ev.preventDefault(); const hit = st.el.map((e, i) => i).filter((i) => !(TYPES[st.el[i][0]] && TYPES[st.el[i][0]].dial) && !flOf(st.el[i]));   // 隠した部品と鍵の部品も入れない (見えない物を消さないように)
         selSet.clear(); hit.forEach((i) => selSet.add(i)); sel = hit.length ? hit[hit.length - 1] : -1; render(); return; }
       if (k === 'c') { const g = window.getSelection ? window.getSelection() : null, txt = (g && !g.isCollapsed) ? String(g) : '';   // 入力欄の中の選択は数えない (Chrome は欄の中の選択も文字として返す。欄にいる時はそもそも上で抜けている)
         const cur = selIdx().map((i) => st.el[i]).filter((x) => !(TYPES[x[0]] && TYPES[x[0]].dial));
@@ -5625,7 +5734,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     }
     const all = selIdx().map((i) => st.el[i]); if (!all.length) return;
     const g = st.grid * (ev.shiftKey ? SHIFT_STEPS : 1); let h = true;   // Shift を添えると 5 目盛り
-    const mv = (k, d) => all.forEach((x) => { x[k] = clamp(x[k] + d); });
+    const mv = (k, d) => all.forEach((x) => { if (!isLocked(x)) x[k] = clamp(x[k] + d); });   // 鍵の部品は矢印でも動かない
     if (ev.key === 'ArrowLeft') mv(1, -g); else if (ev.key === 'ArrowRight') mv(1, g);
     else if (ev.key === 'ArrowUp') mv(2, -g); else if (ev.key === 'ArrowDown') mv(2, g);
     else if (ev.key === 'Delete' || ev.key === 'Backspace') removeSelected();

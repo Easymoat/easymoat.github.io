@@ -683,5 +683,10 @@ window.FC_LANG.ja = {
   "While you drag a part, a line appears where it lines up with the center of the dial or with another part, or mirrors a part in the same row or column, and the part sticks there. Hold Alt (Option on a Mac) to place it freely.": "部品を引いている間、文字盤の中心や他の部品とそろった所、同じ行・同じ列の部品と対称になる所に線が出て、部品がそこに吸い付きます。Alt (Mac は Option) を押している間は、自由な位置に置けます。",
   "Places a part freely, without sticking to the guide lines.": "吸着の線に吸い付けずに、部品を自由な位置に置きます。",
   "Selects several parts.": "部品を複数選びます。",
-  "Shows this list.": "この一覧を出します。"
+  "Shows this list.": "この一覧を出します。",
+  "The list runs from the back to the front: a part lower in the list is drawn over the ones above it. Drag a row by its handle to change the order.": "一覧は奥から手前の順です。下にある部品ほど、上の部品に重ねて描かれます。行の取っ手を引くと順を替えられます。",
+  "Drag to change the order": "引いて順を替えます",
+  "Show on the dial again": "文字盤にもう一度出します",
+  "Hide on the dial while you work (the watch still shows it)": "作業の間だけ文字盤から隠します (時計には表示されます)",
+  "Lock: it cannot be picked or moved on the dial": "鍵: 文字盤の上で掴めず、動かせなくなります"
 };

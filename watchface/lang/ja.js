@@ -680,6 +680,8 @@ window.FC_LANG.ja = {
   "Selects all the parts.": "部品を全部選びます。",
   "Copies the selected parts, then places the copies.": "選んだ部品を写し、写しを置きます。",
   "Duplicates the selected parts.": "選んだ部品を複製します。",
+  "While you drag a part, a line appears where it lines up with the center of the dial or with another part, and the part sticks there. Hold Alt (Option on a Mac) to place it freely.": "部品を引いている間、文字盤の中心や他の部品とそろった所に線が出て、部品がそこに吸い付きます。Alt (Mac は Option) を押している間は、自由な位置に置けます。",
+  "Places a part freely, without sticking to the guide lines.": "吸着の線に吸い付けずに、部品を自由な位置に置きます。",
   "Selects several parts.": "部品を複数選びます。",
   "Shows this list.": "この一覧を出します。"
 };

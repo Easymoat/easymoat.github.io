@@ -16,6 +16,7 @@
     --ground: #0E1116; --panel: #161A21; --panel-2: #1D222B; --line: #2A3140; --line-2: #3A4356;
     --ink: #E7EAF0; --ink-2: #C0C7D2; --ink-3: #A7AFBD;   /* 2026-09-30 読みやすさ: #A3ACBC / #8A93A3 から明るく */
     --accent: #F2B441; --accent-ink: #1A1200; --danger: #E5484D; --ok: #4CC38A;
+    --guide: #FF4FD8;   /* 吸着の線。文字盤の上だけで使うので、画面の色 (Dim / Light) では変えない */
     --ok-ink: #05170C; --danger-bg: #2A1618; --tip: #232A36; --tip-ink: #E7EAF0; --shadow: rgba(0, 0, 0, .6);   /* 緑の塗りの上の字 / Remove に重ねた時の地 / 吹き出しの地と字 / 浮いた物の影 */
     /* 選択中の値は明るい無彩色の塗り 1 つ (2026-12-23 ユーザー決定、画面見直し 1-3 案 B)。琥珀 = 主ボタン・フォーカス・注意、緑 = 入っている・成功 */
     --sel: #DDE1E8; --sel-ink: #0E1116;
@@ -443,6 +444,9 @@
   .imgbox .frow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 14px; color: var(--ink-2); }
   #stage .stageimg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; }
   #stage.overdrop { outline: 2px dashed var(--accent); outline-offset: -4px; }
+  .gopt { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; color: var(--ink); cursor: pointer; width: max-content; }
+  .gopt input { margin: 0; }
+  #stage .gline { position: absolute; pointer-events: none; z-index: 9000; background: var(--guide); }
   #stage .marquee { position: absolute; pointer-events: none; border: 2px dashed var(--accent); background: rgba(242, 180, 65, .10); border-radius: 3px; }
   #stage.noimg .stageimg { display: none; }
   .box { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
@@ -865,7 +869,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-28 23:28</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-29 09:23</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1082,6 +1086,7 @@
 
   <aside class="right" id="pdr">
     <div class="tier"><span class="name">Settings</span><button type="button" class="dclose" aria-label="Close"></button></div>
+    <label class="gopt" title="While you drag a part, a line appears where it lines up with the center of the dial or with another part, and the part sticks there. Hold Alt (Option on a Mac) to place it freely."><input type="checkbox" id="guides" checked><span>Guides</span></label>
     <div class="group" id="stylegrp" title="Faux bold: the watch has no bold Roboto, so the text is drawn again with a small offset. Bold 2 is heavier."><span class="lbl">Style</span><div class="ctl">Font weight <span class="cb units" id="bold"></span></div>
       <div class="ctl" title="Which color means a rising price. Green up is the US habit, red up the Japanese one.">Price up color <span class="cb units" id="upcol"></span></div>
       <div class="ctl" title="Unit for the Wind part. The same choice as MarketWatch and PulseLink; m/s is their default too.">Wind speed unit <span class="cb units" id="windunit"></span></div>
@@ -1213,7 +1218,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=1a278345';
+  const src = (l) => 'lang/' + l + '.js?v=2b8d94d0';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -4194,7 +4199,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       if (ev.button) return; qHoldEnd();
       const h = QHOLD = { b, id: ev.pointerId, x: ev.clientX, y: ev.clientY, n: 0, moved: false, held: false, t: 0 };
       const tick = () => { if (QHOLD !== h) return; h.held = true; h.n++;
-        if (qMove(b.dataset.d)) { h.moved = true; render(); }
+        if (qMove(b.dataset.d)) { h.moved = true; render(); guideMark(); }
         h.t = setTimeout(tick, h.n > QHOLD_FAST_AFTER ? QHOLD_FAST : QHOLD_EVERY); };
       h.t = setTimeout(tick, QHOLD_WAIT);
     });
@@ -5183,6 +5188,61 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
 
   // ── Dragging ───────────────────────────────────────────────────────────────
   let drag = null;
+  // ── 吸着の線 (Guides、画面見直し 3-1 案 A、2026-12-29 ユーザー承認) ──
+  //   引いている間だけ、文字盤の中心線と、他の部品の「時計の上でも動かない点」にそろった所へ吸い付けて線を出す。
+  //   動かない点 = 文字の部品は Anchor の位置 (x) と行の位置 (y) だけ。図形 (四角・円・線・グラフ・アナログ) は描いた箱の端と中心。
+  //   文字の見た目の端は使わない: 値で幅が変わるので、画面でそろえても時計でずれる (Align・Space X/Y と同じ考え方)。
+  //   線にそろった軸は、離しても格子に寄せない。Alt を押している間は吸い付かない。
+  //   線と四角は今までどおり引いている間も格子に寄せる (吸い付けず、そろった所の線を出すだけ)。矢印キーでは吸い付かない。
+  const GUIDE_KEY = 'faceComposer.guides', GUIDE_PX = 6, GUIDE_THIN = 12;   // 吸い付く距離 (画面の px)・これより細い向きは中心だけ (‰)
+  let GUIDES_ON = true; try { GUIDES_ON = localStorage.getItem(GUIDE_KEY) !== '0'; } catch (e) {}
+  const isShape = (t) => isRect(t) || isCircle(t) || isLine(t) || isGraph(t) || isAnalog(t);
+  function guidePts(i) {   // 部品 i の動かない点 (‰) { xs, ys }
+    const e = st.el[i], out = { xs: [e[1]], ys: [e[2]] };
+    if (!isShape(e[0])) return out;
+    // 図形: 中心は描いた箱の中心 (線の太さの分は左右・上下に同じだけ付くので、中心は Anchor や太さに左右されない)、
+    //   半分の幅と高さは部品の数値から (箱は線の太さの分だけ大きいので、箱の端は使わない)。
+    const d = stage.querySelector(`.el[data-i="${i}"]`), sr = stage.getBoundingClientRect(); if (!d || !sr.width) return out;
+    const r = d.getBoundingClientRect(), dv = dev(), ky = dv.w / dv.h;
+    const cx = (r.left + r.width / 2 - sr.left) / sr.width * 1000, cy = (r.top + r.height / 2 - sr.top) / sr.height * 1000;
+    let hw = 0, hh = 0;
+    if (isRect(e[0])) { hw = rectW(e) / 2; hh = rectH(e) / 2; }
+    else if (isCircle(e[0])) { hw = circDia(e) / 2; hh = hw * ky; }
+    else if (isAnalog(e[0])) { hw = anaDia(e) / 2; hh = hw * ky; }
+    else if (isGraph(e[0])) { hw = graphW(e) / 2; hh = graphH(e) / 2 * ky; }
+    else if (isLine(e[0])) { const dir = TYPES[e[0]].line, len = lineGeom(e, JOINS, i).len; hw = dir === 0 ? 0 : len / 2; hh = dir === 1 ? 0 : len / 2 * ky; }
+    out.xs = hw < GUIDE_THIN / 2 ? [cx] : [cx - hw, cx, cx + hw]; out.ys = hh < GUIDE_THIN / 2 ? [cy] : [cy - hh, cy, cy + hh];
+    return out;
+  }
+  // 引き始めに 1 回: 相手の点 (tx, ty) と、掴んだ部品の点の自分の位置からの差 (ox, oy)
+  function guideStart(lead, moving) {
+    const mv = new Set(moving), e = st.el[lead], own = guidePts(lead);
+    const g = { tx: [500], ty: [500], ox: own.xs.map((v) => v - e[1]), oy: own.ys.map((v) => v - e[2]) };
+    st.el.forEach((x, i) => { if (mv.has(i) || (TYPES[x[0]] && TYPES[x[0]].dial) || hiddenInPreview(x[0], x)) return;
+      const p = guidePts(i); g.tx.push(...p.xs); g.ty.push(...p.ys); });
+    return g;
+  }
+  // v = 掴んだ部品の位置。いちばん近い相手までの差 (届く相手が無ければ null)
+  const guideSnap = (v, offs, targets, tol) => { let best = null;
+    for (const o of offs) for (const t of targets) { const d = t - (v + o); if (Math.abs(d) <= tol && (best == null || Math.abs(d) < Math.abs(best))) best = d; }
+    return best; };
+  // 今そろっている相手の位置 { xs, ys }
+  const guideHits = (lead, g) => { const e = st.el[lead], hit = (v, offs, ts) => [...new Set(ts.filter((t) => offs.some((o) => Math.abs(t - (v + o)) <= 0.75)).map((t) => Math.round(t * 10) / 10))];
+    return { xs: hit(e[1], g.ox, g.tx), ys: hit(e[2], g.oy, g.ty) }; };
+  function guideDraw(h) {
+    stage.querySelectorAll('.gline').forEach((n) => n.remove());
+    if (!h || !(h.xs.length + h.ys.length)) return;
+    const d = dev(), sr = stage.getBoundingClientRect(), k = sr.width ? d.w / sr.width : 1, t = 1.5 * k, sh = `0 0 0 ${(0.75 * k).toFixed(2)}px rgba(0, 0, 0, .6)`;   // 画面で 1.5px + 暗い縁 (どの背景色・写真の上でも見える)
+    const line = (css) => { const n = document.createElement('div'); n.className = 'gline'; n.style.cssText = css + `box-shadow:${sh}`; stage.appendChild(n); };
+    h.xs.forEach((x) => line(`left:${(x * d.w / 1000 - t / 2).toFixed(2)}px;top:0;width:${t.toFixed(2)}px;height:${d.h}px;`));
+    h.ys.forEach((y) => line(`top:${(y * d.h / 1000 - t / 2).toFixed(2)}px;left:0;height:${t.toFixed(2)}px;width:${d.w}px;`));
+  }
+  // 矢印の押し続けで動かしている間: 吸い付けず、そろった所の線だけ出す (次の描き直しで消える)
+  function guideMark() {
+    if (!GUIDES_ON || sel == null || !st.el[sel] || (TYPES[st.el[sel][0]] && TYPES[st.el[sel][0]].dial)) return;
+    guideDraw(guideHits(sel, guideStart(sel, selIdx())));
+  }
+  { const gc = $('guides'); if (gc) { gc.checked = GUIDES_ON; gc.addEventListener('change', () => { GUIDES_ON = gc.checked; try { localStorage.setItem(GUIDE_KEY, GUIDES_ON ? '1' : '0'); } catch (e) {} }); } }
   function stagePoint(ev) { const r = stage.getBoundingClientRect(); return { x: (ev.clientX - r.left) * 1000 / r.width, y: (ev.clientY - r.top) * 1000 / r.height, inside: ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom }; }
   let RESIZE = null;
   // 四角形とグラフは右下の掴みで寸法を変えられる。掴んだ角と向かい合う角を止めたまま伸ばす。
@@ -5412,7 +5472,14 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   window.addEventListener('pointermove', (ev) => {
     if (!drag) return;
     const p = stagePoint(ev); if (!st.el[drag.i]) return;
-    drag.items.forEach((it) => { const x = st.el[it.i]; if (x) { const sn = (isLine(x[0]) || isRect(x[0])) ? snapGrid : clamp; x[1] = sn(p.x + it.dx); x[2] = sn(p.y + it.dy); } }); drag.moved = true; TAP2 = null;
+    // 吸着の線: 掴んだ部品 (drag.i) の点で決めた差を、一緒に動く部品の全部に足す
+    const lead = st.el[drag.i], useG = GUIDES_ON && !ev.altKey && (p.inside || !drag.fromPalette) && !overTray(ev);
+    let gdx = null, gdy = null;
+    if (useG) { const g = drag.g || (drag.g = guideStart(drag.i, drag.items.map((it) => it.i)));
+      if (!(isLine(lead[0]) || isRect(lead[0]))) { const sr = stage.getBoundingClientRect(), me = drag.items.find((it) => it.i === drag.i) || { dx: 0, dy: 0 };
+        if (sr.width) { gdx = guideSnap(p.x + me.dx, g.ox, g.tx, GUIDE_PX * 1000 / sr.width); gdy = guideSnap(p.y + me.dy, g.oy, g.ty, GUIDE_PX * 1000 / sr.height); } } }
+    drag.gx = gdx != null; drag.gy = gdy != null;
+    drag.items.forEach((it) => { const x = st.el[it.i]; if (x) { const sn = (isLine(x[0]) || isRect(x[0])) ? snapGrid : clamp; x[1] = sn(p.x + it.dx + (gdx || 0)); x[2] = sn(p.y + it.dy + (gdy || 0)); } }); drag.moved = true; TAP2 = null;
     // 線を動かしている間は接点を計算し直す。古い接点のままだと、離れた先でも端を戻したままになり、
     // 短い線は長さが 0 になって消える (2026-09-15 の不具合)。全体の描き直しは重いので線だけ。
     if (drag.items.some((it) => st.el[it.i] && isLine(st.el[it.i][0]))) refreshLines();
@@ -5420,6 +5487,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (div) { div.style.opacity = p.inside || !drag.fromPalette ? '' : '.35'; }
     const tr = $('tray'); if (tr) tr.classList.toggle('over', overTray(ev));
     positionAll();
+    guideDraw(useG && drag.g ? guideHits(drag.i, drag.g) : null);
   });
   window.addEventListener('pointerup', (ev) => {
     if (!drag) return;
@@ -5435,8 +5503,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     }
     if (drag.fromPalette && !p.inside && drag.moved) { st.el.splice(drag.i, 1); clearSel(); }
     else if (drag.fromPalette && !drag.moved) { e[1] = 500; e[2] = 500; }
-    else if (e && drag.moved) { drag.items.forEach((it) => { const x = st.el[it.i]; if (x) { x[1] = snap(x[1]); x[2] = snap(x[2]); } }); }   // 動かしていないクリックでは位置を変えない (X 欄や Center X で目盛りの外に置いた部品が、選び直すだけで目盛りへ寄っていた、2026-12-22)
-    drag = null; commit();
+    else if (e && drag.moved) { drag.items.forEach((it) => { const x = st.el[it.i]; if (x) { if (!drag.gx) x[1] = snap(x[1]); if (!drag.gy) x[2] = snap(x[2]); } }); }   // 吸着の線にそろった軸はそのまま (格子に寄せると線から外れる)   // 動かしていないクリックでは位置を変えない (X 欄や Center X で目盛りの外に置いた部品が、選び直すだけで目盛りへ寄っていた、2026-12-22)
+    guideDraw(null); drag = null; commit();
   });
   // ── 囲んでまとめて選ぶ ──────────────────────────────────────
   // 文字盤の空いている所をドラッグすると枠が出て、**枠にかかった部品を全部**選ぶ。
@@ -5620,6 +5688,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       [m + 'C  ' + m + 'V', 'Copies the selected parts, then places the copies.'],
       [m + 'D', 'Duplicates the selected parts.'],
       ['Shift + click', 'Selects several parts.'],
+      ['Alt + drag', 'Places a part freely, without sticking to the guide lines.'],
       ['Tab  Enter', 'Tab moves to a group or a tile on the left. Enter opens the group or puts the part on the dial.'],
       ['?', 'Shows this list.']] });
   }

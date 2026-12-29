@@ -75,7 +75,7 @@
       <li><strong>Identity data</strong> — your watch's Device ID (an identifier the watch already carries) and a nickname you choose. This is the whole of what identifies you to us: we hold no email address, no password, and no real name. To confirm that a reinstalled app belongs to the same watch, we also keep a one-way fingerprint derived from the watch's own device identifier. The identifier itself is not stored and cannot be recovered from the fingerprint. We also keep the date (not the time) of your watch's most recent connection, only to operate the service; it is deleted together with your other data.</li>
       <li><strong>Activity &amp; health data</strong> — heart rate, step count, and distance, read from your Garmin device. These are shared in real time with the people you are connected with, within the level of each connection (see Section 4).</li>
       <li><strong>Location data (optional)</strong> — only within a connection or group at the "+ Location" level: your current position is read from your Garmin device and shown to those people on the map. The position sent for this sharing is used for that purpose only, and your watch sends it only while at least one such connection exists. Lowering the level or ending the connection stops it.</li>
-      <li><strong>Activity records in Pulsebook (optional)</strong> — after you stop the timer on the Trail map, you can choose “Save + Pulsebook” on your watch to save that record to Pulsebook. This option is labeled “Sends heart rate &amp; places”. Choosing it is your consent to send that record's heart rate and places. Only then is it sent to us; records are never sent automatically. Choosing “Save” alone sends nothing. You can delete a sent record at any time in Pulsebook. If your watch has no connection when you choose it, the record waits on the watch and is sent later. Your position-sharing settings (the levels of your connections, and the Manual interval) do not apply to these records: even if you share your position with nobody, the places in a record you choose to save are sent, and only those.
+      <li><strong>Activity records in Pulsebook (optional)</strong> — after you stop the timer on the Trail map, you can choose “Save + Pulsebook” on your watch to save that record to Pulsebook. Records are never sent automatically. Records that include heart rate and places are sent only after you open Records in Pulsebook for the first time, read the explanation and press <strong>Use records</strong>. Pressing it is your consent to send heart rate and places. Until then, records you choose stay on your watch and are not sent. Choosing Save alone sends nothing. You can delete a sent record at any time in Pulsebook. Pressing <strong>Stop using records</strong> deletes all your records, and nothing is sent until you press Use records again. If your watch has no connection when you choose it, the record waits on the watch and is sent later. Your position-sharing settings (the levels of your connections, and the Manual interval) do not apply to these records: even if you share your position with nobody, the places in a record you choose to save are sent, and only those.
         <ul>
           <li><strong>What is sent:</strong> your Device ID; the time, place and altitude where you started, stopped, resumed and pressed lap; elapsed time and distance; your heart rate for each lap (at that moment, average and highest); the name, length, climb, descent and standard time of your route; and the weather your watch had at the start.</li>
           <li><strong>What is not sent:</strong> the line you walked. Only the places listed above are in the record.</li>
@@ -137,7 +137,8 @@
     <ul>
       <li><strong>Heart rate, steps, distance that you share</strong> — held only in server memory as the latest value, not written to permanent storage. It is overwritten by your next update (typically within seconds to minutes) and lost entirely if the server restarts.</li>
       <li><strong>Location that you share</strong> — treated the same way: held only in server memory as your latest position, overwritten by your next update and lost if the server restarts. Lowering your last + Location connection, or ending it, clears your stored position immediately.</li>
-      <li><strong>Activity records in Pulsebook</strong> — records, comments and photos are kept on our server until you delete them. If you have more than 2,000 records, the oldest are deleted first. You can delete a photo or a record at any time in Pulsebook. When you delete a record, we keep only its start time, so that your watch does not send the same record again; that is erased too when you erase all your data.</li>
+      <li><strong>Activity records in Pulsebook</strong> — records, comments and photos are kept on our server until you delete them. If you have more than 2,000 records, the oldest are deleted first. You can delete a photo or a record at any time in Pulsebook. When you delete a record, we keep only its start time, so that your watch does not send the same record again. It is also erased when you press Stop using records or erase all your data.</li>
+      <li><strong>When you pressed Use records</strong> — erased when you press Stop using records or erase all your data.</li>
       <li><strong>Messages</strong> — deleted automatically after 24 hours (at most 200 per conversation). A reported message is kept as described below.</li>
       <li><strong>Reported messages</strong> — kept until the review is finished. If we take no action, they are deleted then; if we take action (delete the message or stop the sender from sending messages), they are kept for 90 days after, so we can deal with repeated abuse, and then deleted automatically.</li>
       <li><strong>Block lists</strong> — kept until you unblock or erase your data.</li>
@@ -169,7 +170,7 @@
       <li><strong>Access</strong> the personal data we hold about you.</li>
       <li><strong>Delete</strong> all data associated with your watch — at any time, yourself, via the <a href="../delete/">Delete my data</a> page.</li>
       <li><strong>Rectify</strong> your data — change your nickname in the Connect IQ phone app.</li>
-      <li><strong>Withdraw consent</strong> for health-data or position processing — lower the level or end the connection using the in-app controls above, delete your activity records in Pulsebook, or delete all your data.</li>
+      <li><strong>Withdraw consent</strong> for health-data or position processing — lower the level or end the connection using the in-app controls above, press Stop using records in Pulsebook, or delete all your data.</li>
       <li><strong>Data portability</strong> and <strong>object</strong> to processing — contact us at <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a>.</li>
     </ul>
     <p>EU/UK users also have the right to lodge a complaint with their local data protection authority.</p>
@@ -222,7 +223,7 @@
       <li><strong>本人識別情報</strong> — ウォッチが元々持っている Device ID と、お客様が設定するニックネーム。当社がお客様を識別する情報はこれで全てです。メールアドレス・パスワード・お名前は保持していません。アプリを入れ直した時に同じウォッチであることを確認するため、ウォッチ固有の識別子から作った一方向の照合値も保持します。識別子そのものは保存せず、照合値から元に戻すこともできません。また、サービスの運用のため、ウォッチが最後に接続した日付 (時刻は含みません) も保持します。この記録は他のデータと同時に削除されます。</li>
       <li><strong>アクティビティ・健康データ</strong> — Garmin デバイスから読み取る心拍数・歩数・距離。つながっている人と、つながりごとのレベルの範囲で（第 4 項参照）リアルタイムで共有されます。</li>
       <li><strong>位置情報（任意）</strong> — 「+ Location」のレベルのつながりまたはグループの中だけで、現在地を Garmin デバイスから読み取り、その相手の地図に表示します。この共有のために送る位置は、ほかの用途には使いません。送るのは、そのようなつながりが 1 つ以上ある間だけです。レベルを下げるか、つながりを解消すると止まります。</li>
-      <li><strong>Pulsebook の活動の記録（任意）</strong> — 登山マップのタイマーを止めた後、ウォッチのメニューで「保存して Pulsebook へ」を選ぶと、その記録を Pulsebook に保存できます。この行には「心拍と場所も送ります」と添えてあります。この行を選ぶことが、その記録の心拍と場所を送ることへの同意になります。当社に送るのは、選んだ時だけです。自動では送りません。「保存」だけを選べば、何も送りません。送った記録は、Pulsebook でいつでも消せます。選んだ時につながっていなければ、記録はウォッチに残り、後で送ります。位置の共有の設定（つながりのレベルや、手動インターバル）は、この記録には効きません。だれにも位置を見せていない場合でも、選んだ記録に入っている場所は送ります。送るのはその場所だけです。
+      <li><strong>Pulsebook の活動の記録（任意）</strong> — 登山マップのタイマーを止めた後、ウォッチのメニューで「保存して Pulsebook へ」を選ぶと、その記録を Pulsebook に保存できます。自動では送りません。心拍と場所を含む記録は、Pulsebook で初めて「記録」を開いた時に、説明を読んで「記録を使う」を押した後にだけ送ります。この操作が、心拍と場所を送ることへの同意になります。押すまでは、時計で選んだ記録も時計に残り、送りません。「保存」だけを選べば、何も送りません。送った記録は、Pulsebook でいつでも消せます。「記録を使うのをやめる」を押すと、記録をすべて消し、また押すまで送りません。選んだ時につながっていなければ、記録はウォッチに残り、後で送ります。位置の共有の設定（つながりのレベルや、手動インターバル）は、この記録には効きません。だれにも位置を見せていない場合でも、選んだ記録に入っている場所は送ります。送るのはその場所だけです。
         <ul>
           <li><strong>送るもの:</strong> Device ID、開始・停止・再開・ラップの時刻と場所と標高、経過時間と距離、ラップごとの心拍（その時・平均・最大）、コースの名前・長さ・登り・下り・標準時間、始めた時にウォッチが持っていた天気。</li>
           <li><strong>送らないもの:</strong> 歩いた道の線。記録に入る場所は、上に挙げたものだけです。</li>
@@ -284,7 +285,8 @@
     <ul>
       <li><strong>共有する心拍数・歩数・距離</strong> — 最新値としてサーバーのメモリ上にのみ保持し、永続ストレージには書き込みません。次回の更新（通常は数秒〜数分以内）で上書きされ、サーバー再起動時には完全に失われます。</li>
       <li><strong>共有する位置情報</strong> — 上記と同様に、最新の現在地としてサーバーのメモリ上にのみ保持し、次回の更新で上書き、サーバー再起動時に失われます。最後の + Location のつながりのレベルを下げるか解消すると、保存済みの位置は即座に削除されます。</li>
-      <li><strong>Pulsebook の活動の記録</strong> — 記録・コメント・写真は、お客様が消すまでサーバーに保存します。2,000 件を超えると、古いものから消えます。写真も記録も、Pulsebook でいつでも消せます。記録を消した時は、ウォッチが同じ記録をもう一度送らないように、その記録の開始時刻だけを残します。これも、データをすべて消去すると消えます。</li>
+      <li><strong>Pulsebook の活動の記録</strong> — 記録・コメント・写真は、お客様が消すまでサーバーに保存します。2,000 件を超えると、古いものから消えます。写真も記録も、Pulsebook でいつでも消せます。記録を消した時は、ウォッチが同じ記録をもう一度送らないように、その記録の開始時刻だけを残します。これも、「記録を使うのをやめる」を押すか、データをすべて消去すると消えます。</li>
+      <li><strong>「記録を使う」を押した日時</strong> — 「記録を使うのをやめる」を押すか、データをすべて消去すると消えます。</li>
       <li><strong>メッセージ</strong> — 24 時間後に自動で削除されます（1 つの会話に最大 200 件）。報告されたメッセージは下のとおりです。</li>
       <li><strong>報告されたメッセージ</strong> — 確認が終わるまで保持します。対応をとらなかった場合はその時に削除し、対応をとった場合（メッセージの削除、送った人のメッセージの送信の停止）は、繰り返しの悪用に備えてその後 90 日保持し、自動で削除します。</li>
       <li><strong>ブロックの一覧</strong> — ブロックを外すか、データを消去するまで保持します。</li>
@@ -316,7 +318,7 @@
       <li>当社が保持する個人データへの<strong>アクセス</strong>。</li>
       <li>ウォッチに紐づく全データの<strong>削除</strong> — いつでもご自身で <a href="../delete/">データ削除</a>ページから実行できます。</li>
       <li>データの<strong>訂正</strong> — スマホの Connect IQ アプリでニックネームを変更できます。</li>
-      <li>健康データまたは位置情報の処理への<strong>同意の撤回</strong> — 上記アプリ内の制御でレベルを下げるかつながりを解消する、Pulsebook の活動の記録を消す、またはすべてのデータの削除によります。</li>
+      <li>健康データまたは位置情報の処理への<strong>同意の撤回</strong> — 上記アプリ内の制御でレベルを下げるかつながりを解消する、Pulsebook で「記録を使うのをやめる」を押す、またはすべてのデータの削除によります。</li>
       <li><strong>データポータビリティ</strong>および処理への<strong>異議申立</strong> — <a href="mailto:easymoat@gmail.com">easymoat@gmail.com</a> までご連絡ください。</li>
     </ul>
     <p>EU/UK ユーザーは、所在地のデータ保護監督機関へ苦情を申し立てる権利も有します。</p>

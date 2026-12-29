@@ -689,5 +689,13 @@ window.FC_LANG.es = {
   "Drag to change the order": "Arrastra para cambiar el orden",
   "Show on the dial again": "Mostrar de nuevo en la esfera",
   "Hide on the dial while you work (the watch still shows it)": "Ocultar en la esfera mientras trabajas (el reloj lo sigue mostrando)",
-  "Lock: it cannot be picked or moved on the dial": "Bloquear: no se puede seleccionar ni mover en la esfera"
+  "Lock: it cannot be picked or moved on the dial": "Bloquear: no se puede seleccionar ni mover en la esfera",
+  "Try the dial at another time, or with longer and shorter values, before you send it. This changes the view only: nothing here is saved or sent to the watch.": "Prueba la esfera a otra hora, o con valores más largos y más cortos, antes de enviarla. Solo cambia la vista: nada de esto se guarda ni se envía al reloj.",
+  "Drag to see the dial at another time of day. The hands, the time and the city times follow.": "Arrastra para ver la esfera a otra hora del día. Las agujas, la hora y las horas de las ciudades la siguen.",
+  "Show the time and the date it is now": "Mostrar la hora y la fecha actuales",
+  "Back to the sample time and date (10:08, Friday, September 4)": "Volver a la hora y la fecha de muestra (10:08, viernes 4 de septiembre)",
+  "The usual sample values": "Los valores de muestra habituales",
+  "The longest values a part can show (100%, 25430 steps, −12°, September 30): check that nothing runs into its neighbor": "Los valores más largos que puede mostrar un elemento (100%, 25430 pasos, −12°, 30 de septiembre): comprueba que nada choque con su vecino",
+  "The shortest values (0, 5%, or -- when there is no reading)": "Los valores más cortos (0, 5%, o -- cuando no hay lectura)",
+  "How the dial looks while your wrist is down: the seconds are hidden on watches that cannot keep them moving then. The dimmer screen is not shown.": "Cómo se ve la esfera con la muñeca bajada: los segundos se ocultan en los relojes que no pueden mantenerlos en movimiento en ese momento. No se muestra la pantalla atenuada."
 };

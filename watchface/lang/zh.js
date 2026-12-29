@@ -689,5 +689,13 @@ window.FC_LANG.zh = {
   "Drag to change the order": "拖动以改变顺序",
   "Show on the dial again": "在表盘上重新显示",
   "Hide on the dial while you work (the watch still shows it)": "编辑时暂时从表盘上隐藏（手表上仍会显示）",
-  "Lock: it cannot be picked or moved on the dial": "锁定：在表盘上无法选中或移动"
+  "Lock: it cannot be picked or moved on the dial": "锁定：在表盘上无法选中或移动",
+  "Try the dial at another time, or with longer and shorter values, before you send it. This changes the view only: nothing here is saved or sent to the watch.": "发送之前，可以用其他时间，或更长、更短的数值来查看表盘。这里只改变显示效果：不会保存，也不会发送到手表。",
+  "Drag to see the dial at another time of day. The hands, the time and the city times follow.": "拖动可查看一天中其他时间的表盘。指针、时间和城市时间会随之变化。",
+  "Show the time and the date it is now": "显示现在的时间和日期",
+  "Back to the sample time and date (10:08, Friday, September 4)": "回到示例的时间和日期（10:08，9 月 4 日星期五）",
+  "The usual sample values": "通常的示例数值",
+  "The longest values a part can show (100%, 25430 steps, −12°, September 30): check that nothing runs into its neighbor": "部件能显示的最长数值（100%、25430 步、−12°、9 月 30 日）：检查是否会碰到相邻的部件",
+  "The shortest values (0, 5%, or -- when there is no reading)": "最短的数值（0、5%，没有读数时为 --）",
+  "How the dial looks while your wrist is down: the seconds are hidden on watches that cannot keep them moving then. The dimmer screen is not shown.": "手腕放下时表盘的样子：在无法让秒持续走动的手表上，秒会被隐藏。不显示屏幕变暗的效果。"
 };

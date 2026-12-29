@@ -103,6 +103,7 @@
        それまでは Selected part → Dial の段 → 文字盤 → Image の順で、高さ 800 の窓では文字盤 (y=871) が開いた時に見えなかった。
        並び: Dial の段 → 文字盤 (上に貼り付く) → その面の編集欄。文字盤の大きさは窓の高さに合わせる (stageFit)、右下のボタンで元の 520px にもできる。 */
     .stagewrap > .dialbar { order: 1; } .stagewrap > .stage-row { order: 2; } .stagewrap > #empty { order: 3; }
+    .stagewrap > #pvrow { order: 4; }   /* Preview の段: 文字盤のすぐ下 (文字盤より上には何も足さない = 文字盤は動かない) */
     .stagewrap > .stagebar, .stagewrap > .imgbox { order: 5; } .stagewrap > .drawer { order: 6; }
     .stagewrap > .stage-row { position: sticky; top: 0; z-index: 30; background: var(--ground); padding: 14px 0; margin: -14px 0; }
     .stagewrap > .dialbar.dialsec { border-top: 0; padding-top: 0; }
@@ -111,7 +112,7 @@
     .stagewrap > .dialbar .tier .what:not(.keynote) + .keynote::before { display: none; }
     .stagewrap > .imgbox.box { border-top: 0; padding-top: 0; }
     :root:not(.v-image) .stagewrap > .imgbox { display: none; }
-    .v-image .stagewrap > .stagebar, .v-image .stagewrap > #empty, .v-image .stagewrap > .drawer { display: none !important; }
+    .v-image .stagewrap > .stagebar, .v-image .stagewrap > #empty, .v-image .stagewrap > .drawer, .v-image .stagewrap > #pvrow { display: none !important; }
     /* 文字盤の大きさのボタン: 窓が低くて文字盤を小さくしている時だけ出る (body.dcan)。丸い文字盤は右下の隅 (丸の外の空き)、四角い画面の機種は文字盤の下 */
     body.dcan .stage-row > #dsize { display: inline-flex; position: absolute; left: calc(var(--dialw, 520px) - 32px); bottom: 14px; z-index: 2; width: 32px; height: 32px; padding: 0;
       align-items: center; justify-content: center; border: 2px solid var(--line-2); border-radius: 5px; background: var(--panel-2); color: var(--ink); cursor: pointer; }
@@ -429,6 +430,14 @@
   .imgstage .parts { position: absolute; left: 0; top: 0; transform-origin: 0 0; pointer-events: none; overflow: hidden; }
   .imgstage.master { display: none; }              /* 絵の原版 (320)。見せるのは文字盤のプレビューだけ */
   #stage.noparts .el { visibility: hidden; }        /* Hide parts: 枠合わせの間だけ */
+  /* Preview の段 (画面見直し 3-6): 時刻のつまみ・値の見本・腕を下ろした時。高さは使っている間に変わらない (時刻の表示は幅を固定) */
+  .pvrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; align-self: stretch; padding: 10px 0 2px; border-top: 1px solid var(--line); }
+  .pvrow > .lbl { flex: none; } .pvrow .pvg { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pvrow .pvl { font-size: 13px; color: var(--ink-2); }
+  .pvrow input[type=range] { width: 130px; margin: 0; vertical-align: middle; accent-color: var(--sel); }
+  .pvrow output { display: inline-block; width: 44px; font: 13px var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
+  .v-collection #pvrow, .v-share #pvrow, .v-setup #pvrow, .v-image #pvrow { display: none !important; }   /* 文字盤を編集する面 (Layout) だけに出す。PC も携帯も */
+  .pvrow .cb.units { display: inline-flex; gap: 6px; } .pvrow .btn.toggle { padding: 3px 12px; font-size: 13px; }
   #stage.noimg { background-image: none !important; }
   .imgstage .parts .anchor, .imgstage .parts .grid { display: none !important; }
   .imgstage .parts .el { outline: none !important; }
@@ -644,7 +653,7 @@
     body.quick header .sub, body.quick header .kbd, body.quick .dialbar .sep { display: none !important; }
     /* 並び: 保存 → 文字盤 → 選んだ部品 (大きさ・色) → 矢印と部品の一覧 → 絵 */
     body.quick .dialbar { order: 1; } body.quick .stage-row { order: 2; } body.quick .stagebar { order: 3; }
-    body.quick #qpanel { order: 4; } body.quick .imgbox { order: 5; }   /* 1fr だと中身の最小幅 (456px) まで広がり、携帯の画面からはみ出した */
+    body.quick #qpanel { order: 4; } body.quick .imgbox { order: 5; } body.quick #pvrow { order: 5; }   /* 1fr だと中身の最小幅 (456px) まで広がり、携帯の画面からはみ出した */
     body.quick .stagewrap { padding: 4px 10px 14px; min-width: 0; gap: 10px; }
     /* 上下の余白を詰める (2026-10-07 ユーザー指示)。指で押す物の大きさは変えない */
     body.quick .dialbar { padding-top: 6px; margin-bottom: 0; }
@@ -722,7 +731,7 @@
     .m2.v-share #linkstatus { margin-bottom: -8px; }
     /* Layout と Image: 文字盤より下だけが替わる */
     .m2:not(.v-image) body.quick .imgbox { display: none !important; }
-    .m2.v-image body.quick .stagebar, .m2.v-image body.quick #qpanel, .m2.v-image body.quick #empty, .m2.v-image body.quick .drawer, .m2.v-image .dh { display: none !important; }
+    .m2.v-image body.quick .stagebar, .m2.v-image body.quick #pvrow, .m2.v-image body.quick #qpanel, .m2.v-image body.quick #empty, .m2.v-image body.quick .drawer, .m2.v-image .dh { display: none !important; }
     .m2 body.quick #empty { order: 3; } .m2 body.quick .drawer { order: 7; }
     .m2 body.quick .stagewrap { padding-bottom: 24px; }
     /* Collection / Share / Setup */
@@ -782,6 +791,7 @@
     /* Dial の段は Quick editor と同じ 3 行 (Undo / Redo / Background → Grid → 名前と保存) のまま: 文字盤が下がらない。
        Hide parts / Hide image・Selected・Clear dial は文字盤の下の More へ (携帯の段が置き換える)。Layout でも Image でも出す */
     .m2 body.quick .dialbar .sub { flex-wrap: wrap; max-width: 100%; min-width: 0; row-gap: 6px; }   /* 幅 320 で Grid の行がはみ出した */
+    .m2 body.quick #pvrow { gap: 8px 12px; } .m2 body.quick #pvrow button { min-height: 40px; padding-left: 12px; padding-right: 12px; } .m2 body.quick #pvrow input[type=range] { width: 150px; height: 40px; }   /* Preview の段: 指で押せる大きさに */
     .m2 body.quick #dialmore { display: block; order: 6; width: 100%; box-sizing: border-box; padding: 10px 12px; }
     .m2 body.quick #dialmorectl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
     .m2 body.quick #dialmore .qhd { margin-bottom: 6px; } .m2 body.quick #dialmore .btn { min-height: 40px; }
@@ -888,7 +898,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 00:13</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 01:26</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -978,6 +988,13 @@
           </div>
         </div>
       </div>
+    </div>
+    <div class="pvrow" id="pvrow" title="Try the dial at another time, or with longer and shorter values, before you send it. This changes the view only: nothing here is saved or sent to the watch.">
+      <span class="lbl">Preview</span>
+      <span class="pvg"><input type="range" id="pvtime" min="0" max="1439" step="1" value="608" aria-label="Preview time" title="Drag to see the dial at another time of day. The hands, the time and the city times follow."><output id="pvtimev" for="pvtime">10:08</output>
+        <span class="cb units" id="pvjump"><button type="button" id="pvnow" title="Show the time and the date it is now">Now</button><button type="button" id="pvreset" title="Back to the sample time and date (10:08, Friday, September 4)">10:08</button></span></span>
+      <span class="pvg"><span class="pvl">Values</span><span class="cb units" id="pvval"><button type="button" data-v="0" class="on" title="The usual sample values">Typical</button><button type="button" data-v="1" title="The longest values a part can show (100%, 25430 steps, −12°, September 30): check that nothing runs into its neighbor">Long</button><button type="button" data-v="2" title="The shortest values (0, 5%, or -- when there is no reading)">Short</button></span></span>
+      <span class="pvg"><button type="button" class="btn toggle" id="pvsleep" aria-pressed="false" title="How the dial looks while your wrist is down: the seconds are hidden on watches that cannot keep them moving then. The dimmer screen is not shown.">Asleep</button></span>
     </div>
     <div class="box qonly" id="qpanel">
       <div class="qhd"><span class="lbl">Move</span><span class="cb units" id="qwhat"><button type="button" data-v="part" class="on">Selected part</button><button type="button" data-v="photo">Photo</button></span></div>
@@ -1237,7 +1254,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=b81a9c45';
+  const src = (l) => 'lang/' + l + '.js?v=1879ce37';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -1318,25 +1335,40 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       return Math.round((Date.UTC(g('year'), g('month') - 1, g('day'), g('hour'), g('minute')) - Math.floor(Date.now() / 60000) * 60000) / 60000);
     } catch (e) { return 0; }
   }
+  // ── プレビューの見え方 (画面見直し 3-6 案 A、2026-12-30 ユーザー承認) ──
+  //   時刻・値の見本・腕を下ろした時の姿を、送る前に画面で確かめるための切り替え。
+  //   **編集用の見え方だけ**: st に入れない = 保存・Undo・時計とサーバーへ送る形 (layoutObj)・サムネイルに関わらない。開き直すと元の見本に戻る。
+  //   時刻 (文字・針・都市の時刻)・日付・値の見本・メーターは、必ずここの pv〜 から読む (10:08 や見本の値を別の所に直に書かない)。
+  const PV_BASE = 10 * 60 + 8;                     // 見本の時刻 10:08 (秒は :30)
+  const PV_DAY0 = [2026, 9, 4, 5];                 // 見本の日付 2026-09-04 (金)。[年, 月, 日, 曜日 0 = 日]
+  const PVW = { t: null, day: null, val: 0, sleep: false };   // t = 0:00 からの分 (null = 見本の 10:08)、day = Now を押した日、val = 0 Typical / 1 Long / 2 Short
+  let PV_MUTE = 0;                                 // サムネイルを描いている間は見本のまま (renderFaceMini が立てる)
+  const pvMin = () => (PV_MUTE || PVW.t == null ? PV_BASE : PVW.t);
+  const pvVal = () => (PV_MUTE ? 0 : PVW.val);
+  const pvSleep = () => !PV_MUTE && PVW.sleep;
+  const pvDay = () => { const v = pvVal(); return v === 1 ? [2026, 9, 30, 3] : v === 2 ? [2026, 5, 1, 5] : ((!PV_MUTE && PVW.day) || PV_DAY0); };   // Long = 9 月 30 日 (水)、Short = 5 月 1 日 (金)
+  const pvWrap = (m) => ((Math.round(m) % 1440) + 1440) % 1440;
+  // 時計の WfData.hmStr と同じ書き方: 時も分も 2 桁、12 時間表示は 0 時を 12 に (午前・午後は書かない)
+  const pvHm = (m) => { m = pvWrap(m); let h = Math.floor(m / 60); if (hourFmtQ() === 12) { h = h % 12; if (h === 0) h = 12; } return String(h).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+  const pvCityOff = (city) => { const c = city ? TZ_CITIES.find((x) => x[0] === city) : null; return c ? tzOffsetNow(c[3]) + new Date().getTimezoneOffset() : 0; };   // 都市 − ブラウザ (分)
+  // 時刻の部品 (1 時刻 / 4 時刻+秒 / 5 秒) の文字。腕を下ろした時は、時刻+秒は時刻だけになる (時計の WfLayout.hideSeconds と同じ。秒だけの部品は描かない = hiddenInPreview)
+  const pvClock = (t, city) => { if (t === 5) return '30'; const hm = pvHm(pvMin() + pvCityOff(city)); return t === 4 && !pvSleep() ? hm + ':30' : hm; };
+  const pvHands = (city) => { const m = pvWrap(pvMin() + pvCityOff(city)), hh = Math.floor(m / 60), mm = m % 60; return { h: ((hh % 12) + mm / 60) * 30, m: mm * 6, s: 180 }; };
   // アナログの針の角度。見本は他の部品と同じ 10:08:30。都市を選んだ時はその時差ぶんだけ進める。
-  function anaAngles(e) {
-    let hh = 10, mm = 8;
-    const city = anaCity(e);
-    if (city) {
-      const c = TZ_CITIES.find((x) => x[0] === city);
-      if (c) { const d = tzOffsetNow(c[3]) + new Date().getTimezoneOffset(); const t = (10 * 60 + 8 + d + 1440 * 2) % 1440; hh = Math.floor(t / 60); mm = t % 60; }
-    }
-    return { h: ((hh % 12) + mm / 60) * 30, m: mm * 6, s: 180 };
-  }
+  function anaAngles(e) { return pvHands(anaCity(e)); }
   const fmtOff = (m) => `${m < 0 ? '−' : '+'}${Math.floor(Math.abs(m) / 60)}:${String(Math.abs(m) % 60).padStart(2, '0')}`;
   // 見本の 10:08 を、ブラウザの時刻との差だけずらす (実際にその都市が今何時かは実機が出す)
-  function citySample(t, city) {
-    const c = TZ_CITIES.find((x) => x[0] === city); if (!c) return TYPES[t].sample;
-    const d = tzOffsetNow(c[3]) + new Date().getTimezoneOffset();      // 都市 − ブラウザ (分)
-    const m = ((10 * 60 + 8 + d) % 1440 + 1440) % 1440;
-    const hm = `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`;
-    return t === 4 ? hm + ':30' : hm;
-  }
+  function citySample(t, city) { return pvClock(t, city); }
+  // 値の見本。Typical = 今までの見本、Long = 桁が一番多くなる値、Short = 一番少ない値 (測れない物は時計と同じ "--")。
+  //   サーバーから来る値 (株・試合・ゴルフ・潮など) と自分で書いた文字は、ここを通らない (今までどおり本物)。
+  const PV_ALT = { 3: ['100%', '5%'], 10: ['185', '--'], 11: ['25430', '0'], 12: ['128', '0'], 13: ['3250', '0'], 14: ['102.5', '--'], 15: ['100', '--'], 16: ['100', '--'], 17: ['22', '--'],
+                   21: ['100%', '5%'], 26: ['29.5', '0.0'], 28: ['100%', '0%'], 40: ['12', '0'] };
+  const PV_ALT_U = {   // 単位で変わる物: [レイアウトの単位の項目, { 単位: [Long, Short] }]
+    20: ['tu', { 0: ['-12°', '5°'], 1: ['104°', '5°'] }], 27: ['tu', { 0: ['-10°/-18°', '9°/1°'], 1: ['104°/100°', '9°/1°'] }],
+    22: ['wu', { 0: ['28', '0'], 1: ['102', '0'], 2: ['63', '0'], 3: ['54', '0'] }],
+    23: ['pu', { 0: ['1034', '985'], 1: ['30.53', '29.09'], 2: ['776', '739'] }], 24: ['du', { 0: ['3776m', '0m'], 1: ['12388ft', '0ft'] }] };
+  const pvSample = (t) => { const d = TYPES[t] || {}, v = pvVal(); if (!v) return d.sample;
+    const u = PV_ALT_U[t], a = u ? u[1][st[u[0]] || 0] : PV_ALT[t]; return a ? a[v - 1] : d.sample; };
   const TYPES = {
     1:  { name: 'Time',      grp: 'clock', sample: '10:08',  icon: null,        iw: 0 },
     4:  { name: 'Time + sec',  grp: 'clock', sample: '10:08:30', icon: null,      iw: 0 },
@@ -2110,8 +2142,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // 見本の日付 = 2026-09-04 (金)。TYPES[2].sample の "Sep 4" と同じ日
   // 凍結の 6 機種 (DEVICES の frozen) の時計は df を読まず英語のまま (The Face 39272ff) → 見本も英語。送る df は変えない (他の機種の時計のため)
   const dateView = (e) => ((DEVICES[st.dev] || {}).frozen ? dateSpec([2]) : dateSpec(e));
-  const dateSample = (e) => { const s = dateView(e); return dfFormat(s.d[0], dfMons(s.r, s.d), 4, 9, 2026); };
-  const dowSample = (e) => dateView(e).w[5];
+  const dateSample = (e) => { const s = dateView(e), d = pvDay(); return dfFormat(s.d[0], dfMons(s.r, s.d), d[2], d[1], d[0]); };
+  const dowSample = (e) => dateView(e).w[pvDay()[3]];
+  const dateOld = () => { const d = pvDay(); return EN_WS[d[3]] + ' ' + DATE_REGIONS[0].ms[d[1] - 1] + ' ' + d[2]; };   // 昔の面の 1 つの文字列 ("Fri Sep 4")
   const dateGrow = (e) => { boldGrow(e); if (e.length < 13) e.push(-1); };   // 12 番目 (太字) が無ければ -1 = 全体に従う
   const dateSet = (e, rid, di, wi) => { const r = dateReg(rid); if (!r) return; dateGrow(e); e[12] = rid * 100 + (r.d[di] ? di : 0) * 10 + (r.w[wi] ? wi : 0); };
   const dfOut = () => { const seen = new Map();
@@ -2137,9 +2170,11 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // 帯の見本。気温は単位に合わせ、風は選んだ単位の見本を散らす。
   function stripSample(e) {
     const m = stripMet(e), n5 = stripCells(e);
-    if (m === 1) return ['20', '40', '70', '60', '30'].slice(0, n5);   // 傘の絵があるので % は付けない (幅が 1 文字ぶん縮む)
-    if (m === 2) { const w = Number((WIND_UNITS[st.wu || 0] || ['', '3'])[1]) || 3; return [w, Math.round(w * 1.5), w * 2, Math.round(w * 1.7), w].slice(0, n5).map(String); }
-    const t0 = (TYPES[20] && TYPES[20].sample) || '23°', n = parseInt(t0, 10);
+    const pv = pvVal();
+    if (m === 1) return (pv === 1 ? ['100', '100', '100', '100', '100'] : pv === 2 ? ['0', '0', '0', '0', '0'] : ['20', '40', '70', '60', '30']).slice(0, n5);   // 傘の絵があるので % は付けない (幅が 1 文字ぶん縮む)
+    if (m === 2) { if (pv) { const x = pvSample(22); return [x, x, x, x, x].slice(0, n5); }
+      const w = Number((WIND_UNITS[st.wu || 0] || ['', '3'])[1]) || 3; return [w, Math.round(w * 1.5), w * 2, Math.round(w * 1.7), w].slice(0, n5).map(String); }
+    const t0 = pvSample(20) || '23°', n = parseInt(t0, 10);
     const base = Number.isFinite(n) ? [n + 1, n, n - 1, n - 1, n - 2] : [29, 28, 27, 27, 26];
     return base.slice(0, n5).map((v) => v + '°');
   }
@@ -2792,9 +2827,11 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     68: { deg: [33, 147, 213, 327], half: 12, dir: [-1, -1, 1, 1], lbl: ['Top R', 'Bot R', 'Bot L', 'Top L'] },
   };
   const meterName = (id) => (METERS.find((m) => m[0] === id) || [0, '—'])[1];
-  const meterRatio = (id) => (id === 10 ? hrRatio() : (METERS.find((m) => m[0] === id) || [0, '', 0])[2]);
+  const meterRatio = (id) => { const pv = pvVal();   // 値の見本に合わせる: Long = いっぱい、Short = ほぼ空 (電池と湿度は 5%、ほかは 0)
+    if (pv && id) return pv === 1 ? 1 : (id === 3 || id === 21) ? 0.05 : 0;
+    return id === 10 ? hrRatio() : (METERS.find((m) => m[0] === id) || [0, '', 0])[2]; };
   const DIAL = (() => {
-    const R = 227, T = { h: 304, m: 48 };            // プレビューの時刻 10:08
+    const R = 227;                                   // 針の時刻は pvHands() から (見本は 10:08)
     const r1 = (v) => Math.round(v * 10) / 10;
     // 線や弧の太さ。実機は「届いた値 × 画面幅 / 454」を計算して描くだけなので、その結果が
     // **その機種の実 px で奇数**になるように 454 基準の値を逆算して送る (奇数でないと、端の
@@ -3025,7 +3062,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     function svgFor(t, k, mt, mc, col, mk, mv, inset, numMode, md, ol) {
       elCol = col || '';
       const h = hands(t, k);
-      if (h) return handSvg(h[1], T.h) + handSvg(h[2], T.m) + (h[0] > 0 ? `<circle cx="${R}" cy="${R}" r="${h[0]}"/>` : '');
+      if (h) { const T = pvHands(0); return handSvg(h[1], T.h) + handSvg(h[2], T.m) + (h[0] > 0 ? `<circle cx="${R}" cy="${R}" r="${h[0]}"/>` : ''); }
       return rimSvg(rim(t, k, mt, mc, mk, mv, inset, numMode, md, ol));
     }
     // アナログ部品 (2026-09-20)。dia = 直径‰。針は 454 の座標のまま dia に比例して縮め、
@@ -3038,7 +3075,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         const w = Math.max(1.4, half * 0.055), len = half * 0.16;
         for (let i = 0; i < 12; i++) o += g(i * 30, `<rect x="${r1(R - w / 2)}" y="${r1(R - half)}" width="${r1(w)}" height="${r1(len)}"/>`);
       }
-      o += (mode === 1) ? handSvg(h[2], ang.s) : handSvg(h[1], ang.h) + handSvg(h[2], ang.m);
+      o += (mode === 1) ? (pvSleep() ? '' : handSvg(h[2], ang.s)) : handSvg(h[1], ang.h) + handSvg(h[2], ang.m);   // 腕を下ろした時、秒だけのダイヤルは針を出さない (時計と同じ)
       if (h[0] > 0) o += `<circle cx="${R}" cy="${R}" r="${h[0]}"/>`;
       return { inner: o, vb: `${r1(R - half)} ${r1(R - half)} ${r1(2 * half)} ${r1(2 * half)}`, hands: h };
     }
@@ -3064,7 +3101,28 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   PV_OFF.delete('sv');   // 右の Sun, Tides & Dates は無くなった。前の版で隠していた人の印が残ると、戻すボタンが無いまま隠れ続ける
   const savePv = () => { try { localStorage.setItem(PV_KEY, JSON.stringify([...PV_OFF])); } catch (e) {} };
   const hiddenInPreview = (t, e) => { if (e && isHid(e)) return true;   // 一覧の目で隠した部品
+    if (t === 5 && pvSleep()) return true;                               // 腕を下ろした時の見え方: 秒だけの部品は出ない
     const d = TYPES[t]; return !!(d && PV_OFF.has((e && isSv(t)) ? (svKind(e).pal || 'astro') : (d.pal || d.grp))); };   // 部品 80 は札を置いた項目の目に従う (Air quality は Weather、Countdown は Clock…)
+  // Preview の段。変えるのは PVW (見え方) だけで、commit しない = 保存も Undo も動かない。
+  function pvPaint() {
+    const sl = $('pvtime'); if (!sl) return;
+    const m = pvMin(); sl.value = String(m);
+    $('pvtimev').textContent = String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');   // つまみの位置 (24 時間)。文字盤の中は時計の書き方
+    document.querySelectorAll('#pvval button').forEach((b) => b.classList.toggle('on', Number(b.dataset.v) === PVW.val));
+    $('pvreset').classList.toggle('on', PVW.t == null && !PVW.day);
+    const z = $('pvsleep'); z.classList.toggle('on', PVW.sleep); z.setAttribute('aria-pressed', PVW.sleep ? 'true' : 'false');
+  }
+  const pvSet = (o) => { Object.assign(PVW, o); pvPaint(); render(); };
+  window.__fcPv = { state: PVW, mini: (el, lay) => renderFaceMini(el, lay) };   // 回帰試験用
+  (() => {
+    const sl = $('pvtime'); if (!sl) return;
+    sl.addEventListener('input', () => pvSet({ t: Math.max(0, Math.min(1439, Math.round(Number(sl.value)) || 0)) }));
+    $('pvnow').addEventListener('click', () => { const n = new Date(); pvSet({ t: n.getHours() * 60 + n.getMinutes(), day: [n.getFullYear(), n.getMonth() + 1, n.getDate(), n.getDay()] }); });
+    $('pvreset').addEventListener('click', () => pvSet({ t: null, day: null }));
+    document.querySelectorAll('#pvval button').forEach((b) => b.addEventListener('click', () => pvSet({ val: Number(b.dataset.v) || 0 })));
+    $('pvsleep').addEventListener('click', () => pvSet({ sleep: !PVW.sleep }));
+    pvPaint();
+  })();
   function setupFolds() {
     try { localStorage.removeItem(FOLD_KEY); } catch (e) { console.warn('[folds]', e); }   // 開閉はもう覚えない (前の版が残した控えを消す)。swallow はまだ作られていない位置なので直に書く
     document.querySelectorAll('aside.left .group, aside.right .group').forEach((gp) => {
@@ -3672,7 +3730,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       div.innerHTML = rowsH.join('') + '<span class="anchor"></span>';
     } else {
       const showVal = !(f & 2);   // f の bit 1 = 値を出さない (アイコンだけ)
-      const sample = isSv(t) ? svSample(e) : isText(t) ? (ttOf(e) || def.sample) : isStock(t) ? stkValue(t, f) : isBall(t) ? ballSample(t) : isGolfSt(t) ? golfStatus(t) : isGolf(t) ? golfSample(t) : (t === 2 && !splitDate) ? 'Fri Sep 4' : t === 2 ? dateSample(e) : cityOf(e) ? citySample(t, cityOf(e)) : def.sample;
+      const sample = isSv(t) ? svSample(e) : isText(t) ? (ttOf(e) || def.sample) : isStock(t) ? stkValue(t, f) : isBall(t) ? ballSample(t) : isGolfSt(t) ? golfStatus(t) : isGolf(t) ? golfSample(t) : (t === 2 && !splitDate) ? dateOld() : t === 2 ? dateSample(e) : isClock(t) ? pvClock(t, cityOf(e)) : pvSample(t);
       const lay = arrOf(e);       // 0 アイコン左 / 1 アイコン右 / 2 アイコン上
       // 太字で右へ伸びた分 (bo) は値の幅に含める = 実機の「文字幅 + bo」。アイコン右 (arr 1) でもアイコンが bo だけ離れる。
       // 縦積み (アイコン上) の時の間隔。実機は「アイコンの箱 → 文字の行」を**隙間なしで積む**ので、
@@ -6051,11 +6109,12 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     inner.style.width = d.w + 'px'; inner.style.height = d.h + 'px'; inner.style.transform = `scale(${sc})`;
     let arcs = [];
     try {
+      PV_MUTE++;                               // サムネイルは見本の時刻・値のまま (Preview の切り替えに付いて動かさない)
       st = Object.assign({}, keep, lay);
       JOINS = lineJoins(lay.el);
       arcs = JOINS.arcs || [];                 // 線の角の R も見本に出す (盤面と同じ描き方)
       elOrder(lay.el).forEach(([e, i]) => inner.appendChild(makeEl(e, i, d.w / 454)));
-    } finally { st = keep; JOINS = lineJoins(st.el); }
+    } finally { PV_MUTE--; st = keep; JOINS = lineJoins(st.el); }
     el.appendChild(inner);
     inner.querySelectorAll('.el').forEach((div) => {
       const e = lay.el[+div.dataset.i]; if (!e) return;

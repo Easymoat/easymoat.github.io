@@ -688,5 +688,13 @@ window.FC_LANG.ja = {
   "Drag to change the order": "引いて順を替えます",
   "Show on the dial again": "文字盤にもう一度出します",
   "Hide on the dial while you work (the watch still shows it)": "作業の間だけ文字盤から隠します (時計には表示されます)",
-  "Lock: it cannot be picked or moved on the dial": "鍵: 文字盤の上で掴めず、動かせなくなります"
+  "Lock: it cannot be picked or moved on the dial": "鍵: 文字盤の上で掴めず、動かせなくなります",
+  "Try the dial at another time, or with longer and shorter values, before you send it. This changes the view only: nothing here is saved or sent to the watch.": "送る前に、別の時刻や、長い値・短い値で文字盤を確かめられます。変わるのは見え方だけで、ここの内容は保存されず、時計にも送られません。",
+  "Drag to see the dial at another time of day. The hands, the time and the city times follow.": "引くと、別の時刻の文字盤が見られます。針・時刻・都市の時刻が付いて動きます。",
+  "Show the time and the date it is now": "今の時刻と日付を出します",
+  "Back to the sample time and date (10:08, Friday, September 4)": "見本の時刻と日付 (10:08、9 月 4 日 金曜) に戻します",
+  "The usual sample values": "いつもの見本の値",
+  "The longest values a part can show (100%, 25430 steps, −12°, September 30): check that nothing runs into its neighbor": "部品が出せる一番長い値 (100%、25430 歩、−12°、9 月 30 日)。隣の部品にぶつからないか確かめられます",
+  "The shortest values (0, 5%, or -- when there is no reading)": "一番短い値 (0、5%、測れていない時は --)",
+  "How the dial looks while your wrist is down: the seconds are hidden on watches that cannot keep them moving then. The dimmer screen is not shown.": "腕を下ろしている間の見え方です。秒を動かし続けられない時計では、秒が隠れます。画面が暗くなる様子は出しません。"
 };

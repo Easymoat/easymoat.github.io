@@ -898,7 +898,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 01:26</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 13:59</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -918,7 +918,7 @@
   <div id="admlist"></div>
 </div>
 <div id="marketpage" hidden>
-  <div class="mphead"><h2>Marketplace</h2><span class="muted">Watch faces people made with Face Composer, for <b>The Face</b> on Garmin watches. Anyone can look; adding one to your collection comes with the 1-Year Pass.</span>
+  <div class="mphead"><h2>Marketplace</h2><span class="muted">Watch faces people made with Face Composer, for <b>The Face</b> on Garmin watches. Anyone can look. Adding one to your collection works during the 7-day trial and with the 1-Year Pass.</span>
     <a class="btn" href="./">Open Face Composer</a></div>
 </div>
 
@@ -1056,7 +1056,7 @@
       <details class="box" id="marketbox" style="margin-top:14px">
         <summary class="lbl" style="cursor:pointer">Marketplace — dials others made</summary>
         <div class="ctl" style="flex-wrap:wrap;gap:10px;margin-top:8px"><span class="cb units" id="marketsort"><button type="button" data-v="new" class="on">New</button><button type="button" data-v="top">Popular</button></span>
-          <span class="muted mkinfo" style="max-width:560px">Anyone can look. Adding one to your collection, and listing your own (Market… on an item in your collection), come with the 1-Year Pass.</span></div>
+          <span class="muted mkinfo" style="max-width:560px">Anyone can look. Adding one to your collection, and listing your own (Market… on an item in your collection), work during the 7-day trial and with the 1-Year Pass.</span></div>
         <div class="status" id="marketstatus"></div>
         <div class="shelf" id="market"></div>
         <div class="ctl"><button class="btn" id="marketmore" hidden>More</button></div>
@@ -1254,7 +1254,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=1879ce37';
+  const src = (l) => 'lang/' + l + '.js?v=fda13a56';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -6296,7 +6296,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       const d = document.createElement('div'); d.className = 'item'; d.dataset.n = it.n;
       d.innerHTML = `<div class="mini"></div><span class="cap"><b>${(it.name || `Item ${it.n}`).replace(/</g, '&lt;')}</b></span><span class="cap">${it.kind === 'photo' ? 'photo' : it.kind === 'fill' ? 'color shape' : it.kind === 'camera' ? 'camera' : 'no image'} · ${fmtTime(it.ts * 1000)}</span>${it.from_by ? `<span class="cap">from ${String(it.from_by).replace(/</g, '&lt;')}${it.from_orig && it.from_orig !== it.from_by ? ' · originally by ' + String(it.from_orig).replace(/</g, '&lt;') : ''}${it.from_dev ? ' · made for ' + String(it.from_dev).replace(/</g, '&lt;') : ''}</span>` : ''}
         <div class="row"><button class="btn" data-a="load" title="Put this item back into the editors">Edit</button><button class="btn primary" data-a="send" title="Make this the dial your watch shows">To watch</button></div>
-        <div class="row"><button class="btn" data-a="share" title="Make a link you can send to anyone — they can add this dial to their own collection">Share…</button><button class="btn" data-a="market" title="List this dial in the Marketplace — anyone can see it, and Pass holders can add it to their collection">Market…</button><button class="btn danger" data-a="del" title="Delete this item from the collection">Delete</button></div>
+        <div class="row"><button class="btn" data-a="share" title="Make a link you can send to anyone — they can add this dial to their own collection">Share…</button><button class="btn" data-a="market" title="List this dial in the Marketplace — anyone can see it and add it to their collection">Market…</button><button class="btn danger" data-a="del" title="Delete this item from the collection">Delete</button></div>
         <span class="cap onw"></span>`;
       // 携帯の Collection では Edit で読み込んだあと Quick editor を開く (2026-10-06 ユーザー指示)
       d.querySelector('[data-a="load"]').addEventListener('click', async () => { if (await loadShelfItem(it.n) === true && PHONE_EDIT) PHONE_EDIT(); });
@@ -6788,7 +6788,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       }
       // OK = 権利の確認と規約への同意 (サーバは agreed: true が無いと出さない、QC 2026-10-10)
       // 出品の確認と合言葉を 1 つの小窓で。合言葉 (secret word。password とは呼ばない = 法務、任意、2026-10-10 ユーザー決定) を付けると、知っている人だけが追加できる (見本は誰でも見える)
-      const lst = await askBox({ text: `List "${name || 'Untitled'}" in the Marketplace?\n\nAnyone can see it — its name, the picture and the layout — with your name "${AUTHOR}". Pass holders can add it to their own collection.\n\nBy pressing List in Marketplace you confirm that you have the right to share this picture (no one else's photo or artwork without permission) and you agree to the Marketplace terms: easymoat.com/facecomposer/terms\n\nTake it down any time: Links you shared → Remove.`,
+      const lst = await askBox({ text: `List "${name || 'Untitled'}" in the Marketplace?\n\nAnyone can see it — its name, the picture and the layout — with your name "${AUTHOR}". People can add it to their own collection.\n\nBy pressing List in Marketplace you confirm that you have the right to share this picture (no one else's photo or artwork without permission) and you agree to the Marketplace terms: easymoat.com/facecomposer/terms\n\nTake it down any time: Links you shared → Remove.`,
         ok: 'List in Marketplace',
         fields: [{ key: 'pw', max: 32, label: 'Secret word (optional)\n\nOnly people you tell it to can add this dial. Everyone can still see it. Leave empty so any Pass holder can add it. 4 to 32 characters.',
           check: (v) => (v && (v.length < 4 || v.length > 32) ? 'The secret word needs 4 to 32 characters.' : null) }] });
@@ -6809,11 +6809,11 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         body: JSON.stringify(Object.assign({ device_id: id, n, by: AUTHOR, dev: (DEVICES[st.dev] || {}).name || '', devk: st.dev }, market ? Object.assign({ market: true, agreed: true }, marketPw ? { word: marketPw } : {}) : {})) });
       const j = await r.json();
       if (r.status === 402) { loadAccess(); throw new Error(payMsg(j)); }
-      // リンクを作れるのは Pass の持ち主だけ (受け取りはトライアル中も可、2026-09-22)
-      if (j.error === 'market_paid_only') { PASS.url = j.buy_url || PASS.url; throw new Error('listing in the Marketplace comes with the 1-Year Pass'); }
+      // リンクを作れる・Marketplace に出せるのは、サインイン済みで Pass が有効かトライアル中の人 (2026-12-30 ユーザー決定。それまでは Pass だけ)。
+      //   pass_required = トライアルが終わったか Pass が切れた / login_required = サインインがまだ (トライアル中の人にも出るので Pass の話にしない)
+      if (j.error === 'market_paid_only') { PASS.url = j.buy_url || PASS.url; throw new Error('listing in the Marketplace works during the 7-day trial and with the 1-Year Pass'); }
       if (j.error === 'login_required' || j.error === 'pass_required') { PASS.url = j.buy_url || PASS.url;
-        const hasPass = PASS.st && PASS.st.pass && PASS.st.pass.active;
-        throw new Error(j.error === 'pass_required' || !hasPass ? 'making links comes with the 1-Year Pass. Opening and adding links others send you works during the trial too'
+        throw new Error(j.error === 'pass_required' ? 'making links needs the 1-Year Pass once the 7-day trial has ended'
           : SIGN.bound ? 'sign in with the Web code from the watch (Setup) to make links on this browser'
           : 'update The Face on the watch to the latest version, then sign in with its Web code (Setup). Links can be made after that'); }
       if (!r.ok || !j.ok) throw new Error(j.error === 'share_full' ? `you already have ${j.max} links — remove one first`
@@ -6866,7 +6866,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         <span class="cap">by ${escH(it.by)}${it.orig && it.orig !== it.by ? ' · originally by ' + escH(it.orig) : ''}</span>
         <span class="cap">${it.kind === 'none' ? 'no image' : it.kind === 'camera' ? 'camera' : it.kind === 'fill' ? 'color shape' : 'photo'} · added ${it.adds} time${it.adds === 1 ? '' : 's'}${it.dev ? ' · made for ' + escH(it.dev) : ''}</span>
         ${it.locked ? '<span class="cap">🔒 Needs a secret word from the author to add</span>' : ''}
-        <div class="row"><button class="btn mkmain" data-a="add" title="Put a copy in your own collection (1-Year Pass)">Add to my collection</button></div>
+        <div class="row"><button class="btn mkmain" data-a="add" title="Put a copy in your own collection">Add to my collection</button></div>
         <div class="row"><button class="btn" data-a="report" title="Tell us this dial should not be here">Report</button></div>
         <span class="cap mst"></span>`;
       const lay = faceLayout(it.layout); if (lay) itemMini(d.querySelector('.mini'), { kind: it.kind, url: it.url }, lay);
@@ -6882,7 +6882,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
           const k = await r.json();
           if (r.status === 401) throw new Error(authMsg(k));
           if (r.status === 402) throw new Error(payMsg(k));
-          if (!r.ok || !k.ok) throw new Error(k.error === 'market_paid_only' ? 'adding from the Marketplace comes with the 1-Year Pass'
+          if (!r.ok || !k.ok) throw new Error(k.error === 'market_paid_only' ? 'adding from the Marketplace works during the 7-day trial and with the 1-Year Pass'
             : k.error === 'bad_word' ? 'the secret word is not right' : k.error === 'need_word' ? 'this dial needs a secret word'
             : k.error === 'too_many_tries' ? 'too many wrong secret words — try again in an hour'
             : k.error === 'shelf_full' ? `your collection is full (${k.max}) — delete one first`
@@ -7018,7 +7018,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
           : k.error === 'already_added' ? `you already have this dial — it is ${k.name ? '"' + k.name + '"' : 'item ' + k.n} in your collection. Delete that one first if you want a fresh copy.`
           : k.error === 'bad_word' ? 'the secret word is not right' : k.error === 'need_word' ? 'this dial needs a secret word'
           : k.error === 'too_many_tries' ? 'too many wrong secret words — try again in an hour'
-          : k.error === 'market_paid_only' ? 'adding from the Marketplace comes with the 1-Year Pass'
+          : k.error === 'market_paid_only' ? 'adding from the Marketplace works during the 7-day trial and with the 1-Year Pass'
           : (k.error || r.status));
         setStatus('sharestatus', `Added to ${id} as item ${k.n}. Open it in Collection with Edit, or send it To watch.`, 'ok'); stationNote($('sharestatus'), lay);
         $('devid').value = id; $('devid').dispatchEvent(new Event('change'));

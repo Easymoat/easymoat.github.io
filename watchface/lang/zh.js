@@ -730,7 +730,7 @@ window.FC_LANG.zh = {
   "Press a part on the left to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.": "点按左侧的组件即可添加：日期、电量、天气等。然后在表盘上把它拖到想要的位置。",
   "Send it to your watch": "发送到你的手表",
   "Sign in at the top right with your Device ID and Web code, press Save to collection, then To watch.": "在右上角用 Device ID 和 Web code 登录，点按 Save to collection，然后点按 To watch。",
-  "Six short steps, from an empty dial to your watch. A small card shows them on the Layout screen. You can close it at any time.": "六个简短的步骤，从空表盘到你的手表。Layout 页面上会显示一张小卡片，可以随时关闭。",
+  "Six short steps, from an empty dial to your watch. A card shows them on the Layout screen. You can move it, open it in a separate window, or close it at any time.": "六个简短的步骤，从空表盘到你的手表。Layout 页面上会显示一张卡片，可以移动、在单独的窗口中打开，也可以随时关闭。",
   "All six steps are done. The dial is yours now: keep changing it as you like.": "六个步骤都完成了。这个表盘现在是你的了，尽管按自己的喜好继续修改。",
   "Fold or unfold this card": "折叠或展开这张卡片",
   "Close the tutorial. Help brings it back.": "关闭教程。可以从 Help 再次打开。",
@@ -741,4 +741,7 @@ window.FC_LANG.zh = {
   "Press Settings above the dial: Time size, Text size and Icon size decide how big S, M, L and XL are on this dial. Each part then just picks one of them.": "点按表盘上方的 Settings：Time size、Text size 和 Icon size 决定此表盘上 S、M、L、XL 各有多大。之后每个组件只需从中选择一个。",
   "Press Parts and tap a part to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.": "点按 Parts，再点按一个组件即可添加：日期、电量、天气等。然后在表盘上把它拖到想要的位置。",
   "Sign in with your watch's Device ID and Web code, press Save to collection, then To watch.": "用手表的 Device ID 和 Web code 登录，点按 Save to collection，然后点按 To watch。",
+  "Move the tutorial to a separate window that you can place beside this page": "把教程移到单独的窗口，可以放在本页面旁边",
+  "Put the tutorial back on the page": "把教程放回页面中",
+  "Your browser blocked the new window. Allow pop-ups for this page and try again.": "浏览器拦截了新窗口。请允许本页面弹出窗口，然后再试一次。",
 };

@@ -729,7 +729,7 @@ window.FC_LANG.ja = {
   "Press a part on the left to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.": "左の部品を押すと文字盤に入ります。日付、バッテリー、天気など。文字盤の上でドラッグして、置きたい所へ動かします。",
   "Send it to your watch": "ウォッチへ送る",
   "Sign in at the top right with your Device ID and Web code, press Save to collection, then To watch.": "右上で Device ID と Web code を入れてサインインし、Save to collection を押してから To watch を押します。",
-  "Six short steps, from an empty dial to your watch. A small card shows them on the Layout screen. You can close it at any time.": "6 つの手順で、空の文字盤からウォッチに出すまでを案内します。Layout の面に小さなカードが出ます。いつでも閉じられます。",
+  "Six short steps, from an empty dial to your watch. A card shows them on the Layout screen. You can move it, open it in a separate window, or close it at any time.": "6 つの手順で、空の文字盤からウォッチに出すまでを案内します。Layout の面にカードが出ます。動かすことも、別の窓で開くことも、いつでも閉じることもできます。",
   "All six steps are done. The dial is yours now: keep changing it as you like.": "6 つの手順が終わりました。この文字盤はもうあなたのものです。好きなように変えていってください。",
   "Fold or unfold this card": "このカードを畳む・開く",
   "Close the tutorial. Help brings it back.": "チュートリアルを閉じます。Help からまた出せます。",
@@ -740,4 +740,7 @@ window.FC_LANG.ja = {
   "Press Settings above the dial: Time size, Text size and Icon size decide how big S, M, L and XL are on this dial. Each part then just picks one of them.": "文字盤の上の Settings を押します。Time size・Text size・Icon size で、S・M・L・XL の大きさをこの文字盤として決めます。部品はその中から選ぶだけです。",
   "Press Parts and tap a part to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.": "Parts を押して部品をタップすると文字盤に入ります。日付、バッテリー、天気など。文字盤の上でドラッグして、置きたい所へ動かします。",
   "Sign in with your watch's Device ID and Web code, press Save to collection, then To watch.": "ウォッチの Device ID と Web code でサインインし、Save to collection を押してから To watch を押します。",
+  "Move the tutorial to a separate window that you can place beside this page": "チュートリアルを別の窓に移します。このページの横に並べて置けます",
+  "Put the tutorial back on the page": "チュートリアルをページの中へ戻します",
+  "Your browser blocked the new window. Allow pop-ups for this page and try again.": "ブラウザが新しい窓を止めました。このページのポップアップを許可してから、もう一度押してください。",
 };

@@ -730,7 +730,7 @@ window.FC_LANG.es = {
   "Press a part on the left to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.": "Pulsa un elemento a la izquierda para añadirlo: la fecha, la batería, el tiempo. Luego arrástralo en la esfera hasta donde quieras.",
   "Send it to your watch": "Envíala a tu reloj",
   "Sign in at the top right with your Device ID and Web code, press Save to collection, then To watch.": "Inicia sesión arriba a la derecha con tu Device ID y tu Web code, pulsa Save to collection y después To watch.",
-  "Six short steps, from an empty dial to your watch. A small card shows them on the Layout screen. You can close it at any time.": "Seis pasos cortos, de una esfera vacía a tu reloj. Una tarjeta pequeña los muestra en la pantalla Layout. Puedes cerrarla cuando quieras.",
+  "Six short steps, from an empty dial to your watch. A card shows them on the Layout screen. You can move it, open it in a separate window, or close it at any time.": "Seis pasos cortos, de una esfera vacía a tu reloj. Una tarjeta los muestra en la pantalla Layout. Puedes moverla, abrirla en una ventana aparte o cerrarla cuando quieras.",
   "All six steps are done. The dial is yours now: keep changing it as you like.": "Los seis pasos están hechos. La esfera ya es tuya: sigue cambiándola a tu gusto.",
   "Fold or unfold this card": "Plegar o desplegar esta tarjeta",
   "Close the tutorial. Help brings it back.": "Cierra el tutorial. Help lo vuelve a mostrar.",
@@ -741,4 +741,7 @@ window.FC_LANG.es = {
   "Press Settings above the dial: Time size, Text size and Icon size decide how big S, M, L and XL are on this dial. Each part then just picks one of them.": "Pulsa Settings sobre la esfera: Time size, Text size e Icon size deciden cuánto miden S, M, L y XL en esta esfera. Cada elemento solo elige uno de ellos.",
   "Press Parts and tap a part to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.": "Pulsa Parts y toca un elemento para añadirlo: la fecha, la batería, el tiempo. Luego arrástralo en la esfera hasta donde quieras.",
   "Sign in with your watch's Device ID and Web code, press Save to collection, then To watch.": "Inicia sesión con el Device ID y el Web code de tu reloj, pulsa Save to collection y después To watch.",
+  "Move the tutorial to a separate window that you can place beside this page": "Pasa el tutorial a una ventana aparte que puedes colocar junto a esta página",
+  "Put the tutorial back on the page": "Devuelve el tutorial a la página",
+  "Your browser blocked the new window. Allow pop-ups for this page and try again.": "El navegador bloqueó la ventana nueva. Permite las ventanas emergentes de esta página e inténtalo de nuevo.",
 };

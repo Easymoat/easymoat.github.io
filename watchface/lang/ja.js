@@ -717,4 +717,5 @@ window.FC_LANG.ja = {
   "How to use Face Composer: the manual and the keyboard shortcuts": "Face Composer の使い方: マニュアルと、キーボードで使えるキーの一覧",
   "The manual explains every screen and every part, with pictures. It opens in a new tab.": "マニュアルは、画面と部品を絵つきで説明しています。別のタブで開きます。",
   "The keys work on the Layout and Image screens. The ? key shows this list on any screen.": "キーは Layout と Image の面で使えます。「?」キーを押すと、どの面でもこの一覧が開きます。",
+  "We updated the Marketplace Terms: during the 7-day trial you can now list your dials and add dials to your collection. <a href=\"https://easymoat.com/facecomposer/terms/\" target=\"_blank\" rel=\"noopener\">Read the terms</a>": "Marketplace の利用規約を更新しました: 7 日間のトライアル中も、自分の文字盤を出すことと、文字盤を自分の Collection に加えることができます。<a href=\"https://easymoat.com/facecomposer/terms/\" target=\"_blank\" rel=\"noopener\">利用規約を読む</a>",
 };

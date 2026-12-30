@@ -911,7 +911,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 19:34</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 19:50</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1069,6 +1069,8 @@
       </details>
       <details class="box" id="marketbox" style="margin-top:14px">
         <summary class="lbl" style="cursor:pointer">Marketplace — dials others made</summary>
+        <!-- 規約の改定の知らせ (規約 12 条: 変更は Face Composer でも予告する)。TERMS_NOTE_UNTIL を過ぎたら出さない (2026-12-30 ユーザー承認) -->
+        <div class="muted" id="termsnote" style="margin-top:8px;max-width:900px" hidden>We updated the Marketplace Terms: during the 7-day trial you can now list your dials and add dials to your collection. <a href="https://easymoat.com/facecomposer/terms/" target="_blank" rel="noopener">Read the terms</a></div>
         <div class="ctl" style="flex-wrap:wrap;gap:10px;margin-top:8px"><span class="cb units" id="marketsort"><button type="button" data-v="new" class="on">New</button><button type="button" data-v="top">Popular</button></span>
           <span class="muted mkinfo" style="max-width:560px">Anyone can look. Adding one to your collection, and listing your own (Market… on an item in your collection), work during the 7-day trial and with the 1-Year Pass.</span></div>
         <div class="status" id="marketstatus"></div>
@@ -1280,7 +1282,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=40511430';
+  const src = (l) => 'lang/' + l + '.js?v=9fdc18c3';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -5940,6 +5942,10 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   }
   function showKeys() { return askBox({ title: 'Keyboard shortcuts', single: true, ok: 'Close', rows: keyRows() }); }
   { const g = $('helpkeys'); if (g) keyRows().forEach(([k, what]) => { const a = document.createElement('kbd'); a.textContent = k; const b = document.createElement('span'); b.textContent = what; g.append(a, b); }); }
+  // 規約の改定の知らせ: 期限までだけ出す (約 30 日。過ぎたら次の公開でこの行ごと外してよい)
+  const TERMS_NOTE_UNTIL = Date.UTC(2027, 1, 1);
+  function termsNote(now) { const n = $('termsnote'); if (n) n.hidden = (now == null ? Date.now() : now) >= TERMS_NOTE_UNTIL; return n ? !n.hidden : false; }
+  termsNote(); window.__fcTermsNote = termsNote;
   $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('json').value); setStatus('jsonstatus', 'Copied.', 'ok'); } catch (e) { $('json').select(); setStatus('jsonstatus', 'Select and copy manually.', ''); } });
   $('apply').addEventListener('click', () => {
     try {

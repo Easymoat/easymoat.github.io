@@ -718,4 +718,5 @@ window.FC_LANG.zh = {
   "How to use Face Composer: the manual and the keyboard shortcuts": "Face Composer 的用法：使用手册和键盘快捷键",
   "The manual explains every screen and every part, with pictures. It opens in a new tab.": "使用手册配图说明每个画面和每个部件。会在新标签页中打开。",
   "The keys work on the Layout and Image screens. The ? key shows this list on any screen.": "这些按键在 Layout 和 Image 画面中有效。按 ? 键可在任何画面显示此列表。",
+  "We updated the Marketplace Terms: during the 7-day trial you can now list your dials and add dials to your collection. <a href=\"https://easymoat.com/facecomposer/terms/\" target=\"_blank\" rel=\"noopener\">Read the terms</a>": "我们更新了 Marketplace 使用条款：在 7 天试用期内，你现在也可以上架自己的表盘，并把表盘添加到自己的收藏。<a href=\"https://easymoat.com/facecomposer/terms/\" target=\"_blank\" rel=\"noopener\">阅读条款</a>",
 };

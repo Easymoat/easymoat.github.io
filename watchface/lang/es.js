@@ -718,4 +718,5 @@ window.FC_LANG.es = {
   "How to use Face Composer: the manual and the keyboard shortcuts": "Cómo usar Face Composer: el manual y los atajos de teclado",
   "The manual explains every screen and every part, with pictures. It opens in a new tab.": "El manual explica cada pantalla y cada pieza, con imágenes. Se abre en una pestaña nueva.",
   "The keys work on the Layout and Image screens. The ? key shows this list on any screen.": "Las teclas funcionan en las pantallas Layout e Image. La tecla ? muestra esta lista en cualquier pantalla.",
+  "We updated the Marketplace Terms: during the 7-day trial you can now list your dials and add dials to your collection. <a href=\"https://easymoat.com/facecomposer/terms/\" target=\"_blank\" rel=\"noopener\">Read the terms</a>": "Hemos actualizado los términos de Marketplace: durante la prueba de 7 días ya puedes publicar tus esferas y añadir esferas a tu colección. <a href=\"https://easymoat.com/facecomposer/terms/\" target=\"_blank\" rel=\"noopener\">Leer los términos</a>",
 };

@@ -85,11 +85,11 @@
     #views a[aria-current] { color: var(--ink); background: var(--ground); border-color: var(--line-2); border-bottom-color: var(--ground); box-shadow: inset 0 2px 0 var(--ink); }
     #views .vcnt { margin-left: 6px; font-size: 12px; line-height: 1; font-weight: 400; color: var(--ink-3); font-variant-numeric: tabular-nums; }
     body.adminonly #hrow2, body.marketonly #hrow2 { display: none; }
-    .v-collection main, .v-share main, .v-setup main { grid-template-columns: minmax(0, 1fr); }
-    .v-collection main > aside, .v-share main > aside, .v-setup main > aside { display: none; }
-    :root:not(.v-collection):not(.v-share):not(.v-setup) .stagewrap > .shelfbox { display: none; }
-    .v-collection .stagewrap > :not(.shelfbox):not(#sharebox), .v-collection .stagewrap > #watchbox { display: none !important; }
-    .v-share .stagewrap > :not(.shelfbox):not(#sharebox), .v-share .stagewrap > #watchbox { display: none !important; }
+    .v-collection main, .v-share main, .v-setup main, .v-help main { grid-template-columns: minmax(0, 1fr); }
+    .v-collection main > aside, .v-share main > aside, .v-setup main > aside, .v-help main > aside { display: none; }
+    :root:not(.v-collection):not(.v-share):not(.v-setup):not(.v-help) .stagewrap > .shelfbox { display: none; }
+    .v-collection .stagewrap > :not(.shelfbox):not(#sharebox), .v-collection .stagewrap > #watchbox, .v-collection .stagewrap > #helpbox { display: none !important; }
+    .v-share .stagewrap > :not(.shelfbox):not(#sharebox), .v-share .stagewrap > #watchbox, .v-share .stagewrap > #helpbox { display: none !important; }
     /* Marketplace の面 (2026-12-30 ユーザー決定: タブ名を Share から Marketplace へ。面の印は v-share のまま):
        棚 (#marketbox) と自分が出している品 (#mylistbox) だけ。出したリンク (#linksbox) は Collection の面の一番下へ移した。 */
     .v-share .stagewrap > .shelfbox > :not(#sharehead):not(#marketbox):not(#mylistbox) { display: none !important; }
@@ -102,9 +102,12 @@
     .v-share #sharehow { max-width: 900px; margin: 8px 0 0; }
     .v-share #sharehead > .tier { margin-bottom: 0; }
     .v-setup .stagewrap > :not(#watchbox):not(#sharebox) { display: none !important; }
+    /* Help の面 (2026-12-30 ユーザー決定: Help もタブに並べる)。マニュアルを開くボタンとキー操作の一覧。上の行の Help はタブへ移った (PC だけ。携帯は上の行のまま) */
+    .v-help .stagewrap > :not(#helpbox):not(#sharebox) { display: none !important; }
+    body:not(.marketonly) #hhelp { display: none; }
     main #shelfcount:not(:empty)::after { content: ' \2192'; }   /* Save の隣の数: 押すと Collection の面へ (携帯は下へ送るので ↓ のまま) */
     .stagewrap > .shelfbox.box { border-top: 0; padding-top: 0; }   /* 面の一番上に来るので、上の区切り線は要らない */
-    .v-collection .stagewrap, .v-share .stagewrap, .v-setup .stagewrap { align-items: flex-start; padding-left: 20px; padding-right: 20px; }   /* 題は上の面の名前と同じ左端 (20px) から。面を替えても題の位置が動かない */
+    .v-collection .stagewrap, .v-share .stagewrap, .v-setup .stagewrap, .v-help .stagewrap { align-items: flex-start; padding-left: 20px; padding-right: 20px; }   /* 題は上の面の名前と同じ左端 (20px) から。面を替えても題の位置が動かない */
     /* 文字盤を上に固定し、Layout と Image を別の面に (2026-12-26 ユーザー指示: 携帯と同じ作り)。
        それまでは Selected part → Dial の段 → 文字盤 → Image の順で、高さ 800 の窓では文字盤 (y=871) が開いた時に見えなかった。
        並び: Dial の段 → 文字盤 (上に貼り付く) → その面の編集欄。文字盤の大きさは窓の高さに合わせる (stageFit)、右下のボタンで元の 520px にもできる。 */
@@ -442,7 +445,7 @@
   .pvrow .pvl { font-size: 13px; color: var(--ink-2); }
   .pvrow input[type=range] { width: 130px; margin: 0; vertical-align: middle; accent-color: var(--sel); }
   .pvrow output { display: inline-block; width: 44px; font: 13px var(--sans); font-variant-numeric: tabular-nums; color: var(--ink); }
-  .v-collection #pvrow, .v-share #pvrow, .v-setup #pvrow, .v-image #pvrow { display: none !important; }   /* 文字盤を編集する面 (Layout) だけに出す。PC も携帯も */
+  .v-collection #pvrow, .v-share #pvrow, .v-setup #pvrow, .v-help #pvrow, .v-image #pvrow { display: none !important; }   /* 文字盤を編集する面 (Layout) だけに出す。PC も携帯も */
   .pvrow .cb.units { display: inline-flex; gap: 6px; } .pvrow .btn.toggle { padding: 3px 12px; font-size: 13px; }
   #stage.noimg { background-image: none !important; }
   .imgstage .parts .anchor, .imgstage .parts .grid { display: none !important; }
@@ -821,8 +824,11 @@
   #askbox label p { margin-bottom: 6px; }
   #askbox input, #askbox textarea { width: 100%; box-sizing: border-box; min-height: 0; height: auto; padding: 7px 9px; background: var(--ground); border: 1px solid var(--line-2); border-radius: 5px; color: var(--ink); font: 14px/1.4 var(--sans); resize: vertical; }
   #askbox .asktitle { font-weight: 600; font-size: 16px; }
-  #askbox .askkeys { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; align-items: baseline; }
-  #askbox .askkeys kbd { font: 13px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 5px; padding: 2px 7px; white-space: nowrap; justify-self: start; }
+  @media (max-width: 760px) { #helpbox { display: none !important; } }   /* Help の面は PC だけ (上の .stagewrap > .shelfbox の決まりが、ほかの面では隠す)。携帯にこの面は無い */
+  #helpkeys { margin-top: 12px; max-width: 760px; }
+  #helpmanual { text-decoration: none; }
+  #askbox .askkeys, #helpkeys { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; align-items: baseline; }
+  #askbox .askkeys kbd, #helpkeys kbd { font: 13px var(--sans); color: var(--ink); background: var(--panel-2); border: 1px solid var(--line-2); border-radius: 5px; padding: 2px 7px; white-space: nowrap; justify-self: start; }
   #askbox .askerr { color: var(--danger); margin: 0 0 4px; }
   #askbox .askrow { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 16px; }
   #askbox .askrow .btn { min-height: 32px; }
@@ -901,19 +907,19 @@
   //   印は CSS の .m2 の決まりが使う。幅 760px を超える画面 (PC) では、どの決まりも効かない。
   (function () { var r = document.documentElement; r.classList.add('m2');
     var h = location.hash; if (h === '#marketplace') h = '#share';   /* タブ名は Marketplace、面の印は v-share のまま。古い #share も同じ面を開く */
-    if (h === '#collection' || h === '#share' || h === '#setup' || h === '#image') r.classList.add('v-' + h.slice(1)); })();
+    if (h === '#collection' || h === '#share' || h === '#setup' || h === '#image' || h === '#help') r.classList.add('v-' + h.slice(1)); })();
 </script>
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 17:58</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 18:15</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
   <a class="hlink" id="hhelp" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener" title="Open the manual in a new tab">Help</a>
   <button type="button" class="hlink" id="hkeys" title="Show the keyboard shortcuts. The ? key opens the same list.">Shortcuts</button>
   <a class="hlink" id="hface" href="https://apps.garmin.com/apps/159fba24-20fa-4034-bcf2-3c7d4eba210c" target="_blank" rel="noopener" title="The watch face that shows these dials on your watch — get it from the Connect IQ Store">Get The Face</a>
-  <div id="hrow2"><nav id="views" aria-label="Screens"><a href="#design" data-v="design" aria-current="page" title="Build the dial: parts, sizes, colors">Layout</a><a id="viewimage" href="#image" data-v="image" title="Pick a photo and frame it for the dial">Image</a><a href="#collection" data-v="collection" title="Save the edited dial to the collection area, then upload it to your Garmin Watch.">Collection<span class="vcnt" id="viewcount"></span></a><a href="#marketplace" data-v="share" title="Dials other people made — add one to your collection, or list your own">Marketplace</a><a href="#setup" data-v="setup" title="Two settings you make once: which watch receives your dials, and where its weather comes from">Setup</a></nav>   <!-- 面の切り替え (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ -->
+  <div id="hrow2"><nav id="views" aria-label="Screens"><a href="#design" data-v="design" aria-current="page" title="Build the dial: parts, sizes, colors">Layout</a><a id="viewimage" href="#image" data-v="image" title="Pick a photo and frame it for the dial">Image</a><a href="#collection" data-v="collection" title="Save the edited dial to the collection area, then upload it to your Garmin Watch.">Collection<span class="vcnt" id="viewcount"></span></a><a id="viewshare" href="#marketplace" data-v="share" title="Dials other people made — add one to your collection, or list your own">Marketplace</a><a id="viewsetup" href="#setup" data-v="setup" title="Two settings you make once: which watch receives your dials, and where its weather comes from">Setup</a><a id="viewhelp" href="#help" data-v="help" title="How to use Face Composer: the manual and the keyboard shortcuts">Help</a></nav>   <!-- 面の切り替え (画面見直し 2-5 案 A、2026-12-24 ユーザー決定)。幅 761px 以上だけ -->
   <span id="hsign"><a id="hpass" href="#setup" hidden></a><a id="hbuy" target="_blank" rel="noopener" hidden></a><span id="hwho" hidden></span><input type="text" id="hdid" placeholder="Device ID" maxlength="40" autocapitalize="off" autocorrect="off" autocomplete="off" spellcheck="false" title="On the watch: settings → Watch Face → Customize → Device ID" hidden><input type="text" id="hcode" inputmode="numeric" placeholder="Web code" maxlength="8" autocomplete="off" title="The 6 digits the watch shows now: settings → Watch Face → Customize → Web code" hidden><button class="btn primary" id="hsignin" hidden>Sign in</button><button class="btn" id="hchange" title="Use a different watch" hidden>Change</button><button class="btn" id="hout" title="Sign this browser out of this watch" hidden>Sign out</button><span class="status" id="hstat"></span></span></div>
 </header>
 <div id="adminpage" hidden>
@@ -1076,6 +1082,14 @@
         <div class="status" id="mylistnote"></div>
         <div id="mylist"></div>
       </details>
+    </div>
+    <div class="shelfbox box" id="helpbox">   <!-- Help の面 (PC だけ、2026-12-30)。はじめての人向けの手順は、案が決まってからここに足す -->
+      <div class="tier"><span class="name">Help</span><span class="what">How to use Face Composer: the manual and the keyboard shortcuts</span></div>
+      <div class="grp"><span class="lbl">Manual</span>
+        <div class="ctl" style="flex-wrap:wrap;gap:10px"><a class="btn primary" id="helpmanual" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener">Open the manual</a><span class="muted">The manual explains every screen and every part, with pictures. It opens in a new tab.</span></div></div>
+      <div class="grp"><span class="lbl">Keyboard shortcuts</span>
+        <div class="muted">The keys work on the Layout and Image screens. The ? key shows this list on any screen.</div>
+        <div id="helpkeys"></div></div>
     </div>
     <div class="shelfbox box" id="watchbox">
       <div class="tier"><span class="name">Setup</span><span class="what">Two settings you make once: which watch receives your dials, and where its weather comes from</span></div>
@@ -1269,7 +1283,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=dc02440a';
+  const src = (l) => 'lang/' + l + '.js?v=29953380';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3382,26 +3396,26 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   //   開いている面は URL の # に残る (#collection・#setup、Design は # なし)。ブラウザの「戻る」で前の面へ戻る。
   //   面ごとに、離れた時のスクロール位置を覚えて戻す。隠れている間は部品の幅が 0 なので、Design へ戻ったら描き直す。
   //   携帯の新しい画面 (html.m2) は下のタブ #pviews が同じ仕組みを使う。面は 1 つ多い: Design が Layout (design) と Image (image) に分かれる。
-  const VIEWS = ['design', 'image', 'collection', 'share', 'setup'], VIEW_Y = {};
+  const VIEWS = ['design', 'image', 'collection', 'share', 'setup', 'help'], VIEW_Y = {};   // help は PC だけ (携帯の下のタブには無い)
   const VIEW_OPEN = { collection: ['linksbox'], share: ['marketbox', 'mylistbox'] };   // その面でいつも開いている箱
   const navOn = (id) => { const n = document.getElementById(id); return !!n && n.getClientRects().length > 0; };
   const phoneViews = () => navOn('pviews');   // 携帯の下のタブが出ている
   const dialView = (v) => v === 'design' || v === 'image';   // 文字盤が見えている面
   let PHONE_VIEW = null;   // 携帯の面ごとの形 (下の携帯の段が入れる)
-  const curView = () => { const c = document.documentElement.classList; return c.contains('v-collection') ? 'collection' : c.contains('v-share') ? 'share' : c.contains('v-setup') ? 'setup' : c.contains('v-image') ? 'image' : 'design'; };
+  const curView = () => { const c = document.documentElement.classList; return c.contains('v-collection') ? 'collection' : c.contains('v-share') ? 'share' : c.contains('v-setup') ? 'setup' : c.contains('v-help') ? 'help' : c.contains('v-image') ? 'image' : 'design'; };
   const hashView = () => { let v = (location.hash || '').slice(1); if (v === 'marketplace') v = 'share'; return VIEWS.includes(v) ? v : 'design'; };   // Marketplace の面は # が marketplace、中の名前は share のまま (古い #share も開く)
   const viewHash = (v) => (v === 'design' ? '' : '#' + (v === 'share' ? 'marketplace' : v));
   // 面が効いているか = 上の切り替えが出ているか。CSS の区切り (幅 761px 以上) をそのまま使う: 携帯で画面を引いて見ている時は innerWidth が 760 を超えることがあり、数で比べるとずれる
   const viewsOn = () => navOn('views') || phoneViews();
   const dialAway = () => viewsOn() && !dialView(curView());   // 文字盤が見えていない面 (キーを文字盤に効かせない)
   function showView(v, top) {
-    if (!VIEWS.includes(v)) v = 'design';
+    if (!VIEWS.includes(v) || (v === 'help' && !navOn('views'))) v = 'design';   // Help の面は上のタブが出ている時だけ (携帯で #help を開いたら Layout)
     const was = curView(), c = document.documentElement.classList;
     document.querySelectorAll('#views a, #pviews a').forEach((a) => { if (a.dataset.v === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (viewsOn()) for (const id of VIEW_OPEN[v] || []) { const d = document.getElementById(id); if (d && !d.open) d.open = true; }   // 面の中の箱は開いた形 (Marketplace は開いた時に初回だけ読み込む)
     if (v === was && !top) return;
     if (v !== was) VIEW_Y[was] = window.scrollY;
-    c.toggle('v-collection', v === 'collection'); c.toggle('v-share', v === 'share'); c.toggle('v-setup', v === 'setup'); c.toggle('v-image', v === 'image');
+    c.toggle('v-collection', v === 'collection'); c.toggle('v-share', v === 'share'); c.toggle('v-setup', v === 'setup'); c.toggle('v-help', v === 'help'); c.toggle('v-image', v === 'image');
     if (PHONE_VIEW) PHONE_VIEW(v);
     if (dialView(v) && !dialView(was)) { render(); if (typeof markDialSend === 'function') markDialSend(); }
     syncAsideTop();
@@ -5910,9 +5924,9 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const KEY_MAC = /Mac|iPhone|iPad/.test(navigator.platform || '');
   const SHIFT_STEPS = 5;   // Shift+矢印 = 5 目盛り (ユーザー決定 2026-12-23)
   { const hk = $('hkeys'); if (hk) hk.addEventListener('click', () => showKeys()); }
-  function showKeys() {
+  function keyRows() {   // キー操作の一覧。? の小窓と Help の面が同じ物を出す
     const m = KEY_MAC ? '\u2318' : 'Ctrl+';
-    return askBox({ title: 'Keyboard shortcuts', single: true, ok: 'Close', rows: [
+    return [
       ['\u2190 \u2191 \u2192 \u2193', 'Moves the selected parts one grid step.'],
       ['Shift + \u2190 \u2191 \u2192 \u2193', `Moves the selected parts ${SHIFT_STEPS} grid steps.`],
       ['Delete', 'Removes the selected parts.'],
@@ -5925,8 +5939,10 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       ['Shift + click', 'Selects several parts.'],
       ['Alt + drag', 'Places a part freely, without sticking to the guide lines.'],
       ['Tab  Enter', 'Tab moves to a group or a tile on the left. Enter opens the group or puts the part on the dial.'],
-      ['?', 'Shows this list.']] });
+      ['?', 'Shows this list.']];
   }
+  function showKeys() { return askBox({ title: 'Keyboard shortcuts', single: true, ok: 'Close', rows: keyRows() }); }
+  { const g = $('helpkeys'); if (g) keyRows().forEach(([k, what]) => { const a = document.createElement('kbd'); a.textContent = k; const b = document.createElement('span'); b.textContent = what; g.append(a, b); }); }
   $('copy').addEventListener('click', async () => { try { await navigator.clipboard.writeText($('json').value); setStatus('jsonstatus', 'Copied.', 'ok'); } catch (e) { $('json').select(); setStatus('jsonstatus', 'Select and copy manually.', ''); } });
   $('apply').addEventListener('click', () => {
     try {

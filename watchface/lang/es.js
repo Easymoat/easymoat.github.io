@@ -716,4 +716,8 @@ window.FC_LANG.es = {
   "Renamed to \"{0}\".": "Ahora se llama \"{0}\".",
   "Could not rename it: {0}": "No se pudo cambiar el nombre: {0}",
   "Take this dial down from the Marketplace? Its link stops working too. People who already added the dial keep their copy.": "¿Retirar esta esfera del Marketplace? Su enlace también dejará de funcionar. Quienes ya añadieron la esfera conservan su copia.",
+  // Help の面 (2026-12-30)
+  "How to use Face Composer: the manual and the keyboard shortcuts": "Cómo usar Face Composer: el manual y los atajos de teclado",
+  "The manual explains every screen and every part, with pictures. It opens in a new tab.": "El manual explica cada pantalla y cada pieza, con imágenes. Se abre en una pestaña nueva.",
+  "The keys work on the Layout and Image screens. The ? key shows this list on any screen.": "Las teclas funcionan en las pantallas Layout e Image. La tecla ? muestra esta lista en cualquier pantalla.",
 };

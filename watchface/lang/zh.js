@@ -716,4 +716,8 @@ window.FC_LANG.zh = {
   "Renamed to \"{0}\".": "已改名为“{0}”。",
   "Could not rename it: {0}": "无法改名：{0}",
   "Take this dial down from the Marketplace? Its link stops working too. People who already added the dial keep their copy.": "要将此表盘从 Marketplace 下架吗？它的链接也会失效。已添加该表盘的人会保留各自的副本。",
+  // Help の面 (2026-12-30)
+  "How to use Face Composer: the manual and the keyboard shortcuts": "Face Composer 的用法：使用手册和键盘快捷键",
+  "The manual explains every screen and every part, with pictures. It opens in a new tab.": "使用手册配图说明每个画面和每个部件。会在新标签页中打开。",
+  "The keys work on the Layout and Image screens. The ? key shows this list on any screen.": "这些按键在 Layout 和 Image 画面中有效。按 ? 键可在任何画面显示此列表。",
 };

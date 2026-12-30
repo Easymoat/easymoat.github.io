@@ -715,4 +715,8 @@ window.FC_LANG.ja = {
   "Renamed to \"{0}\".": "名前を「{0}」に変えました。",
   "Could not rename it: {0}": "名前を変えられませんでした: {0}",
   "Take this dial down from the Marketplace? Its link stops working too. People who already added the dial keep their copy.": "この文字盤を Marketplace から取り下げますか? リンクも使えなくなります。もう文字盤を加えた人の手元には残ります。",
+  // Help の面 (2026-12-30)
+  "How to use Face Composer: the manual and the keyboard shortcuts": "Face Composer の使い方: マニュアルと、キーボードで使えるキーの一覧",
+  "The manual explains every screen and every part, with pictures. It opens in a new tab.": "マニュアルは、画面と部品を絵つきで説明しています。別のタブで開きます。",
+  "The keys work on the Layout and Image screens. The ? key shows this list on any screen.": "キーは Layout と Image の面で使えます。「?」キーを押すと、どの面でもこの一覧が開きます。",
 };

@@ -612,7 +612,7 @@ window.FC_LANG.ja = {
   "The time. For an analog clock, pick a pair of hands under Hands. After you place it, pick the time zone: this watch or one of 32 cities. 12 or 24 hours is set in Style.": "時刻です。アナログの時計にするには、Hands から針を選びます。置いた後で、タイムゾーン (このウォッチか 32 都市) を選べます。12 時間 / 24 時間は Style で決めます。",
   "The date and the weekday. Show picks both, the weekday only or the date only.": "日付と曜日です。Show で、両方・曜日だけ・日付だけを選べます。",
   "A small analog clock you can place anywhere, several per dial. It can show another time zone, or the seconds.": "好きな場所に置ける小さなアナログ時計です。1 つの文字盤にいくつも置けます。別のタイムゾーンや秒も出せます。",
-  "The time with seconds. On AMOLED watches the seconds show only while your wrist is raised.": "秒つきの時刻です。AMOLED のウォッチでは、秒は手首を上げている間だけ出ます。",
+  "The time with seconds. For an analog clock, pick a pair of hands under Hands. On AMOLED watches the seconds show only while your wrist is raised.": "秒つきの時刻です。アナログの時計にするには、Hands から針を選びます。AMOLED のウォッチでは、秒は手首を上げている間だけ出ます。",
   "The seconds alone. On AMOLED watches it shows only while your wrist is raised. Keep other parts clear of it.": "秒だけを出します。AMOLED のウォッチでは、手首を上げている間だけ出ます。ほかの部品を重ねないでください。",
   "How many phone notifications are waiting.": "スマートフォンの未読の通知の数です。",
   "The watch battery, in percent.": "ウォッチの電池残量 (%) です。",

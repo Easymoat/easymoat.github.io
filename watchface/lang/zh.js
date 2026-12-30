@@ -613,7 +613,7 @@ window.FC_LANG.zh = {
   "The time. For an analog clock, pick a pair of hands under Hands. After you place it, pick the time zone: this watch or one of 32 cities. 12 or 24 hours is set in Style.": "时间。要用指针式时钟，请在 Hands 中选择指针。放置后可选择时区：本手表或 32 个城市之一。12 / 24 小时制在 Style 中设置。",
   "The date and the weekday. Show picks both, the weekday only or the date only.": "日期和星期。用 Show 选择两者都显示、仅星期或仅日期。",
   "A small analog clock you can place anywhere, several per dial. It can show another time zone, or the seconds.": "可放在任意位置的小型指针时钟，一个表盘可放多个。可显示其他时区或秒。",
-  "The time with seconds. On AMOLED watches the seconds show only while your wrist is raised.": "带秒的时间。在 AMOLED 手表上，秒仅在抬腕时显示。",
+  "The time with seconds. For an analog clock, pick a pair of hands under Hands. On AMOLED watches the seconds show only while your wrist is raised.": "带秒的时间。要用指针式时钟，请在 Hands 中选择指针。在 AMOLED 手表上，秒仅在抬腕时显示。",
   "The seconds alone. On AMOLED watches it shows only while your wrist is raised. Keep other parts clear of it.": "仅显示秒。在 AMOLED 手表上仅在抬腕时显示。请勿让其他组件与它重叠。",
   "How many phone notifications are waiting.": "手机上待查看的通知数量。",
   "The watch battery, in percent.": "手表电量（百分比）。",

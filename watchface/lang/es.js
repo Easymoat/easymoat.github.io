@@ -613,7 +613,7 @@ window.FC_LANG.es = {
   "The time. For an analog clock, pick a pair of hands under Hands. After you place it, pick the time zone: this watch or one of 32 cities. 12 or 24 hours is set in Style.": "La hora. Para un reloj analógico, elige unas agujas en Hands. Después de colocarlo, elige la zona horaria: la de este reloj o una de 32 ciudades. El formato de 12 o 24 horas se ajusta en Style.",
   "The date and the weekday. Show picks both, the weekday only or the date only.": "La fecha y el día de la semana. Con Show eliges ambos, solo el día de la semana o solo la fecha.",
   "A small analog clock you can place anywhere, several per dial. It can show another time zone, or the seconds.": "Un pequeño reloj analógico que puedes colocar donde quieras, varios por esfera. Puede mostrar otra zona horaria o los segundos.",
-  "The time with seconds. On AMOLED watches the seconds show only while your wrist is raised.": "La hora con segundos. En relojes AMOLED, los segundos solo se ven mientras tienes la muñeca levantada.",
+  "The time with seconds. For an analog clock, pick a pair of hands under Hands. On AMOLED watches the seconds show only while your wrist is raised.": "La hora con segundos. Para un reloj analógico, elige unas agujas en Hands. En relojes AMOLED, los segundos solo se ven mientras tienes la muñeca levantada.",
   "The seconds alone. On AMOLED watches it shows only while your wrist is raised. Keep other parts clear of it.": "Solo los segundos. En relojes AMOLED solo se ven mientras tienes la muñeca levantada. No pongas otros elementos encima.",
   "How many phone notifications are waiting.": "Cuántas notificaciones del teléfono están pendientes.",
   "The watch battery, in percent.": "La batería del reloj, en porcentaje.",

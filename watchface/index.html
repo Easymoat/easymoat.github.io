@@ -833,6 +833,33 @@
   #askbox .askrow .btn { min-height: 32px; }
   #askbox .askrow a.btn { display: inline-flex; align-items: center; box-sizing: border-box; text-decoration: none; }
   @media (max-width: 760px) { #askbox input, #askbox textarea { font-size: 16px; } #askbox .askrow .btn { min-height: 44px; padding-left: 16px; padding-right: 16px; } }
+  /* チュートリアル (2026-12-30 ユーザー決定: 案 A = 触りながら進む小さなカード)。画面の隅に浮かせるので、文字盤も欄も動かない */
+  #tut { position: fixed; right: 16px; bottom: 16px; z-index: 60; width: 300px; max-width: calc(100vw - 32px); box-sizing: border-box; padding: 12px 14px;
+         background: var(--panel); color: var(--ink); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: 0 6px 20px var(--shadow); font: 400 13px/1.5 var(--sans); }
+  #tut[hidden] { display: none; }
+  #tut .tuthd { display: flex; align-items: center; gap: 8px; }
+  #tut .tuthd b { font-size: 14px; font-weight: 600; flex: 1 1 auto; }
+  #tut .tuthd .n { font: 12px var(--mono); color: var(--ink-3); }
+  #tut .tutx { border: 0; background: none; color: var(--ink-2); font: 16px/1 var(--sans); width: 24px; height: 24px; border-radius: 5px; cursor: pointer; padding: 0; }
+  #tut .tutx:hover { background: var(--panel-2); color: var(--ink); }
+  #tut ol { list-style: none; margin: 8px 0 0; padding: 0; }
+  #tut li { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 6px; padding: 3px 0; color: var(--ink-2); }
+  #tut li::before { content: "\25CB"; color: var(--ink-3); }
+  #tut li.done::before { content: "\2713"; color: var(--ok); }
+  #tut li.cur::before { content: "\25B8"; color: var(--accent); }
+  #tut li.done .tutname { text-decoration: line-through; color: var(--ink-3); }
+  #tut li.cur .tutname { color: var(--ink); font-weight: 600; }
+  #tut li .tuthint { grid-column: 2; display: none; font-size: 12px; }
+  #tut li.cur .tuthint { display: block; }
+  #tut .tutfoot { display: flex; justify-content: flex-end; margin-top: 8px; }
+  #tut #tutdone { margin-top: 8px; font-size: 12px; }
+  #tut.min li:not(.cur), #tut.min li .tuthint, #tut.min .tutfoot { display: none; }
+  .tutring { outline: 2px solid var(--accent) !important; outline-offset: 2px; border-radius: 5px; }
+  #tutrow { display: none; }
+  @media (max-width: 760px) {
+    .m2 #tut { left: 8px; right: 8px; width: auto; max-width: none; bottom: calc(var(--tabh) + env(safe-area-inset-bottom, 0px) + 8px); z-index: 45; }
+    .m2 #tutrow { display: flex; }
+  }
   #limitToast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 9998; display: none; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
                 padding: 14px 18px; background: #3A1D22; color: #FFE3E3; border: 1px solid var(--danger); border-radius: 8px; font: 500 16px/1.5 var(--sans); box-shadow: 0 8px 28px rgba(0, 0, 0, .55); cursor: pointer; }
   #limitToast b { color: #fff; }
@@ -911,7 +938,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 20:12</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 20:30</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1084,8 +1111,10 @@
         <div id="mylist"></div>
       </details>
     </div>
-    <div class="shelfbox box" id="helpbox">   <!-- Help の面 (PC だけ、2026-12-30)。はじめての人向けの手順は、案が決まってからここに足す -->
+    <div class="shelfbox box" id="helpbox">   <!-- Help の面 (PC だけ、2026-12-30)。チュートリアルを始めるボタン・マニュアル・キー操作 -->
       <div class="tier"><span class="name">Help</span><span class="what">How to use Face Composer: the manual and the keyboard shortcuts</span></div>
+      <div class="grp"><span class="lbl">Tutorial</span>
+        <div class="ctl" style="flex-wrap:wrap;gap:10px"><button type="button" class="btn" id="tutstart">Start the tutorial</button><span class="muted">Six short steps, from an empty dial to your watch. A small card shows them on the Layout screen. You can close it at any time.</span></div></div>
       <div class="grp"><span class="lbl">Manual</span>
         <div class="ctl" style="flex-wrap:wrap;gap:10px"><a class="btn primary" id="helpmanual" href="https://easymoat.com/facecomposer/manual/" target="_blank" rel="noopener">Open the manual</a><span class="muted">The manual explains every screen and every part, with pictures. It opens in a new tab.</span></div></div>
       <div class="grp"><span class="lbl">Keyboard shortcuts</span>
@@ -1131,6 +1160,7 @@
           <div class="opt"><input type="text" id="plidnew" placeholder="PulseLink ID" title="The PulseLink watch's Device ID (XXXX-XXXX)" style="width:170px" autocomplete="off"><input type="text" id="plcode" inputmode="numeric" placeholder="6-digit Web code" maxlength="8" style="width:140px" autocomplete="off"><button class="btn" id="pllink">Link</button><button class="btn" id="plunlink">Unlink</button></div>
           <div class="opt"><span class="muted" style="max-width:640px">Type the PulseLink watch's Device ID and its Web code (on that watch: You → Device ID → Web code; 6 digits, valid 10 minutes, one use). The link is for the PulseLink Cam above and Follow PulseLink in b. PL Member parts do not need it: they show as long as PulseLink is on the same watch. Signing out of the web in PulseLink also ends it.</span></div>
       </div>
+      <div class="opt" id="tutrow"><button type="button" class="btn" id="tutstart2">Start the tutorial</button><span class="muted">Six short steps, from an empty dial to your watch. A small card shows them on the Layout screen. You can close it at any time.</span></div>
     </div>
     <div class="drawer">
       <details class="box">
@@ -1168,6 +1198,10 @@
 </main>
 <nav id="pviews" aria-label="Screens"><a id="pv-design" href="#design" data-v="design" aria-current="page"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 11.5h8M10 15h4"/></svg><span>Layout</span></a><a id="pv-image" href="#image" data-v="image"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.6" cy="10" r="1.4"/><path d="M4.5 17.5l4.6-4.6 3.6 3.6 2.6-2.6 4.2 4.2"/></svg><span>Image</span></a><a id="pv-collection" href="#collection" data-v="collection"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="3.4"/><circle cx="16.5" cy="7.5" r="3.4"/><circle cx="7.5" cy="16.5" r="3.4"/><circle cx="16.5" cy="16.5" r="3.4"/></svg><span>Collection</span></a><a id="pv-share" href="#marketplace" data-v="share"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 4.5h13.6l1.7 5H3.5z"/><path d="M3.5 9.5a2.83 2.83 0 0 0 5.67 0a2.83 2.83 0 0 0 5.66 0a2.83 2.83 0 0 0 5.67 0"/><path d="M5 12.6v6.9h14v-6.9"/><path d="M10 19.5v-4h4v4"/></svg><span>Marketplace</span></a><a id="pv-setup" href="#setup" data-v="setup"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.9" fill="currentColor"/><circle cx="15.5" cy="12" r="1.9" fill="currentColor"/><circle cx="8" cy="17" r="1.9" fill="currentColor"/></svg><span>Setup</span></a></nav>   <!-- 携帯の下のタブ (html.m2) -->
 <div id="pscrim"></div>
+<div id="tut" hidden><div class="tuthd"><b>Getting started</b><span class="n" id="tutn"></span><button type="button" class="tutx" id="tutmin" aria-label="Fold or unfold" title="Fold or unfold this card">&#9662;</button><button type="button" class="tutx" id="tutclose" aria-label="Close" title="Close the tutorial. Help brings it back.">&times;</button></div>
+  <ol id="tutlist"><li data-k="dev"><span class="tutname">Choose your watch</span><span class="tuthint muted">Pick your model under Device at the top. The dial takes its size and shape from it.</span></li><li data-k="basics"><span class="tutname">Check the basics</span><span class="tuthint muted">On the right, open Style: the units for temperature, wind, pressure and distance, and the 12 or 24-hour clock. Set them once, for the whole dial.</span></li><li data-k="face"><span class="tutname">Put the time on the dial</span><span class="tuthint muted">On the left: for a digital clock, open Clock and press Time. For an analog clock, open Hands and pick a pair.</span></li><li data-k="sizes"><span class="tutname">Set the sizes</span><span class="tuthint muted">On the right: Time size, Text size and Icon size decide how big S, M, L and XL are on this dial. Each part then just picks one of them.</span></li><li data-k="parts"><span class="tutname">Add parts and move them</span><span class="tuthint muted">Press a part on the left to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.</span></li><li data-k="send"><span class="tutname">Send it to your watch</span><span class="tuthint muted">Sign in at the top right with your Device ID and Web code, press Save to collection, then To watch.</span></li></ol>
+  <div class="muted" id="tutdone" hidden>All six steps are done. The dial is yours now: keep changing it as you like.</div>
+  <div class="tutfoot"><button type="button" class="btn" id="tutnext" title="Go on to the next step without doing this one">Next</button></div></div>
 <div id="limitToast" role="alert"></div>
 <footer class="credits">Icons: Material Design Icons by Pictogrammers and Material Symbols by Google (Apache 2.0) · Weather &amp; air quality: Open-Meteo.com, CC BY 4.0 · Tide data: Japan Meteorological Agency (出典: 気象庁) / NOAA CO-OPS</footer>
 
@@ -1282,7 +1316,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=9fdc18c3';
+  const src = (l) => 'lang/' + l + '.js?v=adb94a98';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -2628,6 +2662,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     else { selSet.clear(); selSet.add(i); sel = i; }
   }
   const addKey = (ev) => ev.shiftKey || ev.metaKey || ev.ctrlKey;
+  let NEW_HERE = false; try { NEW_HERE = localStorage.getItem('faceComposer') == null; } catch (e) {}   // 初めて開いた人 (チュートリアルを自分から出す)
   try { const s = JSON.parse(localStorage.getItem('faceComposer') || 'null'); if (s && Array.isArray(s.el)) { st = Object.assign(st, s); flApply(); } } catch (e) {}
   st.selBright = true;   // 選んだ部品の点線は開くたびに Bright (2026-11-24 ユーザー指示。Dim を押すとブラウザに残り、次も Dim のままだった)
   // 仮のキーで保存された機種を product id へ (2026-09-19 fēnix 9)
@@ -3417,6 +3452,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       y = Math.min(VIEW_Y[was] || 0, pin);
     }
     window.scrollTo(0, y);
+    if (typeof tutPaint === 'function') tutPaint();   // チュートリアルのカードは Layout の面だけ
   }
   function goView(v, top) {   // 押して移る時: URL の # も合わせる
     const h = viewHash(v);
@@ -3572,6 +3608,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     positionAll();
     if (!hiddenInPreview(70)) insertJoints(stage, '', JOINS.arcs, d, k);   // 線の角の R (角ごとに、後から描く線の直後)
     $('empty').hidden = st.el.length > 0;
+    if (typeof tutCheck === 'function') tutCheck();   // チュートリアルのチェック (部品の数など)
     renderBgHist();
     $('bgpick').value = hex(st.bg).toLowerCase();
     renderInspector(); renderList(); renderTray(); renderJson(); renderSizes(); renderDialToggles(); renderQuick();
@@ -5934,6 +5971,56 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   }
   function showKeys() { return askBox({ title: 'Keyboard shortcuts', single: true, ok: 'Close', rows: keyRows() }); }
   { const g = $('helpkeys'); if (g) keyRows().forEach(([k, what]) => { const a = document.createElement('kbd'); a.textContent = k; const b = document.createElement('span'); b.textContent = what; g.append(a, b); }); }
+  // ---- チュートリアル (2026-12-30 ユーザー決定: 案 A)。手順は 6 つ: 時計を選ぶ → 基本 (単位・12/24) → 時刻 (Time か Hands) → サイズ → 部品 → 送る。
+  //   実際に操作するとチェックが付く。Next は「この手順は変えずに次へ」。× で閉じ、Help (携帯は Setup) の Start the tutorial で出し直す。
+  //   出るのは Layout の面だけ。画面の隅に浮かせるので配置は動かない。押す場所は枠 (.tutring) で示すだけで、項目を勝手に開いたり値を変えたりしない。
+  const TUT_KEY = 'faceComposer.tut', TUT_STEPS = ['dev', 'basics', 'face', 'sizes', 'parts', 'send'];
+  let TUT = { on: false, min: false, done: [] };
+  try { const j = JSON.parse(localStorage.getItem(TUT_KEY) || 'null');
+    if (j && typeof j === 'object') TUT = { on: !!j.on, min: !!j.min, done: Array.isArray(j.done) ? j.done.filter((k) => TUT_STEPS.includes(k)) : [] };
+    else if (NEW_HERE && !/[?&](s|market)=/.test(location.search)) TUT = { on: true, min: matchMedia('(max-width: 760px)').matches, done: [] };   // 初めての人には自分から出す (携帯は畳んだ形で)
+  } catch (e) {}
+  const tutSave = () => { try { localStorage.setItem(TUT_KEY, JSON.stringify(TUT)); } catch (e) {} };
+  const tutCur = () => TUT_STEPS.find((k) => !TUT.done.includes(k)) || null;
+  function tutTargets(k) {
+    const grpOf = (id) => { const n = $(id); return n ? n.closest('.group') : null; };
+    if (k === 'dev') return [$('dev')];
+    if (k === 'basics') return [$('stylegrp')];
+    if (k === 'face') return [grpOf('parts-clock'), grpOf('parts-hands')];
+    if (k === 'sizes') return [grpOf('tm'), grpOf('tx'), grpOf('ic')];
+    if (k === 'parts') return [document.querySelector('aside.left .tier')];
+    if (k === 'send') return [$('hsign'), $('shelfsave')];
+    return [];
+  }
+  function tutPaint() {
+    const box = $('tut'); if (!box) return;
+    const show = TUT.on && curView() === 'design' && !document.body.classList.contains('marketonly');
+    document.querySelectorAll('.tutring').forEach((n) => n.classList.remove('tutring'));
+    box.hidden = !show; if (!show) return;
+    const cur = tutCur();
+    box.classList.toggle('min', !!TUT.min);
+    box.querySelectorAll('#tutlist li').forEach((li) => { const k = li.dataset.k; li.classList.toggle('done', TUT.done.includes(k)); li.classList.toggle('cur', k === cur); });
+    $('tutn').textContent = TUT.done.length + ' / ' + TUT_STEPS.length;
+    $('tutdone').hidden = !!cur; $('tutnext').hidden = !cur;
+    $('tutmin').innerHTML = TUT.min ? '&#9652;' : '&#9662;';
+    if (cur && !TUT.min) tutTargets(cur).forEach((n) => { if (n && n.getClientRects().length) n.classList.add('tutring'); });
+  }
+  function tutDone(k) { if (!TUT.on || TUT.done.includes(k) || !TUT_STEPS.includes(k)) return; TUT.done.push(k); tutSave(); tutPaint(); }
+  function tutCheck() {   // 文字盤の中身で分かる手順 (render のたびに見る)
+    if (!TUT.on) return;
+    if (st.el.some((e) => e[0] === 1 || e[0] === 4 || isHands(e[0]))) tutDone('face');
+    if (st.el.length >= 3) tutDone('parts');
+    tutPaint();
+  }
+  function tutStart() { TUT = { on: true, min: false, done: [] }; tutSave(); goView('design', true); tutCheck(); }
+  $('tutnext').addEventListener('click', () => { const k = tutCur(); if (k) tutDone(k); });
+  $('tutmin').addEventListener('click', () => { TUT.min = !TUT.min; tutSave(); tutPaint(); });
+  $('tutclose').addEventListener('click', () => { TUT.on = false; tutSave(); tutPaint(); });
+  $('tutstart').addEventListener('click', tutStart); $('tutstart2').addEventListener('click', tutStart);
+  $('dev').addEventListener('change', () => tutDone('dev'));
+  $('stylegrp').addEventListener('click', (ev) => { if (ev.target.closest('.cb button')) tutDone('basics'); });
+  ['tm', 'tx', 'ic'].forEach((id) => { const g = $(id); if (g) ['input', 'change', 'click'].forEach((t) => g.addEventListener(t, (ev) => { if (ev.target.closest('input, button')) tutDone('sizes'); })); });
+  window.__fcTut = { start: tutStart, get: () => JSON.parse(JSON.stringify(TUT)), set: (v) => { TUT = { on: !!v.on, min: !!v.min, done: (v.done || []).slice() }; tutSave(); tutCheck(); tutPaint(); } };
   // 規約の改定の知らせ: 期限までだけ出す (約 30 日。過ぎたら次の公開でこの行ごと外してよい)
   const TERMS_NOTE_UNTIL = Date.UTC(2027, 1, 1);
   function termsNote(now) { const n = $('termsnote'); if (n) n.hidden = (now == null ? Date.now() : now) >= TERMS_NOTE_UNTIL; return n ? !n.hidden : false; }
@@ -7128,6 +7215,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
         body: JSON.stringify({ device_id: id, slot: 1, from_shelf: n, activate: true, only: true }) });
       const j = await r.json(); if (r.status === 402) { loadAccess(); throw new Error(payMsg(j)); }
       if (!r.ok || !j.ok) throw new Error(j.error || r.status);
+      if (typeof tutDone === 'function') tutDone('send');   // チュートリアルの最後の手順
       // PulseLink Cam の品: PL を結び付けていれば To watch の時点で最新のコマになり、あとは時計が自分で更新する。
       // 結び付けていないと更新できない (保存した時の 1 枚のまま) ので、その理由と手順を出す (2026-10-03 ユーザー指示)。
       if (j.camera === 'unlinked') {

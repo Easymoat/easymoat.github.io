@@ -940,7 +940,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 20:36</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 21:50</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1318,7 +1318,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=24a5c696';
+  const src = (l) => 'lang/' + l + '.js?v=9fc8ff42';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3274,7 +3274,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // 左の札の説明 (重ねると吹き出しに出る、2026-12-22 ユーザー指示: 右には説明があるのに左には無かった)。
   //   中身の出典はマニュアル 5 章 (Parts Reference) と 4 章の重さの表。札を足したらここにも足し、訳 (web/lang/*.js) も足す。
   const PART_TIPS = {
-    1: "The time. After you place it, pick the time zone: this watch or one of 32 cities. 12 or 24 hours is set in Style.",
+    1: "The time. For an analog clock, pick a pair of hands under Hands. After you place it, pick the time zone: this watch or one of 32 cities. 12 or 24 hours is set in Style.",
     2: "The date and the weekday. Show picks both, the weekday only or the date only.",
     44: "A small analog clock you can place anywhere, several per dial. It can show another time zone, or the seconds.",
     4: "The time with seconds. On AMOLED watches the seconds show only while your wrist is raised.",

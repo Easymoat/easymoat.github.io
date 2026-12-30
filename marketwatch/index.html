@@ -433,13 +433,13 @@
     <div class="lookup-box">
       <div class="search-box">
         <span class="search-icon">🔍</span>
-        <input type="text" id="symbolSearchInput" data-en-placeholder="Search company name (e.g. Apple, Toyota, Tencent, Samsung, ASML)" data-ja-placeholder="会社名で検索（例：Apple, Toyota, Tencent, Samsung, ASML）" placeholder="Search company name (e.g. Apple, Toyota, Tencent, Samsung, ASML)">
+        <input type="text" id="symbolSearchInput" maxlength="64" data-en-placeholder="Search company name (e.g. Apple, Toyota, Tencent, Samsung, ASML)" data-ja-placeholder="会社名で検索（例：Apple, Toyota, Tencent, Samsung, ASML）" placeholder="Search company name (e.g. Apple, Toyota, Tencent, Samsung, ASML)">
       </div>
       <p class="lookup-hint" data-en="Enter at least 2 characters. Results from Yahoo Finance public search." data-ja="2文字以上入力してください。Yahoo Finance の公開検索結果を表示します。">Enter at least 2 characters. Results from Yahoo Finance public search.</p>
       <div id="symbolResults" class="results"></div>
       <div id="symbolStatus" class="status"></div>
       <div id="symbolFallback" class="lookup-fallback" style="display:none;">
-        <span data-en="Direct search is unavailable from this browser. Please use Yahoo Finance directly:" data-ja="このブラウザからは直接検索できません。Yahoo Finance で検索してください:">Direct search is unavailable from this browser. Please use Yahoo Finance directly:</span>
+        <span data-en="Search is unavailable right now. Please try again in a moment, or search on Yahoo Finance:" data-ja="今は検索できません。少し待ってからもう一度試すか、Yahoo Finance で検索してください:">Search is unavailable right now. Please try again in a moment, or search on Yahoo Finance:</span>
         <a id="symbolFallbackLink" href="https://finance.yahoo.com/lookup" target="_blank" rel="noopener">finance.yahoo.com/lookup ↗</a>
       </div>
     </div>
@@ -681,7 +681,7 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 
 // ─────────────────────────────────────────────────────────
-// Symbol Lookup: Yahoo Finance 直接検索 + CORS 失敗時 fallback
+// Symbol Lookup: 自社サーバーで検索。失敗した時は Yahoo Finance へのリンクを出す
 // ─────────────────────────────────────────────────────────
 (function() {
   var input    = document.getElementById('symbolSearchInput');
@@ -692,7 +692,8 @@ document.addEventListener('DOMContentLoaded', function() {
   if (!input) { return; }
 
   var debounceTimer;
-  var corsBlocked = false;
+  var SEARCH_URL = 'https://app.easymoat.com/api/market/search';
+  var searchSeq = 0; // 古い検索の答えが後から届いても出さないための番号
 
   function isJa() { return document.documentElement.lang === 'ja'; }
   function setStatus(msg, isError) {
@@ -711,30 +712,27 @@ document.addEventListener('DOMContentLoaded', function() {
     });
   }
 
-  function typeLabel(quoteType) {
-    var t = (quoteType || '').toUpperCase();
-    if (t === 'EQUITY')         { return isJa() ? '株式' : 'Stock'; }
-    if (t === 'ETF')            { return 'ETF'; }
-    if (t === 'INDEX')          { return isJa() ? '指数' : 'Index'; }
-    if (t === 'CRYPTOCURRENCY') { return isJa() ? '暗号資産' : 'Crypto'; }
-    if (t === 'CURRENCY')       { return isJa() ? '為替' : 'FX'; }
-    if (t === 'FUTURE')         { return isJa() ? '先物' : 'Future'; }
-    if (t === 'MUTUALFUND')     { return isJa() ? '投信' : 'Fund'; }
-    return quoteType || '';
+  // type は「Equity」「Futures」のような表示名でも「EQUITY」のような値でも受ける
+  function typeLabel(type) {
+    var t = String(type || '').toUpperCase().replace(/[^A-Z]/g, '');
+    if (t === 'EQUITY' || t === 'STOCK')          { return isJa() ? '株式' : 'Stock'; }
+    if (t === 'ETF')                              { return 'ETF'; }
+    if (t === 'INDEX')                            { return isJa() ? '指数' : 'Index'; }
+    if (t === 'CRYPTOCURRENCY' || t === 'CRYPTO') { return isJa() ? '暗号資産' : 'Crypto'; }
+    if (t === 'CURRENCY')                         { return isJa() ? '為替' : 'FX'; }
+    if (t === 'FUTURE' || t === 'FUTURES')        { return isJa() ? '先物' : 'Future'; }
+    if (t === 'MUTUALFUND' || t === 'FUND')       { return isJa() ? '投信' : 'Fund'; }
+    return type || '';
   }
 
   input.addEventListener('input', function() {
     clearTimeout(debounceTimer);
+    searchSeq++;
     var q = input.value.trim();
     if (q.length < 2) {
       resBox.innerHTML = '';
       setStatus('');
-      return;
-    }
-    if (corsBlocked) {
-      // 既に CORS で blocked と判明していれば直接 fallback 表示
-      setStatus(isJa() ? 'Yahoo Finance で検索:' : 'Search on Yahoo Finance:');
-      showFallback(q);
+      hideFallback();
       return;
     }
     setStatus(isJa() ? '検索中...' : 'Searching...');
@@ -742,24 +740,19 @@ document.addEventListener('DOMContentLoaded', function() {
   });
 
   function searchSymbols(query) {
-    // Yahoo Finance の検索 API はブラウザから直接呼ぶと CORS でブロックされるため、
-    // 公開 CORS プロキシ (corsproxy.io) 経由でアクセス。proxy 自体が落ちた場合は
-    // catch で fallback リンクを表示する。
-    var yahooUrl = 'https://query1.finance.yahoo.com/v1/finance/search?q='
-                 + encodeURIComponent(query)
-                 + '&quotesCount=10&newsCount=0';
-    var url = 'https://corsproxy.io/?url=' + encodeURIComponent(yahooUrl);
-    fetch(url, { mode: 'cors' })
+    var seq = searchSeq;
+    fetch(SEARCH_URL + '?q=' + encodeURIComponent(query))
       .then(function(r) {
         if (!r.ok) { throw new Error('HTTP ' + r.status); }
         return r.json();
       })
       .then(function(data) {
-        renderResults(query, (data && data.quotes) || []);
+        if (seq !== searchSeq) { return; }
+        renderResults(query, (data && data.results) || []);
       })
       .catch(function(err) {
-        // proxy 失敗 / network エラー → fallback (1度限り、以降は debounce 内で即 fallback)
-        corsBlocked = true;
+        // この 1 回だけリンクを出す。次の入力ではまた検索する
+        if (seq !== searchSeq) { return; }
         resBox.innerHTML = '';
         setStatus(isJa() ? 'Yahoo Finance で検索:' : 'Search on Yahoo Finance:');
         showFallback(query);
@@ -777,9 +770,9 @@ document.addEventListener('DOMContentLoaded', function() {
     hideFallback();
     resBox.innerHTML = quotes.slice(0, 10).map(function(q) {
       var sym  = q.symbol  || '';
-      var name = q.shortname || q.longname || sym;
-      var exch = q.exchDisp || q.exchange || '';
-      var type = typeLabel(q.quoteType);
+      var name = q.name || sym;
+      var exch = q.exchange || '';
+      var type = typeLabel(q.type);
       var copy = isJa() ? 'コピー' : 'Copy';
       return ''
         + '<div class="symbol-card">'

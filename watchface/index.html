@@ -111,7 +111,7 @@
     /* 文字盤を上に固定し、Layout と Image を別の面に (2026-12-26 ユーザー指示: 携帯と同じ作り)。
        それまでは Selected part → Dial の段 → 文字盤 → Image の順で、高さ 800 の窓では文字盤 (y=871) が開いた時に見えなかった。
        並び: Dial の段 → 文字盤 (上に貼り付く) → その面の編集欄。文字盤の大きさは窓の高さに合わせる (stageFit)、右下のボタンで元の 520px にもできる。 */
-    .stagewrap > .dialbar { order: 1; } .stagewrap > .stage-row { order: 2; } .stagewrap > #empty { order: 3; }
+    .stagewrap > .dialbar { order: 1; } .stagewrap > .stage-row { order: 2; }
     .stagewrap > #pvrow { order: 4; }   /* Preview の段: 文字盤のすぐ下 (文字盤より上には何も足さない = 文字盤は動かない) */
     .stagewrap > .stagebar, .stagewrap > .imgbox { order: 5; } .stagewrap > .drawer { order: 6; }
     .stagewrap > .stage-row { position: sticky; top: 0; z-index: 30; background: var(--ground); padding: 14px 0; margin: -14px 0; }
@@ -121,7 +121,7 @@
     .stagewrap > .dialbar .tier .what:not(.keynote) + .keynote::before { display: none; }
     .stagewrap > .imgbox.box { border-top: 0; padding-top: 0; }
     :root:not(.v-image) .stagewrap > .imgbox { display: none; }
-    .v-image .stagewrap > .stagebar, .v-image .stagewrap > #empty, .v-image .stagewrap > .drawer, .v-image .stagewrap > #pvrow { display: none !important; }
+    .v-image .stagewrap > .stagebar, .v-image .stagewrap > .drawer, .v-image .stagewrap > #pvrow { display: none !important; }
     /* 文字盤の大きさのボタン: 窓が低くて文字盤を小さくしている時だけ出る (body.dcan)。丸い文字盤は右下の隅 (丸の外の空き)、四角い画面の機種は文字盤の下 */
     body.dcan .stage-row > #dsize { display: inline-flex; position: absolute; left: calc(var(--dialw, 520px) - 32px); bottom: 14px; z-index: 2; width: 32px; height: 32px; padding: 0;
       align-items: center; justify-content: center; border: 2px solid var(--line-2); border-radius: 5px; background: var(--panel-2); color: var(--ink); cursor: pointer; }
@@ -591,7 +591,7 @@
     body:not(.full) header .sub, body:not(.full) header .kbd { display: none; }
     body:not(.full) aside.left, body:not(.full) aside.right,
     body:not(.full) .stagewrap > .tier, body:not(.full) .stagebar, body:not(.full) .stage-outer,
-    body:not(.full) .imgbox, body:not(.full) .drawer, body:not(.full) #empty, body:not(.full) .dialbar,
+    body:not(.full) .imgbox, body:not(.full) .drawer, body:not(.full) .dialbar,
     body:not(.full) #watchbox, body:not(.full) .tray,
     body:not(.full) .shelfbox .tier, body:not(.full) #shelfsaverow { display: none; }
     body:not(.full) #phonebar { display: block; width: 100%; box-sizing: border-box; }
@@ -738,8 +738,8 @@
     .m2.v-share body:not(.full) #marketbox { margin-top: 0 !important; }   /* 箱の間は親の gap だけ */
     /* Layout と Image: 文字盤より下だけが替わる */
     .m2:not(.v-image) body.quick .imgbox { display: none !important; }
-    .m2.v-image body.quick .stagebar, .m2.v-image body.quick #pvrow, .m2.v-image body.quick #qpanel, .m2.v-image body.quick #empty, .m2.v-image body.quick .drawer, .m2.v-image .dh { display: none !important; }
-    .m2 body.quick #empty { order: 3; } .m2 body.quick .drawer { order: 7; }
+    .m2.v-image body.quick .stagebar, .m2.v-image body.quick #pvrow, .m2.v-image body.quick #qpanel, .m2.v-image body.quick .drawer, .m2.v-image .dh { display: none !important; }
+    .m2 body.quick .drawer { order: 7; }
     .m2 body.quick .stagewrap { padding-bottom: 24px; }
     /* Collection / Share / Setup */
     .m2.v-collection #marketbox, .m2.v-collection #mylistbox { display: none !important; }
@@ -940,7 +940,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 22:05</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 22:13</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1046,7 +1046,6 @@
       <div id="qparts"></div>
     </div>
     <div class="box" id="dialmore"><div class="qhd"><span class="lbl">More</span></div><div class="ctl" id="dialmorectl"></div><div class="moredev"><span>Device</span><a id="moredev" href="#setup"></a></div></div>   <!-- 携帯の新しい画面: Dial の段のうち、たまに使う物を文字盤の下へ (下の携帯の段が出し入れする) -->
-    <div class="empty" id="empty" hidden>Empty dial. Drag a part from the left, or open a finished dial from Collection or Marketplace.</div>
     <div class="imgbox box">
       <div class="tier"><span class="name">Image</span><span class="what">Pick a photo and frame it for the dial</span></div>
       <div class="cols">
@@ -3436,6 +3435,13 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // 面が効いているか = 上の切り替えが出ているか。CSS の区切り (幅 761px 以上) をそのまま使う: 携帯で画面を引いて見ている時は innerWidth が 760 を超えることがあり、数で比べるとずれる
   const viewsOn = () => navOn('views') || phoneViews();
   const dialAway = () => viewsOn() && !dialView(curView());   // 文字盤が見えていない面 (キーを文字盤に効かせない)
+  // 空の文字盤の案内: 文字盤に重ねた時の吹き出しに出す (2026-12-30 ユーザー指示。文字盤の下にあった行はやめた)。Image の面では出さない
+  function emptyTip() {
+    const TXT = 'Empty dial. Drag a part from the left, or open a finished dial from Collection or Marketplace.';
+    const sg = $('stage'), on = st.el.length === 0 && !document.documentElement.classList.contains('v-image');
+    if (on) { if (sg.dataset.tip !== TXT) sg.dataset.tip = TXT; }
+    else if (sg.hasAttribute('data-tip')) { sg.removeAttribute('data-tip'); const tp = $('tip'); if (tp) tp.style.display = 'none'; }
+  }
   function showView(v, top) {
     if (!VIEWS.includes(v) || (v === 'help' && !navOn('views'))) v = 'design';   // Help の面は上のタブが出ている時だけ (携帯で #help を開いたら Layout)
     const was = curView(), c = document.documentElement.classList;
@@ -3455,6 +3461,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     }
     window.scrollTo(0, y);
     if (typeof tutPaint === 'function') tutPaint();   // チュートリアルのカードは Layout の面だけ
+    emptyTip();
   }
   function goView(v, top) {   // 押して移る時: URL の # も合わせる
     const h = viewHash(v);
@@ -3609,7 +3616,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     elOrder(st.el).forEach(([e, i]) => { if (hiddenInPreview(e[0], e)) return; const n = makeEl(e, i, k); if (isLocked(e) && n.classList) n.classList.add('lk'); stage.appendChild(n); });
     positionAll();
     if (!hiddenInPreview(70)) insertJoints(stage, '', JOINS.arcs, d, k);   // 線の角の R (角ごとに、後から描く線の直後)
-    $('empty').hidden = st.el.length > 0;
+    emptyTip();
     if (typeof tutCheck === 'function') tutCheck();   // チュートリアルのチェック (部品の数など)
     renderBgHist();
     $('bgpick').value = hex(st.bg).toLowerCase();

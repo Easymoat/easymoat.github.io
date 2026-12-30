@@ -736,4 +736,10 @@ window.FC_LANG.zh = {
   "Fold or unfold this card": "折叠或展开这张卡片",
   "Close the tutorial. Help brings it back.": "关闭教程。可以从 Help 再次打开。",
   "Go on to the next step without doing this one": "不做这一步，直接进入下一步",
+  "Open Setup in the tabs at the bottom and pick your model under Device. The dial takes its size and shape from it.": "打开底部标签中的 Setup，在 Device 中选择你的型号。表盘的大小和形状由它决定。",
+  "Press Settings above the dial and open Style: the units for temperature, wind, pressure and distance, and the 12 or 24-hour clock. Set them once, for the whole dial.": "点按表盘上方的 Settings 并打开 Style：温度、风速、气压和距离的单位，以及 12 或 24 小时制。它们对整个表盘生效，先设置一次即可。",
+  "Press Parts above the dial. For a digital clock, open Clock and press Time. For an analog clock, open Hands and pick a pair.": "点按表盘上方的 Parts。数字时钟请打开 Clock 并点按 Time；指针时钟请打开 Hands 并选择一组指针。",
+  "Press Settings above the dial: Time size, Text size and Icon size decide how big S, M, L and XL are on this dial. Each part then just picks one of them.": "点按表盘上方的 Settings：Time size、Text size 和 Icon size 决定此表盘上 S、M、L、XL 各有多大。之后每个组件只需从中选择一个。",
+  "Press Parts and tap a part to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.": "点按 Parts，再点按一个组件即可添加：日期、电量、天气等。然后在表盘上把它拖到想要的位置。",
+  "Sign in with your watch's Device ID and Web code, press Save to collection, then To watch.": "用手表的 Device ID 和 Web code 登录，点按 Save to collection，然后点按 To watch。",
 };

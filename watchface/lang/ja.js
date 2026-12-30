@@ -735,4 +735,10 @@ window.FC_LANG.ja = {
   "Fold or unfold this card": "このカードを畳む・開く",
   "Close the tutorial. Help brings it back.": "チュートリアルを閉じます。Help からまた出せます。",
   "Go on to the next step without doing this one": "この手順は変えずに、次の手順へ進みます",
+  "Open Setup in the tabs at the bottom and pick your model under Device. The dial takes its size and shape from it.": "下のタブの Setup を開き、Device で自分の機種を選びます。文字盤の大きさと形はそこから決まります。",
+  "Press Settings above the dial and open Style: the units for temperature, wind, pressure and distance, and the 12 or 24-hour clock. Set them once, for the whole dial.": "文字盤の上の Settings を押して Style を開きます。温度・風・気圧・距離の単位と、12 時間 / 24 時間の表示です。文字盤全体の設定なので、最初に 1 度決めておきます。",
+  "Press Parts above the dial. For a digital clock, open Clock and press Time. For an analog clock, open Hands and pick a pair.": "文字盤の上の Parts を押します。デジタルの時計は Clock を開いて Time を押します。アナログの時計は Hands を開いて針を選びます。",
+  "Press Settings above the dial: Time size, Text size and Icon size decide how big S, M, L and XL are on this dial. Each part then just picks one of them.": "文字盤の上の Settings を押します。Time size・Text size・Icon size で、S・M・L・XL の大きさをこの文字盤として決めます。部品はその中から選ぶだけです。",
+  "Press Parts and tap a part to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.": "Parts を押して部品をタップすると文字盤に入ります。日付、バッテリー、天気など。文字盤の上でドラッグして、置きたい所へ動かします。",
+  "Sign in with your watch's Device ID and Web code, press Save to collection, then To watch.": "ウォッチの Device ID と Web code でサインインし、Save to collection を押してから To watch を押します。",
 };

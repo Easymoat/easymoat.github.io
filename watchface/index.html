@@ -853,12 +853,14 @@
   #tut li.cur .tuthint { display: block; }
   #tut .tutfoot { display: flex; justify-content: flex-end; margin-top: 8px; }
   #tut #tutdone { margin-top: 8px; font-size: 12px; }
+  #tut li.cur .tuthint.ph { display: none; }   /* 携帯用の文 (Device は Setup、部品と設定は Parts / Settings のボタンの中) */
   #tut.min li:not(.cur), #tut.min li .tuthint, #tut.min .tutfoot { display: none; }
   .tutring { outline: 2px solid var(--accent) !important; outline-offset: 2px; border-radius: 5px; }
   #tutrow { display: none; }
   @media (max-width: 760px) {
     .m2 #tut { left: 8px; right: 8px; width: auto; max-width: none; bottom: calc(var(--tabh) + env(safe-area-inset-bottom, 0px) + 8px); z-index: 45; }
     .m2 #tutrow { display: flex; }
+    .m2 #tut li.cur .tuthint.pc { display: none; } .m2 #tut:not(.min) li.cur .tuthint.ph { display: block; }
   }
   #limitToast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); z-index: 9998; display: none; max-width: min(560px, calc(100vw - 32px)); box-sizing: border-box;
                 padding: 14px 18px; background: #3A1D22; color: #FFE3E3; border: 1px solid var(--danger); border-radius: 8px; font: 500 16px/1.5 var(--sans); box-shadow: 0 8px 28px rgba(0, 0, 0, .55); cursor: pointer; }
@@ -938,7 +940,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 20:30</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 20:36</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1199,7 +1201,7 @@
 <nav id="pviews" aria-label="Screens"><a id="pv-design" href="#design" data-v="design" aria-current="page"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M8 11.5h8M10 15h4"/></svg><span>Layout</span></a><a id="pv-image" href="#image" data-v="image"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="14" rx="2"/><circle cx="8.6" cy="10" r="1.4"/><path d="M4.5 17.5l4.6-4.6 3.6 3.6 2.6-2.6 4.2 4.2"/></svg><span>Image</span></a><a id="pv-collection" href="#collection" data-v="collection"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="7.5" r="3.4"/><circle cx="16.5" cy="7.5" r="3.4"/><circle cx="7.5" cy="16.5" r="3.4"/><circle cx="16.5" cy="16.5" r="3.4"/></svg><span>Collection</span></a><a id="pv-share" href="#marketplace" data-v="share"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5.2 4.5h13.6l1.7 5H3.5z"/><path d="M3.5 9.5a2.83 2.83 0 0 0 5.67 0a2.83 2.83 0 0 0 5.66 0a2.83 2.83 0 0 0 5.67 0"/><path d="M5 12.6v6.9h14v-6.9"/><path d="M10 19.5v-4h4v4"/></svg><span>Marketplace</span></a><a id="pv-setup" href="#setup" data-v="setup"><svg class="ti" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="1.9" fill="currentColor"/><circle cx="15.5" cy="12" r="1.9" fill="currentColor"/><circle cx="8" cy="17" r="1.9" fill="currentColor"/></svg><span>Setup</span></a></nav>   <!-- 携帯の下のタブ (html.m2) -->
 <div id="pscrim"></div>
 <div id="tut" hidden><div class="tuthd"><b>Getting started</b><span class="n" id="tutn"></span><button type="button" class="tutx" id="tutmin" aria-label="Fold or unfold" title="Fold or unfold this card">&#9662;</button><button type="button" class="tutx" id="tutclose" aria-label="Close" title="Close the tutorial. Help brings it back.">&times;</button></div>
-  <ol id="tutlist"><li data-k="dev"><span class="tutname">Choose your watch</span><span class="tuthint muted">Pick your model under Device at the top. The dial takes its size and shape from it.</span></li><li data-k="basics"><span class="tutname">Check the basics</span><span class="tuthint muted">On the right, open Style: the units for temperature, wind, pressure and distance, and the 12 or 24-hour clock. Set them once, for the whole dial.</span></li><li data-k="face"><span class="tutname">Put the time on the dial</span><span class="tuthint muted">On the left: for a digital clock, open Clock and press Time. For an analog clock, open Hands and pick a pair.</span></li><li data-k="sizes"><span class="tutname">Set the sizes</span><span class="tuthint muted">On the right: Time size, Text size and Icon size decide how big S, M, L and XL are on this dial. Each part then just picks one of them.</span></li><li data-k="parts"><span class="tutname">Add parts and move them</span><span class="tuthint muted">Press a part on the left to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.</span></li><li data-k="send"><span class="tutname">Send it to your watch</span><span class="tuthint muted">Sign in at the top right with your Device ID and Web code, press Save to collection, then To watch.</span></li></ol>
+  <ol id="tutlist"><li data-k="dev"><span class="tutname">Choose your watch</span><span class="tuthint pc muted">Pick your model under Device at the top. The dial takes its size and shape from it.</span><span class="tuthint ph muted">Open Setup in the tabs at the bottom and pick your model under Device. The dial takes its size and shape from it.</span></li><li data-k="basics"><span class="tutname">Check the basics</span><span class="tuthint pc muted">On the right, open Style: the units for temperature, wind, pressure and distance, and the 12 or 24-hour clock. Set them once, for the whole dial.</span><span class="tuthint ph muted">Press Settings above the dial and open Style: the units for temperature, wind, pressure and distance, and the 12 or 24-hour clock. Set them once, for the whole dial.</span></li><li data-k="face"><span class="tutname">Put the time on the dial</span><span class="tuthint pc muted">On the left: for a digital clock, open Clock and press Time. For an analog clock, open Hands and pick a pair.</span><span class="tuthint ph muted">Press Parts above the dial. For a digital clock, open Clock and press Time. For an analog clock, open Hands and pick a pair.</span></li><li data-k="sizes"><span class="tutname">Set the sizes</span><span class="tuthint pc muted">On the right: Time size, Text size and Icon size decide how big S, M, L and XL are on this dial. Each part then just picks one of them.</span><span class="tuthint ph muted">Press Settings above the dial: Time size, Text size and Icon size decide how big S, M, L and XL are on this dial. Each part then just picks one of them.</span></li><li data-k="parts"><span class="tutname">Add parts and move them</span><span class="tuthint pc muted">Press a part on the left to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.</span><span class="tuthint ph muted">Press Parts and tap a part to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.</span></li><li data-k="send"><span class="tutname">Send it to your watch</span><span class="tuthint pc muted">Sign in at the top right with your Device ID and Web code, press Save to collection, then To watch.</span><span class="tuthint ph muted">Sign in with your watch's Device ID and Web code, press Save to collection, then To watch.</span></li></ol>
   <div class="muted" id="tutdone" hidden>All six steps are done. The dial is yours now: keep changing it as you like.</div>
   <div class="tutfoot"><button type="button" class="btn" id="tutnext" title="Go on to the next step without doing this one">Next</button></div></div>
 <div id="limitToast" role="alert"></div>
@@ -1316,7 +1318,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=adb94a98';
+  const src = (l) => 'lang/' + l + '.js?v=24a5c696';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -5984,11 +5986,12 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   const tutCur = () => TUT_STEPS.find((k) => !TUT.done.includes(k)) || null;
   function tutTargets(k) {
     const grpOf = (id) => { const n = $(id); return n ? n.closest('.group') : null; };
-    if (k === 'dev') return [$('dev')];
-    if (k === 'basics') return [$('stylegrp')];
-    if (k === 'face') return [grpOf('parts-clock'), grpOf('parts-hands')];
-    if (k === 'sizes') return [grpOf('tm'), grpOf('tx'), grpOf('ic')];
-    if (k === 'parts') return [document.querySelector('aside.left .tier')];
+    // 携帯では入口 (下の Setup のタブ、文字盤の上の Parts / Settings のボタン) も示す。枠が付くのは見えている物だけ
+    if (k === 'dev') return [$('dev'), $('pv-setup')];
+    if (k === 'basics') return [$('stylegrp'), $('dhr')];
+    if (k === 'face') return [grpOf('parts-clock'), grpOf('parts-hands'), $('dhl')];
+    if (k === 'sizes') return [grpOf('tm'), grpOf('tx'), grpOf('ic'), $('dhr')];
+    if (k === 'parts') return [document.querySelector('aside.left .tier'), $('dhl')];
     if (k === 'send') return [$('hsign'), $('shelfsave')];
     return [];
   }
@@ -6018,6 +6021,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   $('tutclose').addEventListener('click', () => { TUT.on = false; tutSave(); tutPaint(); });
   $('tutstart').addEventListener('click', tutStart); $('tutstart2').addEventListener('click', tutStart);
   $('dev').addEventListener('change', () => tutDone('dev'));
+  ['dhl', 'dhr'].forEach((id) => { const b = $(id); if (b) b.addEventListener('click', () => setTimeout(tutPaint, 80)); });   // 携帯: 引き出しが開いたら中の項目に枠を付け直す
   $('stylegrp').addEventListener('click', (ev) => { if (ev.target.closest('.cb button')) tutDone('basics'); });
   ['tm', 'tx', 'ic'].forEach((id) => { const g = $(id); if (g) ['input', 'change', 'click'].forEach((t) => g.addEventListener(t, (ev) => { if (ev.target.closest('input, button')) tutDone('sizes'); })); });
   window.__fcTut = { start: tutStart, get: () => JSON.parse(JSON.stringify(TUT)), set: (v) => { TUT = { on: !!v.on, min: !!v.min, done: (v.done || []).slice() }; tutSave(); tutCheck(); tutPaint(); } };

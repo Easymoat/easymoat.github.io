@@ -736,4 +736,10 @@ window.FC_LANG.es = {
   "Fold or unfold this card": "Plegar o desplegar esta tarjeta",
   "Close the tutorial. Help brings it back.": "Cierra el tutorial. Help lo vuelve a mostrar.",
   "Go on to the next step without doing this one": "Pasar al siguiente paso sin hacer este",
+  "Open Setup in the tabs at the bottom and pick your model under Device. The dial takes its size and shape from it.": "Abre Setup en las pestañas de abajo y elige tu modelo en Device. La esfera toma de él su tamaño y su forma.",
+  "Press Settings above the dial and open Style: the units for temperature, wind, pressure and distance, and the 12 or 24-hour clock. Set them once, for the whole dial.": "Pulsa Settings sobre la esfera y abre Style: las unidades de temperatura, viento, presión y distancia, y el reloj de 12 o 24 horas. Se ajustan una vez, para toda la esfera.",
+  "Press Parts above the dial. For a digital clock, open Clock and press Time. For an analog clock, open Hands and pick a pair.": "Pulsa Parts sobre la esfera. Para un reloj digital, abre Clock y pulsa Time. Para un reloj analógico, abre Hands y elige unas agujas.",
+  "Press Settings above the dial: Time size, Text size and Icon size decide how big S, M, L and XL are on this dial. Each part then just picks one of them.": "Pulsa Settings sobre la esfera: Time size, Text size e Icon size deciden cuánto miden S, M, L y XL en esta esfera. Cada elemento solo elige uno de ellos.",
+  "Press Parts and tap a part to add it: the date, the battery, the weather. Then drag it on the dial to where you want it.": "Pulsa Parts y toca un elemento para añadirlo: la fecha, la batería, el tiempo. Luego arrástralo en la esfera hasta donde quieras.",
+  "Sign in with your watch's Device ID and Web code, press Save to collection, then To watch.": "Inicia sesión con el Device ID y el Web code de tu reloj, pulsa Save to collection y después To watch.",
 };

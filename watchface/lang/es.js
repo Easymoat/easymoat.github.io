@@ -593,7 +593,6 @@ window.FC_LANG.es = {
   "taken down from the Marketplace": "retirada del Marketplace",
   "{0} of {1} saved": "{0} de {1} guardados",
   "borderline": "al límite",
-  "{0} · added {1} time{2} · made for {3}": "{0} · {1} copia{2} · hecha para {3}",
   "{0} · added {1} time{2}": "{0} · {1} copia{2}",
   "Language of the explanations": "Idioma de las explicaciones",
   "Recently used colors": "Colores usados recientemente",
@@ -744,4 +743,8 @@ window.FC_LANG.es = {
   "Move the tutorial to a separate window that you can place beside this page": "Pasa el tutorial a una ventana aparte que puedes colocar junto a esta página",
   "Put the tutorial back on the page": "Devuelve el tutorial a la página",
   "Your browser blocked the new window. Allow pop-ups for this page and try again.": "El navegador bloqueó la ventana nueva. Permite las ventanas emergentes de esta página e inténtalo de nuevo.",
+  "Same size as your watch.": "Mismo tamaño que tu reloj.",
+  "Same size as your watch, but {0}. Check it after you add it.": "Mismo tamaño que tu reloj, pero {0}. Revísala después de añadirla.",
+  "Your watch is {0} × {1}. It scales to fit. Check it after you add it.": "Tu reloj es de {0} × {1}. Se ajusta a su tamaño. Revísala después de añadirla.",
+  "Your watch is {0} × {1}. It scales to fit, but {2}. Check it after you add it.": "Tu reloj es de {0} × {1}. Se ajusta a su tamaño, pero {2}. Revísala después de añadirla.",
 };

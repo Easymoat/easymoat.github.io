@@ -592,7 +592,6 @@ window.FC_LANG.ja = {
   "taken down from the Marketplace": "Marketplace から取り下げられました",
   "{0} of {1} saved": "{1} 個中 {0} 個を保存",
   "borderline": "ぎりぎり",
-  "{0} · added {1} time{2} · made for {3}": "{0} · 追加 {1} 回 · {3} 用に作成",
   "{0} · added {1} time{2}": "{0} · 追加 {1} 回",
   "Language of the explanations": "説明文の言葉",
   "Recently used colors": "最近使った色",
@@ -743,4 +742,8 @@ window.FC_LANG.ja = {
   "Move the tutorial to a separate window that you can place beside this page": "チュートリアルを別の窓に移します。このページの横に並べて置けます",
   "Put the tutorial back on the page": "チュートリアルをページの中へ戻します",
   "Your browser blocked the new window. Allow pop-ups for this page and try again.": "ブラウザが新しい窓を止めました。このページのポップアップを許可してから、もう一度押してください。",
+  "Same size as your watch.": "お使いのウォッチと同じサイズです。",
+  "Same size as your watch, but {0}. Check it after you add it.": "お使いのウォッチと同じサイズですが、{0}。加えた後に確かめてください。",
+  "Your watch is {0} × {1}. It scales to fit. Check it after you add it.": "お使いのウォッチは {0} × {1} です。大きさを合わせて入ります。加えた後に確かめてください。",
+  "Your watch is {0} × {1}. It scales to fit, but {2}. Check it after you add it.": "お使いのウォッチは {0} × {1} です。大きさを合わせて入りますが、{2}。加えた後に確かめてください。",
 };

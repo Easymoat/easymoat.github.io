@@ -391,6 +391,11 @@
   .item .cap { font: 12px var(--sans); font-variant-numeric: tabular-nums; color: var(--ink-3); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
   .item .cap b { color: var(--ink-2); font-weight: 500; }
   .item .row { gap: 6px; justify-content: center; }
+  /* Marketplace の札: 何用に作られたか / 自分のウォッチとの違い (2026-12-31)。長い文なので折り返す */
+  .item .mfor, .item .mfit, .item .mfit2 { font: 12px/1.45 var(--sans); text-align: center; white-space: normal; max-width: 100%; }
+  .item .mfor { font-size: 13px; color: var(--ink); } .item .mfor .msz { display: inline-block; white-space: nowrap; }
+  .item .cap.mlock { white-space: normal; max-width: 100%; line-height: 1.45; }   /* 合言葉の行が途中で切れていた */
+  .item .mfit { color: var(--ok); } .item .mfit.diff, .item .mfit2 { color: var(--accent); }
   .item .btn { padding: 3px 8px; font-size: 13px; }
   .faces { display: flex; gap: 14px; }
   .face { width: 124px; display: flex; flex-direction: column; align-items: center; gap: 7px; cursor: pointer; }
@@ -949,7 +954,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-30 22:27</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-31 15:06</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1326,7 +1331,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=21bf2b33';
+  const src = (l) => 'lang/' + l + '.js?v=f6f3bcac';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3625,7 +3630,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     elOrder(st.el).forEach(([e, i]) => { if (hiddenInPreview(e[0], e)) return; const n = makeEl(e, i, k); if (isLocked(e) && n.classList) n.classList.add('lk'); stage.appendChild(n); });
     positionAll();
     if (!hiddenInPreview(70)) insertJoints(stage, '', JOINS.arcs, d, k);   // 線の角の R (角ごとに、後から描く線の直後)
-    emptyTip();
+    emptyTip(); marketFit();
     if (typeof tutCheck === 'function') tutCheck();   // チュートリアルのチェック (部品の数など)
     renderBgHist();
     $('bgpick').value = hex(st.bg).toLowerCase();
@@ -6990,15 +6995,20 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   }
   // 送り主の機種と自分の機種で、見え方がどう変わるかを一言で伝える。
   //   文字の出し方 (px 指定か、機種の 3 段か) が違う時がいちばん崩れる。画面の形と縦横比も見る。
-  function devNote(srcKey) {
+  function devDiffs(srcKey) {   // 違いの文の並び (無ければ空)。機種の表に無い時は null
     const a = DEVPROF[srcKey], b = DEVPROF[st.dev];
-    if (!a || !b) return 'Everything scales to your watch, but check the spacing after you add it.';
+    if (!a || !b) return null;
     const out = [], vecOf = (d, q) => q[2] === 1 || (COND_LIVE && COND_FACE.has(d));
     if (vecOf(srcKey, a) && !vecOf(st.dev, b)) out.push(COND_LIVE ? 'your watch has fixed text sizes and uses the closest one, so the text comes out larger or smaller than it looks here' : 'your watch has three fixed text sizes instead of exact ones, so the text comes out larger or smaller than it looks here');
     else if (!vecOf(srcKey, a) && vecOf(st.dev, b)) out.push('your watch sets text exactly, so it may look smaller than the author saw');
     if (Math.abs(a[0] / a[1] - b[0] / b[1]) > 0.02) out.push('the screen is a different shape, so the up-and-down spacing changes');
     const dr = (DEVICES[st.dev] || {}).round, sr = (DEVICES[srcKey] || {}).round;
     if (dr !== sr) out.push(dr ? 'your screen is round, so parts near the corners can fall off the edge' : 'your screen is square, so there is more room in the corners');
+    return out;
+  }
+  function devNote(srcKey) {
+    const out = devDiffs(srcKey);
+    if (!out) return 'Everything scales to your watch, but check the spacing after you add it.';
     return out.length ? out.join('; ') + '. Check it after you add it.' : 'Everything scales to your watch — it should look the same.';
   }
   // 送る側: Collection の品からリンクを作る。相手の Device ID は要らない。
@@ -7072,6 +7082,28 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
   // ── Marketplace (2026-10-10) ── 誰でも見られる一覧。追加は有料ユーザーだけ、通報はサインイン不要
   const MARKET = { sort: 'new', page: 0, loaded: false, seq: 0 };
   function escH(v) { return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;'); }   // 関数宣言 = 上の loadLinks からも使える
+  // 札の「何用に作られたか」と「自分のウォッチとの違い」(2026-12-31 ユーザー指示: 足す前にサイズを意識してもらう。サイズが違っても使えるが、足した後に確かめる)。
+  //   一覧には機種の名前だけが来る (キーは来ない) ので、名前から機種の表を引く。表に無い名前はそのまま出す。「同じに見える」とは言い切らない。
+  function marketFitOf(devName) {   // { made, fit, diff }。機種の記録が無い品は null
+    if (!devName) return null;
+    const key = Object.keys(DEVICES).find((k) => DEVICES[k].name === devName), a = DEVICES[key], b = DEVICES[st.dev];
+    const made = a ? `Made for ${devName.replace(/ \(\d+\)$/, '')}` : `Made for ${devName}`, size = a ? `· ${a.w} × ${a.h}` : '';   // 大きさは 1 かたまりで折り返す (「454 ×」で切れない)
+    if (!b || document.body.classList.contains('marketonly')) return { made, size, fit: '', diff: false };   // Marketplace だけのページには機種を選ぶ欄が無い
+    if (!a) return devName === b.name ? { made, size, fit: 'Same size as your watch.', diff: false } : { made, size, fit: 'Everything scales to your watch, but check the spacing after you add it.', diff: true };
+    const same = a.w === b.w && a.h === b.h && a.round === b.round, out = devDiffs(key) || [], tail = out.length ? ', but ' + out.join('; ') : '';
+    if (same && !out.length) return { made, size, fit: 'Same size as your watch.', diff: false };
+    return { made, size, fit: same ? `Same size as your watch${tail}. Check it after you add it.` : `Your watch is ${b.w} × ${b.h}. It scales to fit${tail}. Check it after you add it.`, diff: true };
+  }
+  function marketFitPaint(d) {
+    const f = marketFitOf(d.__dev), a = d.querySelector('.mfor'), b = d.querySelector('.mfit'), c = d.querySelector('.mfit2');
+    if (a) { a.hidden = !f; a.textContent = f ? f.made : ''; if (f && f.size) { const z = document.createElement('span'); z.className = 'msz'; z.textContent = f.size; a.append(' ', z); } }
+    if (b) { b.hidden = !f || !f.fit; b.textContent = f ? f.fit : ''; b.classList.toggle('diff', !!(f && f.diff)); }
+    if (c) { c.hidden = !(f && f.diff && d.__added); c.textContent = f && f.diff ? f.fit : ''; }   // 足した後は「Added as item …」の下にも、違う時だけ残す
+  }
+  function marketFit() {   // Device を替えた時に、並んでいる札を書き直す (render から)
+    const w = $('market'); if (!w || w.dataset.fd === st.dev) return;
+    w.dataset.fd = st.dev; w.querySelectorAll('.item').forEach(marketFitPaint);
+  }
   async function loadMarket(reset) {
     const wrap = $('market'); if (!wrap) return;
     if (reset) MARKET.page = 0;
@@ -7088,11 +7120,13 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       const d = document.createElement('div'); d.className = 'item';
       d.innerHTML = `<div class="mini"></div><span class="cap"><b>${escH(it.name || 'Untitled')}</b></span>
         <span class="cap">by ${escH(it.by)}${it.orig && it.orig !== it.by ? ' · originally by ' + escH(it.orig) : ''}</span>
-        <span class="cap">${it.kind === 'none' ? 'no image' : it.kind === 'camera' ? 'camera' : it.kind === 'fill' ? 'color shape' : 'photo'} · added ${it.adds} time${it.adds === 1 ? '' : 's'}${it.dev ? ' · made for ' + escH(it.dev) : ''}</span>
-        ${it.locked ? '<span class="cap">🔒 Needs a secret word from the author to add</span>' : ''}
+        <span class="cap">${it.kind === 'none' ? 'no image' : it.kind === 'camera' ? 'camera' : it.kind === 'fill' ? 'color shape' : 'photo'} · added ${it.adds} time${it.adds === 1 ? '' : 's'}</span>
+        <div class="mfor" hidden></div><div class="mfit" hidden></div>
+        ${it.locked ? '<span class="cap mlock">🔒 Needs a secret word from the author to add</span>' : ''}
         <div class="row"><button class="btn mkmain" data-a="add" title="Put a copy in your own collection">Add to my collection</button></div>
         <div class="row"><button class="btn" data-a="report" title="Tell us this dial should not be here">Report</button></div>
-        <span class="cap mst"></span>`;
+        <span class="cap mst"></span><div class="mfit2" hidden></div>`;
+      d.__dev = it.dev || ''; marketFitPaint(d);
       const lay = faceLayout(it.layout); if (lay) itemMini(d.querySelector('.mini'), { kind: it.kind, url: it.url }, lay);
       const note = (msg, cls) => { const el = d.querySelector('.mst'); el.textContent = msg; el.className = 'cap mst status ' + (cls || ''); };
       d.querySelector('[data-a="add"]').addEventListener('click', async () => {
@@ -7112,7 +7146,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
             : k.error === 'shelf_full' ? `your collection is full (${k.max}) — delete one first`
             : k.error === 'already_added' ? `you already have it — ${k.name ? '"' + k.name + '"' : 'item ' + k.n} in your collection`
             : k.error === 'no_link' ? 'this dial was taken down' : (k.error || r.status));
-          note(`Added as item ${k.n} — find it in your collection.`, 'ok'); stationNote(d.querySelector('.mst'), lay); loadShelf();
+          note(`Added as item ${k.n} — find it in your collection.`, 'ok'); stationNote(d.querySelector('.mst'), lay); d.__added = true; marketFitPaint(d); loadShelf();
         } catch (e) { note('Could not add it: ' + e.message, 'err'); }
       });
       d.querySelector('[data-a="report"]').addEventListener('click', async () => {
@@ -7130,8 +7164,10 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
       });
       wrap.appendChild(d);
     }
+    wrap.dataset.fd = st.dev;
     $('marketmore').hidden = !j.more;
   }
+  window.__fcMarket = { load: () => loadMarket(true), clear: () => { const w = $('market'); if (w) { w.innerHTML = ''; delete w.dataset.fd; } MARKET.loaded = false; setStatus('marketstatus', ''); } };   // 回帰試験用
   { const mb = $('marketbox');
     if (mb) mb.addEventListener('toggle', () => { if (mb.open && !MARKET.loaded) loadMarket(true); });
     document.querySelectorAll('#marketsort button').forEach((b) => b.addEventListener('click', () => {

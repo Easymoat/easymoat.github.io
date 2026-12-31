@@ -593,7 +593,6 @@ window.FC_LANG.zh = {
   "taken down from the Marketplace": "已从 Marketplace 下架",
   "{0} of {1} saved": "已保存 {0}/{1}",
   "borderline": "接近上限",
-  "{0} · added {1} time{2} · made for {3}": "{0} · 添加 {1} 次 · 为 {3} 制作",
   "{0} · added {1} time{2}": "{0} · 添加 {1} 次",
   "Language of the explanations": "说明文字的语言",
   "Recently used colors": "最近使用的颜色",
@@ -744,4 +743,8 @@ window.FC_LANG.zh = {
   "Move the tutorial to a separate window that you can place beside this page": "把教程移到单独的窗口，可以放在本页面旁边",
   "Put the tutorial back on the page": "把教程放回页面中",
   "Your browser blocked the new window. Allow pop-ups for this page and try again.": "浏览器拦截了新窗口。请允许本页面弹出窗口，然后再试一次。",
+  "Same size as your watch.": "与你的手表尺寸相同。",
+  "Same size as your watch, but {0}. Check it after you add it.": "与你的手表尺寸相同，但{0}。添加后请检查。",
+  "Your watch is {0} × {1}. It scales to fit. Check it after you add it.": "你的手表是 {0} × {1}。会按尺寸缩放。添加后请检查。",
+  "Your watch is {0} × {1}. It scales to fit, but {2}. Check it after you add it.": "你的手表是 {0} × {1}。会按尺寸缩放，但{2}。添加后请检查。",
 };

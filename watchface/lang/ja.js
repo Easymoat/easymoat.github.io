@@ -743,7 +743,6 @@ window.FC_LANG.ja = {
   "Put the tutorial back on the page": "チュートリアルをページの中へ戻します",
   "Your browser blocked the new window. Allow pop-ups for this page and try again.": "ブラウザが新しい窓を止めました。このページのポップアップを許可してから、もう一度押してください。",
   "Same size as your watch.": "お使いのウォッチと同じサイズです。",
-  "Same size as your watch, but {0}. Check it after you add it.": "お使いのウォッチと同じサイズですが、{0}。加えた後に確かめてください。",
-  "Your watch is {0} × {1}. It scales to fit. Check it after you add it.": "お使いのウォッチは {0} × {1} です。大きさを合わせて入ります。加えた後に確かめてください。",
-  "Your watch is {0} × {1}. It scales to fit, but {2}. Check it after you add it.": "お使いのウォッチは {0} × {1} です。大きさを合わせて入りますが、{2}。加えた後に確かめてください。",
+  "Your watch is {0} × {1}. Adjust sizes and positions if needed.": "お使いのウォッチは {0} × {1} です。必要であれば、サイズと位置を調整してください。",
+  "Same size as your watch. Adjust sizes and positions if needed.": "お使いのウォッチと同じサイズです。必要であれば、サイズと位置を調整してください。",
 };

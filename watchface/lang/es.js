@@ -744,7 +744,6 @@ window.FC_LANG.es = {
   "Put the tutorial back on the page": "Devuelve el tutorial a la página",
   "Your browser blocked the new window. Allow pop-ups for this page and try again.": "El navegador bloqueó la ventana nueva. Permite las ventanas emergentes de esta página e inténtalo de nuevo.",
   "Same size as your watch.": "Mismo tamaño que tu reloj.",
-  "Same size as your watch, but {0}. Check it after you add it.": "Mismo tamaño que tu reloj, pero {0}. Revísala después de añadirla.",
-  "Your watch is {0} × {1}. It scales to fit. Check it after you add it.": "Tu reloj es de {0} × {1}. Se ajusta a su tamaño. Revísala después de añadirla.",
-  "Your watch is {0} × {1}. It scales to fit, but {2}. Check it after you add it.": "Tu reloj es de {0} × {1}. Se ajusta a su tamaño, pero {2}. Revísala después de añadirla.",
+  "Your watch is {0} × {1}. Adjust sizes and positions if needed.": "Tu reloj es de {0} × {1}. Ajusta tamaños y posiciones si hace falta.",
+  "Same size as your watch. Adjust sizes and positions if needed.": "Mismo tamaño que tu reloj. Ajusta tamaños y posiciones si hace falta.",
 };

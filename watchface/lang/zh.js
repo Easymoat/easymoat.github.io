@@ -744,7 +744,6 @@ window.FC_LANG.zh = {
   "Put the tutorial back on the page": "把教程放回页面中",
   "Your browser blocked the new window. Allow pop-ups for this page and try again.": "浏览器拦截了新窗口。请允许本页面弹出窗口，然后再试一次。",
   "Same size as your watch.": "与你的手表尺寸相同。",
-  "Same size as your watch, but {0}. Check it after you add it.": "与你的手表尺寸相同，但{0}。添加后请检查。",
-  "Your watch is {0} × {1}. It scales to fit. Check it after you add it.": "你的手表是 {0} × {1}。会按尺寸缩放。添加后请检查。",
-  "Your watch is {0} × {1}. It scales to fit, but {2}. Check it after you add it.": "你的手表是 {0} × {1}。会按尺寸缩放，但{2}。添加后请检查。",
+  "Your watch is {0} × {1}. Adjust sizes and positions if needed.": "你的手表是 {0} × {1}。如有需要，请调整大小和位置。",
+  "Same size as your watch. Adjust sizes and positions if needed.": "与你的手表尺寸相同。如有需要，请调整大小和位置。",
 };

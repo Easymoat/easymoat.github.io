@@ -954,7 +954,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-31 15:06</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-31 15:47</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1331,7 +1331,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=f6f3bcac';
+  const src = (l) => 'lang/' + l + '.js?v=cfd218b0';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -7089,10 +7089,11 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const key = Object.keys(DEVICES).find((k) => DEVICES[k].name === devName), a = DEVICES[key], b = DEVICES[st.dev];
     const made = a ? `Made for ${devName.replace(/ \(\d+\)$/, '')}` : `Made for ${devName}`, size = a ? `· ${a.w} × ${a.h}` : '';   // 大きさは 1 かたまりで折り返す (「454 ×」で切れない)
     if (!b || document.body.classList.contains('marketonly')) return { made, size, fit: '', diff: false };   // Marketplace だけのページには機種を選ぶ欄が無い
-    if (!a) return devName === b.name ? { made, size, fit: 'Same size as your watch.', diff: false } : { made, size, fit: 'Everything scales to your watch, but check the spacing after you add it.', diff: true };
-    const same = a.w === b.w && a.h === b.h && a.round === b.round, out = devDiffs(key) || [], tail = out.length ? ', but ' + out.join('; ') : '';
-    if (same && !out.length) return { made, size, fit: 'Same size as your watch.', diff: false };
-    return { made, size, fit: same ? `Same size as your watch${tail}. Check it after you add it.` : `Your watch is ${b.w} × ${b.h}. It scales to fit${tail}. Check it after you add it.`, diff: true };
+    // 違う時の案内は一言だけ (2026-12-31 ユーザー指示: 長い文は札の並びを崩す。「必要であればサイズと位置を調整」で通じる)。くわしい違いの文は共有リンクの画面だけ
+    if (!a) return devName === b.name ? { made, size, fit: 'Same size as your watch.', diff: false } : { made, size, fit: `Your watch is ${b.w} × ${b.h}. Adjust sizes and positions if needed.`, diff: true };
+    const same = a.w === b.w && a.h === b.h && a.round === b.round, other = (devDiffs(key) || []).length > 0;   // 同じ大きさでも文字の出し方が違う機種がある
+    if (same && !other) return { made, size, fit: 'Same size as your watch.', diff: false };
+    return { made, size, fit: same ? 'Same size as your watch. Adjust sizes and positions if needed.' : `Your watch is ${b.w} × ${b.h}. Adjust sizes and positions if needed.`, diff: true };
   }
   function marketFitPaint(d) {
     const f = marketFitOf(d.__dev), a = d.querySelector('.mfor'), b = d.querySelector('.mfit'), c = d.querySelector('.mfit2');

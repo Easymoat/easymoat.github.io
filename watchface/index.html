@@ -468,6 +468,28 @@
   #stage.overdrop { outline: 2px dashed var(--accent); outline-offset: -4px; }
   .gopt { display: flex; align-items: center; gap: 8px; margin: 0 0 12px; font-size: 14px; color: var(--ink); cursor: pointer; width: max-content; }
   .gopt input { margin: 0; }
+  /* Colors の欄 (2026-12-31)。札は 2 列、色の点は 背景 (四角) + 4 色 (丸) */
+  #colgrp { position: relative; }
+  #colgrp.shut > :not(.lbl) { display: none; }
+  #colgrp .csh { display: block; font: 14px var(--sans); color: var(--ink-3); margin: 10px 0 6px; }   /* 説明の字は 14px 以上 (回帰試験 type) */
+  #colgrp .crow { display: flex; flex-wrap: wrap; gap: 6px 10px; }
+  #colgrp .cuse { display: inline-flex; align-items: center; gap: 5px; padding: 2px 4px; border: 2px solid transparent; border-radius: 5px; background: none; color: var(--ink-2); font: 12px var(--sans); cursor: pointer; }   /* 押せる物の線は 2px (回帰試験 shape) */
+  #colgrp .cuse:hover { border-color: var(--line-2); }
+  #colgrp .cdot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid var(--line-2); flex: none; }
+  #colgrp .cuse .cdot { width: 16px; height: 16px; }
+  #colgrp .cdot.sq { border-radius: 5px; }
+  #colgrp .cgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  #colgrp .cgrid.mine { grid-template-columns: 1fr auto; align-items: center; }
+  #colgrp .cset { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 5px 6px; min-width: 0; border: 2px solid var(--line-2); border-radius: 5px; background: var(--bg); color: var(--ink); font: 12px var(--sans); cursor: pointer; text-align: left; }
+  #colgrp .cset:hover { border-color: var(--ink-3); }
+  #colgrp .cset.on { border-color: var(--accent); }
+  #colgrp .cset.none { cursor: default; color: var(--ink-3); border-style: dashed; }
+  #colgrp .cset .csn { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  #colgrp .cset .csd { display: flex; gap: 3px; color: var(--ink-3); min-height: 14px; align-items: center; }
+  #colgrp .csave { font-size: 12px; padding: 3px 8px; }
+  #colgrp .cnote { display: block; font-size: 14px; line-height: 1.45; margin-top: 8px; color: var(--accent); white-space: normal; }
+  #colgrp #colshuffle { margin-top: 10px; }
+  #colpick { position: absolute; left: 0; top: 0; width: 1px; height: 1px; padding: 0; border: 0; opacity: 0; pointer-events: none; }
   #stage .gline, #stage .gmark { position: absolute; pointer-events: none; z-index: 9000; background: var(--guide); }
   #stage .gmark { transform: rotate(45deg); }   /* そろえた相手の点の印 (ひし形) */
   #stage .marquee { position: absolute; pointer-events: none; border: 2px dashed var(--accent); background: rgba(242, 180, 65, .10); border-radius: 3px; }
@@ -954,7 +976,7 @@
 
 <header>
   <h1>Face Composer</h1>
-  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-31 15:47</span>
+  <span class="sub" id="pubstamp" title="When this page was published. If it looks old, reload with Cmd+Shift+R." style="font-size:12px;font-variant-numeric:tabular-nums;color:var(--ink-3)">published 2026-12-31 17:05</span>
   <label class="hdev" title="The watch you are building this dial for. The preview takes its screen size and shape."><span>Device</span><select id="dev"></select></label>   <!-- 1 Layout の中から一番上の行へ (ユーザー指示 2026-12-22) -->
   <select id="lang" aria-label="Language" title="Language of the explanations"><option value="en">English</option><option value="ja">日本語</option><option value="es">Español</option><option value="zh">简体中文</option></select>
   <select id="theme" aria-label="Screen colors" title="Colors of this screen: Dark, Dim (a softer dark), Light, or Auto to follow your computer. The dial itself always looks the same, and so does your watch."><option value="dark">Dark</option><option value="dim">Dim</option><option value="light">Light</option><option value="auto">Auto</option></select>
@@ -1207,6 +1229,12 @@
     <div class="group" title="Text height in px on a 454 dial: S / M / L. Sent to the watch with the layout."><span class="lbl">Text size (px)</span><div class="ctl"><span class="pxs" id="tx"></span></div></div>
     <div class="group" title="Icon height in px on a 454 dial: S / M / L. Independent of the text size — use it to balance the look on devices whose text is fixed to S/M/L."><span class="lbl">Icon size (px)</span><div class="ctl"><span class="pxs" id="ic"></span><span class="stp" title="Move every icon up or down against the numbers (px on a 454 dial, + is down)."><span class="sml" title="Move every icon up or down against the numbers">Up&#8597;</span><button class="step" type="button" id="iodn">&minus;</button><input type="number" id="io" min="-20" max="20"><button class="step" type="button" id="ioup">+</button></span></div></div>
     <div class="group" title="Clock height in px on a 454 dial: S / M / L."><span class="lbl">Time size (px)</span><div class="ctl"><span class="pxs" id="tm"></span></div></div>
+    <div class="group" id="colgrp" title="The colors of this dial. Change one color everywhere it is used, or recolor the whole dial with a color set."><span class="lbl">Colors</span>
+      <span class="csh">In this dial</span><div class="crow" id="colused"></div>
+      <span class="csh">Color sets</span><div class="cgrid" id="colsets"></div>
+      <span class="csh">My sets</span><div class="cgrid mine" id="colmine"></div>
+      <div class="ctl"><button type="button" class="btn" id="colshuffle" title="Try another color set, picked at random">Shuffle</button></div>
+      <span class="muted cnote" id="colnote" hidden></span><input type="color" id="colpick" tabindex="-1" aria-hidden="true"></div>
     <div class="tier"><span class="name">Elements</span></div>   <!-- 置いた部品の一覧。Parts・Settings と同じ大きな題 (ユーザー決定 2026-12-22) -->
     <div class="group"><span class="lbl"><span id="elcount" class="cnt"></span></span><div class="list" id="list"></div></div>
   </aside>
@@ -1331,7 +1359,7 @@ const I18N = (() => {
     obs = obs || new MutationObserver(onMut);
     obs.observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['placeholder'] });
   }
-  const src = (l) => 'lang/' + l + '.js?v=cfd218b0';
+  const src = (l) => 'lang/' + l + '.js?v=84ba935f';
   async function set(l, keep) {
     if (!LANGS.includes(l)) return;
     if (l !== 'en' && !(window.FC_LANG || {})[l]) await new Promise((ok) => { const e = document.createElement('script'); e.src = src(l); e.onload = e.onerror = ok; document.head.appendChild(e); });
@@ -3630,7 +3658,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     elOrder(st.el).forEach(([e, i]) => { if (hiddenInPreview(e[0], e)) return; const n = makeEl(e, i, k); if (isLocked(e) && n.classList) n.classList.add('lk'); stage.appendChild(n); });
     positionAll();
     if (!hiddenInPreview(70)) insertJoints(stage, '', JOINS.arcs, d, k);   // 線の角の R (角ごとに、後から描く線の直後)
-    emptyTip(); marketFit();
+    emptyTip(); marketFit(); colPaint();
     if (typeof tutCheck === 'function') tutCheck();   // チュートリアルのチェック (部品の数など)
     renderBgHist();
     $('bgpick').value = hex(st.bg).toLowerCase();
@@ -4594,7 +4622,7 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     const parts = st.el.concat(st.park || []);
     // 塗りの色は円 (75) も四角形 (76) も 11 番目。四角形を数え損ねていて、
     // 枠が詰め直されると四角形の塗りと他の部品の色が入れ替わっていた (2026-09-26)。
-    parts.forEach((x) => { note(x[5]); if (isCircle(x[0])) note(circFill(x)); else if (isRect(x[0])) note(rectFill(x)); });
+    parts.forEach((x) => { note(x[5]); if (isCircle(x[0])) note(circFill(x)); else if (isRect(x[0])) note(rectFill(x)); else if (ARCSET[x[0]]) note(rimOlC(x)); });   // 縁のメーターの縁取りの色 (13 番目) も使用中 (数え損ねていた、2026-12-31)
     [].concat(st.mc || [], st.mk || [], st.sc || [], st.hc || []).forEach(note);
     // 部品ごとのメーターの組の色も使用中 (2026-09-26: 数え損ねて他の部品の色が変わった)
     (st.ms || []).forEach((m) => { (m.mc || []).forEach(note); (m.mk || []).forEach(note); });
@@ -4604,7 +4632,8 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     pc.forEach((c, i) => { if (keep.has(i)) { map[PC_BASE + i] = PC_BASE + next.length; next.push(c); } });
     const fix = (c) => (map[c] != null ? map[c] : c);
     parts.forEach((x) => { if (map[x[5]] != null) x[5] = map[x[5]];
-                           if ((isCircle(x[0]) || isRect(x[0])) && map[x[10]] != null) x[10] = map[x[10]]; });
+                           if ((isCircle(x[0]) || isRect(x[0])) && map[x[10]] != null) x[10] = map[x[10]];
+                           if (ARCSET[x[0]] && rimOlC(x) >= 0 && map[x[12]] != null) x[12] = map[x[12]]; });
     if (st.mc) st.mc = st.mc.map(fix);
     if (st.mk) st.mk = st.mk.map(fix);
     if (st.ms) st.ms = st.ms.map((m) => ({ mt: m.mt.slice(), mc: m.mc.map(fix), mk: m.mk.map(fix), mv: m.mv.slice(), md: (m.md || [0, 0, 0, 0]).slice() }));
@@ -4612,6 +4641,127 @@ document.getElementById('lang').addEventListener('change', (e) => I18N.set(e.tar
     if (st.hc && st.hc.length) st.hc = st.hc.map(fix);
     return next;
   }
+  // ── Colors (画面見直し 3-3、2026-12-31 ユーザー指示: 背景 + 4 色の組を 24、自分の組を 2 つ) ──
+  //   In this dial = この文字盤の部品が使っている色 (部品の数の多い順)。1 つ押すと、その色の所を全部まとめて替える。
+  //   Color sets  = 使っている色を、数の多い順に 主の色 / 差し色 1〜3 へ置き換える (5 色目からは差し色を順に使う)。背景も替える。
+  //   替えるのは 部品の色・円と四角形の塗り・縁のメーターの縁取りと、出している弧の色。
+  //   レベル別の色 (sc / hc) と弧の下地 (mk) は意味のある色なので触らない。置き場の部品も同じ色なら一緒に替える。
+  //   状態は足さない: 今どの組かは文字盤の色から毎回求める (Undo・読み込みとずれない)。自分の組だけ localStorage に置く。
+  const CSETS = [   // [名前, 背景, 主の色, 差し色 1, 差し色 2, 差し色 3]
+    ['Mono', 0x000000, 0xFFFFFF, 0xAAAAAA, 0x777777, 0x555555], ['Ice', 0x0A1A2A, 0xD6ECFF, 0x4FC3F7, 0x9BE7F0, 0x7C9CFF],
+    ['Amber', 0x1A1206, 0xFFE9C2, 0xF2B441, 0xFF7A3C, 0xC8553D], ['Sage', 0x101A14, 0xE4F2E1, 0x8FBF9A, 0xD8C36A, 0xC98F6B],
+    ['Racing', 0x140A0A, 0xFFFFFF, 0xFF3B30, 0xFFB300, 0x9AA0A6], ['Neon', 0x000000, 0xFFFFFF, 0x39FF14, 0xFF2BD6, 0x00E5FF],
+    ['Navy & Gold', 0x0B1530, 0xF4E9CF, 0xD4AF37, 0x7FA6FF, 0xC0C7D6], ['Sunset', 0x1B0E1F, 0xFFE3D0, 0xFF7A59, 0xC77DFF, 0xFFC857],
+    ['Sand', 0x1C1712, 0xF3E6CF, 0xC8A26B, 0x8FB3A0, 0xD98E73], ['Rose', 0x1A0F14, 0xFFE4EC, 0xFF7FA8, 0xB8A1FF, 0xFFC2A8],
+    ['Volt', 0x0B0F06, 0xF2FFD6, 0xC6FF00, 0x00E5FF, 0xFF6B00], ['Paper', 0xF2EEE6, 0x1B1B1B, 0xC0392B, 0x2D6CDF, 0x2E8B57],
+    ['Camouflage', 0x1A1D12, 0xD9D4B8, 0x7A8B4A, 0xA67C52, 0xE0B15A], ['Marine', 0x071A33, 0xFFFFFF, 0xE63946, 0x5CC8F0, 0xF1C453],
+    ['Golf', 0x0C2414, 0xFFFFFF, 0x7ED957, 0xF2D16B, 0xFF6B5E], ['Baseball', 0x15110D, 0xF7F1E3, 0xD62828, 0x5FAF5F, 0x5B8DEF],
+    ['Urban', 0x16181C, 0xE6E8EB, 0xFFD400, 0x8A939E, 0x36C5F0], ['Country', 0x1E140C, 0xF3E3C3, 0xC8553D, 0x6C8EBF, 0xD9A441],
+    ['Mountain', 0x14181B, 0xF2F4F5, 0xE07A3F, 0x6E8B74, 0x7FB7E6], ['Aurora', 0x06121A, 0xE8FFF6, 0x3DDC97, 0x8A7DFF, 0x36C5F0],
+    ['Midnight', 0x0D0B1E, 0xE9E6FF, 0x7C6CFF, 0x36C5F0, 0xFF7AC6], ['Sakura', 0x1A1216, 0xFFF0F3, 0xF4A6B8, 0x9BC58B, 0xE8C07D],
+    ['Terminal', 0x000000, 0x33FF66, 0xB6FF9C, 0xFFB000, 0x00E5FF], ['Surf', 0x04202B, 0xEFFFFA, 0x2EC4B6, 0xFFBF69, 0xFF6B6B],
+  ];
+  const CSET_MY_KEY = 'faceComposer.csets', CSET_MY_N = 2;
+  const csetRole = (k) => (k === 0 ? 2 : 3 + (k - 1) % 3);   // 使っている色の k 番目 → 組の何番目の色か
+  function csetMine() {   // 自分の組 [ [背景, 色 ×4] か null ] × 2
+    let v = null; try { v = JSON.parse(localStorage.getItem(CSET_MY_KEY) || 'null'); } catch (e) { swallow('csets')(e); }
+    const ok = (s) => Array.isArray(s) && s.length === 5 && s.every((c) => Number.isInteger(c) && c >= 0 && c <= 0xFFFFFF);
+    return Array.from({ length: CSET_MY_N }, (x, i) => (Array.isArray(v) && ok(v[i]) ? v[i] : null));
+  }
+  // 色の index を持つ所。set は場所 (何番目の部品の何番目) で書くので、途中で控えが詰め直されても外れない。
+  function colHolders() {
+    const out = [], add = (get, set, part) => { const v = get(); if (Number.isInteger(v) && v >= 0 && v <= 31) out.push({ get, set, part }); };
+    const rows = (key) => (st[key] || []).forEach((x, i) => {
+      const part = key === 'el' ? i : -1;   // 数えるのは文字盤の上の部品だけ (置き場の部品は数に入れない)
+      add(() => Number(st[key][i][5]), (v) => { st[key][i][5] = v; }, part);
+      if ((isCircle(x[0]) && circFill(x) >= 0) || (isRect(x[0]) && rectFill(x) >= 0)) add(() => Number(st[key][i][10]), (v) => { st[key][i][10] = v; }, part);
+      if (!ARCSET[x[0]]) return;
+      if (rimOlW(x) && rimOlC(x) >= 0) add(() => Number(st[key][i][12]), (v) => { st[key][i][12] = v; }, part);
+      const mi = msIdx(x), m = msOf(x);
+      ARCSET[x[0]].lbl.forEach((l, a) => {
+        if (m.mv[a] === 0) return;   // 出していない弧は数えない
+        if (mi >= 0) add(() => Number(st.ms[mi].mc[a]), (v) => { st.ms[mi].mc[a] = v; }, part);
+        else add(() => Number((st.mc || [])[a]), (v) => { st.mc[a] = v; }, part);
+      });
+    });
+    rows('el'); rows('park');
+    return out;
+  }
+  function colUsed() {   // [{ rgb, n, hs }] 部品の数の多い順 (同じ数は先に出た順)。n = その色を使っている部品の数
+    const map = new Map();
+    colHolders().forEach((h) => {
+      const rgb = parseInt(colOf(h.get()).slice(1), 16);
+      let u = map.get(rgb); if (!u) { u = { rgb, parts: new Set(), hs: [], first: map.size }; map.set(rgb, u); }
+      u.hs.push(h); if (h.part >= 0) u.parts.add(h.part);
+    });
+    return [...map.values()].map((u) => ({ rgb: u.rgb, n: u.parts.size, hs: u.hs, first: u.first })).sort((a, b) => b.n - a.n || a.first - b.first);
+  }
+  // pairs = [[使っている色, 新しい色], …] をまとめて置き換える。色の控えに入りきらない時は何も変えずに false。
+  function colRemap(pairs) {
+    const F = ['pc', 'el', 'park', 'mc', 'ms'], keep = JSON.stringify(F.map((k) => (st[k] === undefined ? null : st[k])));
+    for (const [u, rgb] of pairs) {
+      if (u.rgb === rgb) continue;
+      const ix = useColor(hex(rgb));
+      if (ix < 0) { const k = JSON.parse(keep); F.forEach((f, i) => { if (k[i] === null) delete st[f]; else st[f] = k[i]; }); return false; }
+      u.hs.forEach((h) => h.set(ix));
+    }
+    return true;
+  }
+  function colNote(msg) { const n = $('colnote'); if (n) { n.textContent = msg || ''; n.hidden = !msg; } }
+  function colFull() { colNote('This dial uses too many different colors for the watch. Change another part\'s color first.'); COLOR_NOTE = ''; }
+  function colApplySet(s) {   // s = [背景, 色 ×4]
+    const used = colUsed();
+    if (!colRemap(used.map((u, k) => [u, s[csetRole(k) - 1]]))) return colFull();
+    colNote(''); st.bg = s[0]; commit();
+  }
+  function colReplace(oldRgb, rgb) {
+    const u = colUsed().find((x) => x.rgb === oldRgb); if (!u || oldRgb === rgb) return;
+    if (!colRemap([[u, rgb]])) return colFull();
+    colNote(''); commit();
+  }
+  const colMatch = (s, used) => used.length > 0 && st.bg === s[0] && used.every((u, k) => u.rgb === s[csetRole(k) - 1]);
+  let COL_PICK = null;   // 色を選ぶ窓を開いた札 ('bg' か、替える前の色)
+  function colPaint() {   // 欄を開いている時だけ描く
+    const gp = $('colgrp'); if (!gp || gp.classList.contains('shut')) return;
+    const used = colUsed(), on = used.filter((u) => u.n > 0), dot = (c, sq) => `<i class="cdot${sq ? ' sq' : ''}" style="background:${hex(c)}"></i>`;
+    $('colused').innerHTML = `<button type="button" class="cuse" data-c="bg" title="The background color. Press to pick another.">${dot(st.bg, 1)}<span>Background</span></button>`
+      + on.map((u) => `<button type="button" class="cuse" data-c="${u.rgb}" title="Used by ${u.n} part${u.n === 1 ? '' : 's'}. Press to change this color everywhere it is used.">${dot(u.rgb)}<span>×${u.n}</span></button>`).join('');
+    const tile = (nm, s, cls, i) => `<button type="button" class="cset${colMatch(s, used) ? ' on' : ''}" data-${cls}="${i}" title="Recolor the whole dial with this color set. The parts stay where they are, and Undo brings the old colors back."><span class="csn">${escH(nm)}</span><span class="csd">${s.map((c, k) => dot(c, k === 0)).join('')}</span></button>`;
+    $('colsets').innerHTML = CSETS.map((s, i) => tile(s[0], s.slice(1), 's', i)).join('');
+    $('colmine').innerHTML = csetMine().map((s, i) => (s ? tile('My ' + (i + 1), s, 'm', i) : `<button type="button" class="cset none" disabled><span class="csn">My ${i + 1}</span><span class="csd">empty</span></button>`)
+      + `<button type="button" class="btn csave" data-save="${i}" title="Keep the colors of this dial as your own color set. It replaces what was kept here before.">Save</button>`).join('');
+  }
+  (function colSetup() {
+    const gp = $('colgrp'); if (!gp) return;
+    const pick = $('colpick');
+    gp.querySelector('.lbl').addEventListener('click', () => setTimeout(colPaint, 0));   // 開いた時に描く (開け閉めは setupFolds)
+    gp.addEventListener('click', (ev) => {
+      const b = ev.target.closest('button'); if (!b || b.disabled) return;
+      if (b.dataset.c) {   // 使っている色 → 色を選ぶ窓
+        COL_PICK = b.dataset.c === 'bg' ? 'bg' : Number(b.dataset.c);
+        pick.value = hex(COL_PICK === 'bg' ? st.bg : COL_PICK).toLowerCase();
+        const r = b.getBoundingClientRect(), g = gp.getBoundingClientRect(); pick.style.left = Math.round(r.left - g.left) + 'px'; pick.style.top = Math.round(r.bottom - g.top) + 'px';
+        try { if (pick.showPicker) pick.showPicker(); else pick.click(); } catch (e) { swallow('colpick')(e); }
+      } else if (b.dataset.s) colApplySet(CSETS[Number(b.dataset.s)].slice(1));
+      else if (b.dataset.m) { const s = csetMine()[Number(b.dataset.m)]; if (s) colApplySet(s); }
+      else if (b.dataset.save) {
+        const on = colUsed().filter((u) => u.n > 0).map((u) => u.rgb);
+        if (!on.length) return colNote('Put a part on the dial first. Then its colors can be kept as your own set.');
+        const all = csetMine(); all[Number(b.dataset.save)] = [st.bg].concat([0, 1, 2, 3].map((k) => on[k % on.length]));
+        try { localStorage.setItem(CSET_MY_KEY, JSON.stringify(all)); } catch (e) { swallow('csets')(e); }
+        colNote(''); colPaint();
+      } else if (b.id === 'colshuffle') {
+        const used = colUsed(), all = CSETS.map((s) => s.slice(1)).concat(csetMine().filter(Boolean)).filter((s) => !colMatch(s, used));
+        if (!used.some((u) => u.n > 0)) return colNote('Put a part on the dial first. A color set recolors the parts that are there.');
+        colApplySet(all[Math.floor(Math.random() * all.length)]);
+      }
+    });
+    pick.addEventListener('change', () => {
+      const rgb = parseInt(pick.value.slice(1), 16), t = COL_PICK; COL_PICK = null;
+      if (t === 'bg') { st.bg = rgb; pushBgHist(rgb); colNote(''); commit(); } else if (t != null) colReplace(t, rgb);
+    });
+  })();
+  window.__fcColors = { used: () => colUsed().filter((u) => u.n > 0).map((u) => ({ rgb: u.rgb, n: u.n })), sets: CSETS, mine: csetMine, paint: colPaint };   // 回帰試験用
   // 選ぶ部品で行数が変わっても枠が縮まないように、これまでで一番高い形に合わせておく。
   // (縮むと下の文字盤プレビューが上下に動いて編集しづらい)
   let INSP_MIN = 0;

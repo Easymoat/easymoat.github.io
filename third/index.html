@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#000000">
-<title>The Third – Station Finder</title>
+<title>The Third – Sky Finder</title>
 <!-- The Third (文字盤) の Web companion: 宇宙ステーション (ISS・天宮) を iPhone で探す。試作 (2026-12-20)。
      位置は iPhone の中だけで使い、どこにも送らない。軌道の要素はサーバーから (CelesTrak はブラウザから直接読めないため)。
      軌道の計算: satellite.js 6.0.1 (MIT, https://github.com/shashwatak/satellite-js) -->
@@ -20,11 +20,11 @@
   body { padding:max(12px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)); }
   header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
   h1 { font-size:18px; margin:0; font-weight:600; letter-spacing:.02em; }
-  h1 small { display:block; font-size:12px; color:var(--dim); font-weight:400; }
+  h1 small { display:block; font-size:min(12px, 3.3vw); white-space:nowrap; color:var(--dim); font-weight:400; }
   button { font:inherit; color:var(--fg); background:var(--card); border:1px solid var(--line); border-radius:10px; padding:8px 12px; }
   button.on { border-color:var(--fg); }
   .row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
-  .seg button { flex:1; }
+  .seg button { flex:1 1 auto; white-space:nowrap; padding:8px 6px; }
   .seg { display:flex; gap:8px; margin:12px 0; }
   .seg button.iss.on { border-color:var(--iss); color:var(--iss); }
   .seg button.css.on { border-color:var(--css); color:var(--css); }
@@ -57,7 +57,7 @@
 </head>
 <body>
 <header>
-  <h1>The Third<small id="sub1">宇宙ステーションを探す</small></h1>
+  <h1>The Third<small id="sub1">宇宙ステーション、彗星、日食と月食を探す</small></h1>
   <div class="row">
     <button id="redBtn" title="夜の目にやさしい赤">●</button>
   </div>
@@ -66,7 +66,8 @@
 <div class="seg">
   <button class="iss on" data-s="iss">ISS</button>
   <button class="css" data-s="css" id="cssBtn">天宮</button>
-  <button class="com" data-s="com" id="comBtn" style="display:none">彗星</button>
+  <button class="com" data-s="com" id="comBtn">彗星</button>
+  <button class="com" data-s="ecl" id="eclBtn">日食・月食</button>
 </div>
 
 <div id="where" class="card">
@@ -125,7 +126,7 @@ const T = JA ? {
   helpNo:'コンパスを使うと、向いている方角が地図の上になり、ずれを「右へ・上へ」で出します。使わない時は北が上です。',
   foot:'時刻と方角はこの iPhone の位置からの計算です (軌道の要素: CelesTrak、計算: satellite.js)。「肉眼で見える」は、空が暗く (太陽が地平線の 6° より下)、ステーションに日が当たり、高さ 10° 以上を 1 分以上通る時です。',
   elems:t=>`軌道の要素 ${t}`, noElems:'軌道の要素を読めませんでした', vis:(a,b)=>`見える ${a}〜${b}`, eyeShort:'肉眼',
-  com:'彗星', subCom:'宇宙ステーションと彗星を探す', comWhat:'日が沈んだ後か、日の出の前の空に見えます。双眼鏡があると見つけやすくなります。', comDays:'これから見える時間', comNone:'今の場所では、しばらく見えません', comNow:'見える時間です', evening:'夕方', dawn:'明け方', until:a=>`${a} まで`, comIn:s=>`見え始めるまで ${s}`, comOver:'この回は終わりました', comAt:a=>`${a} の空`, comWin:'見える時間', guide:'目印',
+  com:'彗星', subCom:'宇宙ステーション、彗星、日食と月食を探す', comWhat:'日が沈んだ後か、日の出の前の空に見えます。双眼鏡があると見つけやすくなります。', comDays:'これから見える時間', comNone:'今の場所では、しばらく見えません', comNow:'見える時間です', evening:'夕方', dawn:'明け方', until:a=>`${a} まで`, comIn:s=>`見え始めるまで ${s}`, comOver:'この回は終わりました', comAt:a=>`${a} の空`, comWin:'見える時間', guide:'目印',
   planets:['水星','金星','火星','木星','土星'], moon:'月', ways:['上','右上','右','右下','下','左下','左','左上'], from:(n,w,d)=>`${n}の${w} ${d}°`, near:n=>`${n}のすぐそば`,
   comHelp:'iPhone の背中を空へ向けると、絵がその方の空に変わります。方角は数度ずれることがあるので、絵の星や惑星と見比べて探してください。尾の長さは目安です。磁石の近くや車の中では方角がずれます。',
   comHelpNo:'彗星のある方の空です。コンパスを使うと、向いている方の空に変わり、ずれを「右へ・上へ」で出します。尾の長さは目安です。',
@@ -142,7 +143,7 @@ const T = JA ? {
   helpNo:'With the compass on, the map turns to where you face and tells you which way to move. Without it, north is up.',
   foot:'Times and directions are computed for this iPhone\'s position (elements: CelesTrak, maths: satellite.js). "Naked eye" means a dark sky (sun 6° below the horizon), the station in sunlight and above 10° for at least a minute.',
   elems:t=>`Elements ${t}`, noElems:'Could not read the orbit elements', vis:(a,b)=>`visible ${a}–${b}`, eyeShort:'eye',
-  com:'Comet', subCom:'Find the space stations and comets', comWhat:'Look after sunset or before sunrise. Binoculars make it easier to find.', comDays:'When you can see it', comNone:'Not visible from here for now', comNow:'Up now', evening:'Evening', dawn:'Before dawn', until:a=>`until ${a}`, comIn:s=>`in ${s}`, comOver:'This time is over', comAt:a=>`Sky at ${a}`, comWin:'Visible', guide:'Look near',
+  com:'Comet', subCom:'Find space stations, comets and eclipses', comWhat:'Look after sunset or before sunrise. Binoculars make it easier to find.', comDays:'When you can see it', comNone:'Not visible from here for now', comNow:'Up now', evening:'Evening', dawn:'Before dawn', until:a=>`until ${a}`, comIn:s=>`in ${s}`, comOver:'This time is over', comAt:a=>`Sky at ${a}`, comWin:'Visible', guide:'Look near',
   planets:['Mercury','Venus','Mars','Jupiter','Saturn'], moon:'Moon', ways:['above','upper right of','right of','lower right of','below','lower left of','left of','upper left of'], from:(n,w,d)=>`${d}° ${w} ${n}`, near:n=>`Right next to ${n}`,
   comHelp:'Point the back of the iPhone at the sky and the picture follows. The compass can be off by a few degrees, so compare with the stars and planets in the picture. The tail length is a rough guide. Magnets and cars upset the compass.',
   comHelpNo:'This is the sky where the comet is. With the compass on, the picture follows where you point and tells you which way to move. The tail length is a rough guide.',
@@ -257,7 +258,49 @@ function guide(L, t) {
 // いつの空を出すか: 見える時間の前なら始まりの時刻、間なら今
 const comTime = (p, now) => Math.max(p.rise, Math.min(p.set, now));
 function comLook(p, t) { const q = comPos(p.com, t); return q ? altaz(q, t) : null; }
+// 見える彗星が無い時: 機能がある事が分かるように案内と、この先に近づく彗星 (サーバーの一覧 soon。無ければ案内だけ)。ユーザー 2027-01-01
+// soon = [{ ja, en, wj, we (時期の文字), m (明るさの見込みの等級), b (この時刻を過ぎたら出さない) }]
+function renderSoon(now) {
+  const how = m => m <= 4 ? (JA ? '肉眼で見える見込み' : 'May reach naked-eye brightness') : m <= 8 ? (JA ? '双眼鏡で見える見込み' : 'Likely a binocular comet') : (JA ? '望遠鏡向き' : 'For telescopes');
+  const soon = (st.soon || []).filter(c => c && c.b > now);
+  let h = `<div class="card"><div class="cname">${JA ? '今は見える彗星がありません' : 'No comet in view right now'}</div><div class="note">${JA ? '見える彗星が現れたら、ここと時計でお知らせします。向いた方の空の絵で、どこを探せばよいかが分かります。' : 'When one comes into view, you will see it here and on your watch, with a sky view that shows where to look.'}</div></div>`;
+  if (!soon.length) return h;
+  h += `<p class="note" style="margin:14px 2px 0">${JA ? 'この先に近づく彗星' : 'Comets on the way'}</p>`;
+  for (const c of soon) h += `<div class="card pass" style="cursor:default"><div class="t">${esc(JA ? c.wj : c.we)}</div><div class="eye">${JA ? Math.round(c.m) + ' 等くらい' : 'about mag ' + Math.round(c.m)}</div><div class="d">${esc(JA ? c.ja : c.en)} ・ ${how(c.m)}</div></div>`;
+  return h + `<p class="note">${JA ? '明るさは見込みです。彗星は予想より暗いことも、急に明るくなることもあります。' : 'Brightness is an estimate. Comets often turn out fainter, or brighter, than predicted.'}</p>`;
+}
+
+// ---- 日食・月食 (通信なし。表は時計の resources/jsonData/sunev.json・moonev.json と同じ物: 出典 NASA GSFC、2035 年まで。式も時計の Alma と同じ)
+const SUNEV = [["A",1801929530,0.111743,0.4664823,-3.25e-05,-3.2e-06,-0.273277,0.203184,0.0001025,-2.5e-06,-15.54794,0.012383,4e-06,56.20268,15.000512,0.571927,-6.53e-05,-1.01e-05,0.025661,-6.5e-05,-1e-05,0.0047426,0.004719,1801929578],["T",1817200730,-0.019645,0.5447105,-4.44e-05,-9.1e-06,0.160063,-0.2111569,-0.0001217,3.7e-06,17.76247,-0.010181,-4e-06,328.13211,15.002093,0.530596,1.38e-05,-1.28e-05,-0.015464,1.37e-05,-1.28e-05,0.0046064,0.0045834,1817201200],["A",1832511530,-0.205226,0.4742711,-3.77e-05,-7e-06,0.340278,0.1738579,9.68e-05,-2e-06,-18.72825,0.010073,5e-06,41.60082,14.998972,0.574116,4.2e-05,-9.9e-06,0.027839,4.18e-05,-9.9e-06,0.0047501,0.0047264,1832512069],["T",1847847530,-0.1543,0.5449941,-2.26e-05,-9.5e-06,-0.58638,-0.1746077,-0.0001022,2.9e-06,20.18231,-0.007974,-5e-06,223.08828,15.001018,0.535236,-8.59e-05,-1.23e-05,-0.010847,-8.54e-05,-1.22e-05,0.0046016,0.0045786,1847847330],["P",1863104330,-0.407345,0.5081627,-3.96e-05,-7.7e-06,0.981051,0.1455276,9.23e-05,-2e-06,-21.16301,0.00724,6e-06,72.40251,14.997629,0.562665,0.0001189,-1.08e-05,0.016445,0.0001183,-1.08e-05,0.0047541,0.0047304,1863105157],["P",1875931130,-0.010734,0.5247594,1.01e-05,-6.7e-06,1.295406,-0.0176371,-0.0002058,4e-07,23.15931,0.00259,-5e-06,239.74516,14.999201,0.556661,-0.0001027,-1.04e-05,0.010471,-0.0001022,-1.03e-05,0.0046048,0.0045819,1875931503],["P",1878479930,-0.137212,0.525257,-9.2e-06,-6.6e-06,-1.427119,-0.1280404,-7.67e-05,1.9e-06,22.00245,-0.005424,-6e-06,58.31219,15.000009,0.548755,-0.0001269,-1.1e-05,0.002604,-0.0001263,-1.09e-05,0.0045994,0.0045765,1878478569],["P",1891177130,-0.063748,0.5766308,-3.6e-06,-9.2e-06,-1.059709,-0.0140158,0.0002296,0.0,-22.44545,-0.005054,6e-06,47.01948,14.997174,0.540641,6.99e-05,-1.29e-05,-0.005469,6.95e-05,-1.28e-05,0.0047446,0.0047209,1891177368],["A",1906523930,-0.269346,0.5056356,1.91e-05,-5.8e-06,0.551976,0.0210146,-0.0001586,-1e-07,22.0613,0.005582,-6e-06,270.24954,14.999707,0.566149,-1.3e-05,-9.7e-06,0.019911,-1.29e-05,-9.7e-06,0.004612,0.004589,1906525683],["T",1921820330,0.0442,0.5787731,1.57e-05,-9.9e-06,-0.392726,-0.0551896,0.0001744,8e-07,-20.761,-0.007989,5e-06,287.98419,14.99836,0.538213,-3.79e-05,-1.3e-05,-0.007886,-3.77e-05,-1.3e-05,0.0047361,0.0047125,1921819827],["A",1937113130,-0.114762,0.5112374,7.4e-06,-5.9e-06,-0.211215,0.0579329,-0.0001182,-6e-07,20.15915,0.008339,-5e-06,285.56069,15.000616,0.562404,8.07e-05,-1e-05,0.016185,8.02e-05,-1e-05,0.0046208,0.0045978,1937114095],["H",1952456330,-0.0198,0.5509453,3.38e-05,-8.7e-06,0.314937,-0.0890646,0.0001047,1.2e-06,-18.33681,-0.010535,5e-06,138.60362,14.999763,0.547773,-0.0001068,-1.2e-05,0.001627,-0.0001063,-1.19e-05,0.004726,0.0047025,1952456781],["A",1967720330,-0.074307,0.5359519,5.2e-06,-7.3e-06,-0.965423,0.0954054,-7.01e-05,-1.2e-06,17.59291,0.010694,-4e-06,15.59872,15.001745,0.548851,0.0001272,-1.12e-05,0.0027,0.0001266,-1.12e-05,0.004631,0.0046079,1967721932],["P",1983074330,0.449308,0.5120148,1.78e-05,-5.8e-06,0.990812,-0.1128682,4.51e-05,1.3e-06,-15.23991,-0.012633,3e-06,273.82873,15.001218,0.562604,-0.0001127,-1.06e-05,0.016384,-0.0001121,-1.05e-05,0.0047141,0.0046906,1983072783],["T",1995818330,-0.318785,0.5554225,2.27e-05,-9.4e-06,0.924678,0.175661,-8e-05,-2.9e-06,4.09368,0.015719,-1e-06,88.6377,15.004456,0.534941,2.76e-05,-1.3e-05,-0.011141,2.75e-05,-1.29e-05,0.0046807,0.0046574,1995818486],["P",2011096730,-0.309952,0.4815372,8.6e-06,-4.8e-06,-1.117031,-0.1545432,4.78e-05,1.6e-06,-0.33982,-0.015845,-0.0,31.65206,15.004807,0.568897,3.18e-05,-9.8e-06,0.022646,3.16e-05,-9.7e-06,0.0046607,0.0046375,2011096401],["T",2026461530,-0.259593,0.5481665,2.3e-05,-9.4e-06,0.220828,0.1755788,-8e-06,-2.8e-06,-0.05513,0.016042,-0.0,327.84884,15.004398,0.53863,-6.65e-05,-1.27e-05,-0.00747,-6.62e-05,-1.26e-05,0.0046951,0.0046718,2026462655],["A",2041689530,-0.280883,0.502828,-1.15e-05,-5.6e-06,-0.324349,-0.1577848,-8e-07,1.9e-06,3.97191,-0.015534,-1e-06,60.65932,15.004902,0.5578,0.0001188,-1.06e-05,0.011604,0.0001182,-1.05e-05,0.0046461,0.004623,2041690698],["A",2057093930,0.079567,0.5205592,5.2e-06,-6.1e-06,-0.432783,0.1630946,5.33e-05,-2.2e-06,-4.27334,0.01592,1e-06,162.1058,15.003902,0.552622,-0.000122,-1.15e-05,0.006452,-0.0001214,-1.14e-05,0.0047095,0.004686,2057094283],["T",2072311130,0.134339,0.5377713,-3.58e-05,-8e-06,0.348988,-0.1584657,-5.95e-05,2.3e-06,8.01771,-0.014783,-2e-06,209.73957,15.004648,0.541919,0.0001104,-1.19e-05,-0.004197,0.0001098,-1.18e-05,0.0046328,0.0046097,2072310936]];
+const MOONEV = [[1831263183,0.0662,1680,0,1],[1846520387,0.3892,4245,0,-1],[1861894325,1.2463,6264,2139,1],[1877138532,1.8436,6585,3057,1],[1892500922,1.1174,6399,1611,-1],[1907778804,0.5025,4332,0,1],[1966518821,1.1913,6336,1965,-1],[1981738950,1.1028,5877,1413,1],[1997118761,1.0944,6450,1476,1],[2012381713,1.3497,6072,2364,-1],[2043024387,0.0144,801,0,-1],[2071098665,0.1037,2295,0,1],[2086380716,1.2995,6057,2235,-1],[2101690282,1.4544,6939,2859,1]];
+const poly = (e, i, n, t) => { let v = 0; for (let j = n - 1; j >= 0; j--) v = v * t + e[i + j]; return v; };
+function solarAt(e, lat, lon) {      // [この場所で一番深い時刻, 食分, 見えるか]
+  const u = Math.atan(0.99664719 * Math.tan(lat * D)), rs = 0.99664719 * Math.sin(u), rc = Math.cos(u); let t = 0, half = 0, mag = 0, see = false;
+  for (let i = 0; i < 6; i++) {
+    const d = poly(e, 10, 3, t), h = e[13] + e[14] * t + lon, sd = sn(d), cd = cs(d), ch = rc * cs(h), xi = rc * sn(h), w = D * e[14], z = rs * sd + ch * cd;
+    const x = poly(e, 2, 4, t) - xi, y = poly(e, 6, 4, t) - (rs * cd - ch * sd), a = e[3] + 2 * e[4] * t - w * ch, b = e[7] + 2 * e[8] * t - (w * xi * sd - z * D * e[11]);
+    const n = a * a + b * b, l1 = poly(e, 15, 3, t) - z * e[21], l2 = poly(e, 18, 3, t) - z * e[22], m = Math.sqrt(x * x + y * y); mag = (l1 - m) / (l1 + l2);
+    const q = (x * b - y * a) / Math.sqrt(n) / l1; half = q * q < 1 ? l1 / Math.sqrt(n) * Math.sqrt(1 - q * q) : 0; const s_ = -(x * a + y * b) / n; if (Math.abs(s_) < 0.0003) break; t += s_;
+  }
+  if (mag > 0.01) for (let i = -4; i <= 4 && !see; i++) { const v = t + half * 0.95 * i / 4, d = poly(e, 10, 3, v); see = sn(lat) * sn(d) + cs(lat) * cs(d) * cs(e[13] + e[14] * v + lon) > -0.0087; }
+  return [e[1] + Math.round(t * 3600), mag, see];
+}
+function lunarSeen(e) { for (let i = -4; i <= 4; i++) { const t = e[0] + e[2] * i / 4; if (altaz(moon(t), t)[1] > 0) return true; } return false; }      // 欠けている間のどこかで月が出ているか (st.me の場所)
+function renderEcl(now) {
+  const SK = JA ? { T:'皆既日食', A:'金環日食', H:'金環皆既日食', P:'部分日食' } : { T:'Total solar eclipse', A:'Annular solar eclipse', H:'Hybrid solar eclipse', P:'Partial solar eclipse' };
+  const ev = [], pc = m => Math.round(Math.min(1, m) * 100);
+  for (const e of SUNEV) { if (e[23] + 10800 < now) continue; const r = st.me ? solarAt(e, st.me[0], st.me[1]) : null, see = r ? r[2] : null;
+    ev.push({ t: see ? r[0] : e[23], n: SK[e[0]], see, d: see ? (JA ? `いちばん欠けるのは ${hm(r[0])} ごろ ・ 太陽の直径の ${pc(r[1])}%` : `Deepest around ${hm(r[0])} ・ ${pc(r[1])}% of the Sun's width`) : '' }); }
+  for (const e of MOONEV) { if (e[0] + e[2] < now) continue; const see = st.me ? lunarSeen(e) : null, tot = e[3] > 0;
+    ev.push({ t: e[0], n: JA ? (tot ? '皆既月食' : '部分月食') : (tot ? 'Total lunar eclipse' : 'Partial lunar eclipse'), see, d: see ? (JA ? `いちばん深いのは ${hm(e[0])} ごろ` + (tot ? ` ・ 皆既は ${hm(e[0] - e[3])}〜${hm(e[0] + e[3])}` : '') : `Deepest around ${hm(e[0])}` + (tot ? ` ・ total ${hm(e[0] - e[3])}–${hm(e[0] + e[3])}` : '')) : '' }); }
+  ev.sort((a, b) => a.t - b.t);
+  const day = t => { const d = new Date(t * 1000); return JA ? `${d.getFullYear()}年 ${d.getMonth() + 1}月${d.getDate()}日` : d.toLocaleDateString('en-GB', { day:'numeric', month:'short', year:'numeric' }); };
+  let h = `<div class="card"><div class="cname">${JA ? 'この先の日食と月食' : 'Eclipses ahead'}</div><div class="note">${st.me ? (JA ? '今の場所で見えるかどうかを一緒に出します。当日は時計にも出ます。' : 'Shown with whether each can be seen from where you are. Your watch shows them on the day, too.') : (JA ? '位置を入れると、今の場所で見えるかどうかが分かります。' : 'Set your location to see which ones are visible from where you are.')}</div></div>`;
+  for (const e of ev.slice(0, 10)) h += `<div class="card pass" style="cursor:default"><div class="t" style="font-size:min(17px, 5vw);white-space:nowrap">${day(e.t)}</div><div class="eye${e.see ? ' yes' : ''}" style="white-space:nowrap;font-size:min(12px, 3.4vw);padding:1px 6px${e.see == null ? ';display:none' : ''}">${e.see ? (JA ? 'ここで見える' : 'Visible here') : (JA ? 'ここでは見えない' : 'Not visible here')}</div><div class="d">${e.n}${e.d ? ' ・ ' + e.d : ''}</div></div>`;
+  return h + `<p class="note">${JA ? '日食を見る時は、太陽を直接見ないでください。専用の日食グラスを使ってください。時刻はこの iPhone の時刻です。' : 'Never look at the Sun directly during a solar eclipse. Use proper eclipse glasses. Times are in this iPhone\u2019s time zone.'}</p>`;
+}
 function renderComets(now) {
+  if (!st.com.length) return renderSoon(now);
   let h = '';
   for (const c of st.com) {
     const ps = st.nights[c.id] || []; h += `<div class="card"><div class="cname">${esc(comName(c))}</div><div class="note">${T.comWhat}</div></div>`;
@@ -344,7 +387,8 @@ function showAim(tg, wait) {
 function renderList() {
   if (performance.now() < st.hold) return;      // 押している間は作り直さない (押したことが消えるため。2026-12-26)
   const now = Date.now() / 1000, rec = st.rec[st.sat];
-  if (!st.me) { $('nowCard').innerHTML = `<div style="grid-column:1/4" class="note">${T.noLoc}</div>`; $('passes').innerHTML = ''; return; }
+  if (st.sat === 'ecl' || (st.sat === 'com' && !st.com.length)) { $('nowCard').style.display = 'none'; $('passes').innerHTML = st.sat === 'ecl' ? renderEcl(now) : renderSoon(now); $('foot').textContent = ''; return; }      // 位置が無くても出す
+  if (!st.me) { $('nowCard').style.display = ''; $('nowCard').innerHTML = `<div style="grid-column:1/4" class="note">${T.noLoc}</div>`; $('passes').innerHTML = ''; return; }
   $('nowCard').style.display = st.sat === 'com' ? 'none' : ''; foot();
   if (st.sat === 'com') { $('passes').innerHTML = renderComets(now); $('passes').querySelectorAll('.pass').forEach(e => e.onclick = () => openFinder(st.nights[e.dataset.c][+e.dataset.i])); return; }
   if (!rec) { $('nowCard').innerHTML = `<div style="grid-column:1/4" class="note">${T.noElems}</div>`; return; }
@@ -479,7 +523,7 @@ async function loadElements() {
       const r = await fetch(u, { cache:'no-cache' }); if (!r.ok) continue; const j = await r.json();
       for (const k of ['iss', 'css']) if (j[k]) st.rec[k] = satellite.json2satrec(j[k]);
       st.el = j; st.com = (Array.isArray(j.com) ? j.com : []).filter(c => c && Array.isArray(c.p) && c.b > Date.now() / 1000);
-      $('comBtn').style.display = st.com.length ? '' : 'none'; $('sub1').textContent = st.com.length ? T.subCom : T.sub; foot();      // 登録した彗星が無い間はボタンを出さない
+      st.soon = Array.isArray(j.soon) ? j.soon : []; foot(); renderList();      // 彗星のボタンは、登録した彗星が無い間も出す (2027-01-01)
       return;
     } catch (e) {}
   }
@@ -487,7 +531,7 @@ async function loadElements() {
 }
 
 // ---- つなぐ ----
-$('sub1').textContent = T.sub; $('locBtn').textContent = T.loc; $('manualSum').textContent = T.manual; $('manualBtn').textContent = T.use; $('whereTxt').textContent = T.where; $('whereNote').textContent = T.priv;
+$('sub1').textContent = T.subCom; $('eclBtn').textContent = JA ? '日食・月食' : 'Eclipses'; $('locBtn').textContent = T.loc; $('manualSum').textContent = T.manual; $('manualBtn').textContent = T.use; $('whereTxt').textContent = T.where; $('whereNote').textContent = T.priv;
 $('cssBtn').textContent = T.css; $('comBtn').textContent = T.com; $('backBtn').textContent = T.back; $('compassBtn').textContent = T.compass; $('beepBtn').textContent = T.beep;
 document.querySelectorAll('.seg button').forEach(b => b.onclick = () => { st.sat = b.dataset.s; st.hold = 0; document.querySelectorAll('.seg button').forEach(x => x.classList.toggle('on', x === b)); if (st.pass) closeFinder(); else renderList(); });
 $('locBtn').onclick = locate;
